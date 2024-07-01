@@ -36,6 +36,7 @@ Follow the following instructions to setup a build environment using an emulator
 9. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
   - **For BlueStacks App Player Emulator**
     - Download and Install BlueStacks Android Emulator from https://www.bluestacks.com/download.html
+    - Start the emulator from windows start menu or otherwise.
     - In the emulator click the Gear icon along the right hand side of the emulator window to open the settings screen
     - In the settings screen in the emulator click on Advanced for the Advanced settings
     - In the Advanced Settings click the toggle to enable Android Debug Bridge (ADB) and take note of the IP address and port number shown ![image](https://github.com/nealvis/HelloWorldB4A/assets/21041294/9fd97a33-d911-4989-8241-47da686cedf6)
@@ -46,15 +47,29 @@ Follow the following instructions to setup a build environment using an emulator
       
   - **LD Player Emulator**
     - Download and install LD Player Android Emulator from: [http://de.ldplayer.net](https://de.ldplayer.net/)
-    - TBD
+    - Start the emulator from windows start menu or otherwise.
+    - Open Settings screen by clicking the Gear(right side of UI).
+    - Click the "Other Settings" tab.
+    - Select English from the Language dropdown and click the Save Settings button.
+    - Restart the emulator if needed to see the English UI.
+    - Click Gear->Other Settings again.
+    - Click radio button to Enable Root Permissions.
+    - Select Open Remote Connection from the ADB debugging drop down.
+    - Click Save Settings button and restart the emulator.
+    - From Administrator Command shell run in the platform-tools directory that was unzipped earlier run `adb devices` you should see **emulator-5554** as a device
+    - In the B4A IDE click the Connect button in the Logs window.  You should see "Logger connected to emulator-5554"
       
   - **Physical Android Device**
-    - Install the B4A Bridge app from the Google Play store on the device
-    - TBD
+    - Install the B4A Bridge app from the Google Play store on the device.
+    - Run the B4A Bridge app on the device
+    - In B4A Bridge app make sure enable FTP service is checked
+    - In B4A Bridge app click the start button
+    - Make note of the device IP address shown in the app
+    - in B4A IDE menu select Tools->B4A Brdige->Connect->New IP  Enter the device's IP address noted above.
         
 Now you should be ready to build and run the application in the emulator or the physical device by selecting Project->Compile and Run from the menu in the B4A IDE.  The app should build and automatically get installed in the emulator or device and then automatically run in the emulator or device
 
-## Running the App in Emulator After First Setup
+## Running the App in BlueStack Emulator After First Setup
 After closing down the B4A IDE and the Emulator, to run the app in future session follow these steps:
 - Open the project by navigating to ImpactBaseballB4A\B4A in the cloned repository and double click on ImpactBaseball.b4a file.
 - Start BlueStacks App Player android emulator from the windows menu.
@@ -64,7 +79,18 @@ After closing down the B4A IDE and the Emulator, to run the app in future sessio
 At this point you should be able to compile and run as many times as needed until disconnected from the emulator.  Do this via: 
 - In B4A select Project->Compile and Run from the menu.  It should install and run on emulator.
 
- 
+
+## Turning on Developer Options on a Physical Android Device
+If running on a physical device without the B4A Bridge app you will need to turn on developer options by following these steps
+- Open Settings
+- Tap About phone or About device
+- Tap Software information
+- Tap Build number seven times
+- Tap Settings -> Developer options
+- Make sure the following settings are toggled on
+  - Developer Options
+  - USB Debugging  
+
 
 
 
