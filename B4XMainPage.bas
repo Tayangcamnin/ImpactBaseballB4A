@@ -14,6 +14,9 @@ Version=9.85
 Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
+	
+	Dim dashPage As DashboardPage
+	
 End Sub
 
 Public Sub Initialize
@@ -23,12 +26,15 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	Root.LoadLayout("MainPage")
-	B4XPages.SetTitle(Me, "Impact Baseball v1.0.5")
+	Root.LoadLayout("SplashLayout")
+	B4XPages.SetTitle(Me, "Impact Baseball v1.0.10")
+	
+	Sleep(2000)
+	
+	dashPage.Initialize
+	B4XPages.AddPage("DashboardPage", dashPage)
+	B4XPages.ShowPageAndRemovePreviousPages("DashboardPage")
+
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
-
-Private Sub Button1_Click
-	xui.MsgboxAsync("Hello from ImpactBaseball B4A!", "B4X")
-End Sub
