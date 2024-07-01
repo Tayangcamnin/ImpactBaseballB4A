@@ -16,15 +16,14 @@ For this project the following dependencies were used.  Future version of these 
     - Android Required resources from B4A
       - (Using https://www.b4x.com/android/files/resources_11_22.zip)
 
-Emulators Optional
+Emulators (optional)
 - BlueStacks App Player from: https://www.bluestacks.com/download.html
   - (Using version  5.21.215.1042 P64)
 
 - LD Player from: [http://de.ldplayer.net](https://de.ldplayer.net/)
   - (Using version 9.0.71)
-  -  
 
-## Software Development Tool Setup and First Run on BlueStacks Emulator
+## Software Development Tool Setup and First Run
 Follow the following instructions to setup a build environment using an emulator.
 1. Install B4A via the instructions here: https://www.b4x.com/b4a.html including JDK and other required software
 2. Clone this repository to your local machien with the git clone command
@@ -33,18 +32,27 @@ Follow the following instructions to setup a build environment using an emulator
 5. In Configure paths window set java.exe path, for me it was C:\Program Files\Java\jdk-1.8\bin\javac.exe
 6. In Configure paths window set the Android.jar path, for me it was: C:\android\platforms\android-33\android.jar
 7. Save the paths just set and close the window.
-8. Setup the BlueStacks App Player Emulator
-  - Download and Install BlueStacks Android Emulator from https://www.bluestacks.com/download.html
-  - In the emulator click the Gear icon along the right hand side of the emulator window to open the settings screen
-  - In the settings screen in the emulator click on Advanced for the Advanced settings
-  - In the Advanced Settings click the toggle to enable Android Debug Bridge (ADB) and take note of the IP address and port number shown ![image](https://github.com/nealvis/HelloWorldB4A/assets/21041294/9fd97a33-d911-4989-8241-47da686cedf6)
-  - On Development machine open a command shell window in administrator mode
-  - In the command shell change directory to the platform-tools directory that you previously unzipped. For me it was here: C:\android\platform-tools>
-  - In the command shell connect adb to the emulator with the adb command `adb connect 127.0.0.1:5555`  If the IP address/Port number shown in the emulator was different, then use what was shown.
-  - Back in the B4A IDE click the connect button in the Logs window.  (If you don't see the Logs window then open it from the Windows->Logs menu item.)
-
-Now you should be ready to build and run the application in the emulator by selecting Project->Compile and Run from the menu in the B4A IDE.  The app should build and automatically get installed in the emulator and then automatically run in the emulator looking like this:
-![image](https://github.com/nealvis/HelloWorldB4A/assets/21041294/c6149a75-81a9-4147-b5c5-cafe1e0dce12)
+   
+9. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
+  - **For BlueStacks App Player Emulator**
+    - Download and Install BlueStacks Android Emulator from https://www.bluestacks.com/download.html
+    - In the emulator click the Gear icon along the right hand side of the emulator window to open the settings screen
+    - In the settings screen in the emulator click on Advanced for the Advanced settings
+    - In the Advanced Settings click the toggle to enable Android Debug Bridge (ADB) and take note of the IP address and port number shown ![image](https://github.com/nealvis/HelloWorldB4A/assets/21041294/9fd97a33-d911-4989-8241-47da686cedf6)
+    - On Development machine open a command shell window in administrator mode
+    - In the command shell change directory to the platform-tools directory that you previously unzipped. For me it was here: C:\android\platform-tools>
+    - In the command shell connect adb to the emulator with the adb command `adb connect 127.0.0.1:5555`  If the IP address/Port number shown in the emulator was different, then use what was shown.
+    - Back in the B4A IDE click the connect button in the Logs window.  (If you don't see the Logs window then open it from the Windows->Logs menu item.)
+      
+  - **LD Player Emulator**
+    - Download and install LD Player Android Emulator from: [http://de.ldplayer.net](https://de.ldplayer.net/)
+    - TBD
+      
+  - **Physical Android Device**
+    - Install the B4A Bridge app from the Google Play store on the device
+    - TBD
+        
+Now you should be ready to build and run the application in the emulator or the physical device by selecting Project->Compile and Run from the menu in the B4A IDE.  The app should build and automatically get installed in the emulator or device and then automatically run in the emulator or device
 
 ## Running the App in Emulator After First Setup
 After closing down the B4A IDE and the Emulator, to run the app in future session follow these steps:
