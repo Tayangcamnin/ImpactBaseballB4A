@@ -24,7 +24,7 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("MainPage")
-	B4XPages.SetTitle(Me, "Impact Baseball v1.0.4")
+	B4XPages.SetTitle(Me, "Impact Baseball v1.0.5")
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
