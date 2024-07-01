@@ -33,7 +33,7 @@ Follow these instructions to setup a build environment using an emulator or a ph
 6. In Configure paths window set the Android.jar path, for me it was: C:\android\platforms\android-33\android.jar
 7. Save the paths just set and close the window.
    
-9. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
+8. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
   - **For BlueStacks App Player Emulator**
     - Download and Install BlueStacks Android Emulator from https://www.bluestacks.com/download.html
     - Start the emulator from windows start menu or otherwise.
