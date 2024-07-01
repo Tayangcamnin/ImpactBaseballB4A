@@ -24,7 +24,7 @@ Emulators (optional)
   - (Using version 9.0.71)
 
 ## Software Development Tool Setup and First Run
-Follow the following instructions to setup a build environment using an emulator.
+Follow these instructions to setup a build environment using an emulator or a physical android device.
 1. Install B4A via the instructions here: https://www.b4x.com/b4a.html including JDK and other required software
 2. Clone this repository to your local machien with the git clone command
 3. In Windows Explorer navigate to HelloWorldB4A\B4A in the cloned repository and double click on HelloWorldB4A.b4a to open the project
