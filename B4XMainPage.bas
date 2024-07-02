@@ -28,7 +28,7 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("SplashLayout")
-	B4XPages.SetTitle(Me, "Impact Baseball v1.0.13")
+	B4XPages.SetTitle(Me, "Impact Baseball v1.0.15")
 	
 	'Get the Splash image view width
 	Dim imgViewWidth As Int
