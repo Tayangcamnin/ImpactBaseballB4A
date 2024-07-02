@@ -14,6 +14,8 @@ Version=9.85
 Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
+	Private DashboardTitle As String = "Dashboard"
+	Private DashboardVersionLabel As Label
 End Sub
 
 Public Sub Initialize
@@ -23,8 +25,18 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	B4XPages.SetTitle(Me, Main.AppNameAndVer)
-	Root.LoadLayout("MainPage")
+	B4XPages.SetTitle(Me, DashboardTitle)
+	
+	' Always load the main page (dashboard)
+	Root.LoadLayout(DashboardTitle)
+	DashboardVersionLabel.Text = Main.AppVerDisplayStr
+	
+	' if first run then go to the create profile page
+	If (False) Then 
+		' load create profile here
+	End If
+	
+	
 
 End Sub
 
