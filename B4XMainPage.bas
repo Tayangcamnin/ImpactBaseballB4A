@@ -23,7 +23,7 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	B4XPages.SetTitle(Me, "Impact Baseball v1.0.17")
+	B4XPages.SetTitle(Me, Main.AppNameAndVer)
 	Root.LoadLayout("MainPage")
 
 End Sub

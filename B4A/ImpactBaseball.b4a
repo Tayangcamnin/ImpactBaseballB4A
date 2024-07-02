@@ -36,15 +36,22 @@ Version=12.8
 
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
+	Public AppVerDisplayStr As String = "v1.0.0-dev b2"
+	Public AppName As String = "Impact Baseball"
+	Public AppNameAndVer As String = AppName & " " & AppVerDisplayStr
 End Sub
 
 Sub Globals
 	'Dim dashPage As DashboardPage
 	Private SplashImageView As ImageView
+	Private SplashVersionLabel As Label
+	'Public VerDisplayStr As String = "v1.0.0-dev b1"
 End Sub
 
 Sub Activity_Create(FirstTime As Boolean)
 	Activity.LoadLayout("SplashLayout")
+	
+	SplashVersionLabel.Text = AppVerDisplayStr
 	
 	'Get the Splash image view width
 	Dim imgViewWidth As Int
