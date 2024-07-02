@@ -17,6 +17,7 @@ Sub Class_Globals
 	
 	Dim dashPage As DashboardPage
 	
+	Private SplashImageView As ImageView
 End Sub
 
 Public Sub Initialize
@@ -27,9 +28,30 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("SplashLayout")
-	B4XPages.SetTitle(Me, "Impact Baseball v1.0.10")
+	B4XPages.SetTitle(Me, "Impact Baseball v1.0.13")
 	
-	Sleep(2000)
+	'Get the Splash image view width
+	Dim imgViewWidth As Int
+	imgViewWidth = SplashImageView.Width
+	
+	'Get the splash logo image actual width
+	Dim logo As Bitmap
+	logo = LoadBitmap(File.DirAssets, "SplashLogo.png")
+	
+	'If the actual image is wider than the image view then 
+	'create a scale factor to make it fit
+	Dim scaleFactor As Float
+	scaleFactor = 1.0
+	If (logo.Width > imgViewWidth) Then
+		scaleFactor = imgViewWidth / logo.Width
+	End If
+
+	'reload the bitmap into the image view and resize it with the 
+	'scale factor created above
+	SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, "SplashLogo.png", logo.Width*scaleFactor, logo.Height*scaleFactor, True)
+	SplashImageView.Gravity = Gravity.CENTER
+	
+	Sleep(2500)
 	
 	dashPage.Initialize
 	B4XPages.AddPage("DashboardPage", dashPage)
