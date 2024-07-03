@@ -1,22 +1,28 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
 File1=Dashboard.bal
-File2=MainPage.bal
-File3=SplashLayout.bal
-File4=SplashLogo.png
+File2=hitter_100x100.png
+File3=MainPage.bal
+File4=ProfileDefaultPic.png
+File5=SplashLayout.bal
+File6=SplashLogo.png
 FileGroup1=Default Group
 FileGroup2=Default Group
 FileGroup3=Default Group
 FileGroup4=Default Group
+FileGroup5=Default Group
+FileGroup6=Default Group
 Group=Default Group
-Library1=core
-Library2=b4xpages
+Library1=b4xpages
+Library2=core
+Library3=xui views
+Library4=xui
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
 Module1=|relative|..\B4XMainPage
 Module2=DashboardPage
 Module3=SecondActivity
 Module4=Starter
-NumberOfFiles=4
-NumberOfLibraries=2
+NumberOfFiles=6
+NumberOfLibraries=4
 NumberOfModules=4
 Version=12.8
 @EndOfDesignText@
@@ -38,23 +44,21 @@ Version=12.8
 
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
-	Public AppVerDisplayStr As String = "v1.0.0-dev b4"
+	Public AppVerDisplayStr As String = "v1.0.0-dev b8"
 	Public AppName As String = "Impact Baseball"
 	Public AppNameAndVer As String = AppName & " " & AppVerDisplayStr
 End Sub
 
 Sub Globals
-	'Dim dashPage As DashboardPage
-	Private SplashImageView As ImageView
 	Private SplashVersionLabel As Label
-	'Public VerDisplayStr As String = "v1.0.0-dev b1"
+	Private SplashImageView As ImageView
 End Sub
 
 Sub Activity_Create(FirstTime As Boolean)
 	Activity.LoadLayout("SplashLayout")
-	
+
 	SplashVersionLabel.Text = AppVerDisplayStr
-	
+
 	'Get the Splash image view width
 	Dim imgViewWidth As Int
 	imgViewWidth = SplashImageView.Width
@@ -76,6 +80,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	' scale factor created above
 	SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, "SplashLogo.png", logo.Width*scaleFactor, logo.Height*scaleFactor, True)
 	SplashImageView.Gravity = Gravity.CENTER
+
 	
 	Sleep(2500)
 	StartActivity(SecondActivity)

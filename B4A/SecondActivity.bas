@@ -26,6 +26,11 @@ Sub Activity_Create(FirstTime As Boolean)
 	'Activity.LoadLayout("Layout1")
 	Dim pm As B4XPagesManager
 	pm.Initialize(Activity)
+	
+	' here we can determine how to create the pages depending on 
+	' if there is already a profile created.  for now go right to dashboard
+	' Activity.LoadLayout("Dashboard")
+	
 End Sub
 
 'Template version: B4A-1.01

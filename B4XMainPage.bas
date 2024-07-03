@@ -4,6 +4,9 @@ ModulesStructureVersion=1
 Type=Class
 Version=9.85
 @EndOfDesignText@
+' Main Page is the Dashboard
+
+
 #Region Shared Files
 #CustomBuildAction: folders ready, %WINDIR%\System32\Robocopy.exe,"..\..\Shared Files" "..\Files"
 'Ctrl + click to sync files: ide://run?file=%WINDIR%\System32\Robocopy.exe&args=..\..\Shared+Files&args=..\Files&FilesSync=True
@@ -14,30 +17,35 @@ Version=9.85
 Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
-	Private DashboardTitle As String = "Dashboard"
-	Private DashboardVersionLabel As Label
+
+
+	Private MainDashboardVersionLabel As Label
+	Private MainDashboardGreetingLabel As Label
+	Private MainDashboardProfileB4XImageView As B4XImageView
 End Sub
 
 Public Sub Initialize
 '	B4XPages.GetManager.LogEvents = True
+	'MainSplashVersionLabel.Text = Main.AppVerDisplayStr
+
 End Sub
 
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	B4XPages.SetTitle(Me, DashboardTitle)
+	Root.LoadLayout("MainPage")
+	MainDashboardVersionLabel.Text = Main.AppVerDisplayStr
+	B4XPages.SetTitle(Me, "Dashboard")
 	
-	' Always load the main page (dashboard)
-	Root.LoadLayout(DashboardTitle)
-	DashboardVersionLabel.Text = Main.AppVerDisplayStr
-	
-	' if first run then go to the create profile page
-	If (False) Then 
-		' load create profile here
-	End If
-	
-	
+	Dim imgViewWidth As Int = 100
+	Dim imgViewHeight As Int = 100
+'	DashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "hitter_100x100.png", imgViewWidth, imgViewHeight, True)
 
+	MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "ProfileDefaultPic.png", imgViewWidth, imgViewHeight, True)
+
+	
+	
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
