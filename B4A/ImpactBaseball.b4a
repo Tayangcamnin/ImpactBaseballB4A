@@ -1,6 +1,6 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
 File1=MainPage.bal
-File2=ProfileDefaultPic.png
+File2=profiledefaultpic.png
 File3=SplashLayout.bal
 File4=SplashLogo.png
 FileGroup1=Default Group
@@ -39,7 +39,7 @@ Version=12.8
 
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
-	Public AppVerDisplayStr As String = "v1.0.0-dev b15"
+	Public AppVerDisplayStr As String = "v1.0.0-dev b17"
 	Public AppName As String = "Impact Baseball"
 	Public AppNameAndVer As String = AppName & " " & AppVerDisplayStr
 End Sub

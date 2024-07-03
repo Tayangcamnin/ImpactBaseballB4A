@@ -22,6 +22,11 @@ Sub Class_Globals
 	Private MainDashboardVersionLabel As Label
 	Private MainDashboardGreetingLabel As Label
 	Private MainDashboardProfileB4XImageView As B4XImageView
+	
+	Private LastRecordedSessionButton As Button
+	Private RecordSessionButton As Button
+	Private ViewSessionsButton As Button
+	Private MetricsButton As Button
 End Sub
 
 Public Sub Initialize
@@ -36,13 +41,24 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout("MainPage")
 	MainDashboardVersionLabel.Text = Main.AppVerDisplayStr
 	B4XPages.SetTitle(Me, "Dashboard")
+	Root.Color = Colors.RGB(235, 235, 235)
 	
 	Dim imgViewWidth As Int = 100
 	Dim imgViewHeight As Int = 100
 	
-	MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "ProfileDefaultPic.png", imgViewWidth, imgViewHeight, True)
+	MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profiledefaultpic.png", imgViewWidth, imgViewHeight, True)
 	
+	' setup the Record Last session Button
+	Dim LastSessDraw As ColorDrawable
+	LastSessDraw.Initialize(Colors.RGB(0, 0, 0), 30)
+	LastRecordedSessionButton.Background = LastSessDraw
 	
+	' Setup the rest of the buttons
+	Dim OtherDraw As ColorDrawable
+	OtherDraw.Initialize(Colors.RGB(204, 220, 72), 30)
+	RecordSessionButton.Background = OtherDraw
+	ViewSessionsButton.Background = OtherDraw
+	MetricsButton.Background = OtherDraw
 	
 	
 End Sub
