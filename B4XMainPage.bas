@@ -39,10 +39,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	Dim imgViewWidth As Int = 100
 	Dim imgViewHeight As Int = 100
-'	DashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "hitter_100x100.png", imgViewWidth, imgViewHeight, True)
-
+	
 	MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "ProfileDefaultPic.png", imgViewWidth, imgViewHeight, True)
-
+	
 	
 	
 	
