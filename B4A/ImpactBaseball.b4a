@@ -1,16 +1,12 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
-File1=Dashboard.bal
-File2=hitter_100x100.png
-File3=MainPage.bal
-File4=ProfileDefaultPic.png
-File5=SplashLayout.bal
-File6=SplashLogo.png
+File1=MainPage.bal
+File2=ProfileDefaultPic.png
+File3=SplashLayout.bal
+File4=SplashLogo.png
 FileGroup1=Default Group
 FileGroup2=Default Group
 FileGroup3=Default Group
 FileGroup4=Default Group
-FileGroup5=Default Group
-FileGroup6=Default Group
 Group=Default Group
 Library1=b4xpages
 Library2=core
@@ -21,7 +17,7 @@ Module1=|relative|..\B4XMainPage
 Module2=DashboardPage
 Module3=SecondActivity
 Module4=Starter
-NumberOfFiles=6
+NumberOfFiles=4
 NumberOfLibraries=4
 NumberOfModules=4
 Version=12.8
@@ -44,7 +40,7 @@ Version=12.8
 
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
-	Public AppVerDisplayStr As String = "v1.0.0-dev b8"
+	Public AppVerDisplayStr As String = "v1.0.0-dev b9"
 	Public AppName As String = "Impact Baseball"
 	Public AppNameAndVer As String = AppName & " " & AppVerDisplayStr
 End Sub
