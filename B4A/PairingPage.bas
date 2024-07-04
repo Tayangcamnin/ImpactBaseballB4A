@@ -28,6 +28,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	B4XPages.SetTitle(Me, Main.PAIRING_PAGE_TITLE)
 	
 	' Setup the start test buttons
 	Dim ButDraw As ColorDrawable

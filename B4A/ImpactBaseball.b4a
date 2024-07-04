@@ -50,7 +50,7 @@ Sub Process_Globals
 	' components of the version string to display
 	Public AppVersion As String = "1.0.0"
 	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "21"
+	Public AppBuildNumber As String = "22"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
@@ -82,17 +82,19 @@ Sub Process_Globals
 	Public DEFAULT_PAGE_BG_RGB As Int = Colors.RGB(235, 235, 235)
 	Public DEFAULT_PAGE_BG_ARGB As Int = Colors.ARGB(255, 235, 235, 235)
 	
-	'Page Names and titles
-	Public DASHBOARD_PAGE_LAYOUT_NAME As String = "MainPage"
-	Public DASHBOARD_PAGE_TITLE As String = "Dashboard"
+	'Dashboard Page Globals
+	Public DASHBOARD_PAGE_LAYOUT_NAME As String = "MainPage" ' use for LoadLayout, but MainPage is special case so don't change it.
+	Public DASHBOARD_PAGE_TITLE As String = "Dashboard"      ' use for SetTitle
 	
 	'Pairing Page Globals
 	Public PAIRING_PAGE_ID As String = "PairingPage"         ' use for AddPage, ShowPage etc.
 	Public PAIRING_LAYOUT_NAME As String = "PairingLayout"   ' use for LoadLayout
+	Public PAIRING_PAGE_TITLE As String = "Device Pairing"   ' use for SetTitle
 	
 	'Device Test Page Globals
-	Public DEVICE_TEST_PAGE_ID As String = "DeviceTestPage"  ' use for AddPage, ShowPage etc
+	Public DEVICE_TEST_PAGE_ID As String = "DeviceTestPage"         ' use for AddPage, ShowPage etc
 	Public DEVICE_TEST_LAYOUT_NAME As String = "DeviceTestLayout"   ' use for LoadLayout
+	Public DEVICE_TEST_PAGE_TITLE As String = "Device Testing"      ' use for SetTitle
 
 
 End Sub
