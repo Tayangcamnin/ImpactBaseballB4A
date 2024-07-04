@@ -1,21 +1,24 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
 File1=MainPage.bal
-File2=SplashLayout.bal
-File3=SplashLogo.png
+File2=profiledefaultpic.png
+File3=SplashLayout.bal
+File4=SplashLogo.png
 FileGroup1=Default Group
 FileGroup2=Default Group
 FileGroup3=Default Group
+FileGroup4=Default Group
 Group=Default Group
-Library1=core
-Library2=b4xpages
+Library1=b4xpages
+Library2=core
+Library3=xui views
+Library4=xui
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
 Module1=|relative|..\B4XMainPage
-Module2=DashboardPage
-Module3=SecondActivity
-Module4=Starter
-NumberOfFiles=3
-NumberOfLibraries=2
-NumberOfModules=4
+Module2=SecondActivity
+Module3=Starter
+NumberOfFiles=4
+NumberOfLibraries=4
+NumberOfModules=3
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -36,23 +39,59 @@ Version=12.8
 
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
-	Public AppVerDisplayStr As String = "v1.0.0-dev b2"
+	
+	
+	' components of the version string to display
+	Public AppVersion As String = "1.0.0"
+	Public AppBuildType As String = "dev"
+	Public AppBuildNumber As String = "20"
+	
+	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
+	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
+
 	Public AppName As String = "Impact Baseball"
 	Public AppNameAndVer As String = AppName & " " & AppVerDisplayStr
+	
+	' Core Impact Colors to be used throughout app
+	Public CORE_IMPACT_GREEN_RGB As Int = Colors.RGB(204, 220, 72)
+	Public CORE_IMPACT_GREEN_ARGB As Int = Colors.ARGB(255, 204, 220, 72)
+	Public CORE_IMPACT_BLACK_RGB As Int = Colors.RGB(0, 0, 0)
+	Public CORE_IMPACT_BLACK_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
+	
+	
+	' Use for all buttons
+	Public DEFAULT_BUTTON_RADIUS As Int = 30
+	
+	' Use for all buttons unless they are a different color to call out some special functionality
+	Public DEFAULT_BUTTON_BG_RGB As Int = CORE_IMPACT_GREEN_RGB
+	Public DEFAULT_BUTTON_BG_ARGB As Int = CORE_IMPACT_GREEN_ARGB
+	Public DEFAULT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
+	
+	' Use for spotlight buttons.  These are supposed to stand out from the default buttons
+	Public SPOTLIGHT_BUTTON_BG_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
+	Public SPOTLIGHT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 255, 255, 255)
+
+	' Use For page background colors
+	Public DEFAULT_PAGE_BG_RGB As Int = Colors.RGB(235, 235, 235)
+	Public DEFAULT_PAGE_BG_ARGB As Int = Colors.ARGB(255, 235, 235, 235)
+	
+	'Page Names and titles
+	Public DASHBOARD_PAGE_LAYOUT_NAME As String = "MainPage"
+	Public DASHBOARD_PAGE_TITLE As String = "Dashboard"
+	
+
 End Sub
 
 Sub Globals
-	'Dim dashPage As DashboardPage
-	Private SplashImageView As ImageView
 	Private SplashVersionLabel As Label
-	'Public VerDisplayStr As String = "v1.0.0-dev b1"
+	Private SplashImageView As ImageView
 End Sub
 
 Sub Activity_Create(FirstTime As Boolean)
 	Activity.LoadLayout("SplashLayout")
-	
+
 	SplashVersionLabel.Text = AppVerDisplayStr
-	
+
 	'Get the Splash image view width
 	Dim imgViewWidth As Int
 	imgViewWidth = SplashImageView.Width
@@ -74,6 +113,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	' scale factor created above
 	SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, "SplashLogo.png", logo.Width*scaleFactor, logo.Height*scaleFactor, True)
 	SplashImageView.Gravity = Gravity.CENTER
+
 	
 	Sleep(2500)
 	StartActivity(SecondActivity)
