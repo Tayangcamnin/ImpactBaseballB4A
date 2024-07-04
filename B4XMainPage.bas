@@ -18,14 +18,18 @@ Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
 
-	Private MainDashboardVersionLabel As Label
-	Private MainDashboardGreetingLabel As Label
-	Private MainDashboardProfileB4XImageView As B4XImageView
+	Private MainDashboardVersionLabel As Label 'ignore
+	Private MainDashboardGreetingLabel As Label 'ignore
+	Private MainDashboardProfileB4XImageView As B4XImageView 'ignore
 	
-	Private LastRecordedSessionButton As Button
-	Private RecordSessionButton As Button
-	Private ViewSessionsButton As Button
-	Private MetricsButton As Button
+	Private LastRecordedSessionButton As Button 'ignore
+	Private RecordSessionButton As Button 'ignore
+	Private ViewSessionsButton As Button 'ignore
+	Private MetricsButton As Button 'ignore
+	
+	' NPS TODO: Is there a better place for this page?
+	Private PairPage As PairingPage
+	
 End Sub
 
 Public Sub Initialize
@@ -63,7 +67,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionsButton.Background = OtherDraw
 	MetricsButton.Background = OtherDraw
 	
+	' make sure Pairing page is ready if user taps Record Session this is where we go.
+	PairPage.Initialize
+	B4XPages.AddPage(Main.PAIRING_PAGE_ID, PairPage)
 	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+
+Private Sub RecordSessionButton_Click
+	
+	
+	B4XPages.ShowPage(Main.PAIRING_PAGE_ID)
+End Sub
