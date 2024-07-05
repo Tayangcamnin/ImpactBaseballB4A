@@ -7,6 +7,11 @@ Version=12.8
 Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
+	Private SessionSelectionCustomListView As CustomListView 'ignore
+	
+	' NPS TODO: Is there a better place for this page?
+	Private viewSessPage As ViewSessionPage 
+	
 End Sub
 
 'You can add more parameters here.
@@ -24,9 +29,26 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, Main.SESSION_SELECTION_PAGE_TITLE)
 	
+	' put some items in the list of sessions
+	' NPS TODO: pull sessions from DB or filesystem
+	For index = 0 To 25
+		SessionSelectionCustomListView.AddTextItem("Session 2024-07-" & index, "Obj")
+	Next
 	
+	' NPS TODO: create custom view for list items not just text.
+	'SessionSelectionCustomListView.Add(b4x_view, obj)
 	
+	' Prepare the view session page
+	viewSessPage.Initialize
+	B4XPages.AddPage(Main.VIEW_SESSION_PAGE_ID, viewSessPage)
+
 	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+' a particular item in the session list was selected.  
+' Show the view session page for that item.
+Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Object)
+	B4XPages.ShowPage(Main.VIEW_SESSION_PAGE_ID)
+End Sub
