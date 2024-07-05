@@ -29,7 +29,7 @@ Sub Class_Globals
 	
 	' NPS TODO: Is there a better place for this page?
 	Private PairPage As PairingPage
-	Private SessSelPage as SessionSelectionPage
+	Private SessSelPage As SessionSelectionPage
 
 	
 End Sub
@@ -90,5 +90,19 @@ End Sub
 
 ' View Sessions button clicked, first step is to select a sesssion to view
 Private Sub ViewSessionsButton_Click
+
+	' make sure the session selection page is set to single selectiong mode
+	Dim ssp As SessionSelectionPage = B4XPages.GetPage(Main.SESSION_SELECTION_PAGE_ID)
+	ssp.SetMultiSelect(False)
+	
 	B4XPages.ShowPage(Main.SESSION_SELECTION_PAGE_ID)
+End Sub
+
+Private Sub MetricsButton_Click
+	' make sure the session selection page is set to single selectiong mode
+	Dim ssp As SessionSelectionPage = B4XPages.GetPage(Main.SESSION_SELECTION_PAGE_ID)
+	ssp.SetMultiSelect(True)
+	
+	B4XPages.ShowPage(Main.SESSION_SELECTION_PAGE_ID)
+	
 End Sub

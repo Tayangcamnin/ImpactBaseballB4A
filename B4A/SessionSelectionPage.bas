@@ -11,12 +11,22 @@ Sub Class_Globals
 	
 	' NPS TODO: Is there a better place for this page?
 	Private viewSessPage As ViewSessionPage 
+	Private metsPage As MetricsPage
+	
+	Private MultiSelectionMode As Boolean
 	
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
+	MultiSelectionMode = False
 	Return Me
+End Sub
+
+Public Sub SetMultiSelect(MultiOn As Boolean) As Boolean
+	'xui.MsgboxAsync("Setting Multi-Select", "Impact Baseball")
+	MultiSelectionMode = MultiOn
+	Return MultiSelectionMode
 End Sub
 
 'This event will be called once, before the page becomes visible.
@@ -41,6 +51,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Prepare the view session page
 	viewSessPage.Initialize
 	B4XPages.AddPage(Main.VIEW_SESSION_PAGE_ID, viewSessPage)
+	
+	metsPage.Initialize
+	B4XPages.AddPage(Main.METRICS_PAGE_ID, metsPage)
 
 	
 End Sub
@@ -50,5 +63,11 @@ End Sub
 ' a particular item in the session list was selected.  
 ' Show the view session page for that item.
 Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Object)
-	B4XPages.ShowPage(Main.VIEW_SESSION_PAGE_ID)
+	If (MultiSelectionMode) Then
+		' Show the Metrics page
+		B4XPages.ShowPage(Main.METRICS_PAGE_ID)
+	Else
+		' Show the view session page
+		B4XPages.ShowPage(Main.VIEW_SESSION_PAGE_ID)
+	End If
 End Sub
