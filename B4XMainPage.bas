@@ -29,6 +29,8 @@ Sub Class_Globals
 	
 	' NPS TODO: Is there a better place for this page?
 	Private PairPage As PairingPage
+	Private SessSelPage as SessionSelectionPage
+
 	
 End Sub
 
@@ -70,14 +72,23 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' make sure Pairing page is ready if user taps Record Session this is where we go.
 	PairPage.Initialize
 	B4XPages.AddPage(Main.PAIRING_PAGE_ID, PairPage)
+
+	' make sure session selection page is ready if user taps View Sessions button,  this is where we go.
+	SessSelPage.Initialize
+	B4XPages.AddPage(Main.SESSION_SELECTION_PAGE_ID, SessSelPage)
+
 	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 
+' Record Session button clicked, first step is to pair device, so show that page here
 Private Sub RecordSessionButton_Click
-	
-	
 	B4XPages.ShowPage(Main.PAIRING_PAGE_ID)
+End Sub
+
+' View Sessions button clicked, first step is to select a sesssion to view
+Private Sub ViewSessionsButton_Click
+	B4XPages.ShowPage(Main.SESSION_SELECTION_PAGE_ID)
 End Sub
