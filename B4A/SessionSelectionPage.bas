@@ -11,6 +11,7 @@ Sub Class_Globals
 	
 	' NPS TODO: Is there a better place for this page?
 	Private viewSessPage As ViewSessionPage 
+	Private metsPage As MetricsPage
 	
 	Private MultiSelectionMode As Boolean
 	
@@ -50,6 +51,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Prepare the view session page
 	viewSessPage.Initialize
 	B4XPages.AddPage(Main.VIEW_SESSION_PAGE_ID, viewSessPage)
+	
+	metsPage.Initialize
+	B4XPages.AddPage(Main.METRICS_PAGE_ID, metsPage)
 
 	
 End Sub
@@ -61,6 +65,7 @@ End Sub
 Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Object)
 	If (MultiSelectionMode) Then
 		' Show the Metrics page
+		B4XPages.ShowPage(Main.METRICS_PAGE_ID)
 	Else
 		' Show the view session page
 		B4XPages.ShowPage(Main.VIEW_SESSION_PAGE_ID)

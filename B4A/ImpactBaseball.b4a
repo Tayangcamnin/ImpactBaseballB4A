@@ -1,14 +1,16 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
 File1=DeviceTestLayout.bal
+File10=ViewSessionLayout.bal
 File2=MainPage.bal
-File3=PairingLayout.bal
-File4=profiledefaultpic.png
-File5=RecordSessionLayout.bal
-File6=SessionSelectionLayout.bal
-File7=SplashLayout.bal
-File8=SplashLogo.png
-File9=ViewSessionLayout.bal
+File3=MetricsLayout.bal
+File4=PairingLayout.bal
+File5=profiledefaultpic.png
+File6=RecordSessionLayout.bal
+File7=SessionSelectionLayout.bal
+File8=SplashLayout.bal
+File9=SplashLogo.png
 FileGroup1=Default Group
+FileGroup10=Default Group
 FileGroup2=Default Group
 FileGroup3=Default Group
 FileGroup4=Default Group
@@ -25,15 +27,16 @@ Library4=xui
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
 Module1=|relative|..\B4XMainPage
 Module2=DeviceTestPage
-Module3=PairingPage
-Module4=RecordSessionPage
-Module5=SecondActivity
-Module6=SessionSelectionPage
-Module7=Starter
-Module8=ViewSessionPage
-NumberOfFiles=9
+Module3=MetricsPage
+Module4=PairingPage
+Module5=RecordSessionPage
+Module6=SecondActivity
+Module7=SessionSelectionPage
+Module8=Starter
+Module9=ViewSessionPage
+NumberOfFiles=10
 NumberOfLibraries=4
-NumberOfModules=8
+NumberOfModules=9
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -122,6 +125,12 @@ Sub Process_Globals
 	Public VIEW_SESSION_PAGE_ID As String = "ViewSessionPage"         ' use for AddPage, ShowPage etc
 	Public VIEW_SESSION_LAYOUT_NAME As String = "ViewSessionLayout"   ' use for LoadLayout
 	Public VIEW_SESSION_PAGE_TITLE As String = "View Session"      		' use for SetTitle
+
+	'View Session Page Globals
+	Public METRICS_PAGE_ID As String = "MetricsPage"         ' use for AddPage, ShowPage etc
+	Public METRICS_LAYOUT_NAME As String = "MetricsLayout"   ' use for LoadLayout
+	Public METRICS_PAGE_TITLE As String = "Metrics"      		' use for SetTitle
+
 
 End Sub
 

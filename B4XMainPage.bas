@@ -97,3 +97,12 @@ Private Sub ViewSessionsButton_Click
 	
 	B4XPages.ShowPage(Main.SESSION_SELECTION_PAGE_ID)
 End Sub
+
+Private Sub MetricsButton_Click
+	' make sure the session selection page is set to single selectiong mode
+	Dim ssp As SessionSelectionPage = B4XPages.GetPage(Main.SESSION_SELECTION_PAGE_ID)
+	ssp.SetMultiSelect(True)
+	
+	B4XPages.ShowPage(Main.SESSION_SELECTION_PAGE_ID)
+	
+End Sub
