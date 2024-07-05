@@ -3,14 +3,16 @@ File1=DeviceTestLayout.bal
 File2=MainPage.bal
 File3=PairingLayout.bal
 File4=profiledefaultpic.png
-File5=SplashLayout.bal
-File6=SplashLogo.png
+File5=RecordSessionLayout.bal
+File6=SplashLayout.bal
+File7=SplashLogo.png
 FileGroup1=Default Group
 FileGroup2=Default Group
 FileGroup3=Default Group
 FileGroup4=Default Group
 FileGroup5=Default Group
 FileGroup6=Default Group
+FileGroup7=Default Group
 Group=Default Group
 Library1=b4xpages
 Library2=core
@@ -20,11 +22,12 @@ ManifestCode='This code will be applied to the manifest file during compilation.
 Module1=|relative|..\B4XMainPage
 Module2=DeviceTestPage
 Module3=PairingPage
-Module4=SecondActivity
-Module5=Starter
-NumberOfFiles=6
+Module4=RecordSessionPage
+Module5=SecondActivity
+Module6=Starter
+NumberOfFiles=7
 NumberOfLibraries=4
-NumberOfModules=5
+NumberOfModules=6
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -64,6 +67,9 @@ Sub Process_Globals
 	Public CORE_IMPACT_BLACK_RGB As Int = Colors.RGB(0, 0, 0)
 	Public CORE_IMPACT_BLACK_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
 	
+	' Most controls should have 10 dip units between other controls and edges. 
+	' this can be used in calculations that move controls to match screen size
+	Public DEFAULT_CONTROL_SPACING As Int = 10dip
 	
 	' Use for all buttons
 	Public DEFAULT_BUTTON_RADIUS As Int = 30
@@ -95,6 +101,11 @@ Sub Process_Globals
 	Public DEVICE_TEST_PAGE_ID As String = "DeviceTestPage"         ' use for AddPage, ShowPage etc
 	Public DEVICE_TEST_LAYOUT_NAME As String = "DeviceTestLayout"   ' use for LoadLayout
 	Public DEVICE_TEST_PAGE_TITLE As String = "Device Testing"      ' use for SetTitle
+
+	'Record Session Page Globals
+	Public RECORD_SESSION_PAGE_ID As String = "RecordSessionPage"         ' use for AddPage, ShowPage etc
+	Public RECORD_SESSION_LAYOUT_NAME As String = "RecordSessionLayout"   ' use for LoadLayout
+	Public RECORD_SESSION_PAGE_TITLE As String = "Record Session"      ' use for SetTitle
 
 
 End Sub
