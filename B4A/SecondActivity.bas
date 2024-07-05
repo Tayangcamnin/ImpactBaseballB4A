@@ -21,11 +21,14 @@ Sub Globals
 
 End Sub
 
+
 Sub Activity_Create(FirstTime As Boolean)
 	'Do not forget to load the layout file created with the visual designer. For example:
 	'Activity.LoadLayout("Layout1")
 	Dim pm As B4XPagesManager
 	pm.Initialize(Activity)
+	
+	
 	
 	' here we can determine how to create the pages depending on 
 	' if there is already a profile created.  for now go right to dashboard
