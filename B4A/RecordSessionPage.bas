@@ -68,6 +68,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Dim AviPanelDraw As ColorDrawable
 	AviPanelDraw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
 	RecordSessionAvitarPanel.Background = AviPanelDraw
+	
+	' Record button position
+	RecordSessionRecordButton.Top = RecordSessionAvitarPanel.Top + RecordSessionAvitarPanel.Height + Main.DEFAULT_CONTROL_SPACING
+	RecordSessionRecordButton.Width = RecordSessionRecordButton.Height
 
 End Sub
 

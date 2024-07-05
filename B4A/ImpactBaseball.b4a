@@ -53,7 +53,7 @@ Sub Process_Globals
 	' components of the version string to display
 	Public AppVersion As String = "1.0.0"
 	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "22"
+	Public AppBuildNumber As String = "24"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
@@ -143,7 +143,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	' scale factor created above
 	SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, "SplashLogo.png", logo.Width*scaleFactor, logo.Height*scaleFactor, True)
 	SplashImageView.Gravity = Gravity.CENTER
-
+	SplashImageView.Top = (Activity.Height / 2.5) - (SplashImageView.Height / 2.0)
 	
 	Sleep(2500)
 	StartActivity(SecondActivity)
