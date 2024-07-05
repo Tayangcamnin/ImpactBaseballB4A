@@ -4,8 +4,10 @@ File2=MainPage.bal
 File3=PairingLayout.bal
 File4=profiledefaultpic.png
 File5=RecordSessionLayout.bal
-File6=SplashLayout.bal
-File7=SplashLogo.png
+File6=SessionSelectionLayout.bal
+File7=SplashLayout.bal
+File8=SplashLogo.png
+File9=ViewSessionLayout.bal
 FileGroup1=Default Group
 FileGroup2=Default Group
 FileGroup3=Default Group
@@ -13,6 +15,8 @@ FileGroup4=Default Group
 FileGroup5=Default Group
 FileGroup6=Default Group
 FileGroup7=Default Group
+FileGroup8=Default Group
+FileGroup9=Default Group
 Group=Default Group
 Library1=b4xpages
 Library2=core
@@ -24,10 +28,12 @@ Module2=DeviceTestPage
 Module3=PairingPage
 Module4=RecordSessionPage
 Module5=SecondActivity
-Module6=Starter
-NumberOfFiles=7
+Module6=SessionSelectionPage
+Module7=Starter
+Module8=ViewSessionPage
+NumberOfFiles=9
 NumberOfLibraries=4
-NumberOfModules=6
+NumberOfModules=8
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -53,7 +59,7 @@ Sub Process_Globals
 	' components of the version string to display
 	Public AppVersion As String = "1.0.0"
 	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "24"
+	Public AppBuildNumber As String = "27"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
@@ -103,10 +109,19 @@ Sub Process_Globals
 	Public DEVICE_TEST_PAGE_TITLE As String = "Device Testing"      ' use for SetTitle
 
 	'Record Session Page Globals
-	Public RECORD_SESSION_PAGE_ID As String = "RecordSessionPage"         ' use for AddPage, ShowPage etc
-	Public RECORD_SESSION_LAYOUT_NAME As String = "RecordSessionLayout"   ' use for LoadLayout
-	Public RECORD_SESSION_PAGE_TITLE As String = "Record Session"      ' use for SetTitle
+	Public RECORD_SESSION_PAGE_ID As String = "RecordSessionPage"        ' use for AddPage, ShowPage etc
+	Public RECORD_SESSION_LAYOUT_NAME As String = "RecordSessionLayout"  ' use for LoadLayout
+	Public RECORD_SESSION_PAGE_TITLE As String = "Record Session"        ' use for SetTitle
 
+	'Session Selection Page Globals
+	Public SESSION_SELECTION_PAGE_ID As String = "SessionSelectionPage"         ' use for AddPage, ShowPage etc
+	Public SESSION_SELECTION_LAYOUT_NAME As String = "SessionSelectionLayout"   ' use for LoadLayout
+	Public SESSION_SELECTION_PAGE_TITLE As String = "Select Session"      		' use for SetTitle
+
+	'View Session Page Globals
+	Public VIEW_SESSION_PAGE_ID As String = "ViewSessionPage"         ' use for AddPage, ShowPage etc
+	Public VIEW_SESSION_LAYOUT_NAME As String = "ViewSessionLayout"   ' use for LoadLayout
+	Public VIEW_SESSION_PAGE_TITLE As String = "View Session"      		' use for SetTitle
 
 End Sub
 

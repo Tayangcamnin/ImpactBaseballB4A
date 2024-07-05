@@ -1,0 +1,65 @@
+﻿B4A=true
+Group=Default Group
+ModulesStructureVersion=1
+Type=Class
+Version=12.8
+@EndOfDesignText@
+Sub Class_Globals
+	Private Root As B4XView 'ignore
+	Private xui As XUI 'ignore
+	Private ViewSessionCameraPanel As Panel 'ignore
+	Private ViewSessionStatusPanel As Panel 'ignore
+	Private ViewSessionAvitarPanel As Panel 'ignore
+End Sub
+
+'You can add more parameters here.
+Public Sub Initialize As Object
+	Return Me
+End Sub
+
+'This event will be called once, before the page becomes visible.
+Private Sub B4XPage_Created (Root1 As B4XView)
+	Root = Root1
+	
+	'load the layout to Root
+	Root.LoadLayout(Main.VIEW_SESSION_LAYOUT_NAME)
+	
+	' Set the page background color
+	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	B4XPages.SetTitle(Me, Main.VIEW_SESSION_PAGE_TITLE)
+	
+	Dim MainPanelWidth As Int = Root.Width -(ViewSessionCameraPanel.Left*2)
+	ViewSessionCameraPanel.Width = MainPanelWidth
+	ViewSessionStatusPanel.Width = MainPanelWidth
+	ViewSessionAvitarPanel.Width = MainPanelWidth
+	
+	' Camera panel
+	ViewSessionCameraPanel.Height = (Root.Height / 2.0) - (ViewSessionStatusPanel.Height/2.0) - (Main.DEFAULT_CONTROL_SPACING*3) 
+	
+	' Status panel position
+	ViewSessionStatusPanel.Top = ViewSessionCameraPanel.Top + ViewSessionCameraPanel.Height + 10dip
+	
+	'Avitar panel position
+	ViewSessionAvitarPanel.Height = ViewSessionCameraPanel.Height
+	ViewSessionAvitarPanel.Top = ViewSessionStatusPanel.Top + ViewSessionStatusPanel.Height + 10dip
+	
+	' Status panel background and round corners
+	Dim StatPanelDraw As ColorDrawable
+	StatPanelDraw.Initialize(Main.CORE_IMPACT_GREEN_ARGB, Main.DEFAULT_BUTTON_RADIUS)
+	ViewSessionStatusPanel.Background = StatPanelDraw
+	
+	' Camera panel background and round corners
+	Dim CamPanelDraw As ColorDrawable
+	CamPanelDraw.Initialize(Colors.LightGray, Main.DEFAULT_BUTTON_RADIUS)
+	ViewSessionCameraPanel.Background = CamPanelDraw
+
+	' Avitar panel background and round corners
+	Dim AviPanelDraw As ColorDrawable
+	AviPanelDraw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
+	ViewSessionAvitarPanel.Background = AviPanelDraw
+
+	
+	
+End Sub
+
+'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
