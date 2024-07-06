@@ -30,7 +30,8 @@ Sub Class_Globals
 	' NPS TODO: Is there a better place for this page?
 	Private PairPage As PairingPage
 	Private SessSelPage As SessionSelectionPage
-
+	Private CoachProfPage As CoachProfilePage
+	
 	
 End Sub
 
@@ -69,18 +70,41 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionsButton.Background = OtherDraw
 	MetricsButton.Background = OtherDraw
 	
-	' make sure Pairing page is ready if user taps Record Session this is where we go.
+	' make sure Pairing page is ready. If user taps Record Session this is where we go.
 	PairPage.Initialize
 	B4XPages.AddPage(Main.PAIRING_PAGE_ID, PairPage)
 
-	' make sure session selection page is ready if user taps View Sessions button,  this is where we go.
+	' make sure session selection page is ready. If user taps View Sessions button,  this is where we go.
 	SessSelPage.Initialize
 	B4XPages.AddPage(Main.SESSION_SELECTION_PAGE_ID, SessSelPage)
 
+	' make sure coach profile page is ready. If user taps Edit Coach Profile menu item,  this is where we go.
+	CoachProfPage.Initialize
+	B4XPages.AddPage(Main.COACH_PROFILE_PAGE_ID, CoachProfPage)
+	
+
+	' Create menu
+	B4XPages.AddMenuItem(Me, Main.MENU_EDIT_COACH_PROFILE)
+	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_NEW)
+	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_EDIT)
+	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_SELECT)
+	
 	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+Sub b4xpage_MenuClick(Tag As String)
+	'Uncomment to see the tag's in a message box on every click
+	'xui.MsgboxAsync("Got menu click: " & Tag, "Click Received")
+	
+    If (Tag == Main.MENU_EDIT_COACH_PROFILE) Then
+		B4XPages.ShowPage(Main.COACH_PROFILE_PAGE_ID)
+	Else
+		xui.MsgboxAsync("ERROR - Unexpected Tag: " & Tag, "Click Received")
+	End If
+	
+End Sub
 
 
 ' Record Session button clicked, first step is to pair device, so show that page here

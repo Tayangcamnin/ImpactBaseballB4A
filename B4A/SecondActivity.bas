@@ -19,7 +19,10 @@ Sub Globals
 	'These global variables will be redeclared each time the activity is created.
 	'These variables can only be accessed from this module.
 
+	Dim NealTest As String = "Neal test" 'ignore
+
 End Sub
+
 
 
 Sub Activity_Create(FirstTime As Boolean)
@@ -32,7 +35,10 @@ Sub Activity_Create(FirstTime As Boolean)
 	
 	' here we can determine how to create the pages depending on 
 	' if there is already a profile created.  for now go right to dashboard
+	' which is done in the Main Activity after the splash screen times out.
 	' Activity.LoadLayout("Dashboard")
+
+	
 	
 End Sub
 

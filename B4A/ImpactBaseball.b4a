@@ -1,16 +1,18 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
-File1=DeviceTestLayout.bal
-File10=ViewSessionLayout.bal
-File2=MainPage.bal
-File3=MetricsLayout.bal
-File4=PairingLayout.bal
-File5=profiledefaultpic.png
-File6=RecordSessionLayout.bal
-File7=SessionSelectionLayout.bal
-File8=SplashLayout.bal
-File9=SplashLogo.png
+File1=CoachProfileLayout.bal
+File10=SplashLogo.png
+File11=ViewSessionLayout.bal
+File2=DeviceTestLayout.bal
+File3=MainPage.bal
+File4=MetricsLayout.bal
+File5=PairingLayout.bal
+File6=profiledefaultpic.png
+File7=RecordSessionLayout.bal
+File8=SessionSelectionLayout.bal
+File9=SplashLayout.bal
 FileGroup1=Default Group
 FileGroup10=Default Group
+FileGroup11=Default Group
 FileGroup2=Default Group
 FileGroup3=Default Group
 FileGroup4=Default Group
@@ -26,17 +28,18 @@ Library3=xui views
 Library4=xui
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
 Module1=|relative|..\B4XMainPage
-Module2=DeviceTestPage
-Module3=MetricsPage
-Module4=PairingPage
-Module5=RecordSessionPage
-Module6=SecondActivity
-Module7=SessionSelectionPage
-Module8=Starter
-Module9=ViewSessionPage
-NumberOfFiles=10
+Module10=ViewSessionPage
+Module2=CoachProfilePage
+Module3=DeviceTestPage
+Module4=MetricsPage
+Module5=PairingPage
+Module6=RecordSessionPage
+Module7=SecondActivity
+Module8=SessionSelectionPage
+Module9=Starter
+NumberOfFiles=11
 NumberOfLibraries=4
-NumberOfModules=9
+NumberOfModules=10
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -131,6 +134,19 @@ Sub Process_Globals
 	Public METRICS_LAYOUT_NAME As String = "MetricsLayout"   ' use for LoadLayout
 	Public METRICS_PAGE_TITLE As String = "Metrics"      		' use for SetTitle
 
+	'Coach Profile Page Globals
+	Public COACH_PROFILE_PAGE_ID As String = "CoachProfilePage"         ' use for AddPage, ShowPage etc
+	Public COACH_PROFILE_LAYOUT_NAME As String = "CoachProfileLayout"   ' use for LoadLayout
+	Public COACH_PROFILE_PAGE_TITLE As String = "Coach's Profile"       ' use for SetTitle
+	
+	
+	' Menu text and tags  These string will appear in the main ... menu and also
+	' be sent as a Tag to the menu click event handler
+	Public MENU_EDIT_COACH_PROFILE As String =  "Edit Coach's Profile"
+	Public MENU_ATHLETE_NEW As String        =  "New Athlete"
+	Public MENU_ATHLETE_EDIT As String       =  "Edit Athlete"
+	Public MENU_ATHLETE_SELECT As String     =  "Select Athlete"
+	
 
 End Sub
 
