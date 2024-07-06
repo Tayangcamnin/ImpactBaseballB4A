@@ -27,10 +27,11 @@ Sub Class_Globals
 	Private ViewSessionsButton As Button 'ignore
 	Private MetricsButton As Button 'ignore
 	
-	' NPS TODO: Is there a better place for this page?
+	' NPS TODO: Is there a better place for these pages?
 	Private PairPage As PairingPage
 	Private SessSelPage As SessionSelectionPage
 	Private CoachProfPage As CoachProfilePage
+	Private AthSelPage As AthleteSelectionPage
 	
 	
 End Sub
@@ -82,12 +83,21 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	CoachProfPage.Initialize
 	B4XPages.AddPage(Main.COACH_PROFILE_PAGE_ID, CoachProfPage)
 	
+	' athlete selection page
+	AthSelPage.Initialize
+	B4XPages.AddPage(Main.ATHLETE_SELECTION_PAGE_ID, AthSelPage)
 
 	' Create menu
-	B4XPages.AddMenuItem(Me, Main.MENU_EDIT_COACH_PROFILE)
-	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_NEW)
-	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_EDIT)
-	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_SELECT)
+	For Index = 0 To (Main.MENU_ITEM_ARR.Length-1)
+		B4XPages.AddMenuItem(Me, Main.MENU_ITEM_ARR(Index))
+	Next
+	
+	
+'	B4XPages.AddMenuItem(Me, Main.MENU_EDIT_COACH_PROFILE)
+'	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_NEW)
+'	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_EDIT)
+'	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_SELECT)
+'	B4XPages.AddMenuItem(Me, Main.MENU_ABOUT)
 	
 	
 End Sub
@@ -100,8 +110,10 @@ Sub b4xpage_MenuClick(Tag As String)
 	
     If (Tag == Main.MENU_EDIT_COACH_PROFILE) Then
 		B4XPages.ShowPage(Main.COACH_PROFILE_PAGE_ID)
+	Else if (Tag == Main.MENU_ATHLETE_SELECT) Then
+		B4XPages.ShowPage(Main.ATHLETE_SELECTION_PAGE_ID)
 	Else
-		xui.MsgboxAsync("ERROR - Unexpected Tag: " & Tag, "Click Received")
+		xui.MsgboxAsync("ERROR - Not Yet Implemented Tag: " & Tag, "Click Received")
 	End If
 	
 End Sub
