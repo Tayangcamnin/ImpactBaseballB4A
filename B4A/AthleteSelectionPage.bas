@@ -8,7 +8,28 @@ Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
 	Private AthleteSelectionCustomListView As CustomListView 'ignore
+	
+	Private InvalidPageId As String = ""
+	Private NextPageId As String = InvalidPageId
+	
 End Sub
+
+
+' Set the page ID for the page to show after an athlete has been selected.
+Public Sub SetNextPageId(NewValueForNextPageId As String) 
+	NextPageId = NewValueForNextPageId
+End Sub
+
+Public Sub ClearNextPageId()
+	NextPageId = InvalidPageId
+End Sub
+
+' Get the currently set next page ID for the page to show after an athlete has been selected.
+Public Sub GetNextPageId() As String
+	Return NextPageId
+End Sub
+
+
 
 'You can add more parameters here.
 Public Sub Initialize As Object
@@ -42,5 +63,21 @@ End Sub
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Object)
+
+	'NPS TODO: Save the currently selected athlete here
+
+	' If the next page id is null then just close out this page
+	If (NextPageId == InvalidPageId) Then
+		B4XPages.ClosePage(Me)
+		Return
+	End If
 	
+	If (Not(B4XPages.GetPage(NextPageId) == Null)) Then
+		' The next page id seems to be valid so show it.
+		B4XPages.ShowPage(NextPageId)
+	Else
+		'NPS TODO make better error handling scheme to easily remove messages in final build.
+		' a bad next page ID was set
+		xui.MsgboxAsync("ERROR - Next Page ID (" & NextPageId & ") is not found in AthleteSelectionCustomListView_ItemClick", "Error Message")
+	End If
 End Sub

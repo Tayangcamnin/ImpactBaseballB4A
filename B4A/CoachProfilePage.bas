@@ -31,6 +31,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	
 	B4XPages.SetTitle(Me, Main.COACH_PROFILE_PAGE_TITLE)
 	
 	'Set main panel to screen width
@@ -53,8 +54,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 			OneView.Width = MaxWidth
 		End If
 	Next
-	'CoachProfileFirstNameEditText.Width = CoachProfileBigPanel.Width - (Main.DEFAULT_CONTROL_SPACING*2)
-
 	
 End Sub
 

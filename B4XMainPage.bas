@@ -32,6 +32,7 @@ Sub Class_Globals
 	Private SessSelPage As SessionSelectionPage
 	Private CoachProfPage As CoachProfilePage
 	Private AthSelPage As AthleteSelectionPage
+	Private AthEditPage As AthleteEditPage
 	
 	
 End Sub
@@ -83,22 +84,18 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	CoachProfPage.Initialize
 	B4XPages.AddPage(Main.COACH_PROFILE_PAGE_ID, CoachProfPage)
 	
-	' athlete selection page
+	' setup athlete selection page
 	AthSelPage.Initialize
 	B4XPages.AddPage(Main.ATHLETE_SELECTION_PAGE_ID, AthSelPage)
+
+	' setup athlete edit page
+	AthEditPage.Initialize
+	B4XPages.AddPage(Main.ATHLETE_EDIT_PAGE_ID, AthEditPage)
 
 	' Create menu
 	For Index = 0 To (Main.MENU_ITEM_ARR.Length-1)
 		B4XPages.AddMenuItem(Me, Main.MENU_ITEM_ARR(Index))
 	Next
-	
-	
-'	B4XPages.AddMenuItem(Me, Main.MENU_EDIT_COACH_PROFILE)
-'	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_NEW)
-'	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_EDIT)
-'	B4XPages.AddMenuItem(Me, Main.MENU_ATHLETE_SELECT)
-'	B4XPages.AddMenuItem(Me, Main.MENU_ABOUT)
-	
 	
 End Sub
 
@@ -109,9 +106,27 @@ Sub b4xpage_MenuClick(Tag As String)
 	'xui.MsgboxAsync("Got menu click: " & Tag, "Click Received")
 	
     If (Tag == Main.MENU_EDIT_COACH_PROFILE) Then
+		' Edit the coach's profile
 		B4XPages.ShowPage(Main.COACH_PROFILE_PAGE_ID)
-	Else if (Tag == Main.MENU_ATHLETE_SELECT) Then
+		
+	Else if (Tag == Main.MENU_ATHLETE_NEW) Then
+		' Show the new athlete page
+		B4XPages.ShowPage(Main.ATHLETE_EDIT_PAGE_ID)
+			
+	Else if (Tag == Main.MENU_ATHLETE_EDIT) Then
+		' Select and edit an athlete
+		AthSelPage.SetNextPageId(Main.ATHLETE_EDIT_PAGE_ID)
 		B4XPages.ShowPage(Main.ATHLETE_SELECTION_PAGE_ID)
+	
+	Else if (Tag == Main.MENU_ATHLETE_SELECT) Then
+		' Select a new current athlete
+		AthSelPage.ClearNextPageId()
+		B4XPages.ShowPage(Main.ATHLETE_SELECTION_PAGE_ID)
+	
+	Else if (Tag == Main.MENU_ABOUT) Then
+		' Show about this app info
+		xui.MsgboxAsync(Main.AppNameAndVer, "About " & Main.AppName)
+	
 	Else
 		xui.MsgboxAsync("ERROR - Not Yet Implemented Tag: " & Tag, "Click Received")
 	End If
