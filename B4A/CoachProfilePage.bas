@@ -41,7 +41,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Dim ButDraw As ColorDrawable
 	ButDraw.Initialize(Main.DEFAULT_BUTTON_BG_ARGB, Main.DEFAULT_BUTTON_RADIUS)
 	CoachProfileSaveButton.Background = ButDraw
-	CoachProfileSaveButton.Left = (MaxWidth / 2.0) - (CoachProfileSaveButton.Width/2.0)
+	CoachProfileSaveButton.Width = MaxWidth * 0.75
+	CoachProfileSaveButton.Left = (CoachProfileBigPanel.Width / 2.0) - (CoachProfileSaveButton.Width/2.0)
 
 
 	' Set all edit boxes to big panel width less 2*default spacing  (left and right)
