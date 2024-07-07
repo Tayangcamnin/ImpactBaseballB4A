@@ -29,13 +29,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	
 	'load the layout to Root
-	Root.LoadLayout(Main.ATHLETE_EDIT_LAYOUT_NAME)
+	Root.LoadLayout(PageConsts.ATHLETE_EDIT_LAYOUT_NAME)
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
 	AthleteEditBigPanel.Color = Main.DEFAULT_PAGE_BG_RGB
 	
-	B4XPages.SetTitle(Me, Main.ATHLETE_EDIT_PAGE_TITLE)
+	B4XPages.SetTitle(Me, PageConsts.ATHLETE_EDIT_PAGE_TITLE)
 	
 	' cast from B4XPanel to ScrollView which we know it is
 	Dim TempScrollView As ScrollView = AthleteEditScrollView

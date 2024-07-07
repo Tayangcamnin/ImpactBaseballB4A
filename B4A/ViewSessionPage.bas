@@ -25,11 +25,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	
 	'load the layout to Root
-	Root.LoadLayout(Main.VIEW_SESSION_LAYOUT_NAME)
+	Root.LoadLayout(PageConsts.VIEW_SESSION_LAYOUT_NAME)
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
-	B4XPages.SetTitle(Me, Main.VIEW_SESSION_PAGE_TITLE)
+	B4XPages.SetTitle(Me, PageConsts.VIEW_SESSION_PAGE_TITLE)
 	
 	Dim MainPanelWidth As Int = Root.Width -(ViewSessionCameraPanel.Left*2)
 	ViewSessionCameraPanel.Width = MainPanelWidth

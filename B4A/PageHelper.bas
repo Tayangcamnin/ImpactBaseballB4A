@@ -1,0 +1,64 @@
+﻿B4A=true
+Group=Default Group
+ModulesStructureVersion=1
+Type=Class
+Version=12.8
+@EndOfDesignText@
+Sub Class_Globals
+
+	Private PairPage As PairingPage
+	Private SessSelPage As SessionSelectionPage
+	Private CoachProfPage As CoachProfilePage
+	Private AthSelPage As AthleteSelectionPage
+	Private AthEditPage As AthleteEditPage
+	Private viewSessPage As ViewSessionPage
+	Private metsPage As MetricsPage
+	Private DevTestPage As DeviceTestPage
+	Private RecSessPage As RecordSessionPage
+	
+End Sub
+
+'Initializes the object. You can add parameters to this method if needed.
+Public Sub Initialize
+
+End Sub
+
+Public Sub PreparePages
+	
+	'Pairing Page
+	PairPage.Initialize
+	B4XPages.AddPage(PageConsts.PAIRING_PAGE_ID, PairPage)
+	
+	' make sure session selection page is ready. If user taps View Sessions button,  this is where we go.
+	SessSelPage.Initialize
+	B4XPages.AddPage(PageConsts.SESSION_SELECTION_PAGE_ID, SessSelPage)
+
+	' make sure coach profile page is ready. If user taps Edit Coach Profile menu item,  this is where we go.
+	CoachProfPage.Initialize
+	B4XPages.AddPage(PageConsts.COACH_PROFILE_PAGE_ID, CoachProfPage)
+	
+	' setup athlete selection page
+	AthSelPage.Initialize
+	B4XPages.AddPage(PageConsts.ATHLETE_SELECTION_PAGE_ID, AthSelPage)
+
+	' setup athlete edit page
+	AthEditPage.Initialize
+	B4XPages.AddPage(PageConsts.ATHLETE_EDIT_PAGE_ID, AthEditPage)
+
+	' Prepare the view session page
+	viewSessPage.Initialize
+	B4XPages.AddPage(PageConsts.VIEW_SESSION_PAGE_ID, viewSessPage)
+
+	metsPage.Initialize
+	B4XPages.AddPage(PageConsts.METRICS_PAGE_ID, metsPage)
+	
+	' Prepare the device test page
+	DevTestPage.Initialize
+	B4XPages.AddPage(PageConsts.DEVICE_TEST_PAGE_ID, DevTestPage)
+	
+	' Prepare the record session page
+	RecSessPage.Initialize
+	B4XPages.AddPage(PageConsts.RECORD_SESSION_PAGE_ID, RecSessPage)
+	
+
+End Sub

@@ -34,21 +34,23 @@ Library3=xui
 Library4=xui views
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
 Module1=AthleteEditPage
-Module10=SecondActivity
-Module11=SessionSelectionPage
-Module12=Starter
-Module13=ViewSessionPage
+Module10=PairingPage
+Module11=RecordSessionPage
+Module12=SecondActivity
+Module13=SessionSelectionPage
+Module14=Starter
+Module15=ViewSessionPage
 Module2=AthleteSelectionPage
 Module3=|relative|..\B4XMainPage
 Module4=CoachProfilePage
 Module5=DeviceTestPage
 Module6=MetricsPage
-Module7=PageMenuHelper
-Module8=PairingPage
-Module9=RecordSessionPage
+Module7=PageConsts
+Module8=PageHelper
+Module9=PageMenuHelper
 NumberOfFiles=14
 NumberOfLibraries=4
-NumberOfModules=13
+NumberOfModules=15
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -70,11 +72,10 @@ Version=12.8
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
 	
-	
 	' components of the version string to display
 	Public AppVersion As String = "1.0.0"
 	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "34"
+	Public AppBuildNumber As String = "38"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
@@ -109,55 +110,6 @@ Sub Process_Globals
 	Public DEFAULT_PAGE_BG_RGB As Int = Colors.RGB(235, 235, 235)
 	Public DEFAULT_PAGE_BG_ARGB As Int = Colors.ARGB(255, 235, 235, 235)
 	
-	'Dashboard Page Globals
-	Public DASHBOARD_PAGE_LAYOUT_NAME As String = "MainPage" ' use for LoadLayout, but MainPage is special case so don't change it.
-	Public DASHBOARD_PAGE_TITLE As String = "Dashboard"      ' use for SetTitle
-	
-	'Pairing Page Globals
-	Public PAIRING_PAGE_ID As String = "PairingPage"         ' use for AddPage, ShowPage etc.
-	Public PAIRING_LAYOUT_NAME As String = "PairingLayout"   ' use for LoadLayout
-	Public PAIRING_PAGE_TITLE As String = "Device Pairing"   ' use for SetTitle
-	
-	'Device Test Page Globals
-	Public DEVICE_TEST_PAGE_ID As String = "DeviceTestPage"         ' use for AddPage, ShowPage etc
-	Public DEVICE_TEST_LAYOUT_NAME As String = "DeviceTestLayout"   ' use for LoadLayout
-	Public DEVICE_TEST_PAGE_TITLE As String = "Device Testing"      ' use for SetTitle
-
-	'Record Session Page Globals
-	Public RECORD_SESSION_PAGE_ID As String = "RecordSessionPage"        ' use for AddPage, ShowPage etc
-	Public RECORD_SESSION_LAYOUT_NAME As String = "RecordSessionLayout"  ' use for LoadLayout
-	Public RECORD_SESSION_PAGE_TITLE As String = "Record Session"        ' use for SetTitle
-
-	'Session Selection Page Globals
-	Public SESSION_SELECTION_PAGE_ID As String = "SessionSelectionPage"         ' use for AddPage, ShowPage etc
-	Public SESSION_SELECTION_LAYOUT_NAME As String = "SessionSelectionLayout"   ' use for LoadLayout
-	Public SESSION_SELECTION_PAGE_TITLE As String = "Select Session"      		' use for SetTitle
-
-	'View Session Page Globals
-	Public VIEW_SESSION_PAGE_ID As String = "ViewSessionPage"         ' use for AddPage, ShowPage etc
-	Public VIEW_SESSION_LAYOUT_NAME As String = "ViewSessionLayout"   ' use for LoadLayout
-	Public VIEW_SESSION_PAGE_TITLE As String = "View Session"      		' use for SetTitle
-
-	'View Session Page Globals
-	Public METRICS_PAGE_ID As String = "MetricsPage"         ' use for AddPage, ShowPage etc
-	Public METRICS_LAYOUT_NAME As String = "MetricsLayout"   ' use for LoadLayout
-	Public METRICS_PAGE_TITLE As String = "Metrics"      		' use for SetTitle
-
-	'Coach Profile Page Globals
-	Public COACH_PROFILE_PAGE_ID As String = "CoachProfilePage"         ' use for AddPage, ShowPage etc
-	Public COACH_PROFILE_LAYOUT_NAME As String = "CoachProfileLayout"   ' use for LoadLayout
-	Public COACH_PROFILE_PAGE_TITLE As String = "Coach's Profile"       ' use for SetTitle
-
-	'Athlete Selection Page Globals
-	Public ATHLETE_SELECTION_PAGE_ID As String = "AthleteSelectionPage"         ' use for AddPage, ShowPage etc
-	Public ATHLETE_SELECTION_LAYOUT_NAME As String = "AthleteSelectionLayout"   ' use for LoadLayout
-	Public ATHLETE_SELECTION_PAGE_TITLE As String = "Select Athlete"      		' use for SetTitle
-
-	'Athlete Selection Page Globals
-	Public ATHLETE_EDIT_PAGE_ID As String = "AthleteEditPage"         ' use for AddPage, ShowPage etc
-	Public ATHLETE_EDIT_LAYOUT_NAME As String = "AthleteEditLayout"   ' use for LoadLayout
-	Public ATHLETE_EDIT_PAGE_TITLE As String = "Edit Athlete"      		' use for SetTitle
-
 End Sub
 
 Sub Globals

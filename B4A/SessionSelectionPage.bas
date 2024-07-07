@@ -30,11 +30,11 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	'load the layout to Root
-	Root.LoadLayout(Main.SESSION_SELECTION_LAYOUT_NAME)
+	Root.LoadLayout(PageConsts.SESSION_SELECTION_LAYOUT_NAME)
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
-	B4XPages.SetTitle(Me, Main.SESSION_SELECTION_PAGE_TITLE)
+	B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE)
 	
 	' put some items in the list of sessions
 	' NPS TODO: pull sessions from DB or filesystem
@@ -58,10 +58,10 @@ End Sub
 Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Object)
 	If (MultiSelectionMode) Then
 		' Show the Metrics page
-		B4XPages.ShowPage(Main.METRICS_PAGE_ID)
+		B4XPages.ShowPage(PageConsts.METRICS_PAGE_ID)
 	Else
 		' Show the view session page
-		B4XPages.ShowPage(Main.VIEW_SESSION_PAGE_ID)
+		B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
 	End If
 End Sub
 

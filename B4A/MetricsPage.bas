@@ -27,11 +27,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 
 	'load the layout to Root
-	Root.LoadLayout(Main.METRICS_LAYOUT_NAME)
+	Root.LoadLayout(PageConsts.METRICS_LAYOUT_NAME)
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
-	B4XPages.SetTitle(Me, Main.METRICS_PAGE_TITLE)
+	B4XPages.SetTitle(Me, PageConsts.METRICS_PAGE_TITLE)
 	
 	Dim TempScrollView As ScrollView = MetricsScrollView
 	

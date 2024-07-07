@@ -21,13 +21,12 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	
 	'load the layout to Root
-	Root.LoadLayout(Main.PAIRING_LAYOUT_NAME)
+	Root.LoadLayout(PageConsts.PAIRING_LAYOUT_NAME)
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
-	B4XPages.SetTitle(Me, Main.PAIRING_PAGE_TITLE)
+	B4XPages.SetTitle(Me, PageConsts.PAIRING_PAGE_TITLE)
 	
 	' Setup the start test buttons
 	Dim ButDraw As ColorDrawable
@@ -37,14 +36,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
-
 	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Private Sub PairingStartTestButton_Click
-	B4XPages.ShowPage(Main.DEVICE_TEST_PAGE_ID)
+	B4XPages.ShowPage(PageConsts.DEVICE_TEST_PAGE_ID)
 End Sub
 
 
