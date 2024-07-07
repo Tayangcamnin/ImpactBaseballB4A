@@ -27,11 +27,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	
 	'load the layout to Root
-	Root.LoadLayout(Main.RECORD_SESSION_LAYOUT_NAME)
+	Root.LoadLayout(PageConsts.RECORD_SESSION_LAYOUT_NAME)
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
-	B4XPages.SetTitle(Me, Main.RECORD_SESSION_PAGE_TITLE)
+	B4XPages.SetTitle(Me, PageConsts.RECORD_SESSION_PAGE_TITLE)
 
 	' Setup the start recording button
 	Dim ButDraw As ColorDrawable

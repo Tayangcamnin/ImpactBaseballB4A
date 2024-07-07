@@ -43,13 +43,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	
 	'load the layout to Root
-	Root.LoadLayout(Main.ATHLETE_SELECTION_LAYOUT_NAME)
+	Root.LoadLayout(PageConsts.ATHLETE_SELECTION_LAYOUT_NAME)
 
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
 	
 	' Set title for page
-	B4XPages.SetTitle(Me, Main.ATHLETE_SELECTION_PAGE_TITLE)
+	B4XPages.SetTitle(Me, PageConsts.ATHLETE_SELECTION_PAGE_TITLE)
 	
 	
 	' put some items in the list of athletes

@@ -67,29 +67,23 @@ Sub HandleClick(Tag As String) As Boolean
 
 	 Else If (Tag == MENU_EDIT_COACH_PROFILE) Then
 		' Edit the coach's profile
-		B4XPages.ShowPage(Main.COACH_PROFILE_PAGE_ID)
+		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)
 	
 	Else if (Tag == MENU_ATHLETE_NEW) Then
 		' Show the new athlete page
-		B4XPages.ShowPage(Main.ATHLETE_EDIT_PAGE_ID)
-		
-	Else if (Tag == MENU_ATHLETE_EDIT) Then
+		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+	
+	 Else If (Tag == MENU_ATHLETE_EDIT) Then
 		' Select and edit an athlete
-		' AthSelPage.SetNextPageId(Main.ATHLETE_EDIT_PAGE_ID)
-		' B4XPages.ShowPage(Main.ATHLETE_SELECTION_PAGE_ID)
-		
-		' NPS TODO: Move pages to somewhere that they are accessible
-		' from here and then we can handle this on.
-		RetVal = False
+		Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
+		AthSelPage.SetNextPageId(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 
 	Else if (Tag == MENU_ATHLETE_SELECT) Then
 		' Select a new current athlete
-		'AthSelPage.ClearNextPageId()
-		'B4XPages.ShowPage(Main.ATHLETE_SELECTION_PAGE_ID)
-		
-		' NPS TODO: Move pages to somewhere that they are accessible
-		' from here and then we can handle this on.
-		RetVal = False
+		Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
+		AthSelPage.ClearNextPageId()
+		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 
 	Else if (Tag == MENU_ABOUT) Then
 		' Show about this app info

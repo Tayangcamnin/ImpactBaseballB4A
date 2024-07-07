@@ -1,0 +1,64 @@
+﻿B4A=true
+Group=Default Group
+ModulesStructureVersion=1
+Type=StaticCode
+Version=12.8
+@EndOfDesignText@
+'Code module
+'Subs in this code module will be accessible from all modules.
+Sub Process_Globals
+	'These global variables will be declared once when the application starts.
+	'These variables can be accessed from all modules.
+	'Public PageMgr As PageHelper
+	'Private nps As PairingPage
+	
+	Public Const PAIRING_PAGE_ID As String = "PairingPage"         ' use for AddPage, ShowPage etc.
+	Public Const PAIRING_LAYOUT_NAME As String = "PairingLayout"   ' use for LoadLayout
+	Public Const PAIRING_PAGE_TITLE As String = "Device Pairing"   ' use for SetTitle
+	
+	'Device Test Page Globals
+	Public DEVICE_TEST_PAGE_ID As String = "DeviceTestPage"         ' use for AddPage, ShowPage etc
+	Public DEVICE_TEST_LAYOUT_NAME As String = "DeviceTestLayout"   ' use for LoadLayout
+	Public DEVICE_TEST_PAGE_TITLE As String = "Device Testing"      ' use for SetTitle
+
+	'Record Session Page Globals
+	Public RECORD_SESSION_PAGE_ID As String = "RecordSessionPage"        ' use for AddPage, ShowPage etc
+	Public RECORD_SESSION_LAYOUT_NAME As String = "RecordSessionLayout"  ' use for LoadLayout
+	Public RECORD_SESSION_PAGE_TITLE As String = "Record Session"        ' use for SetTitle
+
+	'Session Selection Page Globals
+	Public SESSION_SELECTION_PAGE_ID As String = "SessionSelectionPage"         ' use for AddPage, ShowPage etc
+	Public SESSION_SELECTION_LAYOUT_NAME As String = "SessionSelectionLayout"   ' use for LoadLayout
+	Public SESSION_SELECTION_PAGE_TITLE As String = "Select Session"      		' use for SetTitle
+
+	'View Session Page Globals
+	Public VIEW_SESSION_PAGE_ID As String = "ViewSessionPage"         ' use for AddPage, ShowPage etc
+	Public VIEW_SESSION_LAYOUT_NAME As String = "ViewSessionLayout"   ' use for LoadLayout
+	Public VIEW_SESSION_PAGE_TITLE As String = "View Session"      		' use for SetTitle
+
+	'View Session Page Globals
+	Public METRICS_PAGE_ID As String = "MetricsPage"         ' use for AddPage, ShowPage etc
+	Public METRICS_LAYOUT_NAME As String = "MetricsLayout"   ' use for LoadLayout
+	Public METRICS_PAGE_TITLE As String = "Metrics"      		' use for SetTitle
+
+	'Coach Profile Page Globals
+	Public COACH_PROFILE_PAGE_ID As String = "CoachProfilePage"         ' use for AddPage, ShowPage etc
+	Public COACH_PROFILE_LAYOUT_NAME As String = "CoachProfileLayout"   ' use for LoadLayout
+	Public COACH_PROFILE_PAGE_TITLE As String = "Coach's Profile"       ' use for SetTitle
+
+	'Athlete Selection Page Globals
+	Public ATHLETE_SELECTION_PAGE_ID As String = "AthleteSelectionPage"         ' use for AddPage, ShowPage etc
+	Public ATHLETE_SELECTION_LAYOUT_NAME As String = "AthleteSelectionLayout"   ' use for LoadLayout
+	Public ATHLETE_SELECTION_PAGE_TITLE As String = "Select Athlete"      		' use for SetTitle
+
+	'Athlete Selection Page Globals
+	Public ATHLETE_EDIT_PAGE_ID As String = "AthleteEditPage"         ' use for AddPage, ShowPage etc
+	Public ATHLETE_EDIT_LAYOUT_NAME As String = "AthleteEditLayout"   ' use for LoadLayout
+	Public ATHLETE_EDIT_PAGE_TITLE As String = "Edit Athlete"      		' use for SetTitle
+
+	'Dashboard Page Globals
+	Public DASHBOARD_PAGE_LAYOUT_NAME As String = "MainPage" ' use for LoadLayout, but MainPage is special case so don't change it.
+	Public DASHBOARD_PAGE_TITLE As String = "Dashboard"      ' use for SetTitle
+	
+End Sub
+

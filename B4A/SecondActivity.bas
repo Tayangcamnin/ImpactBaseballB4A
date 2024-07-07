@@ -13,14 +13,13 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 
+	
 End Sub
 
 Sub Globals
 	'These global variables will be redeclared each time the activity is created.
 	'These variables can only be accessed from this module.
-
-	Dim NealTest As String = "Neal test" 'ignore
-
+	
 End Sub
 
 
@@ -31,14 +30,10 @@ Sub Activity_Create(FirstTime As Boolean)
 	Dim pm As B4XPagesManager
 	pm.Initialize(Activity)
 	
-	
-	
 	' here we can determine how to create the pages depending on 
 	' if there is already a profile created.  for now go right to dashboard
 	' which is done in the Main Activity after the splash screen times out.
 	' Activity.LoadLayout("Dashboard")
-
-	
 	
 End Sub
 
