@@ -38,6 +38,8 @@ Sub Class_Globals
 	Private DevTestPage As DeviceTestPage
 	Private RecSessPage As RecordSessionPage
 	
+	Private MenuHelper As PageMenuHelper
+	
 End Sub
 
 Public Sub Initialize
@@ -114,6 +116,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 		B4XPages.AddMenuItem(Me, Main.MENU_ITEM_ARR(Index))
 	Next
 	
+	' Add a home icon to the menu bar to navigate home
+	' NPS TODO: don't hardcode 64dip if there is a better way to figure out the size
+	'Dim HomeMenuItem As B4AMenuItem = B4XPages.AddMenuItem(Me, Main.MENU_BAR_HOME)
+	'HomeMenuItem.AddToBar = True
+	'HomeMenuItem.Bitmap = xui.LoadBitmapResize(File.DirAssets, Main.MENU_BAR_HOME_IMAGE_FILE, 64dip, 64dip, True)
+	MenuHelper.Setup(Me)
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -144,8 +153,9 @@ Sub b4xpage_MenuClick(Tag As String)
 		' Show about this app info
 		xui.MsgboxAsync(Main.AppNameAndVer, "About " & Main.AppName)
 	
-	Else
+	Else if MenuHelper.HandleClick(Tag) == False Then
 		xui.MsgboxAsync("ERROR - Not Yet Implemented Tag: " & Tag, "Click Received")
+		
 	End If
 	
 End Sub
