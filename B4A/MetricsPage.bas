@@ -12,6 +12,9 @@ Sub Class_Globals
 	Private MetricsHeartRatePanel As Panel 'ignore
 	Private MetricsRespitoryRatePanel As Panel 'ignore
 	Private MetricsBigPanel As Panel 'ignore
+	
+	Private MenuHelper As PageMenuHelper
+	
 End Sub
 
 'You can add more parameters here.
@@ -46,6 +49,16 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MetricsHeartRatePanel.Width = MuscleActiviationPanel.Width
 	MetricsRespitoryRatePanel.Width = MuscleActiviationPanel.Width
 	
+	
+	' Setup menu helper for this page
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+Sub b4xpage_MenuClick(Tag As String)
+	MenuHelper.HandleClick(Tag)
+End Sub
+

@@ -45,7 +45,6 @@ End Sub
 Public Sub Initialize
 '	B4XPages.GetManager.LogEvents = True
 	'MainSplashVersionLabel.Text = Main.AppVerDisplayStr
-
 End Sub
 
 'This event will be called once, before the page becomes visible.
@@ -111,17 +110,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	RecSessPage.Initialize
 	B4XPages.AddPage(Main.RECORD_SESSION_PAGE_ID, RecSessPage)
 
-	' Create menu
-	For Index = 0 To (Main.MENU_ITEM_ARR.Length-1)
-		B4XPages.AddMenuItem(Me, Main.MENU_ITEM_ARR(Index))
-	Next
-	
-	' Add a home icon to the menu bar to navigate home
-	' NPS TODO: don't hardcode 64dip if there is a better way to figure out the size
-	'Dim HomeMenuItem As B4AMenuItem = B4XPages.AddMenuItem(Me, Main.MENU_BAR_HOME)
-	'HomeMenuItem.AddToBar = True
-	'HomeMenuItem.Bitmap = xui.LoadBitmapResize(File.DirAssets, Main.MENU_BAR_HOME_IMAGE_FILE, 64dip, 64dip, True)
-	MenuHelper.Setup(Me)
+
+	' Initialize the menu for this page
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_ALL_ITEMS_EXCEPT_HOME_ARR)
 	
 End Sub
 
@@ -131,32 +123,23 @@ Sub b4xpage_MenuClick(Tag As String)
 	'Uncomment to see the tag's in a message box on every click
 	'xui.MsgboxAsync("Got menu click: " & Tag, "Click Received")
 	
-    If (Tag == Main.MENU_EDIT_COACH_PROFILE) Then
-		' Edit the coach's profile
-		B4XPages.ShowPage(Main.COACH_PROFILE_PAGE_ID)
-		
-	Else if (Tag == Main.MENU_ATHLETE_NEW) Then
-		' Show the new athlete page
-		B4XPages.ShowPage(Main.ATHLETE_EDIT_PAGE_ID)
-			
-	Else if (Tag == Main.MENU_ATHLETE_EDIT) Then
-		' Select and edit an athlete
-		AthSelPage.SetNextPageId(Main.ATHLETE_EDIT_PAGE_ID)
-		B4XPages.ShowPage(Main.ATHLETE_SELECTION_PAGE_ID)
+	' let menu helper handle it if it can.  
+	Dim Handled As Boolean = MenuHelper.HandleClick(Tag)
 	
-	Else if (Tag == Main.MENU_ATHLETE_SELECT) Then
-		' Select a new current athlete
-		AthSelPage.ClearNextPageId()
-		B4XPages.ShowPage(Main.ATHLETE_SELECTION_PAGE_ID)
+	' NPS TODO: Eventually move this to the menu helper
+	' but for now need to handle them here.
+	If (Not(Handled)) Then
+		If (Tag == MenuHelper.MENU_ATHLETE_EDIT) Then
+			' Select and edit an athlete
+			AthSelPage.SetNextPageId(Main.ATHLETE_EDIT_PAGE_ID)
+			B4XPages.ShowPage(Main.ATHLETE_SELECTION_PAGE_ID)
 	
-	Else if (Tag == Main.MENU_ABOUT) Then
-		' Show about this app info
-		xui.MsgboxAsync(Main.AppNameAndVer, "About " & Main.AppName)
-	
-	Else if MenuHelper.HandleClick(Tag) == False Then
-		xui.MsgboxAsync("ERROR - Not Yet Implemented Tag: " & Tag, "Click Received")
-		
-	End If
+		Else if (Tag == MenuHelper.MENU_ATHLETE_SELECT) Then
+			' Select a new current athlete
+			AthSelPage.ClearNextPageId()
+			B4XPages.ShowPage(Main.ATHLETE_SELECTION_PAGE_ID)
+		End If
+	End If		
 	
 End Sub
 

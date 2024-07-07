@@ -12,6 +12,8 @@ Sub Class_Globals
 	Private InvalidPageId As String = ""
 	Private NextPageId As String = InvalidPageId
 	
+	Private MenuHelper As PageMenuHelper
+	
 End Sub
 
 
@@ -58,6 +60,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Next
 	
 	
+	' Setup menu helper for this page
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -80,4 +86,9 @@ Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 		' a bad next page ID was set
 		xui.MsgboxAsync("ERROR - Next Page ID (" & NextPageId & ") is not found in AthleteSelectionCustomListView_ItemClick", "Error Message")
 	End If
+End Sub
+
+
+Sub b4xpage_MenuClick(Tag As String)
+	MenuHelper.HandleClick(Tag)
 End Sub

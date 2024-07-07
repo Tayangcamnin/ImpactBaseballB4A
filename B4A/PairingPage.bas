@@ -35,7 +35,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingStartTestButton.Background = ButDraw
 	PairingStartTestButton.Height = Main.DEFAULT_BUTTON_HEIGHT
 	
-	MenuHelper.Setup(Me)
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 
 	
 End Sub

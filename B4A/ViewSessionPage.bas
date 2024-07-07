@@ -10,6 +10,9 @@ Sub Class_Globals
 	Private ViewSessionCameraPanel As Panel 'ignore
 	Private ViewSessionStatusPanel As Panel 'ignore
 	Private ViewSessionAvitarPanel As Panel 'ignore
+	
+	Private MenuHelper As PageMenuHelper
+	
 End Sub
 
 'You can add more parameters here.
@@ -58,8 +61,15 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	AviPanelDraw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
 	ViewSessionAvitarPanel.Background = AviPanelDraw
 
-	
+	' Setup menu helper for this page
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+Sub b4xpage_MenuClick(Tag As String)
+	MenuHelper.HandleClick(Tag)
+End Sub
+
