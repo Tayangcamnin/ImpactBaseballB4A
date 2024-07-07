@@ -1,22 +1,24 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
 File1=AthleteEditLayout.bal
-File10=SessionSelectionLayout.bal
-File11=SplashLayout.bal
-File12=SplashLogo.png
-File13=ViewSessionLayout.bal
+File10=RecordSessionLayout.bal
+File11=SessionSelectionLayout.bal
+File12=SplashLayout.bal
+File13=SplashLogo.png
+File14=ViewSessionLayout.bal
 File2=AthleteSelectionLayout.bal
 File3=CoachProfileLayout.bal
 File4=DeviceTestLayout.bal
-File5=MainPage.bal
-File6=MetricsLayout.bal
-File7=PairingLayout.bal
-File8=profiledefaultpic.png
-File9=RecordSessionLayout.bal
+File5=home.png
+File6=MainPage.bal
+File7=MetricsLayout.bal
+File8=PairingLayout.bal
+File9=profiledefaultpic.png
 FileGroup1=Default Group
 FileGroup10=Default Group
 FileGroup11=Default Group
 FileGroup12=Default Group
 FileGroup13=Default Group
+FileGroup14=Default Group
 FileGroup2=Default Group
 FileGroup3=Default Group
 FileGroup4=Default Group
@@ -28,24 +30,25 @@ FileGroup9=Default Group
 Group=Default Group
 Library1=b4xpages
 Library2=core
-Library3=xui views
-Library4=xui
+Library3=xui
+Library4=xui views
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
 Module1=AthleteEditPage
-Module10=SessionSelectionPage
-Module11=Starter
-Module12=ViewSessionPage
+Module10=SecondActivity
+Module11=SessionSelectionPage
+Module12=Starter
+Module13=ViewSessionPage
 Module2=AthleteSelectionPage
 Module3=|relative|..\B4XMainPage
 Module4=CoachProfilePage
 Module5=DeviceTestPage
 Module6=MetricsPage
-Module7=PairingPage
-Module8=RecordSessionPage
-Module9=SecondActivity
-NumberOfFiles=13
+Module7=PageMenuHelper
+Module8=PairingPage
+Module9=RecordSessionPage
+NumberOfFiles=14
 NumberOfLibraries=4
-NumberOfModules=12
+NumberOfModules=13
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -71,7 +74,7 @@ Sub Process_Globals
 	' components of the version string to display
 	Public AppVersion As String = "1.0.0"
 	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "33"
+	Public AppBuildNumber As String = "34"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
@@ -154,20 +157,6 @@ Sub Process_Globals
 	Public ATHLETE_EDIT_PAGE_ID As String = "AthleteEditPage"         ' use for AddPage, ShowPage etc
 	Public ATHLETE_EDIT_LAYOUT_NAME As String = "AthleteEditLayout"   ' use for LoadLayout
 	Public ATHLETE_EDIT_PAGE_TITLE As String = "Edit Athlete"      		' use for SetTitle
-	
-	
-	' Menu text and tags  These string will appear in the main ... menu in top right title bar. 
-	' They will also be sent as a Tag to the menu click event handler
-	' To add a new menu item, add a new string here and to the MENU_ITEM_ARR below
-	' then add a handler for it in the b4xpage_MenuClick method in the B4XMainPage
-	Public MENU_EDIT_COACH_PROFILE As String = "Edit Coach's Profile"
-	Public MENU_ATHLETE_NEW As String        = "New Athlete"
-	Public MENU_ATHLETE_EDIT As String       = "Edit Athlete"
-	Public MENU_ATHLETE_SELECT As String     = "Select Athlete"
-	Public MENU_ABOUT As String              = "About"
-	
-	Public MENU_ITEM_ARR() As String = Array As String(MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
-	
 
 End Sub
 

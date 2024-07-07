@@ -8,6 +8,7 @@ Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
 	Private DevTestPageRecordButton As Button 'ignore
+	Private MenuHelper As PageMenuHelper
 	
 End Sub
 
@@ -32,6 +33,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	DevTestPageRecordButton.Background = ButDraw
 	DevTestPageRecordButton.Height = Main.DEFAULT_BUTTON_HEIGHT
 
+	' Setup menu helper for this page
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -39,3 +44,9 @@ End Sub
 Private Sub DevTestPageRecordButton_Click
 	B4XPages.ShowPage(Main.RECORD_SESSION_PAGE_ID)
 End Sub
+
+
+Sub b4xpage_MenuClick(Tag As String)
+	MenuHelper.HandleClick(Tag)
+End Sub
+

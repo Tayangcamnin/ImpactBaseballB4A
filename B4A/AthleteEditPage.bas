@@ -14,6 +14,9 @@ Sub Class_Globals
 	Private EditAthletePositionPanel As Panel 'ignore
 	Private AthleteEditB4XImageView As B4XImageView 'ignore
 	Private AthleteEditSaveButton As Button 'ignore
+	
+	Private MenuHelper As PageMenuHelper
+	
 End Sub
 
 'You can add more parameters here.
@@ -71,6 +74,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Pan3Draw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
 	EditAthletePositionPanel.Background = Pan3Draw
 	
+	' Setup menu helper for this page
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+
+Sub b4xpage_MenuClick(Tag As String)
+	MenuHelper.HandleClick(Tag)
+End Sub
+
+

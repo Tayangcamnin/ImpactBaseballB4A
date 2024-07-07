@@ -8,6 +8,8 @@ Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
 	Private PairingStartTestButton As Button 'ignore
+	Private MenuHelper As PageMenuHelper
+	
 	
 End Sub
 
@@ -33,10 +35,19 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingStartTestButton.Background = ButDraw
 	PairingStartTestButton.Height = Main.DEFAULT_BUTTON_HEIGHT
 	
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Private Sub PairingStartTestButton_Click
 	B4XPages.ShowPage(Main.DEVICE_TEST_PAGE_ID)
+End Sub
+
+
+Sub b4xpage_MenuClick(Tag As String)
+	MenuHelper.HandleClick(Tag)
 End Sub

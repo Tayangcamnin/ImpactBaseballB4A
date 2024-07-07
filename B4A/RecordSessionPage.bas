@@ -12,6 +12,9 @@ Sub Class_Globals
 	Private RecordSessionAvitarPanel As Panel 'ignore
 	Private RecordSessionStatusPanel As Panel 'ignore
 	Private RecordSessionCameraPanel As Panel 'ignore
+	
+	Private MenuHelper As PageMenuHelper
+	
 End Sub
 
 'You can add more parameters here.
@@ -73,6 +76,15 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	RecordSessionRecordButton.Top = RecordSessionAvitarPanel.Top + RecordSessionAvitarPanel.Height + Main.DEFAULT_CONTROL_SPACING
 	RecordSessionRecordButton.Width = RecordSessionRecordButton.Height
 
+	' Setup menu helper for this page
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+
+
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+Sub b4xpage_MenuClick(Tag As String)
+	MenuHelper.HandleClick(Tag)
+End Sub

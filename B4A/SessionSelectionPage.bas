@@ -10,6 +10,8 @@ Sub Class_Globals
 	Private SessionSelectionCustomListView As CustomListView 'ignore
 	Private MultiSelectionMode As Boolean
 	
+	Private MenuHelper As PageMenuHelper
+	
 End Sub
 
 'You can add more parameters here.
@@ -43,6 +45,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' NPS TODO: create custom view for list items not just text.
 	'SessionSelectionCustomListView.Add(b4x_view, obj)
 
+	' Setup menu helper for this page
+	MenuHelper.Initialize(Me)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -58,3 +64,9 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 		B4XPages.ShowPage(Main.VIEW_SESSION_PAGE_ID)
 	End If
 End Sub
+
+
+Sub b4xpage_MenuClick(Tag As String)
+	MenuHelper.HandleClick(Tag)
+End Sub
+
