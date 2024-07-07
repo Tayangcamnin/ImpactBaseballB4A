@@ -9,9 +9,6 @@ Sub Class_Globals
 	Private xui As XUI 'ignore
 	Private PairingStartTestButton As Button 'ignore
 	
-	' NPS TODO: Is there a better place for this page?
-	Private DevTestPage As DeviceTestPage
-	
 End Sub
 
 'You can add more parameters here.
@@ -36,11 +33,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingStartTestButton.Background = ButDraw
 	PairingStartTestButton.Height = Main.DEFAULT_BUTTON_HEIGHT
 	
-	
-	' Prepare the device test page
-	DevTestPage.Initialize
-	B4XPages.AddPage(Main.DEVICE_TEST_PAGE_ID, DevTestPage)
-
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.

@@ -8,11 +8,6 @@ Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
 	Private SessionSelectionCustomListView As CustomListView 'ignore
-	
-	' NPS TODO: Is there a better place for this page?
-	Private viewSessPage As ViewSessionPage 
-	Private metsPage As MetricsPage
-	
 	Private MultiSelectionMode As Boolean
 	
 End Sub
@@ -47,15 +42,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' NPS TODO: create custom view for list items not just text.
 	'SessionSelectionCustomListView.Add(b4x_view, obj)
-	
-	' Prepare the view session page
-	viewSessPage.Initialize
-	B4XPages.AddPage(Main.VIEW_SESSION_PAGE_ID, viewSessPage)
-	
-	metsPage.Initialize
-	B4XPages.AddPage(Main.METRICS_PAGE_ID, metsPage)
 
-	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.

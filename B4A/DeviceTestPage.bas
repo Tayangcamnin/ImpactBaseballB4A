@@ -9,9 +9,6 @@ Sub Class_Globals
 	Private xui As XUI 'ignore
 	Private DevTestPageRecordButton As Button 'ignore
 	
-	' NPS TODO: Is there a better place for this page?
-	Private RecSessPage As RecordSessionPage
-	
 End Sub
 
 'You can add more parameters here.
@@ -34,12 +31,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ButDraw.Initialize(Main.DEFAULT_BUTTON_BG_ARGB, Main.DEFAULT_BUTTON_RADIUS)
 	DevTestPageRecordButton.Background = ButDraw
 	DevTestPageRecordButton.Height = Main.DEFAULT_BUTTON_HEIGHT
-	
-	
-	' Prepare the record session page
-	RecSessPage.Initialize
-	B4XPages.AddPage(Main.RECORD_SESSION_PAGE_ID, RecSessPage)
-	
+
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
