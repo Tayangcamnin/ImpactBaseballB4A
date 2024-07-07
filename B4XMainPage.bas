@@ -33,7 +33,10 @@ Sub Class_Globals
 	Private CoachProfPage As CoachProfilePage
 	Private AthSelPage As AthleteSelectionPage
 	Private AthEditPage As AthleteEditPage
-	
+	Private viewSessPage As ViewSessionPage
+	Private metsPage As MetricsPage
+	Private DevTestPage As DeviceTestPage
+	Private RecSessPage As RecordSessionPage
 	
 End Sub
 
@@ -54,9 +57,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
 	
 	' resize the profile image to these dimensions
-	' NPS TODO: Come up with a better way to size the image than hardcoding to 100
-	Dim imgViewWidth As Int = 100
-	Dim imgViewHeight As Int = 100
+	Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
+	Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
 	MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profiledefaultpic.png", imgViewWidth, imgViewHeight, True)
 	
 	' setup the Record Last session Button, its a "spotlight" button
@@ -91,6 +93,21 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' setup athlete edit page
 	AthEditPage.Initialize
 	B4XPages.AddPage(Main.ATHLETE_EDIT_PAGE_ID, AthEditPage)
+
+	' Prepare the view session page
+	viewSessPage.Initialize
+	B4XPages.AddPage(Main.VIEW_SESSION_PAGE_ID, viewSessPage)
+
+	metsPage.Initialize
+	B4XPages.AddPage(Main.METRICS_PAGE_ID, metsPage)
+	
+	' Prepare the device test page
+	DevTestPage.Initialize
+	B4XPages.AddPage(Main.DEVICE_TEST_PAGE_ID, DevTestPage)
+	
+	' Prepare the record session page
+	RecSessPage.Initialize
+	B4XPages.AddPage(Main.RECORD_SESSION_PAGE_ID, RecSessPage)
 
 	' Create menu
 	For Index = 0 To (Main.MENU_ITEM_ARR.Length-1)
@@ -156,4 +173,9 @@ Private Sub MetricsButton_Click
 	
 	B4XPages.ShowPage(Main.SESSION_SELECTION_PAGE_ID)
 	
+End Sub
+
+' Last Recorded session button clicked
+Private Sub LastRecordedSessionButton_Click
+	B4XPages.ShowPage(Main.VIEW_SESSION_PAGE_ID)
 End Sub
