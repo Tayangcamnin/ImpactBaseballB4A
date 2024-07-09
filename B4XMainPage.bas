@@ -34,8 +34,6 @@ Sub Class_Globals
 	' All the page instances are held in here
 	Public PageMgr As PageHelper
 	
-	Public DataMgr As DataManager
-	
 End Sub
 
 Public Sub Initialize
@@ -44,15 +42,25 @@ End Sub
 
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
+	Utilities.LogInfo("In B4XPage_Created")
+	
 	Root = Root1
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
 	MainDashboardVersionLabel.Text = Main.AppVerDisplayStr
 	
-	DataMgr = DataFactory.GetDataManager()
-	Dim CoachDisplay As String = DataMgr.GetCoach(DataMgr.COACH_SINGLE_ID).GetDisplayText()
-	B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
-	MainDashboardGreetingLabel.Text = "Athlete Name"
+	Dim CoachDisplay As String = "Coach"
+	Dim CurCoach As Coach = Utilities.GetCurrentCoach()
+	If (Not(CurCoach == Null)) Then
+		CoachDisplay = CurCoach.GetDisplayText()
+		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
+	Else
+		Utilities.LogError("Current coach was Null")
+		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
+	End If
 
+
+	' NPS TODO get current athlete and call athlete.getdisplayText 	
+	MainDashboardGreetingLabel.Text = "Athlete Name"
 
 	
 	' Set the page background color

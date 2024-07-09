@@ -44,6 +44,16 @@ Public Sub Clear()
 End Sub
 
 
+Public Sub CopyFrom(Src As Coach)
+	CoachId = Src.CoachId
+	FirstName = Src.FirstName
+	LastName = Src.LastName
+	NickName = Src.NickName
+	EmailAddress = Src.EmailAddress
+	PhoneNumber = Src.PhoneNumber
+	OrgId = Src.OrgId
+End Sub
+
 ' Get the text to display to identify this coach.  
 ' It could be the nickname, or the first name or the 
 ' last name or generic coach depending on the member values set.
@@ -61,8 +71,12 @@ End Sub
 
 
 ' set this coach's ID
-Public Sub SetCoachId (newValue As Int)
+Public Sub SetCoachId (newValue As String)
 	CoachId = newValue
+End Sub
+
+Public Sub GetCoachId() As String
+	Return CoachId
 End Sub
 
 
