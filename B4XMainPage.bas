@@ -34,6 +34,8 @@ Sub Class_Globals
 	' All the page instances are held in here
 	Public PageMgr As PageHelper
 	
+	Public DataMgr As DataManager
+	
 End Sub
 
 Public Sub Initialize
@@ -45,7 +47,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
 	MainDashboardVersionLabel.Text = Main.AppVerDisplayStr
-	B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
+	
+	DataMgr = DataFactory.GetDataManager()
+	Dim CoachDisplay As String = DataMgr.GetCoach(DataMgr.COACH_SINGLE_ID).GetDisplayText()
+	B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
+	MainDashboardGreetingLabel.Text = "Athlete Name"
+
+
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB

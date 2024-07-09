@@ -34,23 +34,27 @@ Library3=xui
 Library4=xui views
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
 Module1=AthleteEditPage
-Module10=PairingPage
-Module11=RecordSessionPage
-Module12=SecondActivity
-Module13=SessionSelectionPage
-Module14=Starter
-Module15=ViewSessionPage
+Module10=PageConsts
+Module11=PageHelper
+Module12=PageMenuHelper
+Module13=PairingPage
+Module14=RecordSessionPage
+Module15=SecondActivity
+Module16=SessionSelectionPage
+Module17=Starter
+Module18=Utilities
+Module19=ViewSessionPage
 Module2=AthleteSelectionPage
 Module3=|relative|..\B4XMainPage
-Module4=CoachProfilePage
-Module5=DeviceTestPage
-Module6=MetricsPage
-Module7=PageConsts
-Module8=PageHelper
-Module9=PageMenuHelper
+Module4=Coach
+Module5=CoachProfilePage
+Module6=DataFactory
+Module7=DataManager
+Module8=DeviceTestPage
+Module9=MetricsPage
 NumberOfFiles=14
 NumberOfLibraries=4
-NumberOfModules=15
+NumberOfModules=19
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -75,7 +79,7 @@ Sub Process_Globals
 	' components of the version string to display
 	Public AppVersion As String = "1.0.0"
 	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "38"
+	Public AppBuildNumber As String = "39"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
