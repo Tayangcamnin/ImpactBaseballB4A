@@ -14,6 +14,7 @@ Sub Class_Globals
 	Private CoachProfileEmailAddrEditText As EditText 'ignore
 	Private CoachProfilePhoneEditText As EditText 'ignore
 	Private CoachProfileSaveButton As Button 'ignore
+	Private CoachProfileOrgIdEditText As EditText 'ignore
 		
 	Private MenuHelper As PageMenuHelper
 	
@@ -58,6 +59,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 		End If
 	Next
 	
+	CoachToFields(Utilities.GetCurrentCoach)
+	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
@@ -65,6 +68,16 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+' copy coach instance to the fields on this page
+Private Sub CoachToFields(SrcCoach As Coach)
+	CoachProfileFirstNameEditText.Text = SrcCoach.GetFirstName()
+	CoachProfileLastNameEditText.Text = SrcCoach.GetLastName()
+	CoachProfileNickname.Text = SrcCoach.GetNickName()	
+	CoachProfileEmailAddrEditText.Text = SrcCoach.GetEmailAddress()
+	CoachProfilePhoneEditText.Text = SrcCoach.GetPhoneNumber()
+	CoachProfileOrgIdEditText.Text = SrcCoach.GetOrgId()
+End Sub
 
 Private Sub CoachProfileSaveButton_Click
 	xui.MsgboxAsync("Save clicked", "Message")

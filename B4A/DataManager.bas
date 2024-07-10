@@ -63,7 +63,8 @@ Public Sub GetCoach(CoachId As String) As Coach
 	End If
 	
 	If (Not(SingleCoach.IsInitialized)) Then
-		SingleCoach.Initialize(COACH_SINGLE_ID, "Neal", "Smith", "Nealster", "abc@def.com", "(555)123-4567", "OB-00001-1")
+		'SingleCoach.Initialize(COACH_SINGLE_ID, "Neal", "Smith", "Nealster", "abc@def.com", "(555)123-4567", "OB-00001-1")
+		SingleCoach.Initialize(COACH_SINGLE_ID, "", "", "", "", "", "OB-00001-1")
 
 		' NPS TODO here is where we can fetch a coach from the DB or filesystem by ID 
 		' instead of just initializing single coach and copying those values 

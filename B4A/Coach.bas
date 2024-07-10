@@ -89,6 +89,10 @@ Public Sub SetFirstName(newValue As String)
 	End If
 End Sub
 
+Public Sub GetFirstName() As String
+	Return FirstName
+End Sub
+
 
 ' Sets the nickname.  if null passed then it will be set to empty string
 Public Sub SetNickName(newValue As String)
@@ -99,6 +103,9 @@ Public Sub SetNickName(newValue As String)
 	End If
 End Sub
 
+Public Sub GetNickName() As String
+	Return NickName
+End Sub
 
 ' Sets the Last name.  if null passed then it will be set to empty string
 Public Sub SetLastName(newValue As String)
@@ -108,3 +115,21 @@ Public Sub SetLastName(newValue As String)
 		FirstName = newValue
 	End If
 End Sub
+
+public Sub GetLastName() As String
+	Return LastName
+End Sub
+
+Public Sub GetPhoneNumber() As String
+	Return PhoneNumber
+End Sub
+
+Public Sub GetEmailAddress() As String
+	Return EmailAddress
+End Sub
+
+Public Sub GetOrgId() As String
+	Return OrgId
+End Sub
+
+
