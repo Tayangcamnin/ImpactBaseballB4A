@@ -5,6 +5,7 @@ Type=Class
 Version=12.8
 @EndOfDesignText@
 ' A class to manage data for the app.  
+
 ' Don't create a class instance of this, use the GetDataManager in the DataFactory code module
 ' This class doesn't "really" care that only a single Coach is supported.  The caller to this class
 ' should really make sure that only one coach is used.  its just for safety that this class 
@@ -20,7 +21,7 @@ End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
-	
+	Utilities.LogInfo("DataManager.Initialized called ")
 End Sub
 
 ' Creates new coach to the persistent storage using the CoachId in the object as its ID

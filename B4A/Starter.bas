@@ -21,9 +21,14 @@ Sub Service_Create
 	'This is the program entry point.
 	'This is a good place to load resources that are not specific to a single activity.
 	
+	' Initialize data manager.
+	DataFactory.InitDataFactory
+	
 	' initialize utilities
 	Utilities.Initialize
 	Utilities.SetLogLevel(Utilities.LOG_LEVEL_ERROR)
+	
+	
 	
 End Sub
 

@@ -14,6 +14,11 @@ Sub Process_Globals
 
 End Sub
 
+' Call once before calling other functions in this module
+Public Sub InitDataFactory
+	SingleDataMgr.Initialize
+End Sub
+
 Public Sub GetDataManager As DataManager
 	If (Not(SingleDataMgr.IsInitialized)) Then
 		SingleDataMgr.Initialize
