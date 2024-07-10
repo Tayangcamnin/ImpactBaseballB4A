@@ -63,7 +63,7 @@ Sub HandleClick(Tag As String) As Boolean
 	Dim RetVal As Boolean = True
 	
 	If (Tag == MENU_BAR_HOME) Then
-		B4XPages.ShowPageAndRemovePreviousPages("mainpage")
+		B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 
 	 Else If (Tag == MENU_EDIT_COACH_PROFILE) Then
 		' Edit the coach's profile

@@ -59,7 +59,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 		End If
 	Next
 	
-	CoachToFields(Utilities.GetCurrentCoach)
+	CoachToPage(Utilities.GetCurrentCoach)
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -69,8 +69,8 @@ End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
-' copy coach instance to the fields on this page
-Private Sub CoachToFields(SrcCoach As Coach)
+' copy source coach instance to the fields on this page
+Private Sub CoachToPage(SrcCoach As Coach)
 	CoachProfileFirstNameEditText.Text = SrcCoach.GetFirstName()
 	CoachProfileLastNameEditText.Text = SrcCoach.GetLastName()
 	CoachProfileNickname.Text = SrcCoach.GetNickName()	
@@ -79,13 +79,31 @@ Private Sub CoachToFields(SrcCoach As Coach)
 	CoachProfileOrgIdEditText.Text = SrcCoach.GetOrgId()
 End Sub
 
-Private Sub CoachProfileSaveButton_Click
-	xui.MsgboxAsync("Save clicked", "Message")
+' Copy contents of the page to the destination coach object
+Private Sub PageToCoach(DestCoach As Coach)
+	DestCoach.SetFirstName(CoachProfileFirstNameEditText.Text)
+	DestCoach.SetLastName(CoachProfileLastNameEditText.Text)
+	DestCoach.SetNickName(CoachProfileNickname.Text)
+	DestCoach.SetEmailAddress(CoachProfileEmailAddrEditText.Text)
+	DestCoach.SetPhoneNumber(CoachProfilePhoneEditText.Text)
+	DestCoach.SetOrgId(CoachProfileOrgIdEditText.Text)
 End Sub
 
+' Save button clicked, save to persistent storage
+Private Sub CoachProfileSaveButton_Click
+	PageToCoach(Utilities.GetCurrentCoach)
+	Utilities.StoreCurrentCoach
+	xui.MsgboxAsync("Coach Saved.", "Message")
+	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+End Sub
 
 
 Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
+	
+	' NPS DEBUGGING make sure current coach has been updated.
+	If Tag == MenuHelper.MENU_ABOUT Then
+		CoachToPage(Utilities.GetCurrentCoach)
+	End If
 End Sub
 

@@ -70,9 +70,9 @@ Public Sub GetDisplayText() As String
 End Sub
 
 
-' set this coach's ID
-Public Sub SetCoachId (newValue As String)
-	CoachId = newValue
+' coach's ID get/set. Calling set with null results in empty string
+Public Sub SetCoachId (NewValue As String)
+	CoachId = NewValue
 End Sub
 
 Public Sub GetCoachId() As String
@@ -81,12 +81,8 @@ End Sub
 
 
 ' Sets the first name.  if null passed then it will be set to empty string
-Public Sub SetFirstName(newValue As String)
-	If (newValue == Null) Then
-		FirstName = ""
-	Else
-		FirstName = newValue
-	End If
+Public Sub SetFirstName(NewValue As String)
+	FirstName = Utilities.StrNoNull(NewValue)
 End Sub
 
 Public Sub GetFirstName() As String
@@ -94,42 +90,46 @@ Public Sub GetFirstName() As String
 End Sub
 
 
-' Sets the nickname.  if null passed then it will be set to empty string
-Public Sub SetNickName(newValue As String)
-	If (newValue == Null) Then
-		FirstName = ""
-	Else
-		NickName = newValue
-	End If
+' Nickname get/set. Calling set with null results in empty string
+Public Sub SetNickName(NewValue As String)
+	NickName = Utilities.StrNoNull(NewValue)
 End Sub
-
 Public Sub GetNickName() As String
 	Return NickName
 End Sub
 
-' Sets the Last name.  if null passed then it will be set to empty string
-Public Sub SetLastName(newValue As String)
-	If (newValue == Null) Then
-		FirstName = ""
-	Else
-		FirstName = newValue
-	End If
+' Last name get/set.  Calling set with null results in empty string
+Public Sub SetLastName(NewValue As String)
+	LastName = Utilities.StrNoNull(NewValue)
 End Sub
-
 public Sub GetLastName() As String
 	Return LastName
 End Sub
 
+
+' Phone Number get/set. Calling set with null results in empty string
+Public Sub SetPhoneNumber(NewValue As String)
+	PhoneNumber = Utilities.StrNoNull(NewValue)
+End Sub
 Public Sub GetPhoneNumber() As String
 	Return PhoneNumber
 End Sub
 
+
+'EmailAddress get/set. Calling set with null results in empty string
 Public Sub GetEmailAddress() As String
 	Return EmailAddress
 End Sub
+Public Sub SetEmailAddress(NewValue As String)
+	EmailAddress = Utilities.StrNoNull(NewValue)
+End Sub
 
+
+'OrgId Get/Set. Calling set with null results in empty string
 Public Sub GetOrgId() As String
 	Return OrgId
 End Sub
-
+Public Sub SetOrgId(NewValue As String)
+	OrgId = Utilities.StrNoNull(NewValue)
+End Sub
 

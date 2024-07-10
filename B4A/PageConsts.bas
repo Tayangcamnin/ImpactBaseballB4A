@@ -57,8 +57,10 @@ Sub Process_Globals
 	Public ATHLETE_EDIT_PAGE_TITLE As String = "Edit Athlete"      		' use for SetTitle
 
 	'Dashboard Page Globals
+	Public DASHBOARD_PAGE_ID As String = "mainpage"			 ' use for ShowPage etc.
 	Public DASHBOARD_PAGE_LAYOUT_NAME As String = "MainPage" ' use for LoadLayout, but MainPage is special case so don't change it.
 	Public DASHBOARD_PAGE_TITLE As String = "Dashboard"      ' use for SetTitle
+
 	
 End Sub
 

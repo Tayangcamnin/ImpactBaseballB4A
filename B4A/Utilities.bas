@@ -65,7 +65,7 @@ Public Sub LoadCurrentCoach() As Boolean
 	Return True
 End Sub
 
-' get the current coach
+' get the current coach.  This Does not read from persistent storage, just gets the current in memory coach
 Public Sub GetCurrentCoach() As Coach
 	Return CurCoach
 End Sub
