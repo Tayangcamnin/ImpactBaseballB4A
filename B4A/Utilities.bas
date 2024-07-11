@@ -20,7 +20,7 @@ End Sub
 ' call one time before calling other functions in here
 Public Sub InitUtilities
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
-	CurCoach.Initialize(DataMgr.COACH_SINGLE_ID, "", "", "", "", "", "")
+	CurCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
 	If (LoadCurrentCoach == False) Then
 		ImpLog.LogWarn("Could not load current coach")
 	End If
@@ -34,9 +34,9 @@ End Sub
 Public Sub LoadCurrentCoach() As Boolean
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	Dim TempCoach As Coach
-	TempCoach.Initialize(DataMgr.COACH_SINGLE_ID, "", "", "", "", "", "")
+	TempCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
 
-	TempCoach = DataFactory.GetDataManager().GetCoach(DataFactory.GetDataManager().COACH_SINGLE_ID)
+	TempCoach = DataMgr.GetCoach(AppConsts.COACH_SINGLE_ID)
 	If (TempCoach == Null) Then
 		ImpLog.LogInfo("LoadCurrentCoach, No Current Coach found")
 		Return False

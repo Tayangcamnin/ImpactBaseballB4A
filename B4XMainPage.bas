@@ -106,7 +106,7 @@ End Sub
 Sub CheckFirstSetup_Tick
 	CheckFirstSetupTimer.Enabled = False
 	Dim dataMgr As DataManager = DataFactory.GetDataManager()
-	If (dataMgr.CoachExists(dataMgr.COACH_SINGLE_ID) == False) Then
+	If (dataMgr.CoachExists(AppConsts.COACH_SINGLE_ID) == False) Then
 		xui.MsgboxAsync("Tap OK to update and save your coach profile", "Getting Started!")
 		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)	
 	End If

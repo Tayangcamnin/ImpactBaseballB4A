@@ -13,7 +13,6 @@ Version=12.8
 ' and multiple coaches should work.
 
 Sub Class_Globals
-	Public Const COACH_SINGLE_ID As String = "C-1"
 	
 	' NPS TODO use Single Coach as "persistent" storage until writing to file is implemented
 	Private SingleCoach As Coach
@@ -40,7 +39,7 @@ Public Sub Initialize
 		End If
 	End If
 	
-	EmptyCoach.Initialize(COACH_SINGLE_ID, "", "", "", "", "", "")
+	EmptyCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
 	ImpLog.LogInfo("DataManager Class Initialized")
 End Sub
 
@@ -118,14 +117,14 @@ Public Sub CreateCoach(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 		ImpLog.LogError("CreateCoach was passed a Null Coach")
 		Return False
 	End If
-	If (Not(CoachToStore.GetCoachId() == COACH_SINGLE_ID)) Then
+	If (Not(CoachToStore.GetCoachId() == AppConsts.COACH_SINGLE_ID)) Then
 		ImpLog.LogError("CreateCoach attempt to create coach with wrong ID")
 		Return False
 	End If
 	
 	If (CreateNewId) Then
 		' we only have one id for coaches so just use it.
-		CoachToStore.SetCoachId(COACH_SINGLE_ID)
+		CoachToStore.SetCoachId(AppConsts.COACH_SINGLE_ID)
 	End If
 
 	Dim ThisCoachDir As String = GetCoachDirName(CoachToStore)
@@ -186,7 +185,7 @@ End Sub
 ' update coach in persistent storage based on the CoachId in object
 ' if no such id exists in persistent storage then return false
 Public Sub UpdateCoach(CoachToUpdate As Coach) As Boolean
-	If Not((CoachToUpdate.GetCoachId == COACH_SINGLE_ID)) Then
+	If Not((CoachToUpdate.GetCoachId == AppConsts.COACH_SINGLE_ID)) Then
 		Return False
 	End If
 	' NPS TODO, write to persistent storage here instead of updating single coach
@@ -197,7 +196,7 @@ End Sub
 ' Get an instance of Coach with specified ID from persistent storage
 ' if no coach with passed Id exists then return Null
 Public Sub GetCoach(CoachId As String) As Coach
-	If Not((CoachId == COACH_SINGLE_ID)) Then
+	If Not((CoachId == AppConsts.COACH_SINGLE_ID)) Then
 		Return Null
 	End If
 	
