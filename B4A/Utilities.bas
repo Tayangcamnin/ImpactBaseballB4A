@@ -19,13 +19,22 @@ Sub Process_Globals
 	' the current logging level for the app.  We only log messages that
 	' are >=  than the current logging level
 	Private CurLogLevel As Int = LOG_LEVEL_INFO
+	
+	' Current coach should never be null after Initialize has been called
+	' if there is no persistent coach then it should filled with empty values 
+	' so that it can always be used by the UI without fear..
 	Private CurCoach As Coach
 
 End Sub
 
 ' call one time before calling other functions in here
 Public Sub Initialize
-	LoadCurrentCoach
+	Dim DataMgr As DataManager = DataFactory.GetDataManager()
+	CurCoach.Initialize(DataMgr.COACH_SINGLE_ID, "", "", "", "", "", "")
+	If (LoadCurrentCoach == False) Then
+		LogWarn("Could not load current coach")
+	End If
+	
 End Sub
 
 Public Sub SetLogLevel(NewLevel As Int)
@@ -55,24 +64,46 @@ Public Sub StrNullOrEmpty (InStr As String) As Boolean
 	Return False
 End Sub
 
-' get the current coach from persistent storage
+' get the current coach from persistent storage.  If there is not a persistent
+' coach then this method will not change CurCoach
 Public Sub LoadCurrentCoach() As Boolean
-	CurCoach = DataFactory.GetDataManager().GetCoach(DataFactory.GetDataManager().COACH_SINGLE_ID)
-	If (CurCoach == Null) Then
+	Dim DataMgr As DataManager = DataFactory.GetDataManager()
+	Dim TempCoach As Coach
+	TempCoach.Initialize(DataMgr.COACH_SINGLE_ID, "", "", "", "", "", "")
+
+	TempCoach = DataFactory.GetDataManager().GetCoach(DataFactory.GetDataManager().COACH_SINGLE_ID)
+	If (TempCoach == Null) Then
 		LogError("No Current Coach found")
 		Return False
+	Else
+		CurCoach.CopyFrom(TempCoach)
 	End If
 	Return True
 End Sub
 
-' get the current coach.  This Does not read from persistent storage, just gets the current in memory coach
+' Get the current coach.  This Does not read from persistent storage
+' it just gets the current in memory coach which will never be null after initialize 
+' has been called
 Public Sub GetCurrentCoach() As Coach
 	Return CurCoach
 End Sub
 
-' store the current coach into persistent storage
+' Store the current coach into persistent storage. 
+' If there is already a persistent coach with the CoachId in
+' CurCoach then it is updated.  if there is not currently a 
+' persisted Coach with that ID then it will be created.
+' 
+' Return True If saved the current coach Or False If there
+' was an error saving the coach to persistent storage. 
 Public Sub StoreCurrentCoach() As Boolean
-	DataFactory.GetDataManager().UpdateCoach(CurCoach)
+	Dim RetVal As Boolean = False
+	Dim DataMgr As DataManager = DataFactory.GetDataManager()
+	RetVal = DataMgr.UpdateCoach(CurCoach)
+	If (RetVal == False) Then
+		RetVal = DataMgr.CreateCoach(CurCoach, True, True)
+	End If
+	
+	Return RetVal
 End Sub
 
 ' Log a message depending on its log level

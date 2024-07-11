@@ -26,7 +26,8 @@ Sub Service_Create
 	
 	' initialize utilities
 	Utilities.Initialize
-	Utilities.SetLogLevel(Utilities.LOG_LEVEL_ERROR)
+	'Utilities.SetLogLevel(Utilities.LOG_LEVEL_ERROR)
+	Utilities.SetLogLevel(Utilities.LOG_LEVEL_INFO)
 	
 	
 	

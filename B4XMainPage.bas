@@ -34,6 +34,8 @@ Sub Class_Globals
 	' All the page instances are held in here
 	Public PageMgr As PageHelper
 	
+	Private CheckFirstSetupTimer As Timer
+	
 End Sub
 
 Public Sub Initialize
@@ -92,9 +94,23 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_ALL_ITEMS_EXCEPT_HOME_ARR)
 	
+	CheckFirstSetupTimer.Initialize("CheckFirstSetup", 1000)
+	CheckFirstSetupTimer.Enabled = True
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+' when starting up check if there is a coach profile saved, if not then take user to 
+' the edit coach profile page.
+Sub CheckFirstSetup_Tick
+	CheckFirstSetupTimer.Enabled = False
+	Dim dataMgr As DataManager = DataFactory.GetDataManager()
+	If (dataMgr.CoachExists(dataMgr.COACH_SINGLE_ID) == False) Then
+		xui.MsgboxAsync("Tap OK to update and save your coach profile", "Getting Started!")
+		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)	
+	End If
+End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
 	'Uncomment to see the tag's in a message box on every click
