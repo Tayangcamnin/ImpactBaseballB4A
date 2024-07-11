@@ -7,63 +7,62 @@ Version=12.8
 ' A coach class to mirror the persistant data for a coach
 
 Sub Class_Globals
-	Private CoachId As String
-	Private FirstName As String
-	Private LastName As String
-	Private NickName As String
-	Private EmailAddress As String
-	Private PhoneNumber As String
-	Private OrgId As String
-	
+
+	' A Type to contain all the data within a coach instance.  Keep it as a separate type so that 
+	' its easy to serialize in and out
+	Type CoachData (CoachId As String, FirstName As String, LastName As String, NickName As String, EmailAddress As String, PhoneNumber As String, OrgId As String)
+	Private Data As CoachData
+
 End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 'After initialization no fields will be null but they may be empty strings.
 Public Sub Initialize(InitCoachId As String, InitFirstName As String, InitLastName As String, InitNickName As String, InitEmailAddress As String, InitPhoneNumber As String, InitOrgId As String)
 	
-	CoachId = ImpStr.StrNoNull(InitCoachId)
-	FirstName = ImpStr.StrNoNull(InitFirstName)
-	LastName = ImpStr.StrNoNull(InitLastName)
-	NickName = ImpStr.StrNoNull(InitNickName)
-	EmailAddress = ImpStr.StrNoNull(InitEmailAddress)
-	PhoneNumber = ImpStr.StrNoNull(InitPhoneNumber)
-	OrgId = ImpStr.StrNoNull(InitOrgId)
+	Data.CoachId = ImpStr.StrNoNull(InitCoachId)
+	Data.FirstName = ImpStr.StrNoNull(InitFirstName)
+	Data.LastName = ImpStr.StrNoNull(InitLastName)
+	Data.NickName = ImpStr.StrNoNull(InitNickName)
+	Data.EmailAddress = ImpStr.StrNoNull(InitEmailAddress)
+	Data.PhoneNumber = ImpStr.StrNoNull(InitPhoneNumber)
+	Data.OrgId = ImpStr.StrNoNull(InitOrgId)
 	
 End Sub
 
 
 ' Clears all fields of the class as though it was just initialized with all empty strings
 Public Sub Clear()
-	CoachId = ""
-	FirstName = ""
-	LastName = ""
-	NickName = ""
-	EmailAddress = ""
-	PhoneNumber = ""
-	OrgId = ""
+	Data.CoachId = ""
+	Data.FirstName = ""
+	Data.LastName = ""
+	Data.NickName = ""
+	Data.EmailAddress = ""
+	Data.PhoneNumber = ""
+	Data.OrgId = ""
 End Sub
 
+Public Sub CopyFromCoachData(Src As CoachData)
+	Data = Src
+End Sub
 
 Public Sub CopyFrom(Src As Coach)
-	CoachId = Src.CoachId
-	FirstName = Src.FirstName
-	LastName = Src.LastName
-	NickName = Src.NickName
-	EmailAddress = Src.EmailAddress
-	PhoneNumber = Src.PhoneNumber
-	OrgId = Src.OrgId
+	Data = Src.Data
+End Sub
+
+Public Sub GetCoachData() As CoachData
+	Return Data
 End Sub
 
 ' Get the text to display to identify this coach.  
 ' It could be the nickname, or the first name or the 
 ' last name or generic coach depending on the member values set.
 Public Sub GetDisplayText() As String
-	If (Not(ImpStr.StrNullOrEmpty(NickName))) Then
-		Return NickName
-	Else If (Not(ImpStr.StrNullOrEmpty(LastName))) Then
-		Return "Coach " & LastName
-	Else If (Not(ImpStr.StrNullOrEmpty(FirstName))) Then
-		Return "Coach " & FirstName	
+	If (Not(ImpStr.StrNullOrEmpty(GetNickName))) Then
+		Return GetNickName
+	Else If (Not(ImpStr.StrNullOrEmpty(GetLastName))) Then
+		Return "Coach " & GetLastName
+	Else If (Not(ImpStr.StrNullOrEmpty(GetFirstName))) Then
+		Return "Coach " & GetFirstName	
 	Else
 		Return "Coach" 	
 	End If
@@ -72,64 +71,64 @@ End Sub
 
 ' coach's ID get/set. Calling set with null results in empty string
 Public Sub SetCoachId (NewValue As String)
-	CoachId = NewValue
+	Data.CoachId = NewValue
 End Sub
 
 Public Sub GetCoachId() As String
-	Return CoachId
+	Return Data.CoachId
 End Sub
 
 
 ' Sets the first name.  if null passed then it will be set to empty string
 Public Sub SetFirstName(NewValue As String)
-	FirstName = ImpStr.StrNoNull(NewValue)
+	Data.FirstName = ImpStr.StrNoNull(NewValue)
 End Sub
 
 Public Sub GetFirstName() As String
-	Return FirstName
+	Return Data.FirstName
 End Sub
 
 
 ' Nickname get/set. Calling set with null results in empty string
 Public Sub SetNickName(NewValue As String)
-	NickName = ImpStr.StrNoNull(NewValue)
+	Data.NickName = ImpStr.StrNoNull(NewValue)
 End Sub
 Public Sub GetNickName() As String
-	Return NickName
+	Return Data.NickName
 End Sub
 
 ' Last name get/set.  Calling set with null results in empty string
 Public Sub SetLastName(NewValue As String)
-	LastName = ImpStr.StrNoNull(NewValue)
+	Data.LastName = ImpStr.StrNoNull(NewValue)
 End Sub
 public Sub GetLastName() As String
-	Return LastName
+	Return Data.LastName
 End Sub
 
 
 ' Phone Number get/set. Calling set with null results in empty string
 Public Sub SetPhoneNumber(NewValue As String)
-	PhoneNumber = ImpStr.StrNoNull(NewValue)
+	Data.PhoneNumber = ImpStr.StrNoNull(NewValue)
 End Sub
 Public Sub GetPhoneNumber() As String
-	Return PhoneNumber
+	Return Data.PhoneNumber
 End Sub
 
 
 'EmailAddress get/set. Calling set with null results in empty string
 Public Sub GetEmailAddress() As String
-	Return EmailAddress
+	Return Data.EmailAddress
 End Sub
 Public Sub SetEmailAddress(NewValue As String)
-	EmailAddress = ImpStr.StrNoNull(NewValue)
+	Data.EmailAddress = ImpStr.StrNoNull(NewValue)
 End Sub
 
 
 'OrgId Get/Set. Calling set with null results in empty string
 Public Sub GetOrgId() As String
-	Return OrgId
+	Return Data.OrgId
 End Sub
 Public Sub SetOrgId(NewValue As String)
-	OrgId = ImpStr.StrNoNull(NewValue)
+	Data.OrgId = ImpStr.StrNoNull(NewValue)
 End Sub
 

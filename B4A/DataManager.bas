@@ -13,13 +13,11 @@ Version=12.8
 ' and multiple coaches should work.
 
 Sub Class_Globals
-	
-	' NPS TODO use Single Coach as "persistent" storage until writing to file is implemented
-	Private SingleCoach As Coach
-	
+
 	Private Const AppBaseDirFullPath As String = File.DirInternal
 	Private Const DmDirName As String = "DataMgr"
 	Private Const DmBaseDirFullPath As String = AppBaseDirFullPath & "/" & DmDirName
+	Private Const CoachFileNamePrefix As String = "CoachData-"
 	
 End Sub
 
@@ -69,7 +67,7 @@ Private Sub GetCoachDirName(SrcCoach As Coach) As String
 		Return Null
 	End If
 	
-	Dim RetStr As String = GetDirNameForCoachId(SrcCoach.GetCoachId)
+	Dim RetStr As String = GetCoachDirNameForId(SrcCoach.GetCoachId)
 	
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null
@@ -81,7 +79,7 @@ End Sub
 
 ' gets a directory name for a coach based on the coach ID.  
 ' returns null if coach ID is null or empty or otherwise bad
-Private Sub GetDirNameForCoachId(InCoachId As String) As String
+Private Sub GetCoachDirNameForId(InCoachId As String) As String
 	Dim RetStr As String = InCoachId
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null
@@ -90,20 +88,42 @@ Private Sub GetDirNameForCoachId(InCoachId As String) As String
 	Return RetStr
 End Sub
 
+' gets a file name for a coach based on the coach ID.  
+' returns null if coach ID is null or empty or otherwise bad
+Private Sub GetCoachFileNameForId(InCoachId As String) As String
+	Dim RetStr As String = InCoachId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return CoachFileNamePrefix & RetStr
+End Sub
 
-'Private Sub GetCoachDirFullPath(SrcCoach As Coach) As String
-'	Dim RetStr As String = GetCoachDirName(SrcCoach)
-'	
-'	If (ImpStr.StrNullOrEmpty(RetStr)) Then
-'		Return Null
-'	End If
-'	Return RetStr
-'	
-'End Sub
 
-Private Sub DirExistsForCoachId(InCoachId As String) As Boolean
+' Get the full path for the directory for a specific coach's data
+' Returns Null if couldn't get the directory full path or
+' Returns the string with the directory full path in it if worked
+Private Sub GetCoachDirFullPath(SrcCoach As Coach) As String
+	If (SrcCoach == Null) Then
+		' no coach, cant get the path
+		Return Null
+	End If
+	Return GetCoachDirFullPathForId(SrcCoach.GetCoachId)
+End Sub
+
+Private Sub GetCoachDirFullPathForId (InId As String) As String
+	Dim RetStr As String = GetCoachDirNameForId(InId)
+	
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	Return DmBaseDirFullPath & "/" & RetStr
+End Sub
+
+
+Private Sub CoachDirExistsForId(InCoachId As String) As Boolean
 	Dim RetVal As Boolean = True
-	Dim DirName As String = GetDirNameForCoachId(InCoachId)
+	Dim DirName As String = GetCoachDirNameForId(InCoachId)
 	
 	If (ImpStr.StrNullOrEmpty(DirName)) Then
 		RetVal = False
@@ -124,7 +144,7 @@ Private Sub CoachDirExists(SrcCoach As Coach) As Boolean
 	If (SrcCoach == Null) Then
 		Return False
 	End If
-	Return DirExistsForCoachId(SrcCoach.GetCoachId)
+	Return CoachDirExistsForId(SrcCoach.GetCoachId)
 	
 End Sub
 
@@ -133,10 +153,12 @@ End Sub
 ' if this coach already exists (based on CoachId in CoachToStore) then 
 '    If overwrite is true it will try to delete the existing coach and create a new one.
 '    If overwrite is false then return true, 
-' Overwrite is true or return false if Overwrite is false
+' If CreateNewId is passed as true then the coach id will be set to a new coach ID
+' If CreateNewId is passed as false then the coach id in CoachToStore will be used.  
+'    In this case, if the CoachId in CoachToStore is Null or invalid then false will be returned
 ' If any other error occurs it will return False
 ' if it stores successfully then it will return True
-Public Sub CreateCoach(CoachToStore As Coach, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
+Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
 	If (CoachToStore == Null) Then
 		ImpLog.LogError("CreateCoach was passed a Null Coach")
 		Return False
@@ -159,76 +181,104 @@ Public Sub CreateCoach(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 	End If
 		
 	If (CoachDirExists(CoachToStore)) Then
-		' Coach dir exists if overwrite flag set then delete it and create new one
+		' Coach dir exists.  If overwrite flag set then delete it and create new one
 		If (Not (Overwrite)) Then
-			' Not overwriting, the coach exists already.
-			' NPS TODO: make sure the actual coach's profile file exists too
-			Return True
+			' Not overwriting, the coach directory exists already.
+			' check if the Coach data file exists too
+			Dim TheId As String = CoachToStore.GetCoachId
+			Dim Path As String = GetCoachDirFullPathForId(TheId)
+			Dim FileName As String = GetCoachFileNameForId(TheId)
+			If (File.Exists(Path, FileName)) Then
+				' Coach data file does exist, return true
+				Return True
+			End If
 		End If
-		
-		' dir exists but we need to over write it so try to delete it
-		If Not((File.Delete(DmBaseDirFullPath,  ThisCoachDir))) Then
-			' Error deleting old coach
-			ImpLog.LogError("Could Not overwrite existing coach directory: " & GetCoachDirName(CoachToStore))
+	Else
+		' Directory doesn't exist so try to create it
+		File.MakeDir(DmBaseDirFullPath, ThisCoachDir)
+		If (Not(File.Exists(DmBaseDirFullPath, ThisCoachDir))) Then
+			ImpLog.LogError("Could not create dir: " & ThisCoachDir)
+			Return False
+		End If
+		If (Not(File.IsDirectory(DmBaseDirFullPath, ThisCoachDir))) Then
+			ImpLog.LogError("Did not properly create directory: " & ThisCoachDir)
 			Return False
 		End If
 	End If
 	
-	' If we made it here then there is no coach dir for this coach
-	' Create the directory
-	
-	File.MakeDir(DmBaseDirFullPath, ThisCoachDir)
-	If (Not(File.Exists(DmBaseDirFullPath, ThisCoachDir))) Then
-		ImpLog.LogError("Could not create dir: " & ThisCoachDir)
-		Return False
-	End If
-	If (Not(File.IsDirectory(DmBaseDirFullPath, ThisCoachDir))) Then
-		ImpLog.LogError("Did not properly create directory: " & ThisCoachDir)
+	' now there is a coach diretory it may or may not have a coach file in it.  If there
+	' is a coach file in it then we know overwrite is true so just overwrite the file
+
+	Dim FileName As String = GetCoachFileNameForId(CoachToStore.GetCoachId)
+	If (ImpStr.StrNullOrEmpty(FileName)) Then
+		ImpLog.LogError("CreateCoach passed a coach with bad CoachId")
 		Return False
 	End If
 	
-	' now there is an empty coach diretory just put the coach file in there.
-	SingleCoach.CopyFrom(CoachToStore)
-	
+	Dim Serializer As B4XSerializator
+	Dim ByteArr() As Byte = Serializer.ConvertObjectToBytes(CoachToStore.GetCoachData)
+	Dim OutStream As OutputStream = File.OpenOutput(GetCoachDirFullPath(CoachToStore), FileName, False)
+	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
+	OutStream.Close
+
 	Return True
 End Sub
 
-
-Public Sub CoachExists(CoachId As String) As Boolean
+' Determine if Coach with passed ID Exists in Data Store
+Public Sub CoachExistsForId(CoachId As String) As Boolean
 
 	' first make sure the base directory exists for the coach
-	If (Not(DirExistsForCoachId(AppConsts.COACH_SINGLE_ID))) Then
+	If (Not(CoachDirExistsForId(AppConsts.COACH_SINGLE_ID))) Then
 		Return False
 	End If
 	
-	' NPS TODO: Now make sure a valid coach file exists in the coach dir
+	' Now make sure a valid coach file exists in the coach dir
+	Dim Path As String = GetCoachDirFullPathForId(CoachId)
+	Dim FileName As String = GetCoachFileNameForId(CoachId)
+	If (File.Exists(Path, FileName)) Then
+		' Coach data file does exist, return true
+		Return True
+	End If
 	
 	Return True
 End Sub
 
 ' update coach in persistent storage based on the CoachId in object
 ' if no such id exists in persistent storage then return false
-Public Sub UpdateCoach(CoachToUpdate As Coach) As Boolean
+Public Sub CoachUpdate(CoachToUpdate As Coach) As Boolean
 	If Not((CoachToUpdate.GetCoachId == AppConsts.COACH_SINGLE_ID)) Then
 		Return False
 	End If
-	' NPS TODO, write to persistent storage here instead of updating single coach
-	SingleCoach.CopyFrom(CoachToUpdate)
-	Return True
+	
+	Return CoachCreate(CoachToUpdate, True, False)
 End Sub
 
 ' Get an instance of Coach with specified ID from persistent storage
 ' if no coach with passed Id exists then return Null
-Public Sub GetCoach(CoachId As String) As Coach
+Public Sub CoachGetForId(CoachId As String) As Coach
 	If Not((CoachId == AppConsts.COACH_SINGLE_ID)) Then
 		Return Null
 	End If
 	
-	If (Not(SingleCoach.IsInitialized)) Then
+	If (Not(CoachDirExistsForId(CoachId))) Then
+		' The coach directory doesn't exist so no coach file can exists in it.
 		Return Null
-		' NPS TODO here is where we can fetch a coach from the DB or filesystem by ID 
-		' instead of just initializing single coach and copying those values 
 	End If
- 
- 	Return SingleCoach
+	
+	
+	If (Not(File.Exists(GetCoachDirFullPathForId(CoachId), GetCoachFileNameForId(CoachId)))) Then
+		' no coach's file to read from in the coach directory for this coach.
+		Return Null
+	End If
+	
+	'At this point we know there is a coach dir and coach file to read from. 
+	
+	Dim Serializer As B4XSerializator
+	Dim InStream As InputStream = File.OpenInput(GetCoachDirFullPathForId(CoachId), GetCoachFileNameForId(CoachId))
+	Dim ByteArr() As Byte = Bit.InputStreamToBytes(InStream)
+	Dim Data As CoachData = Serializer.ConvertBytesToObject(ByteArr)
+	Dim TheCoach As Coach
+	TheCoach.Initialize(Data.CoachId, Data.FirstName, Data.LastName, Data.NickName, Data.EmailAddress, Data.PhoneNumber, Data.OrgId)
+	Return TheCoach
+
 End Sub

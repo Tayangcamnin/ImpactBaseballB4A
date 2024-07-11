@@ -20,30 +20,13 @@ End Sub
 ' call one time before calling other functions in here
 Public Sub InitUtilities
 	CurCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
-	If (LoadCurrentCoach == False) Then
+	If (LoadCurrentCoachFromDb == False) Then
 		ImpLog.LogWarn("Could not load current coach")
 	End If
 	
 	ImpLog.LogInfo("Utilities module initialized")
 End Sub
 
-
-' get the current coach from persistent storage.  If there is not a persistent
-' coach then this method will not change CurCoach
-Public Sub LoadCurrentCoach() As Boolean
-	Dim DataMgr As DataManager = DataFactory.GetDataManager()
-	Dim TempCoach As Coach
-	TempCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
-
-	TempCoach = DataMgr.GetCoach(AppConsts.COACH_SINGLE_ID)
-	If (TempCoach == Null) Then
-		ImpLog.LogInfo("LoadCurrentCoach, No Current Coach found")
-		Return False
-	Else
-		CurCoach.CopyFrom(TempCoach)
-	End If
-	Return True
-End Sub
 
 ' Get the current coach.  This Does not read from persistent storage
 ' it just gets the current in memory coach which will never be null after initialize 
@@ -52,19 +35,43 @@ Public Sub GetCurrentCoach() As Coach
 	Return CurCoach
 End Sub
 
+
+' Check if there is a current coach in the DB
+' Return True if there is one or false if is not one persistent in DB
+Public Sub CheckForCurrentCoachInDb As Boolean
+	Return DataFactory.GetDataManager().CoachExistsForId(AppConsts.COACH_SINGLE_ID)
+End Sub
+
+' get the current coach from persistent storage.  If there is not a persistent
+' coach then this method will not change CurCoach
+Public Sub LoadCurrentCoachFromDb() As Boolean
+	Dim DataMgr As DataManager = DataFactory.GetDataManager()
+	Dim TempCoach As Coach
+	TempCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
+
+	TempCoach = DataMgr.CoachGetForId(AppConsts.COACH_SINGLE_ID)
+	If (TempCoach == Null) Then
+		ImpLog.LogInfo("LoadCurrentCoachFromDb, No Current Coach found")
+		Return False
+	Else
+		CurCoach.CopyFrom(TempCoach)
+	End If
+	Return True
+End Sub
+
+
 ' Store the current coach into persistent storage. 
 ' If there is already a persistent coach with the CoachId in
 ' CurCoach then it is updated.  if there is not currently a 
 ' persisted Coach with that ID then it will be created.
-' 
 ' Return True If saved the current coach Or False If there
 ' was an error saving the coach to persistent storage. 
-Public Sub StoreCurrentCoach() As Boolean
+Public Sub StoreCurrentCoachToDb() As Boolean
 	Dim RetVal As Boolean = False
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
-	RetVal = DataMgr.UpdateCoach(CurCoach)
+	RetVal = DataMgr.CoachUpdate(CurCoach)
 	If (RetVal == False) Then
-		RetVal = DataMgr.CreateCoach(CurCoach, True, True)
+		RetVal = DataMgr.CoachCreate(CurCoach, True, True)
 	End If
 	
 	Return RetVal

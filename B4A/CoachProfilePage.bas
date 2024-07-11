@@ -92,7 +92,7 @@ End Sub
 ' Save button clicked, save to persistent storage
 Private Sub CoachProfileSaveButton_Click
 	PageToCoach(Utilities.GetCurrentCoach)
-	Utilities.StoreCurrentCoach
+	Utilities.StoreCurrentCoachToDb
 	xui.MsgboxAsync("Coach Saved.", "Message")
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 End Sub

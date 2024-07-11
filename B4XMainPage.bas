@@ -107,16 +107,10 @@ Sub CheckFirstSetup_Tick
 	CheckFirstSetupTimer.Enabled = False
 	
 	' try to load the current coach here, If it can't be loaded then prompt to create current and save.
-	If (Not(Utilities.LoadCurrentCoach)) Then
+	If (Not(Utilities.CheckForCurrentCoachInDb)) Then
 		xui.MsgboxAsync("Tap OK to update and save your coach profile", "Getting Started!")
 		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)	
 	End If
-	
-'	Dim dataMgr As DataManager = DataFactory.GetDataManager()
-'	If (dataMgr.CoachExists(AppConsts.COACH_SINGLE_ID) == False) Then
-'		xui.MsgboxAsync("Tap OK to update and save your coach profile", "Getting Started!")
-'		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)	
-'	End If
 End Sub
 
 

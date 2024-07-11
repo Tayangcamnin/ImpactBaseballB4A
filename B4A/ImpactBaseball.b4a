@@ -32,6 +32,7 @@ Library1=b4xpages
 Library2=core
 Library3=xui
 Library4=xui views
+Library5=randomaccessfile
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
 Module1=AppConsts
 Module10=ImpLog
@@ -56,7 +57,7 @@ Module7=DataFactory
 Module8=DataManager
 Module9=DeviceTestPage
 NumberOfFiles=14
-NumberOfLibraries=4
+NumberOfLibraries=5
 NumberOfModules=22
 Version=12.8
 @EndOfDesignText@
@@ -82,7 +83,7 @@ Sub Process_Globals
 	' components of the version string to display
 	Public AppVersion As String = "1.0.0"
 	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "46"
+	Public AppBuildNumber As String = "50"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
