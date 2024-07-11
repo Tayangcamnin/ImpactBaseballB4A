@@ -24,10 +24,12 @@ Sub Service_Create
 	' Initialize data manager.
 	DataFactory.InitDataFactory
 	
+	ImpLog.InitImpLog
+	
 	' initialize utilities
 	Utilities.Initialize
-	'Utilities.SetLogLevel(Utilities.LOG_LEVEL_ERROR)
-	Utilities.SetLogLevel(Utilities.LOG_LEVEL_INFO)
+	'ImpLog.SetLogLevel(Utilities.LOG_LEVEL_ERROR)
+	ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_INFO)
 	
 	
 	

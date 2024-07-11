@@ -44,7 +44,7 @@ End Sub
 
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
-	Utilities.LogInfo("In B4XPage_Created")
+	ImpLog.LogInfo("In B4XPage_Created")
 	
 	Root = Root1
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
@@ -56,7 +56,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 		CoachDisplay = CurCoach.GetDisplayText()
 		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
 	Else
-		Utilities.LogError("Current coach was Null")
+		ImpLog.LogError("Current coach was Null")
 		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
 	End If
 

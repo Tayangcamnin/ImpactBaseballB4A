@@ -27,15 +27,15 @@ End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
-	Utilities.LogInfo("DataManager.Initialized called ")
+	ImpLog.LogInfo("DataManager.Initialized called ")
 	
-	Utilities.LogInfo("Data manager directory is: " & DmBaseDirFullPath)
+	ImpLog.LogInfo("Data manager directory is: " & DmBaseDirFullPath)
 	
 	' make sure the DataMgr directory exists and is writable
 	If (VerifyDataManagerDir == False) Then
 		File.MakeDir(AppBaseDirFullPath, DmDirName)
 		If (VerifyDataManagerDir == False) Then
-			Utilities.LogError("Data manager directory does not exist and couldn't be created")
+			ImpLog.LogError("Data manager directory does not exist and couldn't be created")
 			ExitApplication
 		End If
 	End If
@@ -49,15 +49,15 @@ End Sub
 Private Sub VerifyDataManagerDir As Boolean
 	Dim RetValue As Boolean = True
 	If (File.Exists(AppBaseDirFullPath, DmDirName)) Then
-		Utilities.LogInfo("Data Manager Dir exists")
+		ImpLog.LogInfo("Data Manager Dir exists")
 		If (File.IsDirectory(AppBaseDirFullPath, DmDirName)) Then
-			Utilities.LogInfo("Data Manager Dir is in fact a directory")
+			ImpLog.LogInfo("Data Manager Dir is in fact a directory")
 		Else
-			Utilities.LogError("Data Manager Dir is NOT a directory")
+			ImpLog.LogError("Data Manager Dir is NOT a directory")
 			RetValue = False
 		End If
 	Else
-		Utilities.LogInfo("Data Manager Dir does not exist")
+		ImpLog.LogInfo("Data Manager Dir does not exist")
 		RetValue = False
 	End If
 	
@@ -115,11 +115,11 @@ End Sub
 ' if it stores successfully then it will return True
 Public Sub CreateCoach(CoachToStore As Coach, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
 	If (CoachToStore == Null) Then
-		Utilities.LogError("Utilities,CreateCoach Passed a Null Coach")
+		ImpLog.LogError("Utilities,CreateCoach Passed a Null Coach")
 		Return False
 	End If
 	If (Not(CoachToStore.GetCoachId() == COACH_SINGLE_ID)) Then
-		Utilities.LogError("Utilities,CreateCoach attempt to create coach with wrong ID")
+		ImpLog.LogError("Utilities,CreateCoach attempt to create coach with wrong ID")
 		Return False
 	End If
 	
@@ -146,7 +146,7 @@ Public Sub CreateCoach(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 		' dir exists but we need to over write it so try to delete it
 		If Not((File.Delete(DmBaseDirFullPath,  ThisCoachDir))) Then
 			' Error deleting old coach
-			Utilities.LogError("Could Not overwrite existing coach directory: " & GetCoachDirName(CoachToStore))
+			ImpLog.LogError("Could Not overwrite existing coach directory: " & GetCoachDirName(CoachToStore))
 			Return False
 		End If
 	End If
@@ -156,11 +156,11 @@ Public Sub CreateCoach(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 	
 	File.MakeDir(DmBaseDirFullPath, ThisCoachDir)
 	If (Not(File.Exists(DmBaseDirFullPath, ThisCoachDir))) Then
-		Utilities.LogError("Could not create dir: " & ThisCoachDir)
+		ImpLog.LogError("Could not create dir: " & ThisCoachDir)
 		Return False
 	End If
 	If (Not(File.IsDirectory(DmBaseDirFullPath, ThisCoachDir))) Then
-		Utilities.LogError("Did not properly create directory: " & ThisCoachDir)
+		ImpLog.LogError("Did not properly create directory: " & ThisCoachDir)
 		Return False
 	End If
 	
