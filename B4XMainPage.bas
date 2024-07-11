@@ -34,6 +34,8 @@ Sub Class_Globals
 	' All the page instances are held in here
 	Public PageMgr As PageHelper
 	
+	Private CheckFirstSetupTimer As Timer
+	
 End Sub
 
 Public Sub Initialize
@@ -42,10 +44,26 @@ End Sub
 
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
+	ImpLog.LogInfo("In B4XPage_Created")
+	
 	Root = Root1
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
 	MainDashboardVersionLabel.Text = Main.AppVerDisplayStr
-	B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
+	
+	Dim CoachDisplay As String = "Coach"
+	Dim CurCoach As Coach = Utilities.GetCurrentCoach()
+	If (Not(CurCoach == Null)) Then
+		CoachDisplay = CurCoach.GetDisplayText()
+		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
+	Else
+		ImpLog.LogError("Current coach was Null")
+		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
+	End If
+
+
+	' NPS TODO get current athlete and call athlete.getdisplayText 	
+	MainDashboardGreetingLabel.Text = "Athlete Name"
+
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
@@ -76,9 +94,25 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_ALL_ITEMS_EXCEPT_HOME_ARR)
 	
+	CheckFirstSetupTimer.Initialize("CheckFirstSetup", 1000)
+	CheckFirstSetupTimer.Enabled = True
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+' when starting up check if there is a coach profile saved, if not then take user to 
+' the edit coach profile page.
+Sub CheckFirstSetup_Tick
+	CheckFirstSetupTimer.Enabled = False
+	
+	' try to load the current coach here, If it can't be loaded then prompt to create current and save.
+	If (Not(Utilities.CheckForCurrentCoachInDb)) Then
+		xui.MsgboxAsync("Tap OK to update and save your coach profile", "Getting Started!")
+		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)	
+	End If
+End Sub
+
 
 Sub b4xpage_MenuClick(Tag As String)
 	'Uncomment to see the tag's in a message box on every click
