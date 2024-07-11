@@ -20,20 +20,25 @@ End Sub
 Sub Service_Create
 	'This is the program entry point.
 	'This is a good place to load resources that are not specific to a single activity.
+
+	' Initialize app logging
+	ImpLog.InitImpLog
+	'ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR)
+	ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_INFO)
+
+	'Initialize the string module
+	ImpStr.InitImpStr
 	
 	' Initialize data manager.
 	DataFactory.InitDataFactory
 	
-	ImpLog.InitImpLog
-	
 	' initialize utilities
-	Utilities.Initialize
-	'ImpLog.SetLogLevel(Utilities.LOG_LEVEL_ERROR)
-	ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_INFO)
+	Utilities.InitUtilities
 	
-	
-	
+		
 End Sub
+
+
 
 Sub Service_Start (StartingIntent As Intent)
 	Service.StopAutomaticForeground 'Starter service can start in the foreground state in some edge cases.

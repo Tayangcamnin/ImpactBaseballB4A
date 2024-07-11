@@ -12,7 +12,8 @@ Sub Process_Globals
 	'These variables can be accessed from all modules.
 
 	' Logging levels and a current log level.
-	Public const LOG_LEVEL_NONE As Int = 4
+	Public const LOG_LEVEL_NONE As Int = 5
+	Public Const LOG_LEVEL_FATAL As Int = 4
 	Public const LOG_LEVEL_ERROR As Int = 3
 	Public const LOG_LEVEL_WARN As Int = 2
 	Public const LOG_LEVEL_INFO As Int = 1
@@ -26,7 +27,9 @@ End Sub
 
 ' Call once in app before calling any other methods
 Public Sub InitImpLog
+	' any initialization can be done here 
 	
+	LogInfo("ImpLog module initialized")
 End Sub
 
 ' Set the global logging level for the app
@@ -56,7 +59,9 @@ Public Sub LogMsg (Msg As String, Level As Int)
 	MsgToLog.Initialize
 	
 	' Prepend a log level to the message
-	If (Level == LOG_LEVEL_ERROR) Then
+	If (Level == LOG_LEVEL_FATAL) Then
+		MsgToLog.Append("FATAL ERROR - ")
+	Else If (Level == LOG_LEVEL_ERROR) Then
 		MsgToLog.Append("ERROR - ")
 	Else If (Level == LOG_LEVEL_WARN) Then
 		MsgToLog.Append("WARNING - ")
@@ -74,6 +79,11 @@ End Sub
 
 
 ' Convenience Subs below here
+
+Public Sub LogFatal(Msg As String)
+	LogMsg(Msg, LOG_LEVEL_FATAL)
+End Sub
+
 
 Public Sub LogError(Msg As String)
 	LogMsg(Msg, LOG_LEVEL_ERROR)

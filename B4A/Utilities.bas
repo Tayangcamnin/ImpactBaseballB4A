@@ -18,30 +18,16 @@ Sub Process_Globals
 End Sub
 
 ' call one time before calling other functions in here
-Public Sub Initialize
+Public Sub InitUtilities
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	CurCoach.Initialize(DataMgr.COACH_SINGLE_ID, "", "", "", "", "", "")
 	If (LoadCurrentCoach == False) Then
 		ImpLog.LogWarn("Could not load current coach")
 	End If
 	
+	ImpLog.LogInfo("Utilities module initialized")
 End Sub
 
-
-Public Sub StrNoNull(InStr As String) As String
-	If (InStr == Null) Then
-		Return ""
-	Else
-		Return InStr
-	End If
-End Sub
-
-Public Sub StrNullOrEmpty (InStr As String) As Boolean
-	If ((InStr == Null) Or (InStr.Length == 0)) Then
-		Return True
-	End If
-	Return False
-End Sub
 
 ' get the current coach from persistent storage.  If there is not a persistent
 ' coach then this method will not change CurCoach
@@ -52,7 +38,7 @@ Public Sub LoadCurrentCoach() As Boolean
 
 	TempCoach = DataFactory.GetDataManager().GetCoach(DataFactory.GetDataManager().COACH_SINGLE_ID)
 	If (TempCoach == Null) Then
-		ImpLog.LogError("No Current Coach found")
+		ImpLog.LogInfo("LoadCurrentCoach, No Current Coach found")
 		Return False
 	Else
 		CurCoach.CopyFrom(TempCoach)

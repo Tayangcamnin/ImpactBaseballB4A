@@ -17,6 +17,8 @@ End Sub
 ' Call once before calling other functions in this module
 Public Sub InitDataFactory
 	SingleDataMgr.Initialize
+	
+	ImpLog.LogInfo("DataFactory Initialized")
 End Sub
 
 Public Sub GetDataManager As DataManager

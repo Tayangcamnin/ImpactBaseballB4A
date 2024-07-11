@@ -27,7 +27,7 @@ End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
-	ImpLog.LogInfo("DataManager.Initialized called ")
+	ImpLog.LogInfo("DataManager starting initialization")
 	
 	ImpLog.LogInfo("Data manager directory is: " & DmBaseDirFullPath)
 	
@@ -35,13 +35,13 @@ Public Sub Initialize
 	If (VerifyDataManagerDir == False) Then
 		File.MakeDir(AppBaseDirFullPath, DmDirName)
 		If (VerifyDataManagerDir == False) Then
-			ImpLog.LogError("Data manager directory does not exist and couldn't be created")
+			ImpLog.LogFatal("Data manager directory does not exist and couldn't be created")
 			ExitApplication
 		End If
 	End If
 	
 	EmptyCoach.Initialize(COACH_SINGLE_ID, "", "", "", "", "", "")
-	
+	ImpLog.LogInfo("DataManager Class Initialized")
 End Sub
 
 
@@ -74,7 +74,7 @@ Private Sub GetCoachDirName(SrcCoach As Coach) As String
 	
 	Dim RetStr As String = SrcCoach.GetCoachId
 	
-	If (Utilities.StrNullOrEmpty(RetStr)) Then
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null
 	End If
 	
@@ -84,7 +84,7 @@ End Sub
 'Private Sub GetCoachDirFullPath(SrcCoach As Coach) As String
 '	Dim RetStr As String = GetCoachDirName(SrcCoach)
 '	
-'	If (Utilities.StrNullOrEmpty(RetStr)) Then
+'	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 '		Return Null
 '	End If
 '	Return RetStr
@@ -95,7 +95,7 @@ End Sub
 Private Sub CoachDirExists(SrcCoach As Coach) As Boolean
 	Dim RetVal As Boolean = True
 	Dim DirName As String = GetCoachDirName(SrcCoach)
-	If (Utilities.StrNullOrEmpty(DirName)) Then
+	If (ImpStr.StrNullOrEmpty(DirName)) Then
 		RetVal = False
 	Else If (Not (File.Exists(DmBaseDirFullPath, DirName))) Then
 		RetVal = False
@@ -115,11 +115,11 @@ End Sub
 ' if it stores successfully then it will return True
 Public Sub CreateCoach(CoachToStore As Coach, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
 	If (CoachToStore == Null) Then
-		ImpLog.LogError("Utilities,CreateCoach Passed a Null Coach")
+		ImpLog.LogError("CreateCoach was passed a Null Coach")
 		Return False
 	End If
 	If (Not(CoachToStore.GetCoachId() == COACH_SINGLE_ID)) Then
-		ImpLog.LogError("Utilities,CreateCoach attempt to create coach with wrong ID")
+		ImpLog.LogError("CreateCoach attempt to create coach with wrong ID")
 		Return False
 	End If
 	
@@ -130,7 +130,7 @@ Public Sub CreateCoach(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 
 	Dim ThisCoachDir As String = GetCoachDirName(CoachToStore)
 	
-	If (Utilities.StrNullOrEmpty(ThisCoachDir)) Then
+	If (ImpStr.StrNullOrEmpty(ThisCoachDir)) Then
 		' bad coach dir
 		Return False
 	End If

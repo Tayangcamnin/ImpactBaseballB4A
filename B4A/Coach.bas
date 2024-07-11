@@ -21,13 +21,13 @@ End Sub
 'After initialization no fields will be null but they may be empty strings.
 Public Sub Initialize(InitCoachId As String, InitFirstName As String, InitLastName As String, InitNickName As String, InitEmailAddress As String, InitPhoneNumber As String, InitOrgId As String)
 	
-	CoachId = Utilities.StrNoNull(InitCoachId)
-	FirstName = Utilities.StrNoNull(InitFirstName)
-	LastName = Utilities.StrNoNull(InitLastName)
-	NickName = Utilities.StrNoNull(InitNickName)
-	EmailAddress = Utilities.StrNoNull(InitEmailAddress)
-	PhoneNumber = Utilities.StrNoNull(InitPhoneNumber)
-	OrgId = Utilities.StrNoNull(InitOrgId)
+	CoachId = ImpStr.StrNoNull(InitCoachId)
+	FirstName = ImpStr.StrNoNull(InitFirstName)
+	LastName = ImpStr.StrNoNull(InitLastName)
+	NickName = ImpStr.StrNoNull(InitNickName)
+	EmailAddress = ImpStr.StrNoNull(InitEmailAddress)
+	PhoneNumber = ImpStr.StrNoNull(InitPhoneNumber)
+	OrgId = ImpStr.StrNoNull(InitOrgId)
 	
 End Sub
 
@@ -58,11 +58,11 @@ End Sub
 ' It could be the nickname, or the first name or the 
 ' last name or generic coach depending on the member values set.
 Public Sub GetDisplayText() As String
-	If (Not(Utilities.StrNullOrEmpty(NickName))) Then
+	If (Not(ImpStr.StrNullOrEmpty(NickName))) Then
 		Return NickName
-	Else If (Not(Utilities.StrNullOrEmpty(LastName))) Then
+	Else If (Not(ImpStr.StrNullOrEmpty(LastName))) Then
 		Return "Coach " & LastName
-	Else If (Not(Utilities.StrNullOrEmpty(FirstName))) Then
+	Else If (Not(ImpStr.StrNullOrEmpty(FirstName))) Then
 		Return "Coach " & FirstName	
 	Else
 		Return "Coach" 	
@@ -82,7 +82,7 @@ End Sub
 
 ' Sets the first name.  if null passed then it will be set to empty string
 Public Sub SetFirstName(NewValue As String)
-	FirstName = Utilities.StrNoNull(NewValue)
+	FirstName = ImpStr.StrNoNull(NewValue)
 End Sub
 
 Public Sub GetFirstName() As String
@@ -92,7 +92,7 @@ End Sub
 
 ' Nickname get/set. Calling set with null results in empty string
 Public Sub SetNickName(NewValue As String)
-	NickName = Utilities.StrNoNull(NewValue)
+	NickName = ImpStr.StrNoNull(NewValue)
 End Sub
 Public Sub GetNickName() As String
 	Return NickName
@@ -100,7 +100,7 @@ End Sub
 
 ' Last name get/set.  Calling set with null results in empty string
 Public Sub SetLastName(NewValue As String)
-	LastName = Utilities.StrNoNull(NewValue)
+	LastName = ImpStr.StrNoNull(NewValue)
 End Sub
 public Sub GetLastName() As String
 	Return LastName
@@ -109,7 +109,7 @@ End Sub
 
 ' Phone Number get/set. Calling set with null results in empty string
 Public Sub SetPhoneNumber(NewValue As String)
-	PhoneNumber = Utilities.StrNoNull(NewValue)
+	PhoneNumber = ImpStr.StrNoNull(NewValue)
 End Sub
 Public Sub GetPhoneNumber() As String
 	Return PhoneNumber
@@ -121,7 +121,7 @@ Public Sub GetEmailAddress() As String
 	Return EmailAddress
 End Sub
 Public Sub SetEmailAddress(NewValue As String)
-	EmailAddress = Utilities.StrNoNull(NewValue)
+	EmailAddress = ImpStr.StrNoNull(NewValue)
 End Sub
 
 
@@ -130,6 +130,6 @@ Public Sub GetOrgId() As String
 	Return OrgId
 End Sub
 Public Sub SetOrgId(NewValue As String)
-	OrgId = Utilities.StrNoNull(NewValue)
+	OrgId = ImpStr.StrNoNull(NewValue)
 End Sub
 
