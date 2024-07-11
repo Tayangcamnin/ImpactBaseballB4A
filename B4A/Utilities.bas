@@ -19,7 +19,6 @@ End Sub
 
 ' call one time before calling other functions in here
 Public Sub InitUtilities
-	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	CurCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
 	If (LoadCurrentCoach == False) Then
 		ImpLog.LogWarn("Could not load current coach")

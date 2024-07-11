@@ -16,7 +16,6 @@ Sub Class_Globals
 	
 	' NPS TODO use Single Coach as "persistent" storage until writing to file is implemented
 	Private SingleCoach As Coach
-	Public EmptyCoach As Coach	
 	
 	Private Const AppBaseDirFullPath As String = File.DirInternal
 	Private Const DmDirName As String = "DataMgr"
@@ -39,7 +38,6 @@ Public Sub Initialize
 		End If
 	End If
 	
-	EmptyCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
 	ImpLog.LogInfo("DataManager Class Initialized")
 End Sub
 
@@ -71,7 +69,7 @@ Private Sub GetCoachDirName(SrcCoach As Coach) As String
 		Return Null
 	End If
 	
-	Dim RetStr As String = SrcCoach.GetCoachId
+	Dim RetStr As String = GetDirNameForCoachId(SrcCoach.GetCoachId)
 	
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null
@@ -79,6 +77,19 @@ Private Sub GetCoachDirName(SrcCoach As Coach) As String
 	
 	Return RetStr
 End Sub
+
+
+' gets a directory name for a coach based on the coach ID.  
+' returns null if coach ID is null or empty or otherwise bad
+Private Sub GetDirNameForCoachId(InCoachId As String) As String
+	Dim RetStr As String = InCoachId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return RetStr
+End Sub
+
 
 'Private Sub GetCoachDirFullPath(SrcCoach As Coach) As String
 '	Dim RetStr As String = GetCoachDirName(SrcCoach)
@@ -90,18 +101,31 @@ End Sub
 '	
 'End Sub
 
-
-Private Sub CoachDirExists(SrcCoach As Coach) As Boolean
+Private Sub DirExistsForCoachId(InCoachId As String) As Boolean
 	Dim RetVal As Boolean = True
-	Dim DirName As String = GetCoachDirName(SrcCoach)
+	Dim DirName As String = GetDirNameForCoachId(InCoachId)
+	
 	If (ImpStr.StrNullOrEmpty(DirName)) Then
 		RetVal = False
 	Else If (Not (File.Exists(DmBaseDirFullPath, DirName))) Then
 		RetVal = False
-	Else If (Not(File.IsDirectory(DmBaseDirFullPath, DirName))) Then 
+	Else If (Not(File.IsDirectory(DmBaseDirFullPath, DirName))) Then
 		RetVal = False
 	End If
 	Return RetVal
+	
+End Sub
+
+
+' Determine if the directory for passed coach exists.
+' If passed coach is null return false
+Private Sub CoachDirExists(SrcCoach As Coach) As Boolean
+	
+	If (SrcCoach == Null) Then
+		Return False
+	End If
+	Return DirExistsForCoachId(SrcCoach.GetCoachId)
+	
 End Sub
 
 
@@ -171,13 +195,13 @@ End Sub
 
 
 Public Sub CoachExists(CoachId As String) As Boolean
-	Dim EmptyCoach As Coach
-	EmptyCoach.Initialize(CoachId, "", "", "", "", "", "")
-	If (Not(CoachDirExists(EmptyCoach))) Then
+
+	' first make sure the base directory exists for the coach
+	If (Not(DirExistsForCoachId(AppConsts.COACH_SINGLE_ID))) Then
 		Return False
 	End If
 	
-	' NPS TODO: make sure coach file exists in the coach dir
+	' NPS TODO: Now make sure a valid coach file exists in the coach dir
 	
 	Return True
 End Sub

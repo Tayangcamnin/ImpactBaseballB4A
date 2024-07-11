@@ -112,6 +112,7 @@ Sub CheckFirstSetup_Tick
 	End If
 End Sub
 
+
 Sub b4xpage_MenuClick(Tag As String)
 	'Uncomment to see the tag's in a message box on every click
 	'xui.MsgboxAsync("Got menu click: " & Tag, "Click Received")
