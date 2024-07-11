@@ -70,5 +70,3 @@ Public Sub StoreCurrentCoach() As Boolean
 	Return RetVal
 End Sub
 
-
-
