@@ -13,4 +13,7 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 	Public Const COACH_SINGLE_ID As String = "C-1"
+	
+	
+	Public Const COACH_DATA_VERSION As Int = 1
 End Sub

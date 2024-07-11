@@ -9,8 +9,10 @@ Version=12.8
 Sub Class_Globals
 
 	' A Type to contain all the data within a coach instance.  Keep it as a separate type so that 
-	' its easy to serialize in and out
-	Type CoachData (CoachId As String, FirstName As String, LastName As String, NickName As String, EmailAddress As String, PhoneNumber As String, OrgId As String)
+	' its easy to serialize in and out.
+	' Note if CoachData Changes after release, then AppConsts.COACH_DATA_VERSION should be incremented 
+	' and the reading and writing needs to be updated to handle the changes
+	Type CoachData (CoachDataVer As Int, CoachId As String, FirstName As String, LastName As String, NickName As String, EmailAddress As String, PhoneNumber As String, OrgId As String)
 	Private Data As CoachData
 
 End Sub
@@ -26,6 +28,8 @@ Public Sub Initialize(InitCoachId As String, InitFirstName As String, InitLastNa
 	Data.EmailAddress = ImpStr.StrNoNull(InitEmailAddress)
 	Data.PhoneNumber = ImpStr.StrNoNull(InitPhoneNumber)
 	Data.OrgId = ImpStr.StrNoNull(InitOrgId)
+	
+	Data.CoachDataVer = AppConsts.COACH_DATA_VERSION
 	
 End Sub
 

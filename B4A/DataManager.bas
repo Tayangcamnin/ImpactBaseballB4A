@@ -17,7 +17,9 @@ Sub Class_Globals
 	Private Const AppBaseDirFullPath As String = File.DirInternal
 	Private Const DmDirName As String = "DataMgr"
 	Private Const DmBaseDirFullPath As String = AppBaseDirFullPath & "/" & DmDirName
-	Private Const CoachFileNamePrefix As String = "CoachData-"
+	Private Const CoachFileNamePrefix As String = "CoachData"  & "."
+	Private Const CoachFileNamePostfix As String = ".v" & AppConsts.COACH_DATA_VERSION & ".ibc"  ' Impact Baseball Coach file
+	
 	
 End Sub
 
@@ -96,7 +98,7 @@ Private Sub GetCoachFileNameForId(InCoachId As String) As String
 		Return Null
 	End If
 	
-	Return CoachFileNamePrefix & RetStr
+	Return CoachFileNamePrefix & RetStr & CoachFileNamePostfix
 End Sub
 
 
