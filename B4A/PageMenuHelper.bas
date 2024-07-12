@@ -71,6 +71,10 @@ Sub HandleClick(Tag As String) As Boolean
 	
 	Else if (Tag == MENU_ATHLETE_NEW) Then
 		' Show the new athlete page
+		Dim AthEditPage As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		Dim EmptyAth As Athlete
+		EmptyAth.Initialize
+		AthEditPage.SetAthleteToEdit(EmptyAth)
 		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 	
 	 Else If (Tag == MENU_ATHLETE_EDIT) Then

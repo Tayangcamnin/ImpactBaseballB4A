@@ -18,8 +18,6 @@ Sub Class_Globals
 	Public Const ATHLETE_MOTION_HITTING As Int = 2
 	Public Const ATHLETE_MOTION_NOT_SET As Int = 0
 	
-	Public Const ATHLETE_INVALID_ID As String = "A-0"
-	
 End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
@@ -34,7 +32,7 @@ Public Sub Initialize
 '	Data.OrgId = AppConsts.DEFAULT_ORG_ID
 
 	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
-	Data.AthleteId = ATHLETE_INVALID_ID
+	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
 	Data.FirstName = ""
 	Data.LastName = ""
 	Data.NickName = ""
@@ -46,7 +44,7 @@ End Sub
 
 Public Sub Clear()
 	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
-	Data.AthleteId = ATHLETE_INVALID_ID
+	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
 	Data.FirstName = ""
 	Data.LastName = ""
 	Data.NickName = ""
@@ -78,7 +76,7 @@ Public Sub GetDisplayText() As String
 	Else If (Not(ImpStr.StrNullOrEmpty(GetLastName))) Then
 		Return GetLastName
 	Else
-		Return "Athlete"
+		Return ""
 	End If
 End Sub
 

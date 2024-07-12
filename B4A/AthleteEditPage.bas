@@ -16,6 +16,7 @@ Sub Class_Globals
 	Private AthleteEditSaveButton As Button 'ignore
 	
 	Private MenuHelper As PageMenuHelper
+	Private AthleteToEdit As Athlete
 	
 	Private AthleteEditOrgIdEditText As EditText 'ignore
 	Private AthleteEditFirstNameEditText As EditText 'ignore
@@ -36,7 +37,7 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	
-	
+	AthleteToEdit.Initialize
 	
 	'load the layout to Root
 	Root.LoadLayout(PageConsts.ATHLETE_EDIT_LAYOUT_NAME)
@@ -92,6 +93,10 @@ End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
+Public Sub SetAthleteToEdit(AthToEdit As Athlete)
+	AthleteToEdit.CopyFrom(AthToEdit)
+End Sub
+
 ' copy source object instance to the fields on this page
 Private Sub AthleteToPage(Src As Athlete)
 	AthleteEditOrgIdEditText.Text = Src.GetOrgId
@@ -146,22 +151,29 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("AthleteEditpage B4XPage_Appear")
-	AthleteToPage(Utilities.GetCurrentAthlete)
+	AthleteToPage(AthleteToEdit)
 	
 End Sub
 
 Private Sub B4XPage_Disappear
 	ImpLog.LogInfo("AthleteEditpage B4XPage_Disappear")
-	PageToAthlete(Utilities.GetCurrentAthlete)
+	PageToAthlete(AthleteToEdit)
 	
 End Sub
 
 
 
 Private Sub AthleteEditSaveButton_Click
-	PageToAthlete(Utilities.GetCurrentAthlete)
+	PageToAthlete(AthleteToEdit)
+	Utilities.GetCurrentAthlete.CopyFrom(AthleteToEdit)
 	
-	xui.MsgboxAsync("Saved.", "Message")
+	If (Utilities.SaveCurrentAthleteToDb() == False) Then
+		ImpLog.LogError("SaveCurrentAthleteToDb failed")
+		xui.MsgboxAsync("Error while saving.", "Error")
+	Else
+		xui.MsgboxAsync("Saved.", "Message")
+	End If
+
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 
 	ClearAllFields

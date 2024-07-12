@@ -16,6 +16,7 @@ Sub Process_Globals
 	Private CurCoach As Coach
 	
 	Private CurAthlete As Athlete
+	Private CurAthleteList As List
 
 End Sub
 
@@ -28,6 +29,12 @@ Public Sub InitUtilities
 	
 	
 	CurAthlete.Initialize
+	CurAthleteList.Initialize
+	LoadCurrentAthleteListFromDb
+	
+	If (CurAthleteList.Size > 0) Then
+		CurAthlete.CopyFrom(CurAthleteList.Get(0))
+	End If
 	
 	ImpLog.LogInfo("Utilities module initialized")
 End Sub
@@ -87,11 +94,116 @@ End Sub
 
 ''' Athlete methods 
 
+Private Sub AthleteGetNextId() As String
+	
+	Dim LastIdNum As Int = 0
+	For Each Ath As Athlete In CurAthleteList 
+		Dim TheIdStr As String = Ath.GetAthleteId()
+		If (ImpStr.StrNullOrEmpty(TheIdStr)) Then
+			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (Null or Empty)")
+			Continue
+		End If
+		If (TheIdStr.Length < 3) Then
+			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (too short): " & TheIdStr)
+			Continue
+		End If
+		
+		Dim DashIndex As Int = TheIdStr.IndexOf("-")
+		If (DashIndex == -1) Then 
+			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (no dash): " & TheIdStr)
+			Continue
+		End If
+		If (DashIndex >= TheIdStr.Length) Then
+			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (dash is last character): " & TheIdStr)
+			Continue
+		End If
+		
+		Dim IdNumStr As String = TheIdStr.SubString(DashIndex+1)
+		ImpLog.LogInfo("AthleteGetNextId, Found the ID number part: " & IdNumStr)
+		
+		Dim IdNumInt As Int = IdNumStr.As(Int)
+		ImpLog.LogInfo("AthleteGetNextId, Converted ID to Int : " & IdNumInt.As(String))
+		If (IdNumInt > LastIdNum) Then
+			LastIdNum = IdNumInt
+		End If
+	Next
+	Dim NextIdNum As Int = LastIdNum + 1
+	Dim RetStr As String = "A-" & NextIdNum.As(String)
+	ImpLog.LogInfo("AthleteGetNextId, returning next Athlete ID: " & RetStr)
+	Return RetStr
+End Sub
+
+Private Sub AthleteFindInListById(SearchId As String) As Athlete
+	For Each Ath As Athlete In CurAthleteList
+		If (Ath.GetAthleteId == SearchId) Then
+			Return Ath
+		End If
+	Next
+	Return Null
+End Sub
+
 ' Get the current coach.  This Does not read from persistent storage
 ' it just gets the current in memory coach which will never be null after initialize 
 ' has been called
 Public Sub GetCurrentAthlete() As Athlete
 	Return CurAthlete
+End Sub
+
+Public Sub GetAthleteListSize() As Int
+	Return CurAthleteList.Size
+End Sub
+
+Public Sub GetCurrentAthleteList() As List
+	Return CurAthleteList	
+End Sub
+
+Public Sub SaveCurrentAthleteToDb() As Boolean
+	
+	' First update the in memory list
+	If (CurAthlete.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) Then
+		' No ID for this athlete yet so create one before saving
+		CurAthlete.SetAthleteId(AthleteGetNextId)
+		Dim TempAth As Athlete
+		TempAth.Initialize
+		TempAth.CopyFrom(CurAthlete)
+		CurAthleteList.Add(TempAth)
+	Else
+		' this Athlete already in DB, so its an update
+		Dim TempAth As Athlete = AthleteFindInListById(CurAthlete.GetAthleteId)
+		TempAth.CopyFrom(CurAthlete)
+	End If
+	
+	' NPS TODO:
+	' The athlete list has been adjusted, now save to persistent storage
+	
+	Return True
+	
+End Sub
+
+' Loads a list of athletes from the data store
+' returns the number of athletes loaded
+Public Sub LoadCurrentAthleteListFromDb() As Int
+	Dim AthNeal As Athlete
+	AthNeal.Initialize
+	AthNeal.SetAthleteId("A-1")
+	AthNeal.SetFirstName("Neal")
+	AthNeal.SetLastName("Smith")
+	AthNeal.SetNickName("Nealster")
+	AthNeal.SetRightHanded()
+	AthNeal.SetMotionHitting()
+	CurAthleteList.Add(AthNeal)
+
+	Dim AthRobert As Athlete
+	AthRobert.Initialize
+	AthRobert.SetAthleteId("A-2")
+	AthRobert.SetFirstName("Robert")
+	AthRobert.SetLastName("Cooksey")
+	AthRobert.SetNickName("Cooksey")
+	AthRobert.SetLeftHanded()
+	AthRobert.SetMotionPitching()
+	CurAthleteList.Add(AthRobert)
+	
+	Return CurAthleteList.Size
 End Sub
 
 
