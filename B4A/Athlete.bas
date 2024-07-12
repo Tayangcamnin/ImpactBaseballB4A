@@ -12,8 +12,11 @@ Sub Class_Globals
 	
 	Public Const ATHLETE_RIGHT_HANDED As Int = 1
 	Public Const ATHLETE_LEFT_HANDED As Int = 2
+	Public Const ATHLETE_HANDED_NOT_SET As Int = 0
+	
 	Public Const ATHLETE_MOTION_PITCHING As Int = 1
 	Public Const ATHLETE_MOTION_HITTING As Int = 2
+	Public Const ATHLETE_MOTION_NOT_SET As Int = 0
 	
 	Public Const ATHLETE_INVALID_ID As String = "A-0"
 	
@@ -21,14 +24,23 @@ End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
+'	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
+'	Data.AthleteId = ATHLETE_INVALID_ID
+'	Data.FirstName = "Neal"
+'	Data.LastName = "Smith"
+'	Data.NickName = "Nealster"
+'	Data.Handedness = ATHLETE_RIGHT_HANDED
+'	Data.Motion = ATHLETE_MOTION_HITTING
+'	Data.OrgId = AppConsts.DEFAULT_ORG_ID
+
 	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
 	Data.AthleteId = ATHLETE_INVALID_ID
 	Data.FirstName = ""
 	Data.LastName = ""
 	Data.NickName = ""
-	Data.Handedness = 0
-	Data.Motion = 0
-	Data.OrgId = ""
+	Data.Handedness = ATHLETE_HANDED_NOT_SET
+	Data.Motion = ATHLETE_MOTION_NOT_SET
+	Data.OrgId = AppConsts.DEFAULT_ORG_ID
 	
 End Sub
 
@@ -38,9 +50,9 @@ Public Sub Clear()
 	Data.FirstName = ""
 	Data.LastName = ""
 	Data.NickName = ""
-	Data.Handedness = 0
-	Data.Motion = 0
-	Data.OrgId = ""
+	Data.Handedness = ATHLETE_HANDED_NOT_SET
+	Data.Motion = ATHLETE_MOTION_NOT_SET
+	Data.OrgId = AppConsts.DEFAULT_ORG_ID
 End Sub
 
 Public Sub CopyFromAthleteData(Src As AthleteData)
@@ -122,8 +134,11 @@ End Sub
 Public Sub SetLeftHanded()
 	Data.Handedness = ATHLETE_LEFT_HANDED
 End Sub
-public Sub IsLeftHanded() As Boolean
+Public Sub IsLeftHanded() As Boolean
 	Return (Bit.And(Data.Handedness, ATHLETE_LEFT_HANDED) == ATHLETE_LEFT_HANDED)
+End Sub
+Public Sub ClearHandedNess()
+	Data.Handedness = ATHLETE_HANDED_NOT_SET
 End Sub
 
 ' Motion Pitching get/set.  An athlete can only be a pitcher or a hitter, 
@@ -131,9 +146,13 @@ End Sub
 Public Sub SetMotionPitching()
 	Data.Motion = ATHLETE_MOTION_PITCHING
 End Sub
-public Sub IsMotionPitching() As Boolean
+Public Sub IsMotionPitching() As Boolean
 	Return (Bit.And(Data.Motion, ATHLETE_MOTION_PITCHING) == ATHLETE_MOTION_PITCHING)
 End Sub
+Public Sub ClearMotion()
+	Data.Motion = ATHLETE_MOTION_NOT_SET
+End Sub
+
 
 ' Motion Hitting get/set.  An athlete can only be a pitcher or a hitter, 
 ' not both for now.

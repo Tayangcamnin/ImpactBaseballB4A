@@ -27,7 +27,7 @@ Public Sub InitUtilities
 	End If
 	
 	
-	CurAthlete.Initialize()
+	CurAthlete.Initialize
 	
 	ImpLog.LogInfo("Utilities module initialized")
 End Sub

@@ -17,4 +17,6 @@ Sub Process_Globals
 	
 	Public Const COACH_DATA_VERSION As Int = 1
 	Public Const ATHLETE_DATA_VERSION As Int = 1
+	
+	Public Const DEFAULT_ORG_ID As String = "Org-0"
 End Sub

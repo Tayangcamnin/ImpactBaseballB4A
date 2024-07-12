@@ -17,14 +17,14 @@ Sub Class_Globals
 	
 	Private MenuHelper As PageMenuHelper
 	
-	Private AthleteEditOrgIdEditText As EditText
-	Private AthleteEditFirstNameEditText As EditText
-	Private AthleteEditLastNameEditText As EditText
-	Private AthleteEditNicknameEditText As EditText
-	Private AthleteEditLefthandedB4XRadioButton As B4XRadioButton
-	Private AthleteEditRighthandedB4XRadioButton As B4XRadioButton
-	Private EditAthletePitchingB4XRadioButton As B4XRadioButton
-	Private EditAthleteHittingB4XRadioButton As B4XRadioButton
+	Private AthleteEditOrgIdEditText As EditText 'ignore
+	Private AthleteEditFirstNameEditText As EditText 'ignore
+	Private AthleteEditLastNameEditText As EditText 'ignore
+	Private AthleteEditNicknameEditText As EditText 'ignore
+	Private AthleteEditLefthandedB4XRadioButton As B4XRadioButton 'ignore
+	Private AthleteEditRighthandedB4XRadioButton As B4XRadioButton 'ignore
+	Private EditAthletePitchingB4XRadioButton As B4XRadioButton 'ignore
+	Private EditAthleteHittingB4XRadioButton As B4XRadioButton 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -35,6 +35,8 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
+	
+	
 	
 	'load the layout to Root
 	Root.LoadLayout(PageConsts.ATHLETE_EDIT_LAYOUT_NAME)
@@ -82,8 +84,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Pan3Draw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
 	EditAthletePositionPanel.Background = Pan3Draw
 	
-	AthleteToPage(Utilities.GetCurrentAthlete)
-	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
@@ -127,11 +127,34 @@ Private Sub PageToAthlete(Dest As Athlete)
 End Sub
 
 
+Private Sub ClearAllFields()
+	AthleteEditOrgIdEditText.Text = ""
+	AthleteEditFirstNameEditText.Text = ""
+	AthleteEditLastNameEditText.Text = ""
+	AthleteEditNicknameEditText.Text = ""
+	
+	AthleteEditLefthandedB4XRadioButton.Checked = False
+	AthleteEditRighthandedB4XRadioButton.Checked = False
+	EditAthletePitchingB4XRadioButton.Checked = False
+	EditAthleteHittingB4XRadioButton.Checked = False
+End Sub
+
 
 Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+Private Sub B4XPage_Appear
+	ImpLog.LogInfo("AthleteEditpage B4XPage_Appear")
+	AthleteToPage(Utilities.GetCurrentAthlete)
+	
+End Sub
+
+Private Sub B4XPage_Disappear
+	ImpLog.LogInfo("AthleteEditpage B4XPage_Disappear")
+	PageToAthlete(Utilities.GetCurrentAthlete)
+	
+End Sub
 
 
 
@@ -141,4 +164,7 @@ Private Sub AthleteEditSaveButton_Click
 	xui.MsgboxAsync("Saved.", "Message")
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 
+	ClearAllFields
+
 End Sub
+
