@@ -14,6 +14,8 @@ Sub Process_Globals
 	' if there is no persistent coach then it should filled with empty values 
 	' so that it can always be used by the UI without fear..
 	Private CurCoach As Coach
+	
+	Private CurAthlete As Athlete
 
 End Sub
 
@@ -24,9 +26,14 @@ Public Sub InitUtilities
 		ImpLog.LogWarn("Could not load current coach")
 	End If
 	
+	
+	CurAthlete.Initialize()
+	
 	ImpLog.LogInfo("Utilities module initialized")
 End Sub
 
+
+''' Coach Methods
 
 ' Get the current coach.  This Does not read from persistent storage
 ' it just gets the current in memory coach which will never be null after initialize 
@@ -76,4 +83,15 @@ Public Sub StoreCurrentCoachToDb() As Boolean
 	
 	Return RetVal
 End Sub
+
+
+''' Athlete methods 
+
+' Get the current coach.  This Does not read from persistent storage
+' it just gets the current in memory coach which will never be null after initialize 
+' has been called
+Public Sub GetCurrentAthlete() As Athlete
+	Return CurAthlete
+End Sub
+
 

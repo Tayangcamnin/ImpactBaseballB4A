@@ -35,30 +35,31 @@ Library4=xui views
 Library5=randomaccessfile
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
 Module1=AppConsts
-Module10=ImpLog
-Module11=ImpStr
-Module12=MetricsPage
-Module13=PageConsts
-Module14=PageHelper
-Module15=PageMenuHelper
-Module16=PairingPage
-Module17=RecordSessionPage
-Module18=SecondActivity
-Module19=SessionSelectionPage
-Module2=AthleteEditPage
-Module20=Starter
-Module21=Utilities
-Module22=ViewSessionPage
-Module3=AthleteSelectionPage
-Module4=|relative|..\B4XMainPage
-Module5=Coach
-Module6=CoachProfilePage
-Module7=DataFactory
-Module8=DataManager
-Module9=DeviceTestPage
+Module10=DeviceTestPage
+Module11=ImpLog
+Module12=ImpStr
+Module13=MetricsPage
+Module14=PageConsts
+Module15=PageHelper
+Module16=PageMenuHelper
+Module17=PairingPage
+Module18=RecordSessionPage
+Module19=SecondActivity
+Module2=Athlete
+Module20=SessionSelectionPage
+Module21=Starter
+Module22=Utilities
+Module23=ViewSessionPage
+Module3=AthleteEditPage
+Module4=AthleteSelectionPage
+Module5=|relative|..\B4XMainPage
+Module6=Coach
+Module7=CoachProfilePage
+Module8=DataFactory
+Module9=DataManager
 NumberOfFiles=14
 NumberOfLibraries=5
-NumberOfModules=22
+NumberOfModules=23
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -83,7 +84,7 @@ Sub Process_Globals
 	' components of the version string to display
 	Public AppVersion As String = "1.0.0"
 	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "50"
+	Public AppBuildNumber As String = "51"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber

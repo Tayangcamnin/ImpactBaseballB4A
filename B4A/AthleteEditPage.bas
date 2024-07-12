@@ -17,6 +17,14 @@ Sub Class_Globals
 	
 	Private MenuHelper As PageMenuHelper
 	
+	Private AthleteEditOrgIdEditText As EditText
+	Private AthleteEditFirstNameEditText As EditText
+	Private AthleteEditLastNameEditText As EditText
+	Private AthleteEditNicknameEditText As EditText
+	Private AthleteEditLefthandedB4XRadioButton As B4XRadioButton
+	Private AthleteEditRighthandedB4XRadioButton As B4XRadioButton
+	Private EditAthletePitchingB4XRadioButton As B4XRadioButton
+	Private EditAthleteHittingB4XRadioButton As B4XRadioButton
 End Sub
 
 'You can add more parameters here.
@@ -74,6 +82,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Pan3Draw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
 	EditAthletePositionPanel.Background = Pan3Draw
 	
+	AthleteToPage(Utilities.GetCurrentAthlete)
+	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
@@ -82,9 +92,53 @@ End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
+' copy source object instance to the fields on this page
+Private Sub AthleteToPage(Src As Athlete)
+	AthleteEditOrgIdEditText.Text = Src.GetOrgId
+	AthleteEditFirstNameEditText.Text = Src.GetFirstName
+	AthleteEditLastNameEditText.Text = Src.GetLastName
+	AthleteEditNicknameEditText.Text = Src.GetNickName
+	
+	AthleteEditLefthandedB4XRadioButton.Checked = Src.IsLeftHanded
+	AthleteEditRighthandedB4XRadioButton.Checked = Src.IsRightHanded
+	EditAthletePitchingB4XRadioButton.Checked = Src.IsMotionPitching
+	EditAthleteHittingB4XRadioButton.Checked = Src.IsMotionHitting
+
+End Sub
+
+' Copy contents of the page to the destination object
+Private Sub PageToAthlete(Dest As Athlete)
+	Dest.SetFirstName(AthleteEditFirstNameEditText.Text)
+	Dest.SetLastName(AthleteEditLastNameEditText.Text)
+	Dest.SetNickName(AthleteEditNicknameEditText.Text)
+	
+	If (AthleteEditLefthandedB4XRadioButton.Checked) Then
+		Dest.SetLeftHanded()
+	Else 
+		Dest.SetRightHanded()
+	End If
+
+	If (EditAthletePitchingB4XRadioButton.Checked) Then
+		Dest.SetMotionPitching()
+	Else
+		Dest.SetMotionHitting()
+	End If
+
+End Sub
+
+
 
 Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
 
+
+
+Private Sub AthleteEditSaveButton_Click
+	PageToAthlete(Utilities.GetCurrentAthlete)
+	
+	xui.MsgboxAsync("Saved.", "Message")
+	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+
+End Sub

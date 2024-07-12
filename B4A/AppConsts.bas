@@ -16,4 +16,5 @@ Sub Process_Globals
 	
 	
 	Public Const COACH_DATA_VERSION As Int = 1
+	Public Const ATHLETE_DATA_VERSION As Int = 1
 End Sub
