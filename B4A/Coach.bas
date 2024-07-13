@@ -17,9 +17,24 @@ Sub Class_Globals
 
 End Sub
 
+'Initializes the object.
+'Coaches are initialized with invalid coach id. This is one way to determine if the coach
+'was originally created from persistent data store or if it was just created in memory,
+Public Sub Initialize
+	Data.CoachId = AppConsts.COACH_INVALID_ID
+	Data.FirstName = ""
+	Data.LastName = ""
+	Data.NickName = ""
+	Data.EmailAddress = ""
+	Data.PhoneNumber = ""
+	Data.OrgId = AppConsts.DEFAULT_ORG_ID
+	Data.CoachDataVer = AppConsts.COACH_DATA_VERSION
+	
+End Sub
+
 'Initializes the object. You can add parameters to this method if needed.
 'After initialization no fields will be null but they may be empty strings.
-Public Sub Initialize(InitCoachId As String, InitFirstName As String, InitLastName As String, InitNickName As String, InitEmailAddress As String, InitPhoneNumber As String, InitOrgId As String)
+Public Sub SetAll(InitCoachId As String, InitFirstName As String, InitLastName As String, InitNickName As String, InitEmailAddress As String, InitPhoneNumber As String, InitOrgId As String)
 	
 	Data.CoachId = ImpStr.StrNoNull(InitCoachId)
 	Data.FirstName = ImpStr.StrNoNull(InitFirstName)

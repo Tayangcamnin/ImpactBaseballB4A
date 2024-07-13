@@ -149,7 +149,7 @@ Private Sub B4XPage_Appear
 	
 
 	Dim TempCoach As Coach
-	TempCoach.Initialize("", "", "", "", "", "", "")
+	TempCoach.Initialize
 	Utilities.CoachCurrentCopyTo(TempCoach)
     Dim CoachDisplay As String = TempCoach.GetDisplayText()
 	If (Not(ImpStr.StrNullOrEmpty(CoachDisplay))) Then

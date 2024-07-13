@@ -22,7 +22,7 @@ End Sub
 
 ' call one time before calling other functions in here
 Public Sub InitUtilities
-	CurCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
+	CurCoach.Initialize
 	If (LoadCurrentCoachFromDb == False) Then
 		ImpLog.LogWarn("Could not load current coach")
 	End If
@@ -84,8 +84,7 @@ End Sub
 Public Sub LoadCurrentCoachFromDb() As Boolean
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	Dim TempCoach As Coach
-	TempCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
-
+	TempCoach.Initialize
 	TempCoach = DataMgr.CoachGetForId(AppConsts.COACH_SINGLE_ID)
 	If (TempCoach == Null) Then
 		ImpLog.LogInfo("LoadCurrentCoachFromDb, No Current Coach found")
@@ -106,9 +105,13 @@ End Sub
 Public Sub StoreCurrentCoachToDb() As Boolean
 	Dim RetVal As Boolean = False
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
-	RetVal = DataMgr.CoachUpdate(CurCoach)
-	If (RetVal == False) Then
+	If (CurCoach.GetCoachId == AppConsts.COACH_INVALID_ID) Then
+		' new coach not in DB yet
+		CurCoach.SetCoachId(AppConsts.COACH_SINGLE_ID)
 		RetVal = DataMgr.CoachCreate(CurCoach, True, True)
+	Else
+		' Presumably an existing coach in DB
+		RetVal = DataMgr.CoachUpdate(CurCoach)
 	End If
 	
 	Return RetVal

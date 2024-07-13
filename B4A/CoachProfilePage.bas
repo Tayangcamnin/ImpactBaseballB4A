@@ -60,7 +60,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Next
 	
 	Dim TempCoach As Coach
-	TempCoach.Initialize("", "", "", "", "", "", "")
+	TempCoach.Initialize
 	Utilities.CoachCurrentCopyTo(TempCoach)
 	CoachToPage(TempCoach)
 	
@@ -95,7 +95,7 @@ End Sub
 ' Save button clicked, save to persistent storage
 Private Sub CoachProfileSaveButton_Click
 	Dim TempCoach As Coach
-	TempCoach.Initialize("", "", "", "", "", "", "")
+	TempCoach.Initialize
 	PageToCoach(TempCoach)
 	'PageToCoach(Utilities.GetCurrentCoach)
 	Utilities.CoachCurrentAssignFrom(TempCoach)
