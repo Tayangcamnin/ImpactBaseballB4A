@@ -161,17 +161,20 @@ End Sub
 ' If any other error occurs it will return False
 ' if it stores successfully then it will return True
 Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
-	If (CoachToStore == Null) Then
-		ImpLog.LogError("CreateCoach was passed a Null Coach")
+	If ((CoachToStore == Null) Or (Not(CoachToStore.IsInitialized))) Then
+		ImpLog.LogError("CreateCoach was passed a Null or uninitialized Coach")
 		Return False
 	End If
-	If (Not(CoachToStore.GetCoachId() == AppConsts.COACH_SINGLE_ID)) Then
+	
+	' Do a check to make sure there isn't a rogue coach id set by caller.
+	If ((Not(CoachToStore.GetCoachId() == AppConsts.COACH_SINGLE_ID)) And (Not(CreateNewId))) Then
 		ImpLog.LogError("CreateCoach attempt to create coach with wrong ID")
 		Return False
 	End If
 	
 	If (CreateNewId) Then
 		' we only have one id for coaches so just use it.
+		' If we wanted to allow multiple coaches then we'd need to find an available coach id here
 		CoachToStore.SetCoachId(AppConsts.COACH_SINGLE_ID)
 	End If
 
