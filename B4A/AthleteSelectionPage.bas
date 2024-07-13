@@ -61,10 +61,12 @@ End Sub
 
 Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Object)
 	
-	Dim SelectedAth As Athlete = Value
+	'Dim SelectedAth As Athlete = Value
+
+	Utilities.AthleteSetCurrentToIndex(Index)
 
 	'Save the currently selected athlete in the current athlete
-	Utilities.GetCurrentAthlete.CopyFrom(SelectedAth)
+	'Utilities.GetCurrentAthlete.CopyFrom(SelectedAth)
 
 	' If the next page id is null then just close out this page
 	If (NextPageId == InvalidPageId) Then
@@ -77,7 +79,10 @@ Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 		' The next page id seems to be valid so show it.
 		If (NextPageId == PageConsts.ATHLETE_EDIT_PAGE_ID) Then
 			Dim AthEdit As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
-			AthEdit.SetAthleteToEdit(Utilities.GetCurrentAthlete)
+			Dim TempAth As Athlete
+			TempAth.Initialize
+			Utilities.AthleteCurrentCopyTo(TempAth)
+			AthEdit.SetAthleteToEdit(TempAth)
 		End If
 		
 		B4XPages.ShowPage(NextPageId)
@@ -97,15 +102,10 @@ Private Sub B4XPage_Appear
 
 	AthleteSelectionCustomListView.Clear
 
-	Dim AthList As List = Utilities.GetCurrentAthleteList()
+	Dim AthList As List = Utilities.AthleteListGet()
 	For Each Ath As Athlete In AthList
 		AthleteSelectionCustomListView.AddTextItem(Ath.GetDisplayText, Ath)
 	Next
-	
-'	Dim NamesArr() As String = Array As String("Bruce Stimson", "Chad Gates", "Clint Reno", "Danny Fisher", "Jess Wade", "Lucky Jackson", "Neal Smith", "Robert Cooksey", "Ross Carpenter", "Sam Taylor", "Scott Hayward", "Tulsa McLean", "Vince Everett", "Walter Gulick")
-'	For index = 0 To (NamesArr.Length - 1)
-'		AthleteSelectionCustomListView.AddTextItem(NamesArr(index), NamesArr(index))
-'	Next
 	
 End Sub
 

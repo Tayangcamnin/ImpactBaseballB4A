@@ -85,7 +85,7 @@ Sub Process_Globals
 	' components of the version string to display
 	Public AppVersion As String = "1.0.0"
 	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "51"
+	Public AppBuildNumber As String = "52"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber

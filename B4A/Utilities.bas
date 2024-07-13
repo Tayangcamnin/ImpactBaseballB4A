@@ -30,10 +30,10 @@ Public Sub InitUtilities
 	
 	CurAthlete.Initialize
 	CurAthleteList.Initialize
-	LoadCurrentAthleteListFromDb
+	AthleteListLoadFromDb
 	
 	If (CurAthleteList.Size > 0) Then
-		CurAthlete.CopyFrom(CurAthleteList.Get(0))
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
 	End If
 	
 	ImpLog.LogInfo("Utilities module initialized")
@@ -133,6 +133,8 @@ Private Sub AthleteGetNextId() As String
 	Return RetStr
 End Sub
 
+' Find an athlete in the list by ID and return pointer to the Athlete
+' Return null if none in list matches ID
 Private Sub AthleteFindInListById(SearchId As String) As Athlete
 	For Each Ath As Athlete In CurAthleteList
 		If (Ath.GetAthleteId == SearchId) Then
@@ -142,22 +144,59 @@ Private Sub AthleteFindInListById(SearchId As String) As Athlete
 	Return Null
 End Sub
 
-' Get the current coach.  This Does not read from persistent storage
-' it just gets the current in memory coach which will never be null after initialize 
-' has been called
-Public Sub GetCurrentAthlete() As Athlete
-	Return CurAthlete
+
+
+' Copy the current athlete to the passed destination athlete.  This Does not read from 
+' persistent storage it just gets the current in memory object which Should never be 
+' null after initialize has been called
+Public Sub AthleteCurrentCopyTo(Dest As Athlete) As Boolean
+	If ((Dest == Null) Or (Not(Dest.IsInitialized)) Or (CurAthlete == Null)) Then
+		Return False
+	End If
+	Dest.AssignFrom(CurAthlete)
+	Return True
 End Sub
 
-Public Sub GetAthleteListSize() As Int
+' Copy the passed Source athlete to the current athlete
+' return false if either source or current athlete are Null
+' return true if copied successfully
+Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
+	If ((Src == Null) Or (Not(Src.IsInitialized)) Or (CurAthlete == Null)) Then
+		Return False
+	Else 
+		CurAthlete.AssignFrom(Src)
+	End If
+	Return True
+End Sub
+
+' Set the current athlete so that it is the same as athlete at index passed
+' return true if worked or false if didnot work
+Public Sub AthleteSetCurrentToIndex(Index As Int) As Boolean
+	If (CurAthlete == Null) Then
+		Return False
+	End If
+	
+	If ((Index < 0) Or (Index > CurAthleteList.Size -1)) Then
+		ImpLog.LogWarn("AthleteSetCurrentToIndex, index was out of range: " & Index.As(String))
+		Return False
+	End If
+	CurAthlete.AssignFrom(CurAthleteList.Get(Index).As(Athlete)) 
+	Return True
+End Sub
+
+Public Sub AthleteListGetSize() As Int
 	Return CurAthleteList.Size
 End Sub
 
-Public Sub GetCurrentAthleteList() As List
+Public Sub AthleteListGet() As List
 	Return CurAthleteList	
 End Sub
 
-Public Sub SaveCurrentAthleteToDb() As Boolean
+' Saves the current athlete to the persistent storage.
+' If the current athlete hasn't been given an ID then it will 
+' get an ID as a result of this method.
+' returns true if works or false if doesn't work
+Public Sub AthleteSaveCurrentToDb() As Boolean
 	
 	' First update the in memory list
 	If (CurAthlete.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) Then
@@ -165,12 +204,13 @@ Public Sub SaveCurrentAthleteToDb() As Boolean
 		CurAthlete.SetAthleteId(AthleteGetNextId)
 		Dim TempAth As Athlete
 		TempAth.Initialize
-		TempAth.CopyFrom(CurAthlete)
+		TempAth.AssignFrom(CurAthlete)
 		CurAthleteList.Add(TempAth)
 	Else
 		' this Athlete already in DB, so its an update
-		Dim TempAth As Athlete = AthleteFindInListById(CurAthlete.GetAthleteId)
-		TempAth.CopyFrom(CurAthlete)
+		' set the athlete in the list with same id with intenral values to match the current athlete.
+		Dim TempAthPtr As Athlete = AthleteFindInListById(CurAthlete.GetAthleteId)
+		TempAthPtr.AssignFrom(CurAthlete)
 	End If
 	
 	' NPS TODO:
@@ -182,7 +222,7 @@ End Sub
 
 ' Loads a list of athletes from the data store
 ' returns the number of athletes loaded
-Public Sub LoadCurrentAthleteListFromDb() As Int
+Public Sub AthleteListLoadFromDb() As Int
 	Dim AthNeal As Athlete
 	AthNeal.Initialize
 	AthNeal.SetAthleteId("A-1")

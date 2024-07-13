@@ -159,16 +159,17 @@ Private Sub B4XPage_Appear
 
 
 	' NPS TODO get current athlete and call athlete.getdisplayText
-	Dim Ath As Athlete = Utilities.GetCurrentAthlete()
 	Dim AthDisplay As String = ""
-	If (Not(Ath == Null)) Then
-		AthDisplay = Ath.GetDisplayText()
+	Dim Ath As Athlete
+	Ath.Initialize()
+	If (Utilities.AthleteCurrentCopyTo(Ath) == False) Then
+		ImpLog.LogError("Could not get current Athlete")
 	Else
-		ImpLog.LogError("Current Athlete was Null")	
+		AthDisplay = Ath.GetDisplayText()
 	End If
 
 	If (ImpStr.StrNullOrEmpty(AthDisplay)) Then
-		If (Utilities.GetAthleteListSize > 0) Then
+		If (Utilities.AthleteListGetSize > 0) Then
 			AthDisplay = "Tap to select Athlete"
 		Else
 			' no athletes in list 
@@ -197,7 +198,7 @@ Private Sub MainDashboardGreetingLabel_LongClick
 End Sub
 
 Private Sub MainDashboardGreetingLabel_Click
-	If (Utilities.GetAthleteListSize > 0) Then
+	If (Utilities.AthleteListGetSize > 0) Then
 		' we have athletes in the list so let user select one
 		Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 		AthSelPage.ClearNextPageId()

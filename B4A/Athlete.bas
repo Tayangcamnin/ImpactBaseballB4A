@@ -22,15 +22,6 @@ End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
-'	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
-'	Data.AthleteId = ATHLETE_INVALID_ID
-'	Data.FirstName = "Neal"
-'	Data.LastName = "Smith"
-'	Data.NickName = "Nealster"
-'	Data.Handedness = ATHLETE_RIGHT_HANDED
-'	Data.Motion = ATHLETE_MOTION_HITTING
-'	Data.OrgId = AppConsts.DEFAULT_ORG_ID
-
 	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
 	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
 	Data.FirstName = ""
@@ -53,16 +44,60 @@ Public Sub Clear()
 	Data.OrgId = AppConsts.DEFAULT_ORG_ID
 End Sub
 
-Public Sub CopyFromAthleteData(Src As AthleteData)
-	Data = Src
+
+' Copy values from Src Athlete to Dest Athlete
+' Return true if worked or false if did not work
+Private Sub CopyAthlete(Src As Athlete, Dest As Athlete) As Boolean
+	If ((Src == Null) Or (Not(Src.IsInitialized)) Or (Dest == Null) Or (Not(Dest.IsInitialized))) Then
+		Return False
+	End If
+	Return CopyAthleteData(Src.Data, Dest.Data)
 End Sub
 
-Public Sub CopyFrom(Src As Athlete)
-	Data = Src.Data
+
+' Copy values in Src AthleteData to the Dest AthleteData
+' Return True if worked or false if did not work.
+Private Sub CopyAthleteData(Src As AthleteData, Dest As AthleteData) As Boolean
+	If (Src == Null Or Data == Null) Then
+		Return False
+	End If
+	
+    ' NPS Can't use serialization here because we don't want to create a new data object here
+	' We want to set the values in the existing data object.
+	'Dim Serializer As B4XSerializator
+	'Dest = Serializer.ConvertBytesToObject(Serializer.ConvertObjectToBytes(Src))
+	Dest.AthleteId = Src.AthleteId
+	Dest.OrgId = Src.OrgId
+	Dest.FirstName = Src.FirstName
+	Dest.LastName = Src.LastName
+	Dest.NickName = Src.NickName
+	Dest.Handedness = Src.Handedness 
+	Dest.Motion = Src.Motion
+	Return True
+
 End Sub
 
+' Copy the passed AthleteData to this instance's athlete's data
+Public Sub AssignAthleteDataFrom(Src As AthleteData) As Boolean
+	If (Src == Null Or Data == Null) Then
+		Return False
+	End If
+	
+	Return CopyAthleteData(Src, Data)
+End Sub
+
+' Copy all values of the passed source athlete to this instance
+Public Sub AssignFrom(Src As Athlete)
+	CopyAthlete(Src, Me)
+End Sub
+
+' Make a copy of this athlete's AthleteData instance and return it
 Public Sub GetAthleteData() As AthleteData
-	Return Data
+	Dim RetData As AthleteData
+	If (CopyAthleteData(Data, RetData) == False) Then
+		Return Null
+	End If
+	Return RetData
 End Sub
 
 ' Get the text to display to identify this athlete.  
