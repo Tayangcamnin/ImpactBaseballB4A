@@ -148,9 +148,11 @@ Private Sub B4XPage_Appear
 	ImpLog.LogInfo("B4XMainPage B4XPage_Appear")
 	
 
-	Dim CurCoach As Coach = Utilities.GetCurrentCoach()
-	If (Not(CurCoach == Null)) Then
-		Dim CoachDisplay As String = CurCoach.GetDisplayText()
+	Dim TempCoach As Coach
+	TempCoach.Initialize("", "", "", "", "", "", "")
+	Utilities.CoachCurrentCopyTo(TempCoach)
+    Dim CoachDisplay As String = TempCoach.GetDisplayText()
+	If (Not(ImpStr.StrNullOrEmpty(CoachDisplay))) Then
 		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
 	Else
 		ImpLog.LogError("Current coach was Null")

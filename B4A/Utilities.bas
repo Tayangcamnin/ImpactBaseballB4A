@@ -45,8 +45,31 @@ End Sub
 ' Get the current coach.  This Does not read from persistent storage
 ' it just gets the current in memory coach which will never be null after initialize 
 ' has been called
-Public Sub GetCurrentCoach() As Coach
-	Return CurCoach
+'Public Sub GetCurrentCoach() As Coach
+'	Return CurCoach
+'End Sub
+
+' Copy the current coach to the passed destination coach.  This Does not read from 
+' persistent storage it just gets the current in memory object which Should never be 
+' null after initialize has been called
+Public Sub CoachCurrentCopyTo(Dest As Coach) As Boolean
+	If ((Dest == Null) Or (Not(Dest.IsInitialized)) Or (CurCoach == Null)) Then
+		Return False
+	End If
+	Dest.AssignFrom(CurCoach)
+	Return True
+End Sub
+
+' Copy the passed Source instance to the current coach
+' return false if either source or current coach are Null
+' return true if copied successfully
+Public Sub CoachCurrentAssignFrom(Src As Coach) As Boolean
+	If ((Src == Null) Or (Not(Src.IsInitialized)) Or (CurCoach == Null)) Then
+		Return False
+	Else
+		CurCoach.AssignFrom(Src)
+	End If
+	Return True
 End Sub
 
 
@@ -68,7 +91,7 @@ Public Sub LoadCurrentCoachFromDb() As Boolean
 		ImpLog.LogInfo("LoadCurrentCoachFromDb, No Current Coach found")
 		Return False
 	Else
-		CurCoach.CopyFrom(TempCoach)
+		CurCoach.AssignFrom(TempCoach)
 	End If
 	Return True
 End Sub

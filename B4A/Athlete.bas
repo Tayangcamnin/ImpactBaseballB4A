@@ -58,7 +58,7 @@ End Sub
 ' Copy values in Src AthleteData to the Dest AthleteData
 ' Return True if worked or false if did not work.
 Private Sub CopyAthleteData(Src As AthleteData, Dest As AthleteData) As Boolean
-	If (Src == Null Or Data == Null) Then
+	If (Src == Null Or Dest == Null) Then
 		Return False
 	End If
 	
@@ -66,6 +66,7 @@ Private Sub CopyAthleteData(Src As AthleteData, Dest As AthleteData) As Boolean
 	' We want to set the values in the existing data object.
 	'Dim Serializer As B4XSerializator
 	'Dest = Serializer.ConvertBytesToObject(Serializer.ConvertObjectToBytes(Src))
+	Dest.AthleteDataVer = Src.AthleteDataVer
 	Dest.AthleteId = Src.AthleteId
 	Dest.OrgId = Src.OrgId
 	Dest.FirstName = Src.FirstName
@@ -91,7 +92,7 @@ Public Sub AssignFrom(Src As Athlete)
 	CopyAthlete(Src, Me)
 End Sub
 
-' Make a copy of this athlete's AthleteData instance and return it
+' Create a copy of this athlete's AthleteData instance and return it
 Public Sub GetAthleteData() As AthleteData
 	Dim RetData As AthleteData
 	If (CopyAthleteData(Data, RetData) == False) Then
