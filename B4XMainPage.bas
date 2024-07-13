@@ -50,21 +50,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
 	MainDashboardVersionLabel.Text = Main.AppVerDisplayStr
 	
-	Dim CoachDisplay As String = "Coach"
-	Dim CurCoach As Coach = Utilities.GetCurrentCoach()
-	If (Not(CurCoach == Null)) Then
-		CoachDisplay = CurCoach.GetDisplayText()
-		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
-	Else
-		ImpLog.LogError("Current coach was Null")
-		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
-	End If
 
-
-	' NPS TODO get current athlete and call athlete.getdisplayText 	
-	MainDashboardGreetingLabel.Text = "Athlete Name"
-
-	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
 	
@@ -156,4 +142,74 @@ End Sub
 ' Last Recorded session button clicked
 Private Sub LastRecordedSessionButton_Click
 	B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
+End Sub
+
+Private Sub B4XPage_Appear
+	ImpLog.LogInfo("B4XMainPage B4XPage_Appear")
+	
+
+	Dim TempCoach As Coach
+	TempCoach.Initialize
+	Utilities.CoachCurrentCopyTo(TempCoach)
+    Dim CoachDisplay As String = TempCoach.GetDisplayText()
+	If (Not(ImpStr.StrNullOrEmpty(CoachDisplay))) Then
+		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
+	Else
+		ImpLog.LogError("Current coach was Null")
+		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
+	End If
+
+
+	' NPS TODO get current athlete and call athlete.getdisplayText
+	Dim AthDisplay As String = ""
+	Dim Ath As Athlete
+	Ath.Initialize()
+	If (Utilities.AthleteCurrentCopyTo(Ath) == False) Then
+		ImpLog.LogError("Could not get current Athlete")
+	Else
+		AthDisplay = Ath.GetDisplayText()
+	End If
+
+	If (ImpStr.StrNullOrEmpty(AthDisplay)) Then
+		If (Utilities.AthleteListGetSize > 0) Then
+			AthDisplay = "Tap to select Athlete"
+		Else
+			' no athletes in list 
+			AthDisplay = "Tap to add Athletes"
+		End If
+	End If
+
+	MainDashboardGreetingLabel.Text = AthDisplay
+	
+End Sub
+
+
+Private Sub B4XPage_Disappear
+	ImpLog.LogInfo("B4XMainPage B4XPage_Disappear")
+	
+	
+End Sub
+
+
+
+Private Sub MainDashboardGreetingLabel_LongClick
+	'Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
+	'AthSelPage.ClearNextPageId()
+	'B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
+
+End Sub
+
+Private Sub MainDashboardGreetingLabel_Click
+	If (Utilities.AthleteListGetSize > 0) Then
+		' we have athletes in the list so let user select one
+		Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
+		AthSelPage.ClearNextPageId()
+		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
+	Else
+		' No ahtletes in list, let user create one
+		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+	End If
+	
+	
+	
 End Sub

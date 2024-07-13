@@ -280,7 +280,8 @@ Public Sub CoachGetForId(CoachId As String) As Coach
 	Dim ByteArr() As Byte = Bit.InputStreamToBytes(InStream)
 	Dim Data As CoachData = Serializer.ConvertBytesToObject(ByteArr)
 	Dim TheCoach As Coach
-	TheCoach.Initialize(Data.CoachId, Data.FirstName, Data.LastName, Data.NickName, Data.EmailAddress, Data.PhoneNumber, Data.OrgId)
+	TheCoach.Initialize
+	TheCoach.AssignCoachDataFrom(Data)
 	Return TheCoach
 
 End Sub

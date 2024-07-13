@@ -14,25 +14,62 @@ Sub Process_Globals
 	' if there is no persistent coach then it should filled with empty values 
 	' so that it can always be used by the UI without fear..
 	Private CurCoach As Coach
+	
+	Private CurAthlete As Athlete
+	Private CurAthleteList As List
 
 End Sub
 
 ' call one time before calling other functions in here
 Public Sub InitUtilities
-	CurCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
+	CurCoach.Initialize
 	If (LoadCurrentCoachFromDb == False) Then
 		ImpLog.LogWarn("Could not load current coach")
+	End If
+	
+	
+	CurAthlete.Initialize
+	CurAthleteList.Initialize
+	AthleteListLoadFromDb
+	
+	If (CurAthleteList.Size > 0) Then
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
 	End If
 	
 	ImpLog.LogInfo("Utilities module initialized")
 End Sub
 
 
+''' Coach Methods
+
 ' Get the current coach.  This Does not read from persistent storage
 ' it just gets the current in memory coach which will never be null after initialize 
 ' has been called
-Public Sub GetCurrentCoach() As Coach
-	Return CurCoach
+'Public Sub GetCurrentCoach() As Coach
+'	Return CurCoach
+'End Sub
+
+' Copy the current coach to the passed destination coach.  This Does not read from 
+' persistent storage it just gets the current in memory object which Should never be 
+' null after initialize has been called
+Public Sub CoachCurrentCopyTo(Dest As Coach) As Boolean
+	If ((Dest == Null) Or (Not(Dest.IsInitialized)) Or (CurCoach == Null)) Then
+		Return False
+	End If
+	Dest.AssignFrom(CurCoach)
+	Return True
+End Sub
+
+' Copy the passed Source instance to the current coach
+' return false if either source or current coach are Null
+' return true if copied successfully
+Public Sub CoachCurrentAssignFrom(Src As Coach) As Boolean
+	If ((Src == Null) Or (Not(Src.IsInitialized)) Or (CurCoach == Null)) Then
+		Return False
+	Else
+		CurCoach.AssignFrom(Src)
+	End If
+	Return True
 End Sub
 
 
@@ -47,14 +84,13 @@ End Sub
 Public Sub LoadCurrentCoachFromDb() As Boolean
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	Dim TempCoach As Coach
-	TempCoach.Initialize(AppConsts.COACH_SINGLE_ID, "", "", "", "", "", "")
-
+	TempCoach.Initialize
 	TempCoach = DataMgr.CoachGetForId(AppConsts.COACH_SINGLE_ID)
 	If (TempCoach == Null) Then
 		ImpLog.LogInfo("LoadCurrentCoachFromDb, No Current Coach found")
 		Return False
 	Else
-		CurCoach.CopyFrom(TempCoach)
+		CurCoach.AssignFrom(TempCoach)
 	End If
 	Return True
 End Sub
@@ -69,11 +105,171 @@ End Sub
 Public Sub StoreCurrentCoachToDb() As Boolean
 	Dim RetVal As Boolean = False
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
-	RetVal = DataMgr.CoachUpdate(CurCoach)
-	If (RetVal == False) Then
+	If (CurCoach.GetCoachId == AppConsts.COACH_INVALID_ID) Then
+		' new coach not in DB yet
+		CurCoach.SetCoachId(AppConsts.COACH_SINGLE_ID)
 		RetVal = DataMgr.CoachCreate(CurCoach, True, True)
+	Else
+		' Presumably an existing coach in DB
+		RetVal = DataMgr.CoachUpdate(CurCoach)
 	End If
 	
 	Return RetVal
 End Sub
+
+
+''' Athlete methods 
+
+Private Sub AthleteGetNextId() As String
+	
+	Dim LastIdNum As Int = 0
+	For Each Ath As Athlete In CurAthleteList 
+		Dim TheIdStr As String = Ath.GetAthleteId()
+		If (ImpStr.StrNullOrEmpty(TheIdStr)) Then
+			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (Null or Empty)")
+			Continue
+		End If
+		If (TheIdStr.Length < 3) Then
+			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (too short): " & TheIdStr)
+			Continue
+		End If
+		
+		Dim DashIndex As Int = TheIdStr.IndexOf("-")
+		If (DashIndex == -1) Then 
+			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (no dash): " & TheIdStr)
+			Continue
+		End If
+		If (DashIndex >= TheIdStr.Length) Then
+			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (dash is last character): " & TheIdStr)
+			Continue
+		End If
+		
+		Dim IdNumStr As String = TheIdStr.SubString(DashIndex+1)
+		ImpLog.LogInfo("AthleteGetNextId, Found the ID number part: " & IdNumStr)
+		
+		Dim IdNumInt As Int = IdNumStr.As(Int)
+		ImpLog.LogInfo("AthleteGetNextId, Converted ID to Int : " & IdNumInt.As(String))
+		If (IdNumInt > LastIdNum) Then
+			LastIdNum = IdNumInt
+		End If
+	Next
+	Dim NextIdNum As Int = LastIdNum + 1
+	Dim RetStr As String = "A-" & NextIdNum.As(String)
+	ImpLog.LogInfo("AthleteGetNextId, returning next Athlete ID: " & RetStr)
+	Return RetStr
+End Sub
+
+' Find an athlete in the list by ID and return pointer to the Athlete
+' Return null if none in list matches ID
+Private Sub AthleteFindInListById(SearchId As String) As Athlete
+	For Each Ath As Athlete In CurAthleteList
+		If (Ath.GetAthleteId == SearchId) Then
+			Return Ath
+		End If
+	Next
+	Return Null
+End Sub
+
+
+
+' Copy the current athlete to the passed destination athlete.  This Does not read from 
+' persistent storage it just gets the current in memory object which Should never be 
+' null after initialize has been called
+Public Sub AthleteCurrentCopyTo(Dest As Athlete) As Boolean
+	If ((Dest == Null) Or (Not(Dest.IsInitialized)) Or (CurAthlete == Null)) Then
+		Return False
+	End If
+	Dest.AssignFrom(CurAthlete)
+	Return True
+End Sub
+
+' Copy the passed Source athlete to the current athlete
+' return false if either source or current athlete are Null
+' return true if copied successfully
+Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
+	If ((Src == Null) Or (Not(Src.IsInitialized)) Or (CurAthlete == Null)) Then
+		Return False
+	Else 
+		CurAthlete.AssignFrom(Src)
+	End If
+	Return True
+End Sub
+
+' Set the current athlete so that it is the same as athlete at index passed
+' return true if worked or false if didnot work
+Public Sub AthleteSetCurrentToIndex(Index As Int) As Boolean
+	If (CurAthlete == Null) Then
+		Return False
+	End If
+	
+	If ((Index < 0) Or (Index > CurAthleteList.Size -1)) Then
+		ImpLog.LogWarn("AthleteSetCurrentToIndex, index was out of range: " & Index.As(String))
+		Return False
+	End If
+	CurAthlete.AssignFrom(CurAthleteList.Get(Index).As(Athlete)) 
+	Return True
+End Sub
+
+Public Sub AthleteListGetSize() As Int
+	Return CurAthleteList.Size
+End Sub
+
+Public Sub AthleteListGet() As List
+	Return CurAthleteList	
+End Sub
+
+' Saves the current athlete to the persistent storage.
+' If the current athlete hasn't been given an ID then it will 
+' get an ID as a result of this method.
+' returns true if works or false if doesn't work
+Public Sub AthleteSaveCurrentToDb() As Boolean
+	
+	' First update the in memory list
+	If (CurAthlete.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) Then
+		' No ID for this athlete yet so create one before saving
+		CurAthlete.SetAthleteId(AthleteGetNextId)
+		Dim TempAth As Athlete
+		TempAth.Initialize
+		TempAth.AssignFrom(CurAthlete)
+		CurAthleteList.Add(TempAth)
+	Else
+		' this Athlete already in DB, so its an update
+		' set the athlete in the list with same id with intenral values to match the current athlete.
+		Dim TempAthPtr As Athlete = AthleteFindInListById(CurAthlete.GetAthleteId)
+		TempAthPtr.AssignFrom(CurAthlete)
+	End If
+	
+	' NPS TODO:
+	' The athlete list has been adjusted, now save to persistent storage
+	
+	Return True
+	
+End Sub
+
+' Loads a list of athletes from the data store
+' returns the number of athletes loaded
+Public Sub AthleteListLoadFromDb() As Int
+	Dim AthNeal As Athlete
+	AthNeal.Initialize
+	AthNeal.SetAthleteId("A-1")
+	AthNeal.SetFirstName("Neal")
+	AthNeal.SetLastName("Smith")
+	AthNeal.SetNickName("Nealster")
+	AthNeal.SetRightHanded()
+	AthNeal.SetMotionHitting()
+	CurAthleteList.Add(AthNeal)
+
+	Dim AthRobert As Athlete
+	AthRobert.Initialize
+	AthRobert.SetAthleteId("A-2")
+	AthRobert.SetFirstName("Robert")
+	AthRobert.SetLastName("Cooksey")
+	AthRobert.SetNickName("Cooksey")
+	AthRobert.SetLeftHanded()
+	AthRobert.SetMotionPitching()
+	CurAthleteList.Add(AthRobert)
+	
+	Return CurAthleteList.Size
+End Sub
+
 

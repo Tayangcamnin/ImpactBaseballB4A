@@ -59,7 +59,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 		End If
 	Next
 	
-	CoachToPage(Utilities.GetCurrentCoach)
+	Dim TempCoach As Coach
+	TempCoach.Initialize
+	Utilities.CoachCurrentCopyTo(TempCoach)
+	CoachToPage(TempCoach)
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -91,7 +94,11 @@ End Sub
 
 ' Save button clicked, save to persistent storage
 Private Sub CoachProfileSaveButton_Click
-	PageToCoach(Utilities.GetCurrentCoach)
+	Dim TempCoach As Coach
+	TempCoach.Initialize
+	PageToCoach(TempCoach)
+	'PageToCoach(Utilities.GetCurrentCoach)
+	Utilities.CoachCurrentAssignFrom(TempCoach)
 	Utilities.StoreCurrentCoachToDb
 	xui.MsgboxAsync("Coach Saved.", "Message")
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
@@ -100,10 +107,5 @@ End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
-	
-	' NPS DEBUGGING make sure current coach has been updated.
-	If Tag == MenuHelper.MENU_ABOUT Then
-		CoachToPage(Utilities.GetCurrentCoach)
-	End If
 End Sub
 

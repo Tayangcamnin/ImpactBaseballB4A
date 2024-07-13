@@ -51,15 +51,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Set title for page
 	B4XPages.SetTitle(Me, PageConsts.ATHLETE_SELECTION_PAGE_TITLE)
 	
-	
-	' put some items in the list of athletes
-	' NPS TODO: pull athletes from DB or filesystem
-	Dim NamesArr() As String = Array As String("Bruce Stimson", "Chad Gates", "Clint Reno", "Danny Fisher", "Jess Wade", "Lucky Jackson", "Neal Smith", "Robert Cooksey", "Ross Carpenter", "Sam Taylor", "Scott Hayward", "Tulsa McLean", "Vince Everett", "Walter Gulick")
-	For index = 0 To (NamesArr.Length - 1)
-		AthleteSelectionCustomListView.AddTextItem(NamesArr(index), NamesArr(index))
-	Next
-	
-	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
@@ -69,26 +60,56 @@ End Sub
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Object)
+	
+	'Dim SelectedAth As Athlete = Value
 
-	'NPS TODO: Save the currently selected athlete here
+	Utilities.AthleteSetCurrentToIndex(Index)
+
+	'Save the currently selected athlete in the current athlete
+	'Utilities.GetCurrentAthlete.CopyFrom(SelectedAth)
 
 	' If the next page id is null then just close out this page
 	If (NextPageId == InvalidPageId) Then
+		ImpLog.LogInfo("Select Athlete page Item click, Next Page ID was Null")
 		B4XPages.ClosePage(Me)
 		Return
 	End If
 	
 	If (Not(B4XPages.GetPage(NextPageId) == Null)) Then
 		' The next page id seems to be valid so show it.
+		If (NextPageId == PageConsts.ATHLETE_EDIT_PAGE_ID) Then
+			Dim AthEdit As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+			Dim TempAth As Athlete
+			TempAth.Initialize
+			Utilities.AthleteCurrentCopyTo(TempAth)
+			AthEdit.SetAthleteToEdit(TempAth)
+		End If
+		
 		B4XPages.ShowPage(NextPageId)
 	Else
-		'NPS TODO make better error handling scheme to easily remove messages in final build.
-		' a bad next page ID was set
-		xui.MsgboxAsync("ERROR - Next Page ID (" & NextPageId & ") is not found in AthleteSelectionCustomListView_ItemClick", "Error Message")
+		ImpLog.LogError("Next Page ID (" & NextPageId & ") is not found in AthleteSelectionCustomListView_ItemClick")
 	End If
 End Sub
 
 
 Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
+End Sub
+
+
+Private Sub B4XPage_Appear
+	ImpLog.LogInfo("AthleteSelectionPage B4XPage_Appear")
+
+	AthleteSelectionCustomListView.Clear
+
+	Dim AthList As List = Utilities.AthleteListGet()
+	For Each Ath As Athlete In AthList
+		AthleteSelectionCustomListView.AddTextItem(Ath.GetDisplayText, Ath)
+	Next
+	
+End Sub
+
+Private Sub B4XPage_Disappear
+	ImpLog.LogInfo("AthleteSelectionPage B4XPage_Disappear")
+	
 End Sub

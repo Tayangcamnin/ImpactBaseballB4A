@@ -17,9 +17,24 @@ Sub Class_Globals
 
 End Sub
 
+'Initializes the object.
+'Coaches are initialized with invalid coach id. This is one way to determine if the coach
+'was originally created from persistent data store or if it was just created in memory,
+Public Sub Initialize
+	Data.CoachId = AppConsts.COACH_INVALID_ID
+	Data.FirstName = ""
+	Data.LastName = ""
+	Data.NickName = ""
+	Data.EmailAddress = ""
+	Data.PhoneNumber = ""
+	Data.OrgId = AppConsts.DEFAULT_ORG_ID
+	Data.CoachDataVer = AppConsts.COACH_DATA_VERSION
+	
+End Sub
+
 'Initializes the object. You can add parameters to this method if needed.
 'After initialization no fields will be null but they may be empty strings.
-Public Sub Initialize(InitCoachId As String, InitFirstName As String, InitLastName As String, InitNickName As String, InitEmailAddress As String, InitPhoneNumber As String, InitOrgId As String)
+Public Sub SetAll(InitCoachId As String, InitFirstName As String, InitLastName As String, InitNickName As String, InitEmailAddress As String, InitPhoneNumber As String, InitOrgId As String)
 	
 	Data.CoachId = ImpStr.StrNoNull(InitCoachId)
 	Data.FirstName = ImpStr.StrNoNull(InitFirstName)
@@ -45,17 +60,56 @@ Public Sub Clear()
 	Data.OrgId = ""
 End Sub
 
-Public Sub CopyFromCoachData(Src As CoachData)
-	Data = Src
+' Copy values from Src instance to Dest instance
+' Return true if worked or false if did not work
+Private Sub CopyCoach(Src As Coach, Dest As Coach) As Boolean
+	If ((Src == Null) Or (Not(Src.IsInitialized)) Or (Dest == Null) Or (Not(Dest.IsInitialized))) Then
+		Return False
+	End If
+	Return CopyCoachData(Src.Data, Dest.Data)
+
 End Sub
 
-Public Sub CopyFrom(Src As Coach)
-	Data = Src.Data
+
+' Copy values in the Src custom type instance to the Dest custom type instance
+' Return True if worked or false if did not work.
+Private Sub CopyCoachData (Src As CoachData, Dest As CoachData) As Boolean
+	If ((Src == Null) Or (Dest == Null)) Then
+		Return False
+	End If
+	Dest.CoachId = Src.CoachId
+	Dest.CoachDataVer = Src.CoachDataVer
+	Dest.EmailAddress = Src.EmailAddress
+	Dest.FirstName = Src.FirstName
+	Dest.LastName = Src.LastName
+	Dest.NickName = Src.NickName
+	Dest.OrgId = Src.OrgId
+	Dest.PhoneNumber = Src.PhoneNumber	
+	Return True
 End Sub
 
+' Set the data in this instance to the values from the source value
+' Return True if worked or false if did not work.
+Public Sub AssignCoachDataFrom(Src As CoachData) As Boolean
+	Return CopyCoachData(Src, Data)
+End Sub
+
+' Set the data in this instance to the values from the source value
+' Return True if worked or false if did not work.
+Public Sub AssignFrom(Src As Coach) As Boolean
+	Return CopyCoach(Src, Me)
+End Sub
+
+
+' Create a copy of this instance's data and return it
 Public Sub GetCoachData() As CoachData
-	Return Data
+	Dim RetData As CoachData
+	If (CopyCoachData(Data, RetData) == False) Then
+		Return Null
+	End If
+	Return RetData
 End Sub
+
 
 ' Get the text to display to identify this coach.  
 ' It could be the nickname, or the first name or the 
