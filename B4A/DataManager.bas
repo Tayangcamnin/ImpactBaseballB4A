@@ -67,12 +67,12 @@ End Sub
 
 ' gets a directory name for a coach.  returns null if coach hasn't been
 ' initialized or has no CoachId
-Private Sub GetCoachDirName(SrcCoach As Coach) As String
+Private Sub CoachGetDirName(SrcCoach As Coach) As String
 	If (Not(SrcCoach.IsInitialized)) Then
 		Return Null
 	End If
 	
-	Dim RetStr As String = GetCoachDirNameForId(SrcCoach.GetCoachId)
+	Dim RetStr As String = CoachGetDirNameForId(SrcCoach.GetCoachId)
 	
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null
@@ -84,7 +84,7 @@ End Sub
 
 ' gets a directory name for a coach based on the coach ID.  
 ' returns null if coach ID is null or empty or otherwise bad
-Private Sub GetCoachDirNameForId(InCoachId As String) As String
+Private Sub CoachGetDirNameForId(InCoachId As String) As String
 	Dim RetStr As String = InCoachId
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null
@@ -95,7 +95,7 @@ End Sub
 
 ' gets a file name for a coach based on the coach ID.  
 ' returns null if coach ID is null or empty or otherwise bad
-Private Sub GetCoachFileNameForId(InCoachId As String) As String
+Private Sub CoachGetFileNameForId(InCoachId As String) As String
 	Dim RetStr As String = InCoachId
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null
@@ -108,20 +108,19 @@ End Sub
 ' Get the full path for the directory for a specific coach's data
 ' Returns Null if couldn't get the directory full path or
 ' Returns the string with the directory full path in it if worked
-Private Sub GetCoachDirFullPath(SrcCoach As Coach) As String
+Private Sub CoachGetDirFullPath(SrcCoach As Coach) As String
 	If (SrcCoach == Null) Then
 		' no coach, cant get the path
 		Return Null
 	End If
-	Return GetCoachDirFullPathForId(SrcCoach.GetCoachId)
+	Return CoachGetDirFullPathForId(SrcCoach.GetCoachId)
 End Sub
 
 
-' Get the full path for the directory of a coach based on the 
-' coache's ID.
+' Get the full path for the directory of a coach based on the ID.
 ' Return Null if error or the directory string if works.
-Private Sub GetCoachDirFullPathForId (InId As String) As String
-	Dim RetStr As String = GetCoachDirNameForId(InId)
+Private Sub CoachGetDirFullPathForId (InId As String) As String
+	Dim RetStr As String = CoachGetDirNameForId(InId)
 	
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null
@@ -135,7 +134,7 @@ End Sub
 ' determine because of an error or bad ID
 Private Sub CoachDirExistsForId(InCoachId As String) As Boolean
 	Dim RetVal As Boolean = True
-	Dim DirName As String = GetCoachDirNameForId(InCoachId)
+	Dim DirName As String = CoachGetDirNameForId(InCoachId)
 	
 	If (ImpStr.StrNullOrEmpty(DirName)) Then
 		RetVal = False
@@ -189,7 +188,7 @@ Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 		CoachToStore.SetCoachId(AppConsts.COACH_SINGLE_ID)
 	End If
 
-	Dim ThisCoachDir As String = GetCoachDirName(CoachToStore)
+	Dim ThisCoachDir As String = CoachGetDirName(CoachToStore)
 	
 	If (ImpStr.StrNullOrEmpty(ThisCoachDir)) Then
 		' bad coach dir
@@ -202,8 +201,8 @@ Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 			' Not overwriting, the coach directory exists already.
 			' check if the Coach data file exists too
 			Dim TheId As String = CoachToStore.GetCoachId
-			Dim Path As String = GetCoachDirFullPathForId(TheId)
-			Dim FileName As String = GetCoachFileNameForId(TheId)
+			Dim Path As String = CoachGetDirFullPathForId(TheId)
+			Dim FileName As String = CoachGetFileNameForId(TheId)
 			If (File.Exists(Path, FileName)) Then
 				' Coach data file does exist, return true
 				Return True
@@ -225,7 +224,7 @@ Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 	' now there is a coach diretory it may or may not have a coach file in it.  If there
 	' is a coach file in it then we know overwrite is true so just overwrite the file
 
-	Dim FileName As String = GetCoachFileNameForId(CoachToStore.GetCoachId)
+	Dim FileName As String = CoachGetFileNameForId(CoachToStore.GetCoachId)
 	If (ImpStr.StrNullOrEmpty(FileName)) Then
 		ImpLog.LogError("CoachCreate passed a coach with bad CoachId")
 		Return False
@@ -233,7 +232,7 @@ Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 	
 	Dim Serializer As B4XSerializator
 	Dim ByteArr() As Byte = Serializer.ConvertObjectToBytes(CoachToStore.GetCoachData)
-	Dim OutStream As OutputStream = File.OpenOutput(GetCoachDirFullPath(CoachToStore), FileName, False)
+	Dim OutStream As OutputStream = File.OpenOutput(CoachGetDirFullPath(CoachToStore), FileName, False)
 	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
 	OutStream.Close
 
@@ -249,8 +248,8 @@ Public Sub CoachExistsForId(CoachId As String) As Boolean
 	End If
 	
 	' Now make sure a valid coach file exists in the coach dir
-	Dim Path As String = GetCoachDirFullPathForId(CoachId)
-	Dim FileName As String = GetCoachFileNameForId(CoachId)
+	Dim Path As String = CoachGetDirFullPathForId(CoachId)
+	Dim FileName As String = CoachGetFileNameForId(CoachId)
 	If (File.Exists(Path, FileName)) Then
 		' Coach data file does exist, return true
 		Return True
@@ -282,7 +281,7 @@ Public Sub CoachGetForId(CoachId As String) As Coach
 	End If
 	
 	
-	If (Not(File.Exists(GetCoachDirFullPathForId(CoachId), GetCoachFileNameForId(CoachId)))) Then
+	If (Not(File.Exists(CoachGetDirFullPathForId(CoachId), CoachGetFileNameForId(CoachId)))) Then
 		' no coach's file to read from in the coach directory for this coach.
 		Return Null
 	End If
@@ -290,7 +289,7 @@ Public Sub CoachGetForId(CoachId As String) As Coach
 	'At this point we know there is a coach dir and coach file to read from. 
 	
 	Dim Serializer As B4XSerializator
-	Dim InStream As InputStream = File.OpenInput(GetCoachDirFullPathForId(CoachId), GetCoachFileNameForId(CoachId))
+	Dim InStream As InputStream = File.OpenInput(CoachGetDirFullPathForId(CoachId), CoachGetFileNameForId(CoachId))
 	Dim ByteArr() As Byte = Bit.InputStreamToBytes(InStream)
 	Dim Data As CoachData = Serializer.ConvertBytesToObject(ByteArr)
 	Dim TheCoach As Coach
@@ -563,4 +562,15 @@ Public Sub AthleteGetAll(ListToFill As List) As Boolean
 	Next
 	
 	Return True
+End Sub
+
+
+' update Athlete in persistent storage based on the Id in object
+' if no such id exists in persistent storage then return false
+Public Sub AthleteUpdate(AthToUpdate As Athlete) As Boolean
+	If (AthToUpdate.GetAthleteId == AppConsts.ATHLETE_INVALID_ID) Then
+		Return False
+	End If
+	
+	Return AthleteCreate(AthToUpdate, True, False)
 End Sub
