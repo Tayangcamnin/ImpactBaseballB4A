@@ -48,7 +48,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	Root = Root1
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
-	MainDashboardVersionLabel.Text = Main.AppVerDisplayStr
+	MainDashboardVersionLabel.Text = AppConsts.APP_VER_DISPLAY_STR
 	
 
 	' Set the page background color

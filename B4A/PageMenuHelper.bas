@@ -91,7 +91,7 @@ Sub HandleClick(Tag As String) As Boolean
 
 	Else if (Tag == MENU_ABOUT) Then
 		' Show about this app info
-		xui.MsgboxAsync(Main.AppNameAndVer, "About " & Main.AppName)
+		xui.MsgboxAsync(AppConsts.APP_NAME_AND_VER, "About " & AppConsts.APP_NAME)
 	Else
 		RetVal = False
 	End If
