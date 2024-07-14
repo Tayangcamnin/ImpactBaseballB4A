@@ -100,7 +100,8 @@ Private Sub CoachProfileSaveButton_Click
 	'PageToCoach(Utilities.GetCurrentCoach)
 	Utilities.CoachCurrentAssignFrom(TempCoach)
 	Utilities.CoachStoreCurrentToDb
-	xui.MsgboxAsync("Coach Saved.", "Message")
+	'xui.MsgboxAsync("Coach Saved.", "Message")
+	ToastMessageShow("Coach Saved", False)
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 End Sub
 

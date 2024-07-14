@@ -16,7 +16,7 @@ Sub Process_Globals
 	' components of the version string to display
 	Public Const APP_VERSION As String = "1.0.0"
 	Public Const APP_BUILD_TYPE As String = "dev"
-	Public Const APP_BUILD_NUMBER As String = "59"
+	Public Const APP_BUILD_NUMBER As String = "61"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & "-" & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER

@@ -120,43 +120,43 @@ End Sub
 
 ''' Athlete methods 
 
-Private Sub AthleteGetNextId() As String
-	Dim LastIdNum As Int = 0
-	For Each Ath As Athlete In CurAthleteList 
-		Dim TheIdStr As String = Ath.GetAthleteId()
-		If (ImpStr.StrNullOrEmpty(TheIdStr)) Then
-			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (Null or Empty)")
-			Continue
-		End If
-		If (TheIdStr.Length < 3) Then
-			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (too short): " & TheIdStr)
-			Continue
-		End If
-		
-		Dim DashIndex As Int = TheIdStr.IndexOf("-")
-		If (DashIndex == -1) Then 
-			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (no dash): " & TheIdStr)
-			Continue
-		End If
-		If (DashIndex >= TheIdStr.Length) Then
-			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (dash is last character): " & TheIdStr)
-			Continue
-		End If
-		
-		Dim IdNumStr As String = TheIdStr.SubString(DashIndex+1)
-		ImpLog.LogInfo("AthleteGetNextId, Found the ID number part: " & IdNumStr)
-		
-		Dim IdNumInt As Int = IdNumStr.As(Int)
-		ImpLog.LogInfo("AthleteGetNextId, Converted ID to Int : " & IdNumInt.As(String))
-		If (IdNumInt > LastIdNum) Then
-			LastIdNum = IdNumInt
-		End If
-	Next
-	Dim NextIdNum As Int = LastIdNum + 1
-	Dim RetStr As String = "A-" & NextIdNum.As(String)
-	ImpLog.LogInfo("AthleteGetNextId, returning next Athlete ID: " & RetStr)
-	Return RetStr
-End Sub
+'Private Sub AthleteGetNextId() As String
+'	Dim LastIdNum As Int = 0
+'	For Each Ath As Athlete In CurAthleteList 
+'		Dim TheIdStr As String = Ath.GetAthleteId()
+'		If (ImpStr.StrNullOrEmpty(TheIdStr)) Then
+'			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (Null or Empty)")
+'			Continue
+'		End If
+'		If (TheIdStr.Length < 3) Then
+'			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (too short): " & TheIdStr)
+'			Continue
+'		End If
+'		
+'		Dim DashIndex As Int = TheIdStr.IndexOf("-")
+'		If (DashIndex == -1) Then 
+'			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (no dash): " & TheIdStr)
+'			Continue
+'		End If
+'		If (DashIndex >= TheIdStr.Length) Then
+'			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (dash is last character): " & TheIdStr)
+'			Continue
+'		End If
+'		
+'		Dim IdNumStr As String = TheIdStr.SubString(DashIndex+1)
+'		ImpLog.LogInfo("AthleteGetNextId, Found the ID number part: " & IdNumStr)
+'		
+'		Dim IdNumInt As Int = IdNumStr.As(Int)
+'		ImpLog.LogInfo("AthleteGetNextId, Converted ID to Int : " & IdNumInt.As(String))
+'		If (IdNumInt > LastIdNum) Then
+'			LastIdNum = IdNumInt
+'		End If
+'	Next
+'	Dim NextIdNum As Int = LastIdNum + 1
+'	Dim RetStr As String = "A-" & NextIdNum.As(String)
+'	ImpLog.LogInfo("AthleteGetNextId, returning next Athlete ID: " & RetStr)
+'	Return RetStr
+'End Sub
 
 ' Find an athlete in the list by ID and return pointer to the Athlete
 ' Return null if none in list matches ID
@@ -226,7 +226,12 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 	' First update the in memory list
 	If (CurAthlete.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) Then
 		' No ID for this athlete yet so create one before saving
-		CurAthlete.SetAthleteId(AthleteGetNextId)
+		'CurAthlete.SetAthleteId(AthleteGetNextId)
+		'Dim TempAth As Athlete
+		'TempAth.Initialize
+		'TempAth.AssignFrom(CurAthlete)
+		' The athlete list has been adjusted, now save to persistent storage
+		DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, True)
 		Dim TempAth As Athlete
 		TempAth.Initialize
 		TempAth.AssignFrom(CurAthlete)
@@ -235,11 +240,12 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 		' this Athlete already in DB, so its an update
 		' set the athlete in the list with same id with intenral values to match the current athlete.
 		Dim TempAthPtr As Athlete = AthleteFindInListById(CurAthlete.GetAthleteId)
+		' The athlete list has been adjusted, now save to persistent storage
 		TempAthPtr.AssignFrom(CurAthlete)
+		DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, False)
+
 	End If
-	
-	' The athlete list has been adjusted, now save to persistent storage
-	DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, True)	
+
 	Return True
 	
 End Sub

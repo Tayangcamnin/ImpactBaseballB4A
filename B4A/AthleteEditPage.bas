@@ -172,7 +172,8 @@ Private Sub AthleteEditSaveButton_Click
 		ImpLog.LogError("SaveCurrentAthleteToDb failed")
 		xui.MsgboxAsync("Error while saving.", "Error")
 	Else
-		xui.MsgboxAsync("Saved.", "Message")
+		'xui.MsgboxAsync("Saved.", "Message")
+		ToastMessageShow("Athlete Saved", False)
 	End If
 
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
