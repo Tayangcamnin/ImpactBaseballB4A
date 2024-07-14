@@ -12,12 +12,27 @@ Version=12.8
 Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
+	
+	' components of the version string to display
+	Public Const APP_VERSION As String = "1.0.0"
+	Public Const APP_BUILD_TYPE As String = "dev"
+	Public Const APP_BUILD_NUMBER As String = "59"
+	
+	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
+	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & "-" & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
+
+	Public Const APP_NAME As String = "Impact Baseball"
+	Public Const APP_NAME_AND_VER As String = APP_NAME & " " & APP_VER_DISPLAY_STR
+	
+	' Coach and And DataManager coach constants
 	Public Const COACH_SINGLE_ID As String = "C-1"
 	Public Const COACH_DATA_VERSION As Int = 1
 	Public Const COACH_INVALID_ID As String = "C-0"
 	
+	' Athlete and Data Manager Athlete consts
 	Public Const ATHLETE_DATA_VERSION As Int = 1
 	Public Const ATHLETE_INVALID_ID As String = "A-0"
 	
+	' Org Consts
 	Public Const DEFAULT_ORG_ID As String = "Org-0"
 End Sub

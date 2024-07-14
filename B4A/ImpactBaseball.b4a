@@ -82,17 +82,6 @@ Version=12.8
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
 	
-	' components of the version string to display
-	Public AppVersion As String = "1.0.0"
-	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "57"
-	
-	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
-	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
-
-	Public AppName As String = "Impact Baseball"
-	Public AppNameAndVer As String = AppName & " " & AppVerDisplayStr
-	
 	' Core Impact Colors to be used throughout app
 	Public CORE_IMPACT_GREEN_RGB As Int = Colors.RGB(204, 220, 72)
 	Public CORE_IMPACT_GREEN_ARGB As Int = Colors.ARGB(255, 204, 220, 72)
@@ -132,7 +121,7 @@ End Sub
 Sub Activity_Create(FirstTime As Boolean)
 	Activity.LoadLayout("SplashLayout")
 
-	SplashVersionLabel.Text = AppVerDisplayStr
+	SplashVersionLabel.Text = AppConsts.APP_VER_DISPLAY_STR
 
 	'Get the Splash image view width
 	Dim imgViewWidth As Int
