@@ -121,7 +121,6 @@ End Sub
 ''' Athlete methods 
 
 Private Sub AthleteGetNextId() As String
-	
 	Dim LastIdNum As Int = 0
 	For Each Ath As Athlete In CurAthleteList 
 		Dim TheIdStr As String = Ath.GetAthleteId()
@@ -239,37 +238,41 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 		TempAthPtr.AssignFrom(CurAthlete)
 	End If
 	
-	' NPS TODO:
 	' The athlete list has been adjusted, now save to persistent storage
-	
+	DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, True)	
 	Return True
 	
 End Sub
 
 ' Loads a list of athletes from the data store
-' returns the number of athletes loaded
+' returns the number of athletes loaded from DB
 Public Sub AthleteListLoadFromDb() As Int
-	Dim AthNeal As Athlete
-	AthNeal.Initialize
-	AthNeal.SetAthleteId("A-1")
-	AthNeal.SetFirstName("Neal")
-	AthNeal.SetLastName("Smith")
-	AthNeal.SetNickName("Nealster")
-	AthNeal.SetRightHanded()
-	AthNeal.SetMotionHitting()
-	CurAthleteList.Add(AthNeal)
+'	Dim AthNeal As Athlete
+'	AthNeal.Initialize
+'	AthNeal.SetAthleteId("A-1")
+'	AthNeal.SetFirstName("Neal")
+'	AthNeal.SetLastName("Smith")
+'	AthNeal.SetNickName("Nealster")
+'	AthNeal.SetRightHanded()
+'	AthNeal.SetMotionHitting()
+'	CurAthleteList.Add(AthNeal)
+'
+'	Dim AthRobert As Athlete
+'	AthRobert.Initialize
+'	AthRobert.SetAthleteId("A-2")
+'	AthRobert.SetFirstName("Robert")
+'	AthRobert.SetLastName("Cooksey")
+'	AthRobert.SetNickName("Cooksey")
+'	AthRobert.SetLeftHanded()
+'	AthRobert.SetMotionPitching()
+'	CurAthleteList.Add(AthRobert)
 
-	Dim AthRobert As Athlete
-	AthRobert.Initialize
-	AthRobert.SetAthleteId("A-2")
-	AthRobert.SetFirstName("Robert")
-	AthRobert.SetLastName("Cooksey")
-	AthRobert.SetNickName("Cooksey")
-	AthRobert.SetLeftHanded()
-	AthRobert.SetMotionPitching()
-	CurAthleteList.Add(AthRobert)
+
+	' NPS TODO read athlete list from DB here
 	
+	' return the size of the list (the number of athletes that were retrieved)
 	Return CurAthleteList.Size
+	
 End Sub
 
 

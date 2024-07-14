@@ -207,6 +207,10 @@ Private Sub MainDashboardGreetingLabel_Click
 		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 	Else
 		' No ahtletes in list, let user create one
+		Dim AthEditPage As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		Dim EmptyAth As Athlete
+		EmptyAth.Initialize
+		AthEditPage.SetAthleteToEdit(EmptyAth)
 		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 	End If
 	
