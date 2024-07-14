@@ -269,7 +269,7 @@ Public Sub CoachUpdate(CoachToUpdate As Coach) As Boolean
 	Return CoachCreate(CoachToUpdate, True, False)
 End Sub
 
-' Get an instance of Coach with specified ID from persistent storage
+' Create an instance of Coach with specified ID from persistent storage
 ' if no coach with passed Id exists then return Null
 Public Sub CoachGetForId(CoachId As String) As Coach
 	If Not((CoachId == AppConsts.COACH_SINGLE_ID)) Then
@@ -362,12 +362,25 @@ Private Sub AthleteDirExistsForId(AthId As String) As Boolean
 End Sub
 
 
-' Determin if the athlete represented by the passed ID exists in the
-' persistent storage.  
+' Determine if the athlete represented by the passed ID exists in the
+' persistent storage.  Athlete is considered to exist if the directory 
+' for the athlete exists and the data file for the athlete exists in 
+' the directory.  The validity of the data file isn't checked.
 ' Return True if athlete exists
 ' Return False if doesn't exist or passed ID is Null or poorly formed
 Private Sub AthleteExistsForId(AthId As String) As Boolean
-	Return AthleteDirExistsForId(AthId)
+	If (AthleteDirExistsForId(AthId) == False) Then
+		Return False
+	End If
+	
+	' Directory exists now check for data file.
+	Dim DataFileName As String = AthleteGetFileNameForId(AthId)
+	Dim FullPath As String = AthleteGetDirFullPathForId(AthId)
+	If (Not(File.Exists(FullPath, DataFileName))) Then
+		Return False
+	End If
+	
+	Return True
 End Sub
 
 
@@ -388,7 +401,7 @@ Private Sub AthleteGetNextId() As String
 	' This is mostly to prevent an infinite loop below
 	Dim Const MAX_ATHLETES As Int = 200
 	
-	Do While (AthleteExistsForId("A-"&IdNum.As(String)) And (IdNum <= MAX_ATHLETES))
+	Do While (AthleteDirExistsForId("A-"&IdNum.As(String)) And (IdNum <= MAX_ATHLETES))
 		IdNum = IdNum + 1
 	Loop
 	
@@ -403,8 +416,8 @@ Private Sub AthleteGetNextId() As String
 End Sub
 
 
-' gets a file name for a coach based on the coach ID.  
-' returns null if coach ID is null or empty or otherwise bad
+' gets an athlete data file name for a ID.  
+' returns null if ID is null or empty or otherwise bad
 Private Sub AthleteGetFileNameForId(InAthId As String) As String
 	Dim RetStr As String = InAthId
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
@@ -426,13 +439,13 @@ End Sub
 ' if it stores successfully then it will return True
 Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
 	If ((AthleteToStore == Null) Or (Not(AthleteToStore.IsInitialized))) Then
-		ImpLog.LogError("AthleteCreate was passed a Null or uninitialized Coach")
+		ImpLog.LogError("AthleteCreate was passed a Null or uninitialized Object")
 		Return False
 	End If
 	
-	' Do a check to make sure there isn't a rogue coach id set by caller.
+	' Do a check to make sure there isn't a rogue id set by caller.
 	If ((AthleteToStore.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) And (Not(CreateNewId))) Then
-		ImpLog.LogError("AthleteCreate attempt to create coach with uninitialized or bad ID")
+		ImpLog.LogError("AthleteCreate found uninitialized or bad ID")
 		Return False
 	End If
 	
@@ -448,7 +461,7 @@ Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, Create
 	Dim DestDirName As String = AthleteGetDirNameForId(AthleteToStore.GetAthleteId)
 	
 	If (ImpStr.StrNullOrEmpty(DestDirName)) Then
-		' bad coach dir
+		' bad dir
 		Return False
 	End If
 		
@@ -478,8 +491,8 @@ Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, Create
 		End If
 	End If
 	
-	' now there is a coach diretory it may or may not have a coach file in it.  If there
-	' is a coach file in it then we know overwrite is true so just overwrite the file
+	' now there is a diretory it may or may not have a coach file in it.  If there
+	' is a data file in it then we know overwrite is true so just overwrite the file
 
 	Dim FileName As String = AthleteGetFileNameForId(AthleteToStore.GetAthleteId)
 	If (ImpStr.StrNullOrEmpty(FileName)) Then
@@ -493,5 +506,61 @@ Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, Create
 	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
 	OutStream.Close
 
+	Return True
+End Sub
+
+
+
+' Create an instance of Athlete with specified ID from persistent storage
+' if no Athlete with passed Id exists or Null or poorly formed ID then return Null
+Public Sub AthleteGetForId(AthId As String) As Athlete
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		' If was passed the invalid athlete id then don't even try to find 
+		' an althlete with that ID just return Null
+		Return Null
+	End If
+	
+	If (Not(AthleteDirExistsForId(AthId))) Then
+		' The directory doesn't exist so no data file can exist in it.
+		Return Null
+	End If
+	
+	If (Not(File.Exists(AthleteGetDirFullPathForId(AthId), AthleteGetFileNameForId(AthId)))) Then
+		' no data file to read from in the directory 
+		Return Null
+	End If
+	
+	'At this point we know there is a directory and data file to read from. 
+	
+	Dim Serializer As B4XSerializator
+	Dim InStream As InputStream = File.OpenInput(AthleteGetDirFullPathForId(AthId), AthleteGetFileNameForId(AthId))
+	Dim ByteArr() As Byte = Bit.InputStreamToBytes(InStream)
+	Dim Data As AthleteData = Serializer.ConvertBytesToObject(ByteArr)
+	Dim TheAthlete As Athlete
+	TheAthlete.Initialize
+	TheAthlete.AssignAthleteDataFrom(Data)
+	Return TheAthlete
+
+End Sub
+
+
+' Get all Athletes in persistent storage add each one to the passed list to fill
+' Return False if pass list is null or not initialized.
+' Return True if all stored athletes are added to the list
+Public Sub AthleteGetAll(ListToFill As List) As Boolean
+	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
+		Return False
+	End If
+	
+	Dim AllFilesList As List = File.ListFiles(DmBaseDirFullPath)
+	For Each Entry As String In AllFilesList
+		If (Entry.StartsWith("A-")) Then
+			If (AthleteExistsForId(Entry)) Then
+				Dim NewAthlete As Athlete = AthleteGetForId(Entry)
+				ListToFill.Add(NewAthlete)
+			End If
+		End If
+	Next
+	
 	Return True
 End Sub
