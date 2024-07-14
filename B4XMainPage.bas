@@ -93,7 +93,7 @@ Sub CheckFirstSetup_Tick
 	CheckFirstSetupTimer.Enabled = False
 	
 	' try to load the current coach here, If it can't be loaded then prompt to create current and save.
-	If (Not(Utilities.CheckForCurrentCoachInDb)) Then
+	If (Not(Utilities.CoachCheckForCurrentInDb)) Then
 		xui.MsgboxAsync("Tap OK then update and save your coach profile", "Getting Started!")
 		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)	
 	End If
@@ -207,6 +207,10 @@ Private Sub MainDashboardGreetingLabel_Click
 		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 	Else
 		' No ahtletes in list, let user create one
+		Dim AthEditPage As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		Dim EmptyAth As Athlete
+		EmptyAth.Initialize
+		AthEditPage.SetAthleteToEdit(EmptyAth)
 		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 	End If
 	

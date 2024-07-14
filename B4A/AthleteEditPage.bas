@@ -168,7 +168,7 @@ Private Sub AthleteEditSaveButton_Click
 	PageToAthlete(AthleteToEdit)
 	Utilities.AthleteCurrentAssignFrom(AthleteToEdit)
 	
-	If (Utilities.AthleteSaveCurrentToDb() == False) Then
+	If (Utilities.AthleteStoreCurrentToDb() == False) Then
 		ImpLog.LogError("SaveCurrentAthleteToDb failed")
 		xui.MsgboxAsync("Error while saving.", "Error")
 	Else

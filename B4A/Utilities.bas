@@ -23,7 +23,7 @@ End Sub
 ' call one time before calling other functions in here
 Public Sub InitUtilities
 	CurCoach.Initialize
-	If (LoadCurrentCoachFromDb == False) Then
+	If (CoachLoadCurrentFromDb == False) Then
 		ImpLog.LogWarn("Could not load current coach")
 	End If
 	
@@ -75,13 +75,13 @@ End Sub
 
 ' Check if there is a current coach in the DB
 ' Return True if there is one or false if is not one persistent in DB
-Public Sub CheckForCurrentCoachInDb As Boolean
+Public Sub CoachCheckForCurrentInDb As Boolean
 	Return DataFactory.GetDataManager().CoachExistsForId(AppConsts.COACH_SINGLE_ID)
 End Sub
 
 ' get the current coach from persistent storage.  If there is not a persistent
 ' coach then this method will not change CurCoach
-Public Sub LoadCurrentCoachFromDb() As Boolean
+Public Sub CoachLoadCurrentFromDb() As Boolean
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	Dim TempCoach As Coach
 	TempCoach.Initialize
@@ -102,7 +102,7 @@ End Sub
 ' persisted Coach with that ID then it will be created.
 ' Return True If saved the current coach Or False If there
 ' was an error saving the coach to persistent storage. 
-Public Sub StoreCurrentCoachToDb() As Boolean
+Public Sub CoachStoreCurrentToDb() As Boolean
 	Dim RetVal As Boolean = False
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	If (CurCoach.GetCoachId == AppConsts.COACH_INVALID_ID) Then
@@ -121,7 +121,6 @@ End Sub
 ''' Athlete methods 
 
 Private Sub AthleteGetNextId() As String
-	
 	Dim LastIdNum As Int = 0
 	For Each Ath As Athlete In CurAthleteList 
 		Dim TheIdStr As String = Ath.GetAthleteId()
@@ -222,7 +221,7 @@ End Sub
 ' If the current athlete hasn't been given an ID then it will 
 ' get an ID as a result of this method.
 ' returns true if works or false if doesn't work
-Public Sub AthleteSaveCurrentToDb() As Boolean
+Public Sub AthleteStoreCurrentToDb() As Boolean
 	
 	' First update the in memory list
 	If (CurAthlete.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) Then
@@ -239,37 +238,22 @@ Public Sub AthleteSaveCurrentToDb() As Boolean
 		TempAthPtr.AssignFrom(CurAthlete)
 	End If
 	
-	' NPS TODO:
 	' The athlete list has been adjusted, now save to persistent storage
-	
+	DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, True)	
 	Return True
 	
 End Sub
 
 ' Loads a list of athletes from the data store
-' returns the number of athletes loaded
+' returns the number of athletes loaded from DB
 Public Sub AthleteListLoadFromDb() As Int
-	Dim AthNeal As Athlete
-	AthNeal.Initialize
-	AthNeal.SetAthleteId("A-1")
-	AthNeal.SetFirstName("Neal")
-	AthNeal.SetLastName("Smith")
-	AthNeal.SetNickName("Nealster")
-	AthNeal.SetRightHanded()
-	AthNeal.SetMotionHitting()
-	CurAthleteList.Add(AthNeal)
 
-	Dim AthRobert As Athlete
-	AthRobert.Initialize
-	AthRobert.SetAthleteId("A-2")
-	AthRobert.SetFirstName("Robert")
-	AthRobert.SetLastName("Cooksey")
-	AthRobert.SetNickName("Cooksey")
-	AthRobert.SetLeftHanded()
-	AthRobert.SetMotionPitching()
-	CurAthleteList.Add(AthRobert)
+	' Get All athletes from the persistent storage into our current athlete list
+	DataFactory.GetDataManager().AthleteGetAll(CurAthleteList)
 	
+	' return the size of the list (the number of athletes that were retrieved)
 	Return CurAthleteList.Size
+	
 End Sub
 
 
