@@ -57,7 +57,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' resize the profile image to these dimensions
 	Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
 	Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
-	MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profiledefaultpic.png", imgViewWidth, imgViewHeight, True)
+	MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profile_default_pic_general.png", imgViewWidth, imgViewHeight, True)
 	
 	' setup the Record Last session Button, its a "spotlight" button
 	Dim LastSessDraw As ColorDrawable
@@ -159,8 +159,7 @@ Private Sub B4XPage_Appear
 		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
 	End If
 
-
-	' NPS TODO get current athlete and call athlete.getdisplayText
+	
 	Dim AthDisplay As String = ""
 	Dim Ath As Athlete
 	Ath.Initialize()
@@ -168,6 +167,19 @@ Private Sub B4XPage_Appear
 		ImpLog.LogError("Could not get current Athlete")
 	Else
 		AthDisplay = Ath.GetDisplayText()
+		If (Ath.IsMotionPitching) Then
+			' resize the profile image to these dimensions
+			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
+			Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
+			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profile_default_pic_pitching.png", imgViewWidth, imgViewHeight, True)
+		Else
+			' resize the profile image to these dimensions
+			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
+			Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
+			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profile_default_pic_hitting.png", imgViewWidth, imgViewHeight, True)
+	
+		End If
+		
 	End If
 
 	If (ImpStr.StrNullOrEmpty(AthDisplay)) Then
@@ -195,7 +207,13 @@ End Sub
 Private Sub MainDashboardGreetingLabel_LongClick
 	'Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 	'AthSelPage.ClearNextPageId()
-	'B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
+	
+	Dim AthEdit As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+	Dim TempAth As Athlete
+	TempAth.Initialize
+	Utilities.AthleteCurrentCopyTo(TempAth)
+	AthEdit.SetAthleteToEdit(TempAth)
+	B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 
 End Sub
 
