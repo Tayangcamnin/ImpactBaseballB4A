@@ -104,7 +104,11 @@ Private Sub B4XPage_Appear
 
 	Dim AthList As List = Utilities.AthleteListGet()
 	For Each Ath As Athlete In AthList
-		AthleteSelectionCustomListView.AddTextItem(Ath.GetDisplayText, Ath)
+		Dim csb As CSBuilder
+		csb = csb.Initialize.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(40).Append(Ath.GetLastName & ", " & Ath.GetFirstName). _
+		                              Size(30).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & Ath.GetNickName).PopAll
+									  'Typeface(Typeface.FONTAWESOME).Append("fa-solid fa-baseball-bat-ball").PopAll
+		AthleteSelectionCustomListView.AddTextItem(csb, Ath)
 	Next
 	
 End Sub
