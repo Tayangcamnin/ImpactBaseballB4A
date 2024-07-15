@@ -147,7 +147,6 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("B4XMainPage B4XPage_Appear")
 	
-
 	Dim TempCoach As Coach
 	TempCoach.Initialize
 	Utilities.CoachCurrentCopyTo(TempCoach)

@@ -7,6 +7,7 @@ Version=12.8
 Sub Class_Globals
 	Private B4XPage As Object
 	Private xui As XUI
+	Private DevMode As Boolean = False
 	
 	' Menu text and tags  These string will appear in the menu for any page that specifies them in SetItems
 	' These are sent as a Tag to the menu click event handler
@@ -18,7 +19,12 @@ Sub Class_Globals
 	Public MENU_ATHLETE_SELECT As String     = "Select Athlete"
 	Public MENU_ABOUT As String              = "About"
 	Public MENU_BAR_HOME As String           = "Home"  ' special one, it results in an icon in the title bar instead of text menu item.
-
+	
+	' Developer menu options.  Only Available in Dev Mode
+	Public MENU_DEV_SAVE_DB As String        = "Save Current DB"
+	Public MENU_DEV_RESTORE_DB As String     = "Restore From Saved DB"
+	Public MENU_DEV_CLEAR_DB As String	     = "Clear DB"
+	
 	' Some preset arrays to use when calling SetItems
 	Public MENU_ALL_ITEMS_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
 	Public MENU_ALL_ITEMS_EXCEPT_HOME_ARR() As String = Array As String(MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
@@ -27,6 +33,8 @@ Sub Class_Globals
 	
 	' The file to use for the home icon in the bar.
 	Private MENU_BAR_HOME_IMAGE_FILE As String = "home.png"
+
+	Public MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB)
 	
 End Sub
 
@@ -36,6 +44,13 @@ End Sub
 Public Sub Initialize(B4XPageToHelp As Object)
 	B4XPage = B4XPageToHelp
 End Sub	
+
+
+' Turn Developer mode on or off.
+' When developer mode is on all developer menu options are turned on whenever SetItems is called.
+Public Sub SetDevMode(newVal As Boolean) 
+	DevMode = newVal
+End Sub
 
 
 ' Set all the items to see in the menu for this page.  Call this from B4XPage_Created after Initialize is called.
@@ -50,7 +65,34 @@ Public Sub SetItems(Items() As String)
 			B4XPages.AddMenuItem(B4XPage, Items(index))
 		End If
 	Next
+	
+	If (DevMode == True) Then
+		SetDevItems
+	End If
 
+End Sub
+
+' Called by SetItems to add developer items to the menu
+Private Sub SetDevItems()
+	For index = 0 To MENU_DEV_ALL_ARR.Length-1
+			B4XPages.AddMenuItem(B4XPage, MENU_DEV_ALL_ARR(index))
+	Next
+End Sub
+
+
+' Call to change the current menu on the current page.
+' Any existing menu items will be cleared and menu built from Items
+' Root is the B4XView from the page globals
+' Items is the array of menu item strings to change to
+Public Sub ChangeItems(Root As B4XView, Items() As String)
+	Dim MenuS As List = B4XPages.GetManager.GetPageInfoFromRoot(Root).Parent.MenuItems
+	MenuS.Clear
+
+	SetItems(Items)
+
+	Dim ctxt As JavaObject
+	ctxt.InitializeContext
+	ctxt.RunMethod("invalidateOptionsMenu", Null)
 End Sub
 
 
@@ -91,9 +133,21 @@ Sub HandleClick(Tag As String) As Boolean
 
 	Else if (Tag == MENU_ABOUT) Then
 		' Show about this app info
-		xui.MsgboxAsync(AppConsts.APP_NAME_AND_VER, "About " & AppConsts.APP_NAME)
+		'xui.MsgboxAsync(AppConsts.APP_NAME_AND_VER, "About " & AppConsts.APP_NAME)
+		B4XPages.ShowPage(PageConsts.ABOUT_PAGE_ID)
+
+	Else If (Tag == MENU_DEV_SAVE_DB) Then
+		ToastMessageShow(Tag, False)
+		
+	Else If (Tag == MENU_DEV_RESTORE_DB) Then
+		ToastMessageShow(Tag, False)
+		
+	Else If (Tag == MENU_DEV_CLEAR_DB) Then
+		ToastMessageShow(Tag, False)
+	
 	Else
 		RetVal = False
+
 	End If
 	
 	Return RetVal
