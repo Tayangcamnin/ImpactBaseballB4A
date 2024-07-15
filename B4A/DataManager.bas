@@ -449,7 +449,7 @@ End Sub
 ' the directory.  The validity of the data file isn't checked.
 ' Return True if athlete exists
 ' Return False if doesn't exist or passed ID is Null or poorly formed
-Private Sub AthleteExistsForId(AthId As String) As Boolean
+Public Sub AthleteExistsForId(AthId As String) As Boolean
 	If (AthleteDirExistsForId(AthId) == False) Then
 		Return False
 	End If

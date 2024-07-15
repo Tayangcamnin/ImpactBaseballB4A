@@ -203,20 +203,20 @@ Private Sub B4XPage_Disappear
 End Sub
 
 
-
+' Long click on athlete greeting means edit the athlete if he exists
 Private Sub MainDashboardGreetingLabel_LongClick
-	'Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
-	'AthSelPage.ClearNextPageId()
-	
-	Dim AthEdit As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
-	Dim TempAth As Athlete
-	TempAth.Initialize
-	Utilities.AthleteCurrentCopyTo(TempAth)
-	AthEdit.SetAthleteToEdit(TempAth)
-	B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
-
+	If (Utilities.AthleteCheckForCurrentInDb()) Then
+		Dim AthEdit As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		Dim TempAth As Athlete
+		TempAth.Initialize
+		Utilities.AthleteCurrentCopyTo(TempAth)
+		AthEdit.SetAthleteToEdit(TempAth)
+		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+	End If
 End Sub
 
+
+' Regular click on athlete greeting means to select a new athlete
 Private Sub MainDashboardGreetingLabel_Click
 	If (Utilities.AthleteListGetSize > 0) Then
 		' we have athletes in the list so let user select one

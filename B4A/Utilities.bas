@@ -79,6 +79,14 @@ Public Sub CoachCheckForCurrentInDb As Boolean
 	Return DataFactory.GetDataManager().CoachExistsForId(AppConsts.COACH_SINGLE_ID)
 End Sub
 
+
+' Check if there is a current athlete in the DB
+' Return True if there is one or false if is not one persistent in DB
+Public Sub AthleteCheckForCurrentInDb As Boolean
+	Return DataFactory.GetDataManager().AthleteExistsForId(CurAthlete.GetAthleteId)
+End Sub
+
+
 ' get the current coach from persistent storage.  If there is not a persistent
 ' coach then this method will not change CurCoach
 Public Sub CoachLoadCurrentFromDb() As Boolean
