@@ -17,6 +17,7 @@ Sub Class_Globals
 	Private Const DEV_MODE_CLICKS As Int = 5
 	Private DevModeCounter As Int = 0
 
+	Private AboutUrlLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -46,6 +47,15 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	SetVersion
 	SetAppName
+	SetUrl
+	
+End Sub
+
+Private Sub SetUrl()
+	Dim csb As CSBuilder
+	csb.Initialize
+	csb = csb.TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_NORMAL)).Color(Colors.Black).RelativeSize(1.5).Append(AppConsts.CORE_IMPACT_URL).PopAll
+	AboutUrlLabel.Text = csb
 	
 End Sub
 

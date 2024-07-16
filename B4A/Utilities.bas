@@ -17,6 +17,8 @@ Sub Process_Globals
 	
 	Private CurAthlete As Athlete
 	Private CurAthleteList As List
+	
+	Private DATABASE_SNAPSHOT_NAME As String = "DataMgrSnapShot"
 
 End Sub
 
@@ -288,7 +290,57 @@ Public Sub WipeDb() As Boolean
 		' the current athlete
 		CurAthlete.AssignFrom(CurAthleteList.Get(0))
 	End If
+	Return RetVal
+End Sub
 
+
+' Save a persistent copy of the existing database 
+' The existing database will remain unchanged.
+' Return true if worked or false if did not.
+Public Sub SaveCopyOfDb() As Boolean
+	Dim RetVal As Boolean
+	RetVal = DataFactory.GetDataManager().MakeDataStoreSnapshot(DATABASE_SNAPSHOT_NAME)
+	If (RetVal) Then
+		ImpLog.LogInfo("SaveCopyOfDb successfully saved")
+	Else
+		ImpLog.LogInfo("SaveCopyOfDb could not save copy of DB")
+	End If
+	
+	Return RetVal
+End Sub
+
+
+' This wipes out the current DB and replaces it with a saved copy. 
+' Returns false if there is no saved copy of the db or if an error occurs
+' Return true if the current db was successfully replaced with the saved copy.
+Public Sub RestoreFromCopyOfDb() As Boolean
+	Dim RetVal As Boolean
+	RetVal = DataFactory.GetDataManager().RestoreDataStoreFromSnapshot(DATABASE_SNAPSHOT_NAME)
+	If (RetVal) Then
+		ImpLog.LogInfo("SaveCopyOfDb successfully saved")
+	Else
+		ImpLog.LogInfo("SaveCopyOfDb could not save copy of DB")
+	End If
+
+	' DB should be restored to something new unless there was an error above
+	' In either case sync the CurAthleteList to the DB
+	AthleteListLoadFromDb
+	
+	If (CurAthleteList.Size == 0) Then
+		' No Athletes in the DB as expected so clear the Current athlete
+		CurAthlete.Clear()
+	Else
+		' For some reason there is at least one athlete in the list
+		' this will only happen if there was an error clearing the data store
+		' But if it happens we'll just use the first athlete in the list for
+		' the current athlete
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	End If
+	
+	Dim TempCoach As Coach
+	TempCoach.Initialize
+	TempCoach = DataFactory.GetDataManager.CoachGetForId(AppConsts.COACH_SINGLE_ID)
+	CurCoach.AssignFrom(TempCoach)
 	
 	Return RetVal
 End Sub

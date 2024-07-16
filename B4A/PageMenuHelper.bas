@@ -138,25 +138,35 @@ Sub HandleClick(Tag As String) As Boolean
 		B4XPages.ShowPage(PageConsts.ABOUT_PAGE_ID)
 
 	Else If (Tag == MENU_DEV_SAVE_DB) Then
-		ToastMessageShow(Tag, False)
+		If (Utilities.SaveCopyOfDb) Then
+			ToastMessageShow("Database saved.", False)
+		Else
+			ImpLog.LogError("Database could not be saved.")
+			ToastMessageShow("Database could not be saved.", False)
+		End If
 		
 	Else If (Tag == MENU_DEV_RESTORE_DB) Then
-		ToastMessageShow(Tag, False)
+		If (Utilities.RestoreFromCopyOfDb) Then
+			ToastMessageShow("Database restored.", False)
+		Else
+			ImpLog.LogError("Database could not be restored.  Database is in unknown state.")
+			ToastMessageShow("Database could not be restored.", False)
+		End If
 		
 	Else If (Tag == MENU_DEV_CLEAR_DB) Then
 		If (Utilities.WipeDb) Then
-			ToastMessageShow("Database wiped clean!", False)
+			ToastMessageShow("Database wiped clean.", False)
 		Else
-			ImpLog.LogError("Could not wipe database")
+			ImpLog.LogError("Could not wipe database.")
 			ToastMessageShow("Could not wipe database", False)
 		End If
 		
 	Else If (Tag == MENU_DEV_DELETE_ALL_ATHLETES) Then
 		If (Utilities.AthleteListDeleteAllFromDb()) Then
-			ToastMessageShow("All athletes deleted", False)
+			ToastMessageShow("All athletes deleted.", False)
 		Else
-			ImpLog.LogError("Could not delete all athletes")
-			ToastMessageShow("Could not delete all athletes", False)
+			ImpLog.LogError("Could not delete all athletes.")
+			ToastMessageShow("Could not delete all athletes.", False)
 		End If
 
 	Else

@@ -106,6 +106,78 @@ Public Sub ClearDataStore() As Boolean
 
 End Sub
 
+' Will make a copy of datastore and give it the passed name
+' Note if there is an existing snapshot with the same name it will
+' be completely overwriten.
+' Returns true if worked or false if did not.
+' The data store itself will be unchanged.
+Public Sub MakeDataStoreSnapshot(SnapShotName As String) As Boolean
+	If ImpStr.StrNullOrEmpty(SnapShotName) Then
+		Return False
+	End If
+	
+	Dim RetVal As Boolean
+	RetVal = CopyDir(DmBaseDirFullPath, File.Combine(AppBaseDirFullPath, SnapShotName), True)
+	Return RetVal
+	
+End Sub
+
+
+' Deletes the current data store and replaces it with the Snapshot
+' that was previously created with MakeDataStoreSnapshot
+' Returns True if works or false if does not work.
+' If False is returned then DataStore is in an unknown state.
+Public Sub RestoreDataStoreFromSnapshot(SnapshotName As String) As Boolean
+	If ImpStr.StrNullOrEmpty(SnapshotName) Then
+		Return False
+	End If
+	
+	Dim RetVal As Boolean
+	RetVal = CopyDir(File.Combine(AppBaseDirFullPath, SnapshotName), DmBaseDirFullPath, True)
+	Return RetVal
+End Sub
+
+' Copy contents of one directory to another directory
+' If the destination directory doesn't exist it will be created
+' If the destination directory does exist the files and directories inside it will be
+' left there unless DeleteDestIfExists is set to True in which case the destination
+' directory will be deleted before the copy. 
+Private Sub CopyDir(Src As String, Dest As String, DeleteDestIfExists As Boolean) As Boolean
+	
+	Dim AccumRetVal As Boolean = True
+	If File.Exists(Dest, "") = False Then 
+		' Destination directory does not exist, create it
+		File.MakeDir(Dest, "")
+	Else
+		' Destination directory does exist.  Delete it if DeleteDest True
+		If (DeleteDestIfExists) Then
+			Dim TempRet As Boolean
+			TempRet = DeleteDir(Dest)
+			If (Not(TempRet)) Then
+				ImpLog.LogError("CopyDir, could not delete existing directory")
+				Return False
+			End If
+
+			' Now make a new empty version of the destination directory 
+			File.MakeDir(Dest, "")
+		End If
+	End If
+	
+	' Dest is ready to recieve the new contents from the source dir.
+	
+	For Each Item As String In File.ListFiles(Src)
+		If File.IsDirectory(Src, Item) Then
+			Dim TempRet As Boolean
+			TempRet = CopyDir(File.Combine(Src, Item), File.Combine(Dest, Item), False)
+			AccumRetVal = AccumRetVal And TempRet
+			Continue
+		End If
+		File.Copy(Src, Item, Dest, Item)
+	Next
+	
+	Return AccumRetVal
+End Sub
+
 
 '''''' Subroutines that are not data type (Coach/Athlete/etc) specific
 
