@@ -148,12 +148,6 @@ Private Sub DeleteDir(DirFullPathToDelete As String) As Boolean
 		Return False
 	End If
 	
-	Dim IndexLastSlash As Int = DirFullPathToDelete.LastIndexOf("/")
-	If (IndexLastSlash < 0) Then
-		ImpLog.LogError("DeleteDir can not delete directory with out a base path")
-		Return False
-	End If
-	
 	Dim EntryList As List = File.ListFiles(DirFullPathToDelete)
 	If (Not(EntryList.IsInitialized)) Then
 		' Could not access the passed directory
@@ -172,19 +166,6 @@ Private Sub DeleteDir(DirFullPathToDelete As String) As Boolean
 			AccumRetVal = AccumRetVal And NonRecursiveRetVal
 		End If
 	Next
-
-
-'	Dim FileNameOnly As String = DirFullPathToDelete
-'	Dim BasePathOnly As String = ""
-'	FileNameOnly = DirFullPathToDelete.SubString(IndexLastSlash+1)
-'	
-'	If (IndexLastSlash > 0) Then
-'		BasePathOnly = DirFullPathToDelete.SubString2(0, IndexLastSlash-1)
-'	End If
-'	
-'	Dim TempRetVal As Boolean
-'	TempRetVal = File.Delete(BasePathOnly, FileNameOnly)
-'	AccumRetVal = AccumRetVal And TempRetVal
 	
 	Dim TempRetVal As Boolean
 	TempRetVal = File.Delete(DirFullPathToDelete, "")
