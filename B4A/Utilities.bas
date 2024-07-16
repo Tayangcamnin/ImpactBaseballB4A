@@ -237,6 +237,9 @@ Public Sub AthleteListLoadFromDb() As Int
 	
 End Sub
 
+
+' Delete all athletes from list and from DB
+' Return true if worked or false if could not delete all athletes
 Public Sub AthleteListDeleteAllFromDb() As Boolean
 	Dim DelAthRetVal As Boolean
 	DelAthRetVal = DataFactory.GetDataManager().AthleteDeleteAll()
@@ -256,5 +259,39 @@ Public Sub AthleteListDeleteAllFromDb() As Boolean
 	
 	Return True
 End Sub
+
+
+' Removes database entities including all athletes, coaches, etc.
+' No user prompt here.  The entire database just wiped so proceed
+' with caution.  After calling this subroutine it will be like the 
+' First time running the application as far as whats in the DB
+' Returns True if works and DB is wiped completely or False if 
+' could not complete the operation for any reason in which case
+' the database is in an unknown state
+Public Sub WipeDb() As Boolean
+	Dim RetVal As Boolean
+	
+	' first clean out the DB
+	RetVal = DataFactory.GetDataManager().ClearDataStore()
+	
+	' DB should be empty here unless there was an error above
+	' In either case sync the CurAthleteList to the DB
+	AthleteListLoadFromDb
+	
+	If (CurAthleteList.Size == 0) Then
+		' No Athletes in the DB as expected so clear the Current athlete
+		CurAthlete.Clear()
+	Else
+		' For some reason there is at least one athlete in the list
+		' this will only happen if there was an error clearing the data store
+		' But if it happens we'll just use the first athlete in the list for 
+		' the current athlete
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	End If
+
+	
+	Return RetVal
+End Sub
+
 
 

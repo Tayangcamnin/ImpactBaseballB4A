@@ -78,8 +78,8 @@ End Sub
 Private Sub AboutVersionLabel_Click
 	DevModeCounter = DevModeCounter + 1
 	
-	If (DevModeCounter >= 3 And DevModeCounter < DEV_MODE_CLICKS) Then
-		ToastMessageShow("Dev Mode in " & (DEV_MODE_CLICKS - DevModeCounter) & " Clicks", False)
+	If (DevModeCounter == 2 And DevModeCounter < DEV_MODE_CLICKS) Then
+		ToastMessageShow("Tap " & (DEV_MODE_CLICKS - DevModeCounter) & " more times for Dev Mode", False)
 	End If
 	
 	If (DevModeCounter = DEV_MODE_CLICKS) Then

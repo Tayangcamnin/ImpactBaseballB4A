@@ -144,7 +144,12 @@ Sub HandleClick(Tag As String) As Boolean
 		ToastMessageShow(Tag, False)
 		
 	Else If (Tag == MENU_DEV_CLEAR_DB) Then
-		ToastMessageShow(Tag, False)
+		If (Utilities.WipeDb) Then
+			ToastMessageShow("Database wiped clean!", False)
+		Else
+			ImpLog.LogError("Could not wipe database")
+			ToastMessageShow("Could not wipe database", False)
+		End If
 		
 	Else If (Tag == MENU_DEV_DELETE_ALL_ATHLETES) Then
 		If (Utilities.AthleteListDeleteAllFromDb()) Then
