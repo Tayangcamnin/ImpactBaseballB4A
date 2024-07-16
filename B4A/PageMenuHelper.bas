@@ -21,9 +21,10 @@ Sub Class_Globals
 	Public MENU_BAR_HOME As String           = "Home"  ' special one, it results in an icon in the title bar instead of text menu item.
 	
 	' Developer menu options.  Only Available in Dev Mode
-	Public MENU_DEV_SAVE_DB As String        = "Save Current DB"
-	Public MENU_DEV_RESTORE_DB As String     = "Restore From Saved DB"
-	Public MENU_DEV_CLEAR_DB As String	     = "Clear DB"
+	Public MENU_DEV_SAVE_DB As String              = "Save Current DB"
+	Public MENU_DEV_RESTORE_DB As String           = "Restore From Saved DB"
+	Public MENU_DEV_CLEAR_DB As String	           = "Clear DB"
+	Public MENU_DEV_DELETE_ALL_ATHLETES As String  = "Delete All Athletes"
 	
 	' Some preset arrays to use when calling SetItems
 	Public MENU_ALL_ITEMS_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
@@ -34,7 +35,7 @@ Sub Class_Globals
 	' The file to use for the home icon in the bar.
 	Private MENU_BAR_HOME_IMAGE_FILE As String = "home.png"
 
-	Public MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB)
+	Public MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_DELETE_ALL_ATHLETES)
 	
 End Sub
 
@@ -144,7 +145,15 @@ Sub HandleClick(Tag As String) As Boolean
 		
 	Else If (Tag == MENU_DEV_CLEAR_DB) Then
 		ToastMessageShow(Tag, False)
-	
+		
+	Else If (Tag == MENU_DEV_DELETE_ALL_ATHLETES) Then
+		If (Utilities.AthleteListDeleteAllFromDb()) Then
+			ToastMessageShow("All athletes deleted", False)
+		Else
+			ImpLog.LogError("Could not delete all athletes")
+			ToastMessageShow("Could not delete all athletes", False)
+		End If
+
 	Else
 		RetVal = False
 

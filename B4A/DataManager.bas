@@ -32,7 +32,7 @@ Sub Class_Globals
 End Sub
 
 
-' Creates an ID string from a number
+' Creates a Coach ID string from a number
 Private Sub CoachMakeId(Num As Int) As String
 	Return COACH_ID_PREFIX & Num.As(String)
 End Sub
@@ -674,4 +674,80 @@ Public Sub AthleteUpdate(AthToUpdate As Athlete) As Boolean
 	End If
 	
 	Return AthleteCreate(AthToUpdate, True, False)
+End Sub
+
+
+' Creates a Coach ID string from a number
+Private Sub AthleteMakeId(Num As Int) As String
+	Return ATHLETE_ID_PREFIX & Num.As(String)
+End Sub
+
+
+' Recursively Deletes an entire directory and all sub files and sub directories
+' Return True if worked or false if could not delete
+Private Sub DeleteDir(DirFullPathToDelete As String) As Boolean
+	Dim AccumRetVal As Boolean = True
+	If (ImpStr.StrNullOrEmpty(DirFullPathToDelete)) Then
+		' null or empty dir path passed
+		ImpLog.LogWarn("Null or empty directory path in DeleteDir")
+		Return False
+	End If
+	
+	Dim EntryList As List = File.ListFiles(DirFullPathToDelete)
+	If (Not(EntryList.IsInitialized)) Then
+		' Could not access the passed directory
+		ImpLog.LogWarn("Unaccessible directory path in DeleteDir: " & DirFullPathToDelete)
+		Return False
+	End If
+	
+	For Each EntryName As String In EntryList
+		Dim RecursiveRetVal As Boolean = True
+		If File.IsDirectory(DirFullPathToDelete, EntryName) Then
+			RecursiveRetVal = DeleteDir(File.Combine(DirFullPathToDelete, EntryName))
+			AccumRetVal = AccumRetVal And RecursiveRetVal
+		End If
+		Dim NonRecursiveRetVal As Boolean
+		NonRecursiveRetVal = File.Delete(DirFullPathToDelete, EntryName)
+		AccumRetVal = AccumRetVal And NonRecursiveRetVal
+	Next
+	Return AccumRetVal
+
+End Sub
+
+
+' Delete the athlete for the given ID
+' Return true if worked and athlete was deleted
+' Return False if bad ID passed or an error while deleting occured
+Public Sub AthleteDeleteForId(IdToDelete As String) As Boolean
+	If (Not(AthleteIdIsWellFormed(IdToDelete))) Then
+		Return False
+	End If
+	
+	Dim AthleteDirFullPath As String = AthleteGetDirFullPathForId(IdToDelete)
+	Dim RetVal As Boolean
+	RetVal = DeleteDir(AthleteDirFullPath)
+	Return RetVal
+End Sub
+
+
+' Delete All Athletes in the database
+' Return True if worked and all athletes were deleted
+' Return False if an error occured
+Public Sub AthleteDeleteAll() As Boolean
+	Dim IdStrToDelete As String = AppConsts.ATHLETE_INVALID_ID
+	Dim IdNumToDelete As Int = 1
+	Dim AccumRetVal As Boolean = True
+	Dim TempRetVal As Boolean = True
+	
+	IdStrToDelete = AthleteMakeId(IdNumToDelete)
+	Do While (IdNumToDelete <= MAX_ATHLETES)
+		If (AthleteExistsForId(IdStrToDelete)) Then
+			TempRetVal = AthleteDeleteForId(IdStrToDelete)
+			AccumRetVal = AccumRetVal And TempRetVal
+		End If
+		IdNumToDelete = IdNumToDelete + 1
+		IdStrToDelete = AthleteMakeId(IdNumToDelete)
+	Loop
+
+	Return AccumRetVal
 End Sub
