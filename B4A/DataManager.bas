@@ -32,42 +32,8 @@ Sub Class_Globals
 End Sub
 
 
-' Creates an ID string from a number
-Private Sub CoachMakeId(Num As Int) As String
-	Return COACH_ID_PREFIX & Num.As(String)
-End Sub
+'''' Subroutines for the DataManager in general
 
-
-Private Sub IsIdWelFormed(IdToCheck As String, IdPrefix As String) As Boolean
-	
-	If (ImpStr.StrNullOrEmpty(IdToCheck)) Then
-		Return False
-	End If
-	
-	Dim PrefixLen As Int = IdPrefix.Length
-	If (IdToCheck.Length < (PrefixLen + 1)) Then
-		Return False
-	End If
-	
-	If (Not(IdToCheck.StartsWith(IdPrefix))) Then
-		Return False
-	End If
-	
-	If (Not(IsNumber(IdToCheck.SubString(PrefixLen)))) Then
-		Return False
-	End If
-	
-	Return True
-	
-End Sub
-
-Private Sub CoachIdIsWellFormed(IdToCheck As String) As Boolean
-	Return IsIdWelFormed(IdToCheck, COACH_ID_PREFIX)
-End Sub
-
-Private Sub AthleteIdIsWellFormed(IdToCheck As String) As Boolean
-	Return IsIdWelFormed(IdToCheck, ATHLETE_ID_PREFIX)
-End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
@@ -116,6 +82,190 @@ Private Sub VerifyDataManagerDir As Boolean
 	End If
 	
 	Return RetValue
+End Sub
+
+
+' Clears the entire database including all data types (Athletes/Coaches/etc)
+Public Sub ClearDataStore() As Boolean
+
+	If (File.Exists(AppBaseDirFullPath, DmDirName)) Then
+		ImpLog.LogInfo("ClearDataStore, DataManager directory does exist.  Deleting it.")
+		DeleteDir(File.Combine(AppBaseDirFullPath, DmDirName))
+	End If
+	
+	' datamanager base directory does not exist at this point.  create it.
+	ImpLog.LogInfo("ClearDataStore, Creating new DataManager directory.")
+	File.MakeDir(AppBaseDirFullPath, DmDirName)
+	
+	If (VerifyDataManagerDir == False) Then
+		ImpLog.LogFatal("ClearDataStore, new DataManager directory could not be created")
+		ExitApplication
+	End If
+	
+	Return True
+
+End Sub
+
+' Will make a copy of datastore and give it the passed name
+' Note if there is an existing snapshot with the same name it will
+' be completely overwriten.
+' Returns true if worked or false if did not.
+' The data store itself will be unchanged.
+Public Sub MakeDataStoreSnapshot(SnapShotName As String) As Boolean
+	If ImpStr.StrNullOrEmpty(SnapShotName) Then
+		Return False
+	End If
+	
+	Dim RetVal As Boolean
+	RetVal = CopyDir(DmBaseDirFullPath, File.Combine(AppBaseDirFullPath, SnapShotName), True)
+	Return RetVal
+	
+End Sub
+
+
+' Deletes the current data store and replaces it with the Snapshot
+' that was previously created with MakeDataStoreSnapshot
+' Returns True if works or false if does not work.
+' If False is returned then DataStore is in an unknown state.
+Public Sub RestoreDataStoreFromSnapshot(SnapshotName As String) As Boolean
+	If ImpStr.StrNullOrEmpty(SnapshotName) Then
+		Return False
+	End If
+	
+	Dim RetVal As Boolean
+	RetVal = CopyDir(File.Combine(AppBaseDirFullPath, SnapshotName), DmBaseDirFullPath, True)
+	Return RetVal
+End Sub
+
+' Copy contents of one directory to another directory
+' If the destination directory doesn't exist it will be created
+' If the destination directory does exist the files and directories inside it will be
+' left there unless DeleteDestIfExists is set to True in which case the destination
+' directory will be deleted before the copy. 
+Private Sub CopyDir(Src As String, Dest As String, DeleteDestIfExists As Boolean) As Boolean
+	
+	Dim AccumRetVal As Boolean = True
+	If File.Exists(Dest, "") = False Then 
+		' Destination directory does not exist, create it
+		File.MakeDir(Dest, "")
+	Else
+		' Destination directory does exist.  Delete it if DeleteDest True
+		If (DeleteDestIfExists) Then
+			Dim TempRet As Boolean
+			TempRet = DeleteDir(Dest)
+			If (Not(TempRet)) Then
+				ImpLog.LogError("CopyDir, could not delete existing directory")
+				Return False
+			End If
+
+			' Now make a new empty version of the destination directory 
+			File.MakeDir(Dest, "")
+		End If
+	End If
+	
+	' Dest is ready to recieve the new contents from the source dir.
+	
+	For Each Item As String In File.ListFiles(Src)
+		If File.IsDirectory(Src, Item) Then
+			Dim TempRet As Boolean
+			TempRet = CopyDir(File.Combine(Src, Item), File.Combine(Dest, Item), False)
+			AccumRetVal = AccumRetVal And TempRet
+			Continue
+		End If
+		File.Copy(Src, Item, Dest, Item)
+	Next
+	
+	Return AccumRetVal
+End Sub
+
+
+'''''' Subroutines that are not data type (Coach/Athlete/etc) specific
+
+
+' Determine if any ID is well formed.  The passed ID should be of the 
+' general form <prefix><positive Int>
+' return true if it is or false if its not
+Private Sub IsIdWelFormed(IdToCheck As String, IdPrefix As String) As Boolean
+	
+	If (ImpStr.StrNullOrEmpty(IdToCheck)) Then
+		Return False
+	End If
+	
+	Dim PrefixLen As Int = IdPrefix.Length
+	If (IdToCheck.Length < (PrefixLen + 1)) Then
+		Return False
+	End If
+	
+	If (Not(IdToCheck.StartsWith(IdPrefix))) Then
+		Return False
+	End If
+	
+	If (Not(IsNumber(IdToCheck.SubString(PrefixLen)))) Then
+		Return False
+	End If
+	
+	Return True
+	
+End Sub
+
+
+' Recursively Deletes an entire directory and all sub files and sub directories.
+' DirFullPathToDelete should NOT contain a trailing slash
+' Return True if worked or false if could not delete
+Private Sub DeleteDir(DirFullPathToDelete As String) As Boolean
+	Dim AccumRetVal As Boolean = True
+	If (ImpStr.StrNullOrEmpty(DirFullPathToDelete)) Then
+		' null or empty dir path passed
+		ImpLog.LogWarn("Null or empty directory path in DeleteDir")
+		Return False
+	End If
+	
+	Dim EntryList As List = File.ListFiles(DirFullPathToDelete)
+	If (Not(EntryList.IsInitialized)) Then
+		' Could not access the passed directory
+		ImpLog.LogWarn("Unaccessible directory path in DeleteDir: " & DirFullPathToDelete)
+		Return False
+	End If
+	
+	For Each EntryName As String In EntryList
+		Dim RecursiveRetVal As Boolean = True
+		If File.IsDirectory(DirFullPathToDelete, EntryName) Then
+			RecursiveRetVal = DeleteDir(File.Combine(DirFullPathToDelete, EntryName))
+			AccumRetVal = AccumRetVal And RecursiveRetVal
+		Else
+			Dim NonRecursiveRetVal As Boolean
+			NonRecursiveRetVal = File.Delete(DirFullPathToDelete, EntryName)
+			AccumRetVal = AccumRetVal And NonRecursiveRetVal
+		End If
+	Next
+	
+	Dim TempRetVal As Boolean
+	TempRetVal = File.Delete(DirFullPathToDelete, "")
+	AccumRetVal = AccumRetVal And TempRetVal
+	
+	Return AccumRetVal
+
+End Sub
+
+
+
+
+
+
+
+''''' Coach Subroutines start here
+
+
+' Determine if a coach ID is well formed
+' Return true if it is or false if its not
+Private Sub CoachIdIsWellFormed(IdToCheck As String) As Boolean
+	Return IsIdWelFormed(IdToCheck, COACH_ID_PREFIX)
+End Sub
+
+
+' Creates a Coach ID string from a number
+Private Sub CoachMakeId(Num As Int) As String
+	Return COACH_ID_PREFIX & Num.As(String)
 End Sub
 
 
@@ -385,7 +535,11 @@ End Sub
 
 ''''''' Athlete methods
 
-
+' Determine whether an athlete Id is well formed
+' return true if it is or false if its not
+Private Sub AthleteIdIsWellFormed(IdToCheck As String) As Boolean
+	Return IsIdWelFormed(IdToCheck, ATHLETE_ID_PREFIX)
+End Sub
 
 
 ' Get the full path directory for the athlete based on passed ID
@@ -449,7 +603,7 @@ End Sub
 ' the directory.  The validity of the data file isn't checked.
 ' Return True if athlete exists
 ' Return False if doesn't exist or passed ID is Null or poorly formed
-Private Sub AthleteExistsForId(AthId As String) As Boolean
+Public Sub AthleteExistsForId(AthId As String) As Boolean
 	If (AthleteDirExistsForId(AthId) == False) Then
 		Return False
 	End If
@@ -674,4 +828,48 @@ Public Sub AthleteUpdate(AthToUpdate As Athlete) As Boolean
 	End If
 	
 	Return AthleteCreate(AthToUpdate, True, False)
+End Sub
+
+
+' Creates a Coach ID string from a number
+Private Sub AthleteMakeId(Num As Int) As String
+	Return ATHLETE_ID_PREFIX & Num.As(String)
+End Sub
+
+
+' Delete the athlete for the given ID
+' Return true if worked and athlete was deleted
+' Return False if bad ID passed or an error while deleting occured
+Public Sub AthleteDeleteForId(IdToDelete As String) As Boolean
+	If (Not(AthleteIdIsWellFormed(IdToDelete))) Then
+		Return False
+	End If
+	
+	Dim AthleteDirFullPath As String = AthleteGetDirFullPathForId(IdToDelete)
+	Dim RetVal As Boolean
+	RetVal = DeleteDir(AthleteDirFullPath)
+	Return RetVal
+End Sub
+
+
+' Delete All Athletes in the database
+' Return True if worked and all athletes were deleted
+' Return False if an error occured
+Public Sub AthleteDeleteAll() As Boolean
+	Dim IdStrToDelete As String = AppConsts.ATHLETE_INVALID_ID
+	Dim IdNumToDelete As Int = 1
+	Dim AccumRetVal As Boolean = True
+	Dim TempRetVal As Boolean = True
+	
+	IdStrToDelete = AthleteMakeId(IdNumToDelete)
+	Do While (IdNumToDelete <= MAX_ATHLETES)
+		If (AthleteExistsForId(IdStrToDelete)) Then
+			TempRetVal = AthleteDeleteForId(IdStrToDelete)
+			AccumRetVal = AccumRetVal And TempRetVal
+		End If
+		IdNumToDelete = IdNumToDelete + 1
+		IdStrToDelete = AthleteMakeId(IdNumToDelete)
+	Loop
+
+	Return AccumRetVal
 End Sub

@@ -17,6 +17,8 @@ Sub Process_Globals
 	
 	Private CurAthlete As Athlete
 	Private CurAthleteList As List
+	
+	Private DATABASE_SNAPSHOT_NAME As String = "DataMgrSnapShot"
 
 End Sub
 
@@ -79,6 +81,14 @@ Public Sub CoachCheckForCurrentInDb As Boolean
 	Return DataFactory.GetDataManager().CoachExistsForId(AppConsts.COACH_SINGLE_ID)
 End Sub
 
+
+' Check if there is a current athlete in the DB
+' Return True if there is one or false if is not one persistent in DB
+Public Sub AthleteCheckForCurrentInDb As Boolean
+	Return DataFactory.GetDataManager().AthleteExistsForId(CurAthlete.GetAthleteId)
+End Sub
+
+
 ' get the current coach from persistent storage.  If there is not a persistent
 ' coach then this method will not change CurCoach
 Public Sub CoachLoadCurrentFromDb() As Boolean
@@ -120,43 +130,6 @@ End Sub
 
 ''' Athlete methods 
 
-'Private Sub AthleteGetNextId() As String
-'	Dim LastIdNum As Int = 0
-'	For Each Ath As Athlete In CurAthleteList 
-'		Dim TheIdStr As String = Ath.GetAthleteId()
-'		If (ImpStr.StrNullOrEmpty(TheIdStr)) Then
-'			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (Null or Empty)")
-'			Continue
-'		End If
-'		If (TheIdStr.Length < 3) Then
-'			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (too short): " & TheIdStr)
-'			Continue
-'		End If
-'		
-'		Dim DashIndex As Int = TheIdStr.IndexOf("-")
-'		If (DashIndex == -1) Then 
-'			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (no dash): " & TheIdStr)
-'			Continue
-'		End If
-'		If (DashIndex >= TheIdStr.Length) Then
-'			ImpLog.LogError("AthleteGetNextId, Bad Athlete ID (dash is last character): " & TheIdStr)
-'			Continue
-'		End If
-'		
-'		Dim IdNumStr As String = TheIdStr.SubString(DashIndex+1)
-'		ImpLog.LogInfo("AthleteGetNextId, Found the ID number part: " & IdNumStr)
-'		
-'		Dim IdNumInt As Int = IdNumStr.As(Int)
-'		ImpLog.LogInfo("AthleteGetNextId, Converted ID to Int : " & IdNumInt.As(String))
-'		If (IdNumInt > LastIdNum) Then
-'			LastIdNum = IdNumInt
-'		End If
-'	Next
-'	Dim NextIdNum As Int = LastIdNum + 1
-'	Dim RetStr As String = "A-" & NextIdNum.As(String)
-'	ImpLog.LogInfo("AthleteGetNextId, returning next Athlete ID: " & RetStr)
-'	Return RetStr
-'End Sub
 
 ' Find an athlete in the list by ID and return pointer to the Athlete
 ' Return null if none in list matches ID
@@ -170,7 +143,6 @@ Private Sub AthleteFindInListById(SearchId As String) As Athlete
 End Sub
 
 
-
 ' Copy the current athlete to the passed destination athlete.  This Does not read from 
 ' persistent storage it just gets the current in memory object which Should never be 
 ' null after initialize has been called
@@ -181,6 +153,7 @@ Public Sub AthleteCurrentCopyTo(Dest As Athlete) As Boolean
 	Dest.AssignFrom(CurAthlete)
 	Return True
 End Sub
+
 
 ' Copy the passed Source athlete to the current athlete
 ' return false if either source or current athlete are Null
@@ -193,6 +166,7 @@ Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
 	End If
 	Return True
 End Sub
+
 
 ' Set the current athlete so that it is the same as athlete at index passed
 ' return true if worked or false if didnot work
@@ -209,13 +183,18 @@ Public Sub AthleteSetCurrentToIndex(Index As Int) As Boolean
 	Return True
 End Sub
 
+' Return the number of athletes in the list
 Public Sub AthleteListGetSize() As Int
 	Return CurAthleteList.Size
 End Sub
 
+' Get a pointer to the current athlete list.
+' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
+' updated outside of methods in this module, only read from
 Public Sub AthleteListGet() As List
 	Return CurAthleteList	
 End Sub
+
 
 ' Saves the current athlete to the persistent storage.
 ' If the current athlete hasn't been given an ID then it will 
@@ -226,11 +205,6 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 	' First update the in memory list
 	If (CurAthlete.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) Then
 		' No ID for this athlete yet so create one before saving
-		'CurAthlete.SetAthleteId(AthleteGetNextId)
-		'Dim TempAth As Athlete
-		'TempAth.Initialize
-		'TempAth.AssignFrom(CurAthlete)
-		' The athlete list has been adjusted, now save to persistent storage
 		DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, True)
 		Dim TempAth As Athlete
 		TempAth.Initialize
@@ -254,6 +228,9 @@ End Sub
 ' returns the number of athletes loaded from DB
 Public Sub AthleteListLoadFromDb() As Int
 
+	' First Clear all athletes from the list
+	CurAthleteList.Clear()
+
 	' Get All athletes from the persistent storage into our current athlete list
 	DataFactory.GetDataManager().AthleteGetAll(CurAthleteList)
 	
@@ -261,5 +238,112 @@ Public Sub AthleteListLoadFromDb() As Int
 	Return CurAthleteList.Size
 	
 End Sub
+
+
+' Delete all athletes from list and from DB
+' Return true if worked or false if could not delete all athletes
+Public Sub AthleteListDeleteAllFromDb() As Boolean
+	Dim DelAthRetVal As Boolean
+	DelAthRetVal = DataFactory.GetDataManager().AthleteDeleteAll()
+	If (Not(DelAthRetVal)) Then
+		ImpLog.LogError("AthleteListDeleteAllFromDb, Could not delete all athletes from database")
+	End If
+
+	' DB should be empty here unless there was an error above
+	' In either case sync the CurAthleteList to the DB
+	AthleteListLoadFromDb
+
+	If (CurAthleteList.Size == 0) Then
+		CurAthlete.Clear()
+	Else 
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	End If
+	
+	Return True
+End Sub
+
+
+' Removes database entities including all athletes, coaches, etc.
+' No user prompt here.  The entire database just wiped so proceed
+' with caution.  After calling this subroutine it will be like the 
+' First time running the application as far as whats in the DB
+' Returns True if works and DB is wiped completely or False if 
+' could not complete the operation for any reason in which case
+' the database is in an unknown state
+Public Sub WipeDb() As Boolean
+	Dim RetVal As Boolean
+	
+	' first clean out the DB
+	RetVal = DataFactory.GetDataManager().ClearDataStore()
+	
+	' DB should be empty here unless there was an error above
+	' In either case sync the CurAthleteList to the DB
+	AthleteListLoadFromDb
+	
+	If (CurAthleteList.Size == 0) Then
+		' No Athletes in the DB as expected so clear the Current athlete
+		CurAthlete.Clear()
+	Else
+		' For some reason there is at least one athlete in the list
+		' this will only happen if there was an error clearing the data store
+		' But if it happens we'll just use the first athlete in the list for 
+		' the current athlete
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	End If
+	Return RetVal
+End Sub
+
+
+' Save a persistent copy of the existing database 
+' The existing database will remain unchanged.
+' Return true if worked or false if did not.
+Public Sub SaveCopyOfDb() As Boolean
+	Dim RetVal As Boolean
+	RetVal = DataFactory.GetDataManager().MakeDataStoreSnapshot(DATABASE_SNAPSHOT_NAME)
+	If (RetVal) Then
+		ImpLog.LogInfo("SaveCopyOfDb successfully saved")
+	Else
+		ImpLog.LogInfo("SaveCopyOfDb could not save copy of DB")
+	End If
+	
+	Return RetVal
+End Sub
+
+
+' This wipes out the current DB and replaces it with a saved copy. 
+' Returns false if there is no saved copy of the db or if an error occurs
+' Return true if the current db was successfully replaced with the saved copy.
+Public Sub RestoreFromCopyOfDb() As Boolean
+	Dim RetVal As Boolean
+	RetVal = DataFactory.GetDataManager().RestoreDataStoreFromSnapshot(DATABASE_SNAPSHOT_NAME)
+	If (RetVal) Then
+		ImpLog.LogInfo("SaveCopyOfDb successfully saved")
+	Else
+		ImpLog.LogInfo("SaveCopyOfDb could not save copy of DB")
+	End If
+
+	' DB should be restored to something new unless there was an error above
+	' In either case sync the CurAthleteList to the DB
+	AthleteListLoadFromDb
+	
+	If (CurAthleteList.Size == 0) Then
+		' No Athletes in the DB as expected so clear the Current athlete
+		CurAthlete.Clear()
+	Else
+		' For some reason there is at least one athlete in the list
+		' this will only happen if there was an error clearing the data store
+		' But if it happens we'll just use the first athlete in the list for
+		' the current athlete
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	End If
+	
+	Dim TempCoach As Coach
+	TempCoach.Initialize
+	TempCoach = DataFactory.GetDataManager.CoachGetForId(AppConsts.COACH_SINGLE_ID)
+	CurCoach.AssignFrom(TempCoach)
+	
+	Return RetVal
+End Sub
+
 
 

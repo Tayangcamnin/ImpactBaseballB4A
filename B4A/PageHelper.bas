@@ -15,6 +15,7 @@ Sub Class_Globals
 	Private metsPage As MetricsPage
 	Private DevTestPage As DeviceTestPage
 	Private RecSessPage As RecordSessionPage
+	Private AbtPage As AboutPage
 	
 End Sub
 
@@ -60,5 +61,8 @@ Public Sub PreparePages
 	RecSessPage.Initialize
 	B4XPages.AddPage(PageConsts.RECORD_SESSION_PAGE_ID, RecSessPage)
 	
-
+	' Prepare the record session page
+	AbtPage.Initialize
+	B4XPages.AddPage(PageConsts.ABOUT_PAGE_ID, AbtPage)
+	
 End Sub

@@ -61,6 +61,10 @@ Sub Process_Globals
 	Public DASHBOARD_PAGE_LAYOUT_NAME As String = "MainPage" ' use for LoadLayout, but MainPage is special case so don't change it.
 	Public DASHBOARD_PAGE_TITLE As String = "Dashboard"      ' use for SetTitle
 
+	'About Page Globals
+	Public ABOUT_PAGE_ID As String = "AboutPage"			 ' use for ShowPage etc.
+	Public ABOUT_PAGE_LAYOUT_NAME As String = "AboutLayout" ' use for LoadLayout, but MainPage is special case so don't change it.
+	Public ABOUT_PAGE_TITLE As String = "About"      ' use for SetTitle
 	
 End Sub
 

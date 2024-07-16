@@ -63,7 +63,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Center the image view and set its bitmap
 	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
-	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profiledefaultpic.png", AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
+	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profile_default_pic_general.png", AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
 	
 	' setup save button
 	Dim ButDraw As ColorDrawable
