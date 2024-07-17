@@ -18,6 +18,15 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	Private AthleteToEdit As Athlete
 	
+	' Different modes in which the page can operate
+	Public PAGE_MODE_NEW As Int = 1
+	Public PAGE_MODE_EDIT As Int = 2
+	Private PAGE_MODE_FIRST As Int = PAGE_MODE_NEW
+	Private PAGE_MODE_LAST As Int = PAGE_MODE_EDIT
+	Private PAGE_MODE_NOT_SET As Int = PAGE_MODE_FIRST - 1
+	
+	Private CurPageMode As Int = PAGE_MODE_NOT_SET
+	
 	Private AthleteEditOrgIdEditText As EditText 'ignore
 	Private AthleteEditFirstNameEditText As EditText 'ignore
 	Private AthleteEditLastNameEditText As EditText 'ignore
@@ -91,6 +100,29 @@ End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
+' Sets the page mode for the page.  This should always 
+' Returns true if works or false if an invalid page mode was passed
+Public Sub SetPageMode(NewPageMode As Int) As Boolean
+	If ((NewPageMode < PAGE_MODE_FIRST) Or (NewPageMode > PAGE_MODE_LAST)) Then
+		ImpLog.LogError("AthleteEditPage, SetPageMode received invalid page mode: " & NewPageMode)
+		Return False
+	End If
+	CurPageMode = NewPageMode
+	
+	If (CurPageMode == PAGE_MODE_EDIT) Then
+		' editing an existing athlete
+		
+		
+	Else If (CurPageMode == PAGE_MODE_NEW) Then
+		' Creating a new athlete
+		
+	End If
+	
+	Return True
+End Sub
+
+
+
 Public Sub SetAthleteToEdit(AthToEdit As Athlete)
 	If (Not(AthleteToEdit.IsInitialized)) Then
 		AthleteToEdit.Initialize
@@ -153,6 +185,12 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("AthleteEditpage B4XPage_Appear")
 	AthleteToPage(AthleteToEdit)
+	If (CurPageMode == PAGE_MODE_EDIT) Then
+		B4XPages.SetTitle(Me, "Editing Athlete")
+	Else If (CurPageMode == PAGE_MODE_NEW) Then
+		B4XPages.SetTitle(Me, "Creating New Athlete")
+	End If
+	 
 	
 End Sub
 
