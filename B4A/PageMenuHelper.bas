@@ -119,23 +119,23 @@ Sub HandleClick(Tag As String) As Boolean
 		Dim EmptyAth As Athlete
 		EmptyAth.Initialize
 		AthEditPage.SetAthleteToEdit(EmptyAth)
+		AthEditPage.SetPageMode(AthEditPage.PAGE_MODE_NEW)
 		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 	
 	 Else If (Tag == MENU_ATHLETE_EDIT) Then
 		' Select and edit an athlete
 		Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
-		AthSelPage.SetNextPageId(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		AthSelPage.SetPageMode(AthSelPage.PAGE_MODE_SELECT_FOR_EDIT)
 		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 
 	Else if (Tag == MENU_ATHLETE_SELECT) Then
 		' Select a new current athlete
 		Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
-		AthSelPage.ClearNextPageId()
+		AthSelPage.SetPageMode(AthSelPage.PAGE_MODE_SELECT)
 		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 
 	Else if (Tag == MENU_ABOUT) Then
 		' Show about this app info
-		'xui.MsgboxAsync(AppConsts.APP_NAME_AND_VER, "About " & AppConsts.APP_NAME)
 		B4XPages.ShowPage(PageConsts.ABOUT_PAGE_ID)
 
 	Else If (Tag == MENU_DEV_LOAD_DEMO_DB) Then

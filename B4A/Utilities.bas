@@ -355,14 +355,19 @@ Public Sub RestoreFromCopyOfDb() As Boolean
 End Sub
 
 
-'
-' Return Null if error
+' Create a new Coach based on the comma separated value string passed
+' the format of the csv string is: 
+' "CoachId, FirstName, LastName, NickName, EmailAddress, PhoneNumber, OrgId"
+'     All values are strings (no commas in strings and no quotes needed) 
+' return Null if error
+' Return the newly created Object if worked.
 Private Sub CreateCoachFromCsvStr(CsvStr As String) As Coach
 	Dim RetCoach As Coach
 	RetCoach.Initialize
 	Dim FieldArr() As String
 	FieldArr = Regex.Split(",", CsvStr)
 	
+	' The expected number of comma separated fields in the string  is 7
 	If (Not(FieldArr.Length == 7)) Then
 		Return Null
 	End If
@@ -373,17 +378,25 @@ Private Sub CreateCoachFromCsvStr(CsvStr As String) As Coach
 End Sub
 
 
+' Create a new Athlete based on the comma separated value string passed
+' the format of the csv string is: 
+' "AthleteId, FirstName, LastName, NickName, Handedness, Motion, OrgId"
+'     All values are strings (no commas in strings and no quotes needed) except for 
+'     Handedness and Motion which are Int.  See Athlete class for what ints
 ' return Null if error
+' Return the newly created Object if worked.
 Private Sub CreateAthleteFromCsvStr(CsvStr As String) As Athlete
 	Dim RetAth As Athlete
 	RetAth.Initialize
 	Dim FieldArr() As String
 	FieldArr = Regex.Split(",", CsvStr)
 	
+	' The expected number of comma separated fields in the string  is 7
 	If (Not(FieldArr.Length == 7)) Then
 		Return Null
 	End If
 	
+	' convert the int fields to ints for SetAll call
 	Dim Handedness As Int = FieldArr(4).As(Int)
 	Dim Motion As Int = FieldArr(5).As(Int)
 	
@@ -393,7 +406,10 @@ Private Sub CreateAthleteFromCsvStr(CsvStr As String) As Athlete
 End Sub
 
 
-
+' Load the current athletes and coach via a built in demo database.  This will
+' wipe out the extisting DB and overwrite it with the demo database
+' returns true if worked or false if didn't
+' If returns false then DB is in an unknown state.
 Public Sub LoadDemoDb() As Boolean
 	
 	If (Not(WipeDb)) Then

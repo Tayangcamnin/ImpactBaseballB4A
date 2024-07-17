@@ -14,23 +14,57 @@ Sub Class_Globals
 	
 	Private MenuHelper As PageMenuHelper
 	
+	
+
+	Public PAGE_MODE_SELECT As Int = 1
+	Public PAGE_MODE_SELECT_FOR_EDIT As Int = 2
+	Private PAGE_MODE_FIRST As Int = PAGE_MODE_SELECT
+	Private PAGE_MODE_LAST As Int = PAGE_MODE_SELECT_FOR_EDIT
+	Private PAGE_MODE_NOT_SET As Int = PAGE_MODE_FIRST - 1
+	
+	
+	Private CurPageMode As Int = PAGE_MODE_NOT_SET
+	
 End Sub
 
 
 ' Set the page ID for the page to show after an athlete has been selected.
-Public Sub SetNextPageId(NewValueForNextPageId As String) 
+Private Sub SetNextPageId(NewValueForNextPageId As String) 
 	NextPageId = NewValueForNextPageId
 End Sub
 
-Public Sub ClearNextPageId()
+' Next Page ID not needed, just selecting.
+Private Sub ClearNextPageId()
 	NextPageId = InvalidPageId
 End Sub
 
 ' Get the currently set next page ID for the page to show after an athlete has been selected.
-Public Sub GetNextPageId() As String
+Private Sub GetNextPageId() As String
 	Return NextPageId
 End Sub
 
+
+' Sets the page mode for the page.  This should always 
+' Returns true if works or false if an invalid page mode was passed
+Public Sub SetPageMode(NewPageMode As Int) As Boolean
+	If ((NewPageMode < PAGE_MODE_FIRST) Or (NewPageMode > PAGE_MODE_LAST)) Then
+		ImpLog.LogError("AthleteSelectionPage, SetPageMode received invalid page mode: " & NewPageMode)
+		Return False
+	End If
+	CurPageMode = NewPageMode
+	
+	If (CurPageMode == PAGE_MODE_SELECT) Then
+		' just selecting the current athlete
+		ClearNextPageId
+		
+	Else If (CurPageMode == PAGE_MODE_SELECT_FOR_EDIT) Then
+		' Selecting the athlete to edit.	
+		SetNextPageId(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		
+	End If
+	
+	Return True	
+End Sub
 
 
 'You can add more parameters here.
@@ -69,25 +103,26 @@ Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 	'Utilities.GetCurrentAthlete.CopyFrom(SelectedAth)
 
 	' If the next page id is null then just close out this page
-	If (NextPageId == InvalidPageId) Then
+	If (GetNextPageId == InvalidPageId) Then
 		ImpLog.LogInfo("Select Athlete page Item click, Next Page ID was Null")
 		B4XPages.ClosePage(Me)
 		Return
 	End If
 	
-	If (Not(B4XPages.GetPage(NextPageId) == Null)) Then
+	If (Not(B4XPages.GetPage(GetNextPageId) == Null)) Then
 		' The next page id seems to be valid so show it.
-		If (NextPageId == PageConsts.ATHLETE_EDIT_PAGE_ID) Then
+		If (GetNextPageId == PageConsts.ATHLETE_EDIT_PAGE_ID) Then
 			Dim AthEdit As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 			Dim TempAth As Athlete
 			TempAth.Initialize
 			Utilities.AthleteCurrentCopyTo(TempAth)
 			AthEdit.SetAthleteToEdit(TempAth)
+			AthEdit.SetPageMode(AthEdit.PAGE_MODE_EDIT)
 		End If
 		
-		B4XPages.ShowPage(NextPageId)
+		B4XPages.ShowPage(GetNextPageId)
 	Else
-		ImpLog.LogError("Next Page ID (" & NextPageId & ") is not found in AthleteSelectionCustomListView_ItemClick")
+		ImpLog.LogError("Next Page ID (" & GetNextPageId & ") is not found in AthleteSelectionCustomListView_ItemClick")
 	End If
 End Sub
 
@@ -99,6 +134,13 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("AthleteSelectionPage B4XPage_Appear")
+
+	' Set title for page depending on mode of page
+	If (CurPageMode == PAGE_MODE_SELECT) Then
+		B4XPages.SetTitle(Me, "Select Athlete")
+	Else if (CurPageMode == PAGE_MODE_SELECT_FOR_EDIT) Then
+		B4XPages.SetTitle(Me, "Select Athlete to Edit")
+	End If
 
 	AthleteSelectionCustomListView.Clear
 

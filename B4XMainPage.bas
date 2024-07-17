@@ -49,6 +49,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
 	MainDashboardVersionLabel.Text = AppConsts.APP_VER_DISPLAY_STR
+	If (Not(AppConsts.APP_BUILD_TYPE == AppConsts.APP_BUILD_TYPE_DEVELOPMENT)) Then
+		MainDashboardVersionLabel.Visible = False
+	End If
 	
 
 	' Set the page background color
@@ -210,6 +213,7 @@ Private Sub MainDashboardGreetingLabel_LongClick
 		TempAth.Initialize
 		Utilities.AthleteCurrentCopyTo(TempAth)
 		AthEdit.SetAthleteToEdit(TempAth)
+		AthEdit.SetPageMode(AthEdit.PAGE_MODE_EDIT)
 		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 	End If
 End Sub
@@ -218,16 +222,17 @@ End Sub
 ' Regular click on athlete greeting means to select a new athlete
 Private Sub MainDashboardGreetingLabel_Click
 	If (Utilities.AthleteListGetSize > 0) Then
-		' we have athletes in the list so let user select one
+		' we have athletes in the list so let user select a new current athlete
 		Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
-		AthSelPage.ClearNextPageId()
+		AthSelPage.SetPageMode(AthSelPage.PAGE_MODE_SELECT)
 		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 	Else
-		' No ahtletes in list, let user create one
+		' No athletes in list, let user create one
 		Dim AthEditPage As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 		Dim EmptyAth As Athlete
 		EmptyAth.Initialize
 		AthEditPage.SetAthleteToEdit(EmptyAth)
+		AthEditPage.SetPageMode(AthEditPage.PAGE_MODE_NEW)
 		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 	End If
 	
