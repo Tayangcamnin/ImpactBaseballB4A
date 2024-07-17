@@ -44,6 +44,17 @@ Public Sub Clear()
 	Data.OrgId = AppConsts.DEFAULT_ORG_ID
 End Sub
 
+Public Sub SetAll(InAthleteId As String, InFirstName As String, InLastName As String, InNickName As String, InHandedness As Int, InMotion As Int, InOrgId As String)
+	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
+	Data.AthleteId = InAthleteId
+	Data.FirstName = InFirstName
+	Data.LastName = InLastName
+	Data.NickName = InNickName
+	Data.Handedness = InHandedness
+	Data.Motion = InMotion
+	Data.OrgId = InOrgId
+End Sub
+
 
 ' Copy values from Src Athlete to Dest Athlete
 ' Return true if worked or false if did not work

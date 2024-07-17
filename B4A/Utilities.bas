@@ -90,7 +90,7 @@ End Sub
 
 
 ' get the current coach from persistent storage.  If there is not a persistent
-' coach then this method will not change CurCoach
+' coach in the database then this method will clear out the CurCoach
 Public Sub CoachLoadCurrentFromDb() As Boolean
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	Dim TempCoach As Coach
@@ -98,6 +98,9 @@ Public Sub CoachLoadCurrentFromDb() As Boolean
 	TempCoach = DataMgr.CoachGetForId(AppConsts.COACH_SINGLE_ID)
 	If (TempCoach == Null) Then
 		ImpLog.LogInfo("LoadCurrentCoachFromDb, No Current Coach found")
+		Dim EmptyCoach As Coach
+		EmptyCoach.Initialize
+		CurCoach.AssignFrom(EmptyCoach)
 		Return False
 	Else
 		CurCoach.AssignFrom(TempCoach)
@@ -198,7 +201,10 @@ End Sub
 
 ' Saves the current athlete to the persistent storage.
 ' If the current athlete hasn't been given an ID then it will 
-' get an ID as a result of this method.
+' get an ID as a result of this method.  
+' If an ID is created for the athlete it will also be added to 
+' the athlete list.  If the athlete already had and ID then it
+' won't be added to the list
 ' returns true if works or false if doesn't work
 Public Sub AthleteStoreCurrentToDb() As Boolean
 	
@@ -290,6 +296,9 @@ Public Sub WipeDb() As Boolean
 		' the current athlete
 		CurAthlete.AssignFrom(CurAthleteList.Get(0))
 	End If
+	
+	CoachLoadCurrentFromDb
+	
 	Return RetVal
 End Sub
 
@@ -345,5 +354,100 @@ Public Sub RestoreFromCopyOfDb() As Boolean
 	Return RetVal
 End Sub
 
+
+'
+' Return Null if error
+Private Sub CreateCoachFromCsvStr(CsvStr As String) As Coach
+	Dim RetCoach As Coach
+	RetCoach.Initialize
+	Dim FieldArr() As String
+	FieldArr = Regex.Split(",", CsvStr)
+	
+	If (Not(FieldArr.Length == 7)) Then
+		Return Null
+	End If
+	
+	RetCoach.SetAll(FieldArr(0), FieldArr(1), FieldArr(2), FieldArr(3), FieldArr(4), FieldArr(5), FieldArr(6))
+
+	Return RetCoach
+End Sub
+
+
+' return Null if error
+Private Sub CreateAthleteFromCsvStr(CsvStr As String) As Athlete
+	Dim RetAth As Athlete
+	RetAth.Initialize
+	Dim FieldArr() As String
+	FieldArr = Regex.Split(",", CsvStr)
+	
+	If (Not(FieldArr.Length == 7)) Then
+		Return Null
+	End If
+	
+	Dim Handedness As Int = FieldArr(4).As(Int)
+	Dim Motion As Int = FieldArr(5).As(Int)
+	
+	RetAth.SetAll(FieldArr(0), FieldArr(1), FieldArr(2), FieldArr(3), Handedness, Motion, FieldArr(6))
+
+	Return RetAth
+End Sub
+
+
+
+Public Sub LoadDemoDb() As Boolean
+	
+	If (Not(WipeDb)) Then
+		Return False
+	End If
+	
+	Dim CoachRetVal As Boolean = True
+	Dim CoachFileList As List
+	
+	' Read the csv file with coaches.  it should have two lines
+	' first line is a header and the next line is the one coach we expect
+	CoachFileList = File.ReadList(File.DirAssets, "demo_coaches.txt")
+	
+	If ((Not(CoachFileList.IsInitialized)) Or (CoachFileList.Size < 2)) Then
+		Return False
+	Else
+		Dim TempCoach As Coach = CreateCoachFromCsvStr(CoachFileList.Get(1))
+		If (TempCoach == Null) Then
+			Return False
+		Else
+			CoachRetVal = CurCoach.AssignFrom(TempCoach)
+			If (CoachRetVal == True) Then
+				CoachRetVal = CoachStoreCurrentToDb
+			End If	
+		End If
+	End If
+		
+			
+	Dim AthleteFileList As List
+	Dim AthRetVal As Boolean = True
+	' Read the csv file with coaches.  it should have two lines
+	' first line is a header and the next line is the one coach we expect
+	AthleteFileList = File.ReadList(File.DirAssets, "demo_athletes.txt")
+	
+	If ((Not(AthleteFileList.IsInitialized)) Or (AthleteFileList.Size < 2)) Then
+		Return False
+	Else
+		Dim Index As Int = 1
+		For Index=1 To AthleteFileList.Size-1
+			Dim TempAthlete As Athlete = CreateAthleteFromCsvStr(AthleteFileList.Get(Index))
+			If (TempAthlete == Null) Then
+				Continue
+			Else
+				CurAthlete.AssignFrom(TempAthlete)
+				CurAthleteList.Add(TempAthlete)
+				AthRetVal = AthleteStoreCurrentToDb
+				If (Not(AthRetVal)) Then
+					Return False
+				End If
+			End If
+		Next
+	End If
+	
+	Return (CoachRetVal And AthRetVal)
+End Sub
 
 

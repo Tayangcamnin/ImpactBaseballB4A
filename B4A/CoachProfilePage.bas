@@ -110,3 +110,13 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+Private Sub B4XPage_Appear
+	ImpLog.LogInfo("CoachProfilePage B4XPage_Appear")
+	Dim TempCoach As Coach
+	TempCoach.Initialize
+	Utilities.CoachCurrentCopyTo(TempCoach)
+	CoachToPage(TempCoach)
+End Sub	
+
+
+

@@ -21,21 +21,22 @@ Sub Class_Globals
 	Public MENU_BAR_HOME As String           = "Home"  ' special one, it results in an icon in the title bar instead of text menu item.
 	
 	' Developer menu options.  Only Available in Dev Mode
-	Public MENU_DEV_SAVE_DB As String              = "Save Current DB"
-	Public MENU_DEV_RESTORE_DB As String           = "Restore From Saved DB"
-	Public MENU_DEV_CLEAR_DB As String	           = "Clear DB"
-	Public MENU_DEV_DELETE_ALL_ATHLETES As String  = "Delete All Athletes"
+	Public Const MENU_DEV_LOAD_DEMO_DB As String            = "Load Demo DB"
+	Public Const MENU_DEV_SAVE_DB As String              = "Save Current DB"
+	Public Const MENU_DEV_RESTORE_DB As String           = "Restore From Saved DB"
+	Public Const MENU_DEV_CLEAR_DB As String	           = "Clear DB"
+	Public Const MENU_DEV_DELETE_ALL_ATHLETES As String  = "Delete All Athletes"
 	
 	' Some preset arrays to use when calling SetItems
-	Public MENU_ALL_ITEMS_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
-	Public MENU_ALL_ITEMS_EXCEPT_HOME_ARR() As String = Array As String(MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
-	Public MENU_HOME_ONLY_ARR() As String = Array As String(MENU_BAR_HOME)
-	Public MENU_HOME_AND_ABOUT_ARR() As String = Array As String(MENU_BAR_HOME, MENU_ABOUT)
+	Public Const MENU_ALL_ITEMS_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
+	Public Const MENU_ALL_ITEMS_EXCEPT_HOME_ARR() As String = Array As String(MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
+	Public Const MENU_HOME_ONLY_ARR() As String = Array As String(MENU_BAR_HOME)
+	Public Const MENU_HOME_AND_ABOUT_ARR() As String = Array As String(MENU_BAR_HOME, MENU_ABOUT)
 	
 	' The file to use for the home icon in the bar.
-	Private MENU_BAR_HOME_IMAGE_FILE As String = "home.png"
+	Private Const MENU_BAR_HOME_IMAGE_FILE As String = "home.png"
 
-	Public MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_DELETE_ALL_ATHLETES)
+	Public Const MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_LOAD_DEMO_DB, MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_DELETE_ALL_ATHLETES)
 	
 End Sub
 
@@ -136,6 +137,14 @@ Sub HandleClick(Tag As String) As Boolean
 		' Show about this app info
 		'xui.MsgboxAsync(AppConsts.APP_NAME_AND_VER, "About " & AppConsts.APP_NAME)
 		B4XPages.ShowPage(PageConsts.ABOUT_PAGE_ID)
+
+	Else If (Tag == MENU_DEV_LOAD_DEMO_DB) Then
+		If (Utilities.LoadDemoDb) Then
+			ToastMessageShow("Demo Database loaded.", False)
+		Else
+			ImpLog.LogError("Database could not be loaded.")
+			ToastMessageShow("Database could not be loaded.", False)
+		End If
 
 	Else If (Tag == MENU_DEV_SAVE_DB) Then
 		If (Utilities.SaveCopyOfDb) Then
