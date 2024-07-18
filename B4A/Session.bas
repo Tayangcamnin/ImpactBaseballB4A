@@ -19,7 +19,7 @@ Sub Class_Globals
 	Public Const SESSION_LEFT_HANDED As Int = AppConsts.HANDED_LEFT
 	Public Const SESSION_HANDED_NOT_SET As Int = AppConsts.HANDED_UNKNOWN
 	
-	Public Const SESSION_DATE_TIME_TICKS_NOT_SET As Long = 0
+	Public Const SESSION_DATE_TIME_TICKS_NOT_SET As Long = -1
 
 End Sub
 

@@ -503,3 +503,7 @@ Public Sub LoadDemoDb() As Boolean
 End Sub
 
 
+Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
+	NewSess.SetSessionAthleteId(CurAthlete.GetAthleteId)
+	Return DataFactory.GetDataManager().SessionCreate(NewSess, True, True)
+End Sub

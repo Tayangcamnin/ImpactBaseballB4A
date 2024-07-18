@@ -26,6 +26,10 @@ Sub Class_Globals
 	Private AthleteLastIdNumSaved As Int = 0
 	Private Const ATHLETE_ID_PREFIX As  String = "A-"
 	
+	Private Const SessionFileNamePrefix As String = "SessionData"  & "."
+	Private Const SessionFileNamePostfix As String = ".v" & AppConsts.SESSION_DATA_VERSION & ".ibsd"  ' Impact Baseball Session Data file
+	Private Const SESSION_ID_PREFIX As  String = "S-"
+	
 	' Set a somewhat arbitrary limit to the number of athletes allowed
 	Dim Const MAX_ATHLETES As Int = 200
 	
@@ -183,7 +187,7 @@ End Sub
 
 
 ' Determine if any ID is well formed.  The passed ID should be of the 
-' general form <prefix><positive Int>
+' general form [prefix][positive Int]
 ' return true if it is or false if its not
 Private Sub IsIdWelFormed(IdToCheck As String, IdPrefix As String) As Boolean
 	
@@ -727,7 +731,7 @@ Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, Create
 		End If
 	End If
 	
-	' now there is a diretory it may or may not have a coach file in it.  If there
+	' now there is a diretory it may or may not have a data file in it.  If there
 	' is a data file in it then we know overwrite is true so just overwrite the file
 
 	Dim FileName As String = AthleteGetFileNameForId(AthleteToStore.GetAthleteId)
@@ -872,4 +876,213 @@ Public Sub AthleteDeleteAll() As Boolean
 	Loop
 
 	Return AccumRetVal
+End Sub
+
+
+'''''' Session Methods
+
+' Determine if passed session ID is well formed
+Private Sub SessionIdIsWellFormed(SessId As String) As Boolean
+	Return IsIdWelFormed(SessId, SESSION_ID_PREFIX)
+End Sub
+
+' Get the directory name for an athlete's ID.  This is just the dir name
+' with no leading or trailing slashes
+' Return Null if bad ID or otherwise couldn't create a dir name for the ID
+' Returns the dir name if works
+Private Sub SessionGetDirNameForId(SessId As String) As String
+	Dim RetStr As String = SessId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return RetStr
+End Sub
+
+
+' Creates Session dir for an athlete.  The athlete must already exist in the DB
+' If the session driectory already exists it will remain unchanged and return true
+' Return True if session dir exists upon return
+' Return False if could not determine existence of or create the session dir or if
+'              athlete directory doesn't exist.
+Private Sub SessionCreateDirIfNeeded(SessId As String, AthId As String) As Boolean
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	Dim SessDirName As String = SessionGetDirNameForId(SessId)
+	
+	If (Not(AthleteDirExistsForId(AthId))) Then
+		Return False
+	End If
+	
+	If (File.Exists(AthDirFullPath, SessDirName)) Then
+		' sess dir exists make sure its a directory 
+		If (Not(File.IsDirectory(AthDirFullPath, SessDirName))) Then
+			Return False
+		End If
+	Else
+		' Sess dir does not exist so try to create it
+		File.MakeDir(AthDirFullPath, SessDirName)
+	End If
+	
+	Return True
+End Sub
+
+Private Sub SessionDirExistsForId(SessId As String, AthId As String) As Boolean
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	Dim SessDirName As String = SessionGetDirNameForId(SessId)
+	
+	If (Not(AthleteDirExistsForId(AthId))) Then
+		Return False
+	End If
+
+	If (File.Exists(AthDirFullPath, SessDirName)) Then
+		' sess dir exists make sure its a directory
+		If (Not(File.IsDirectory(AthDirFullPath, SessDirName))) Then
+			Return False
+		End If
+	Else
+		Return False
+	End If
+	Return True
+End Sub
+
+'Note that the session athlete ID must be set in the session
+'Public Sub SessionAddForAthleteId(NewSess As Session) As Boolean
+'	If (Not(SessionIdIsWellFormed(NewSess.GetSessionId)) Or Not(AthleteIdIsWellFormed(NewSess.GetSessionAthleteId))) Then
+'	 Return False
+'	End If
+'	
+'	If (SessionCreateDirIfNeeded(NewSess.GetSessionId, NewSess.GetSessionAthleteId) == False) Then
+'		Return False
+'	End If
+'	
+'	Return True
+'End Sub
+
+
+Private Sub SessionGetNextIdForAthlete(AthId As String) As String
+	If (Not(AthleteExistsForId(AthId))) Then
+		Return Null
+	End If
+	
+	'NPS TODO need to find the next session ID for this athlete
+	Return "S-1"
+End Sub
+
+
+' gets an athlete data file name for a ID.  
+' returns null if ID is null or empty or otherwise bad
+Private Sub SessionGetFileNameForId(InSessId As String) As String
+	Dim RetStr As String = InSessId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return SessionFileNamePrefix & RetStr & AthleteFileNamePostfix
+End Sub	
+
+
+' Returns the full path for a session ID and athlete ID
+' Return Null if error or bad parameters passed
+Private Sub SessionGetDirFullPathForId(SessId As String, AthId As String) As String
+	If (Not(SessionIdIsWellFormed(SessId)) Or Not(AthleteIdIsWellFormed(AthId))) Then
+		Return Null
+	End If
+	
+	Dim DirNameOnly As String = SessionGetDirNameForId(SessId)
+	
+	If (ImpStr.StrNullOrEmpty(DirNameOnly)) Then
+		Return Null
+	End If
+	
+	Return AthleteGetDirFullPathForId(AthId) & "/" & DirNameOnly
+End Sub
+
+' Creates new data object to the persistent storage using the Id in the object as its ID
+' SessionToStore: is the session to store to the DB. Its SessionAthleteId must be set
+' Overwrite: Specifies if we should overwrite an existing session if there is one for this
+'            SessionId and SessionAthleteId.  In the case the session already exists and 
+'            overwrite is false we just return true and write nothing
+' CreateNewId: if true then a new session Id will be created and set in the session to store
+'              When true, Overwrite won't matter because it will be garunteed to not exists
+' If any other error occurs it will return False
+' If it stores successfully then it will return True
+Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
+	If ((SessionToStore == Null) Or (Not(SessionToStore.IsInitialized))) Then
+		ImpLog.LogError("SessionCreate was passed a Null or uninitialized Object")
+		Return False
+	End If
+	
+	
+	If (Not(AthleteIdIsWellFormed(SessionToStore.GetSessionAthleteId))) Then
+		Return False
+	End If
+	
+	Dim AthId As String = SessionToStore.GetSessionAthleteId
+	
+	' Do a check to make sure there isn't a rogue id set by caller.
+	If ((SessionToStore.GetSessionId() == AppConsts.SESSION_INVALID_ID) And (Not(CreateNewId))) Then
+		ImpLog.LogError("SessionCreate found uninitialized or bad ID")
+		Return False
+	End If
+	
+	If (CreateNewId) Then
+		' Find the next available Session ID and set it to the session to store
+		SessionToStore.SetSessionId(SessionGetNextIdForAthlete(AthId))
+		If (ImpStr.StrNullOrEmpty(SessionToStore.GetSessionId)) Then
+			ImpLog.LogError("SessionCreate could not get next Session ID")
+			Return False
+		End If
+	End If
+
+	Dim DestDirName As String = SessionGetDirNameForId(SessionToStore.GetSessionId)
+	
+	If (ImpStr.StrNullOrEmpty(DestDirName)) Then
+		' bad dir
+		Return False
+	End If
+		
+	If (SessionDirExistsForId(SessionToStore.GetSessionId, AthId)) Then
+		' The dir exists.  If overwrite flag set then delete it and create new one
+		If (Not (Overwrite)) Then
+			' Not overwriting, the directory exists already.
+			' check if the a data file exists too
+			Dim TheId As String = SessionToStore.GetSessionId()
+			Dim Path As String = SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId)
+			Dim FileName As String = SessionGetFileNameForId(TheId)
+			If (File.Exists(Path, FileName)) Then
+				' Data file does exist, return true
+				Return True
+			End If
+		End If
+	Else
+		' Directory doesn't exist so try to create it
+		Dim TheId As String = SessionToStore.GetSessionId()
+		Dim BasePath As String = AthleteGetDirFullPathForId(AthId)
+		File.MakeDir(BasePath, DestDirName)
+		If (Not(File.Exists(BasePath, DestDirName))) Then
+			ImpLog.LogError("Could not create dir: " & DestDirName)
+			Return False
+		End If
+		If (Not(File.IsDirectory(BasePath, DestDirName))) Then
+			ImpLog.LogError("Did not properly create directory: " & DestDirName)
+			Return False
+		End If
+	End If
+	
+	' now there is a diretory it may or may not have a data file in it.  If there
+	' is a data file in it then we know overwrite is true so just overwrite the file
+
+	Dim FileName As String = SessionGetFileNameForId(SessionToStore.GetSessionId)
+	If (ImpStr.StrNullOrEmpty(FileName)) Then
+		ImpLog.LogError("SessionCreate was passed a an object with bad ID")
+		Return False
+	End If
+	
+	Dim Serializer As B4XSerializator
+	Dim ByteArr() As Byte = Serializer.ConvertObjectToBytes(SessionToStore.GetSessionData)
+	Dim OutStream As OutputStream = File.OpenOutput(SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), FileName, False)
+	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
+	OutStream.Close
+
+	Return True
 End Sub
