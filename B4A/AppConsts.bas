@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "66"
+	Public Const APP_BUILD_NUMBER As String = "67"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -47,4 +47,16 @@ Sub Process_Globals
 	
 	' Org Consts
 	Public Const DEFAULT_ORG_ID As String = "Org-0"
+	
+	Public Const MOTION_PITCHING As Int = 1
+	Public Const MOTION_HITTING As Int = 2
+	Public Const MOTION_UNKNOWN As Int = 0
+	
+	Public Const HANDED_RIGHT As Int = 1
+	Public Const HANDED_LEFT As Int = 2
+	Public Const HANDED_UNKNOWN As Int = 0
+	
+	Public Const SESSION_DATA_VERSION As Int = 1
+	Public Const SESSION_INVALID_ID As String = "S-0"
+	
 End Sub

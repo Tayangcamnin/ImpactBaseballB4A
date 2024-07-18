@@ -10,13 +10,13 @@ Sub Class_Globals
 	Type AthleteData (AthleteDataVer As Int, AthleteId As String, FirstName As String, LastName As String, NickName As String, Handedness As Int, Motion As Int, OrgId As String)
 	Private Data As AthleteData
 	
-	Public Const ATHLETE_RIGHT_HANDED As Int = 1
-	Public Const ATHLETE_LEFT_HANDED As Int = 2
-	Public Const ATHLETE_HANDED_NOT_SET As Int = 0
+	Public Const ATHLETE_RIGHT_HANDED As Int = AppConsts.HANDED_RIGHT
+	Public Const ATHLETE_LEFT_HANDED As Int = AppConsts.HANDED_LEFT
+	Public Const ATHLETE_HANDED_NOT_SET As Int = AppConsts.HANDED_UNKNOWN
 	
-	Public Const ATHLETE_MOTION_PITCHING As Int = 1
-	Public Const ATHLETE_MOTION_HITTING As Int = 2
-	Public Const ATHLETE_MOTION_NOT_SET As Int = 0
+	Public Const ATHLETE_MOTION_PITCHING As Int = AppConsts.MOTION_PITCHING
+	Public Const ATHLETE_MOTION_HITTING As Int = AppConsts.MOTION_HITTING
+	Public Const ATHLETE_MOTION_NOT_SET As Int = AppConsts.MOTION_UNKNOWN
 	
 End Sub
 
@@ -68,6 +68,7 @@ End Sub
 
 ' Copy values in Src AthleteData to the Dest AthleteData
 ' Return True if worked or false if did not work.
+' does not set the data version
 Private Sub CopyAthleteData(Src As AthleteData, Dest As AthleteData) As Boolean
 	If (Src == Null Or Dest == Null) Then
 		Return False
@@ -114,7 +115,6 @@ End Sub
 
 ' Get the text to display to identify this athlete.  
 ' It could be the nickname, or the first name or the 
-' last name or generic coach depending on the member values set.
 Public Sub GetDisplayText() As String
 	If (Not(ImpStr.StrNullOrEmpty(GetNickName))) Then
 		Return GetNickName
