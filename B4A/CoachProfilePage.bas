@@ -7,6 +7,9 @@ Version=12.8
 Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
+
+	Private MenuHelper As PageMenuHelper
+
 	Private CoachProfileBigPanel As Panel 'ignore
 	Private CoachProfileFirstNameEditText As EditText 'ignore
 	Private CoachProfileLastNameEditText As EditText 'ignore
@@ -15,9 +18,9 @@ Sub Class_Globals
 	Private CoachProfilePhoneEditText As EditText 'ignore
 	Private CoachProfileSaveButton As Button 'ignore
 	Private CoachProfileOrgIdEditText As EditText 'ignore
-		
-	Private MenuHelper As PageMenuHelper
-	
+	Private CoachProfileRefreshLabel As Label 'ignore
+	Private CoachProfileSaveLabel As Label 'ignore
+
 End Sub
 
 'You can add more parameters here.
@@ -64,6 +67,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Utilities.CoachCurrentCopyTo(TempCoach)
 	CoachToPage(TempCoach)
 	
+	SetupRefreshLabel
+	SetupSaveLabel
+	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
@@ -71,6 +77,26 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+
+Public Sub SetupRefreshLabel()
+	Dim csb As CSBuilder
+	csb.Initialize
+	
+	' refresh
+	csb = csb.RelativeSize(2.0).Append("").PopAll
+	CoachProfileRefreshLabel.Text = csb
+End Sub
+
+
+Public Sub SetupSaveLabel()
+	Dim csb As CSBuilder
+	csb.Initialize
+	
+	' refresh
+	csb = csb.RelativeSize(2.0).Append("").PopAll
+	CoachProfileSaveLabel.Text = csb
+End Sub
 
 ' copy source coach instance to the fields on this page
 Private Sub CoachToPage(SrcCoach As Coach)
@@ -94,6 +120,11 @@ End Sub
 
 ' Save button clicked, save to persistent storage
 Private Sub CoachProfileSaveButton_Click
+	DoSave
+End Sub
+
+
+Private Sub DoSave
 	Dim TempCoach As Coach
 	TempCoach.Initialize
 	PageToCoach(TempCoach)
@@ -104,7 +135,6 @@ Private Sub CoachProfileSaveButton_Click
 	ToastMessageShow("Coach Saved", False)
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 End Sub
-
 
 Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
@@ -119,4 +149,13 @@ Private Sub B4XPage_Appear
 End Sub	
 
 
+Private Sub CoachProfileRefreshLabel_Click
+	Dim TempCoach As Coach
+	TempCoach.Initialize
+	Utilities.CoachCurrentCopyTo(TempCoach)
+	CoachToPage(TempCoach)
+End Sub
 
+Private Sub CoachProfileSaveLabel_Click
+	DoSave
+End Sub
