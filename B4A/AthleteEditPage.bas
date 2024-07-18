@@ -39,6 +39,7 @@ Sub Class_Globals
 	Private AthleteEditRefreshLabel As Label 'ignore
 	Private AthleteEditSaveLabel As Label 'ignore
 
+	Private AthleteEditNumSessionsLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
