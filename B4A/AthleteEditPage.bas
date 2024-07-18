@@ -35,6 +35,10 @@ Sub Class_Globals
 	Private AthleteEditRighthandedB4XRadioButton As B4XRadioButton 'ignore
 	Private EditAthletePitchingB4XRadioButton As B4XRadioButton 'ignore
 	Private EditAthleteHittingB4XRadioButton As B4XRadioButton 'ignore
+	Private AthleteEditDeleteLabel As Label 'ignore
+	Private AthleteEditRefreshLabel As Label 'ignore
+	Private AthleteEditSaveLabel As Label 'ignore
+
 End Sub
 
 'You can add more parameters here.
@@ -96,9 +100,49 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
+	SetupDeleteLabel
+	SetupRefreshLabel
+	SetupSaveLabel
+		
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+Public Sub SetupRefreshLabel()
+	Dim csb As CSBuilder
+	csb.Initialize
+	
+	' refresh
+	csb = csb.RelativeSize(2.0).Append("").PopAll
+	
+	AthleteEditRefreshLabel.Text = csb
+	
+End Sub
+
+
+Public Sub SetupSaveLabel()
+	
+	Dim csb As CSBuilder
+	csb.Initialize
+	
+	' refresh
+	csb = csb.RelativeSize(2.0).Append("").PopAll
+	
+	AthleteEditSaveLabel.Text = csb
+	
+End Sub
+
+
+Public Sub SetupDeleteLabel()
+	Dim csb As CSBuilder
+	csb.Initialize
+	
+	' Trash can
+	csb = csb.RelativeSize(2.0).Append("").PopAll
+		
+	AthleteEditDeleteLabel.Text = csb
+End Sub
+
 
 ' Sets the page mode for the page.  This should always 
 ' Returns true if works or false if an invalid page mode was passed
@@ -120,7 +164,6 @@ Public Sub SetPageMode(NewPageMode As Int) As Boolean
 	
 	Return True
 End Sub
-
 
 
 Public Sub SetAthleteToEdit(AthToEdit As Athlete)
@@ -203,6 +246,10 @@ End Sub
 
 
 Private Sub AthleteEditSaveButton_Click
+	DoSave
+End Sub
+
+Private Sub DoSave
 	PageToAthlete(AthleteToEdit)
 	Utilities.AthleteCurrentAssignFrom(AthleteToEdit)
 	
@@ -217,6 +264,25 @@ Private Sub AthleteEditSaveButton_Click
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 
 	ClearAllFields
-
 End Sub
 
+
+
+Private Sub AthleteEditDeleteLabel_Click
+	If (CurPageMode == PAGE_MODE_NEW) Then
+		AthleteToPage(AthleteToEdit)
+		Return
+	End If
+	Utilities.AthleteDeleteCurrentFromDb
+	ToastMessageShow("Athlete deleted", False)
+	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+End Sub
+
+Private Sub AthleteEditRefreshLabel_Click
+	ToastMessageShow("Page refreshed", False)
+	AthleteToPage(AthleteToEdit)
+End Sub
+
+Private Sub AthleteEditSaveLabel_Click
+	DoSave
+End Sub
