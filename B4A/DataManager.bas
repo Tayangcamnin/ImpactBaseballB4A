@@ -959,16 +959,6 @@ End Sub
 'End Sub
 
 
-Private Sub SessionGetNextIdForAthlete(AthId As String) As String
-	If (Not(AthleteExistsForId(AthId))) Then
-		Return Null
-	End If
-	
-	'NPS TODO need to find the next session ID for this athlete
-	Return "S-1"
-End Sub
-
-
 ' gets an athlete data file name for a ID.  
 ' returns null if ID is null or empty or otherwise bad
 Private Sub SessionGetFileNameForId(InSessId As String) As String
@@ -977,7 +967,7 @@ Private Sub SessionGetFileNameForId(InSessId As String) As String
 		Return Null
 	End If
 	
-	Return SessionFileNamePrefix & RetStr & AthleteFileNamePostfix
+	Return SessionFileNamePrefix & RetStr & SessionFileNamePostfix
 End Sub	
 
 
@@ -1086,3 +1076,40 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 
 	Return True
 End Sub
+
+
+' Get the next Session ID to use for a new session for a specified Athlete.
+' Session ID returned will be in the form "S-1", "S-2", "S-3"...
+' the "S-" prefix for the IDs is based on SESSION_ID_PREFIX
+' Returns Null if there is any error 
+' Returns the Id string to use if works
+Private Sub SessionGetNextIdForAthlete(AthId As String) As String
+	If (Not(AthleteExistsForId(AthId))) Then
+		Return Null
+	End If
+	
+	' NPS TODO: keep a map of AthleteId -> LastSessionIdSaved so we don't need to start
+	' at 1 and go up every time we want a new session ID
+	
+	' IdNum will start at 1 and increase until we find an avilable session Id
+	Dim IdNum As Int = 1
+	Dim NextId As String = Null
+	
+	' somewhat arbitrary max sessions per athlete
+	Dim Const MAX_SESSIONS_PER_ATHLETE As Int = 100
+	
+	Do While (SessionDirExistsForId(SESSION_ID_PREFIX & IdNum.As(String), AthId) And (IdNum <= MAX_SESSIONS_PER_ATHLETE))
+		IdNum = IdNum + 1
+	Loop
+	
+	If (IdNum > MAX_SESSIONS_PER_ATHLETE) Then
+		ImpLog.LogError("SessionGetNextIdForAthlete found too many sessions, can't add any more")
+	Else
+		NextId = SESSION_ID_PREFIX & IdNum.As(String)
+	End If
+	
+	Return NextId
+End Sub
+
+
+
