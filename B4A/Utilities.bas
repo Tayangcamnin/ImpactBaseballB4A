@@ -88,6 +88,42 @@ Public Sub AthleteCheckForCurrentInDb As Boolean
 	Return DataFactory.GetDataManager().AthleteExistsForId(CurAthlete.GetAthleteId)
 End Sub
 
+' Find the index of an athlete in the current athlete list that 
+' has an specific Id
+' Returns the index of the athlete with matching ID if works
+' Returns -1 if no such index was found of if any other error occured
+Private Sub AthleteFindIndexInListForId(Id As String) As Int
+	Dim Index As Int = 0
+	For Index = 1 To CurAthleteList.Size
+		If (CurAthleteList.Get(Index).As(Athlete).GetAthleteId == Id) Then
+			Return Index
+		End If
+	Next
+	Return -1
+End Sub
+
+' Finds and deletes an athlete in the database that has an ID which matches 
+' the ID of the current athlete.  The current athlete will be cleared and the 
+' athlete in the current athlete list will be removed too.
+' Returns true if works or false if doesn't
+Public Sub AthleteDeleteCurrentFromDb As Boolean
+	Dim RetVal As Boolean
+	RetVal = DataFactory.GetDataManager().AthleteDeleteForId(CurAthlete.GetAthleteId)
+	If (RetVal) Then
+		Dim Index As Int
+		Index = AthleteFindIndexInListForId(CurAthlete.GetAthleteId)
+		If (Index > 0) Then
+			CurAthleteList.RemoveAt(Index)
+		End If
+		If (CurAthleteList.Size > 0) Then
+			CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		Else
+			CurAthlete.Clear
+		End If
+	End If
+	
+	Return RetVal
+End Sub
 
 ' get the current coach from persistent storage.  If there is not a persistent
 ' coach in the database then this method will clear out the CurCoach
