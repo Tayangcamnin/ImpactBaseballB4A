@@ -234,8 +234,12 @@ Private Sub B4XPage_Appear
 	Else If (CurPageMode == PAGE_MODE_NEW) Then
 		B4XPages.SetTitle(Me, "Creating New Athlete")
 	End If
-	 
-	AthleteEditNumSessionsLabel.Text = "Number of Sessions: " & Utilities.SessionListGetSize
+	
+	If (CurPageMode == PAGE_MODE_NEW) Then
+		AthleteEditNumSessionsLabel.Text = "Number of Sessions: 0"
+	Else
+		AthleteEditNumSessionsLabel.Text = "Number of Sessions: " & Utilities.SessionListGetSize
+	End If
 End Sub
 
 Private Sub B4XPage_Disappear

@@ -530,12 +530,12 @@ Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As 
 		CurSessList.Clear()
 	End If
 
-	' Get All athletes from the persistent storage into our current athlete list
+	' Get All Sessions from the persistent storage into the current sessions list
 	
 	If (Not(CurAthlete.GetAthleteId == AppConsts.ATHLETE_INVALID_ID)) Then
 		' we have a real ID so load sessions
 		DataFactory.GetDataManager().SessionGetAllForAthlete(CurAthlete, CurSessList)
-		ToastMessageShow("Loaded " & CurSessList.Size & " sessions for athlete " & CurAthlete.GetAthleteId, False)
+		ImpLog.LogInfo("Loaded " & CurSessList.Size & " sessions for athlete " & CurAthlete.GetAthleteId)
 	End If
 	
 	' return the size of the list (the number of athletes that were retrieved)

@@ -94,7 +94,12 @@ Private Sub RecordSessionRecordButton_Click
 	Sess.Initialize
 	Dim SampleList As List
 	SampleList.Initialize
+	Dim Samp As SessionSample
+	Samp.Initialize
+	
+	'SampleList.Add(Samp)
 	Sess.SetAll(AppConsts.SESSION_INVALID_ID, "Test Session 1", 1, 2, "A-1", "video.mpg", 1, SampleList)	
+	
 	Utilities.SessionAddSessionForCurAthlete(Sess)
 	'Utilities.SessionAddSessionForCurAthlete
 End Sub

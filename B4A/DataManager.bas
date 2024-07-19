@@ -1178,6 +1178,7 @@ Public Sub SessionGetForAthleteAndSessionId(SessId As String, AthId As String) A
 	
 	'At this point we know there is a directory and data file to read from. 
 	
+	' NPS Debug
 	Dim Serializer As B4XSerializator
 	Dim InStream As InputStream = File.OpenInput(SessFullPath, SessFileName)
 	Dim ByteArr() As Byte = Bit.InputStreamToBytes(InStream)

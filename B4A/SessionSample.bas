@@ -41,6 +41,10 @@ Public Sub CopySessionSampleData(SrcData As SessionSampleData, DestData As Sessi
 		Return False
 	End If
 	
+	If ((SrcData.SensorValArr == Null) Or (DestData.SensorValArr == Null)) Then
+		Return False
+	End If
+	
 	If (Not((SrcData.SensorValArr.Length == SAMPLE_NUM_SENSORS)) Or (Not(DestData.SensorValArr.Length == SAMPLE_NUM_SENSORS))) Then
 		ImpLog.LogError("CopySessionSampleData SensorValArr invalid length")
 		Return False
