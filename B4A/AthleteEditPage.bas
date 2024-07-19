@@ -39,6 +39,7 @@ Sub Class_Globals
 	Private AthleteEditRefreshLabel As Label 'ignore
 	Private AthleteEditSaveLabel As Label 'ignore
 
+	Private AthleteEditNumSessionsLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -273,7 +274,7 @@ Private Sub AthleteEditDeleteLabel_Click
 		AthleteToPage(AthleteToEdit)
 		Return
 	End If
-	Utilities.AthleteDeleteCurrentFromDb
+	Utilities.AthleteCurrentDeleteFromDb
 	ToastMessageShow("Athlete deleted", False)
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 End Sub

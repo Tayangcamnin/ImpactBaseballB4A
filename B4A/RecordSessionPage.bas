@@ -88,3 +88,13 @@ End Sub
 Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
+
+Private Sub RecordSessionRecordButton_Click
+	Dim Sess As Session
+	Sess.Initialize
+	Dim SampleList As List
+	SampleList.Initialize
+	Sess.SetAll(AppConsts.SESSION_INVALID_ID, "Test Session 1", 1, 2, "A-1", "video.mpg", 1, SampleList)	
+	Utilities.SessionAddSessionForCurAthlete(Sess)
+	'Utilities.SessionAddSessionForCurAthlete
+End Sub

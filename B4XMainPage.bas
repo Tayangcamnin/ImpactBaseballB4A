@@ -207,7 +207,7 @@ End Sub
 
 ' Long click on athlete greeting means edit the athlete if he exists
 Private Sub MainDashboardGreetingLabel_LongClick
-	If (Utilities.AthleteCheckForCurrentInDb()) Then
+	If (Utilities.AthleteCurrentCheckExistsInDb()) Then
 		Dim AthEdit As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 		Dim TempAth As Athlete
 		TempAth.Initialize
