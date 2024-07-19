@@ -235,7 +235,7 @@ Private Sub B4XPage_Appear
 		B4XPages.SetTitle(Me, "Creating New Athlete")
 	End If
 	 
-	
+	AthleteEditNumSessionsLabel.Text = "Number of Sessions: " & Utilities.SessionListGetSize
 End Sub
 
 Private Sub B4XPage_Disappear

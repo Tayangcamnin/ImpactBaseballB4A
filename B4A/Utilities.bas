@@ -542,3 +542,8 @@ Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As 
 	Return CurSessList.Size
 	
 End Sub
+
+
+Public Sub SessionListGetSize As Int
+	Return CurSessList.Size
+End Sub
