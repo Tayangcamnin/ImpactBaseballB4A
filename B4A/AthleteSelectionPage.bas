@@ -97,7 +97,7 @@ Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 	
 	'Dim SelectedAth As Athlete = Value
 
-	Utilities.AthleteSetCurrentToIndex(Index)
+	Utilities.AthleteCurrentAssignFromListIndex(Index)
 
 	'Save the currently selected athlete in the current athlete
 	'Utilities.GetCurrentAthlete.CopyFrom(SelectedAth)

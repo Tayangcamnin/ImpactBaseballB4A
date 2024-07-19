@@ -1113,3 +1113,101 @@ End Sub
 
 
 
+
+Public Sub SessionGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
+	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
+		Return False
+	End If
+	
+	Dim AthId As String = Ath.GetAthleteId
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		Return False
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	
+	Dim AllFilesList As List = File.ListFiles(AthDirFullPath)
+	For Each Entry As String In AllFilesList
+		If (Entry.StartsWith(SESSION_ID_PREFIX)) Then
+			If (SessionIdIsWellFormed(Entry)) Then
+				If (SessionExistsForId(Entry, AthId)) Then
+					Dim NewSession As Session = SessionGetForAthleteAndSessionId(Entry, AthId)
+					ListToFill.Add(NewSession)
+				End If
+			End If
+		End If
+	Next
+	
+	Return True
+	
+End Sub
+
+
+' Create an instance of Session with specified ID from persistent storage for the specified athlete
+' if no Athlete with passed Id exists or no session exists with passed athlete for that session ID
+'  or Null or poorly formed IDs then return Null
+Public Sub SessionGetForAthleteAndSessionId(SessId As String, AthId As String) As Session
+	
+	If ((Not(AthleteIdIsWellFormed(AthId))) Or (Not(SessionIdIsWellFormed(SessId)))) Then
+		Return Null
+	End If
+	
+	If ((AthId == AppConsts.ATHLETE_INVALID_ID) Or (SessId == AppConsts.SESSION_INVALID_ID)) Then
+		' If was passed the invalid athlete id then don't even try to find 
+		' an althlete with that ID just return Null
+		Return Null
+	End If
+	
+	If (Not(AthleteDirExistsForId(AthId))) Then
+		' The directory doesn't exist so no data file can exist in it.
+		Return Null
+	End If
+	
+	If (Not(SessionExistsForId(SessId, AthId))) Then
+		' session dir doesn't exist for this this athlete
+		Return Null
+	End If
+	
+	Dim SessFullPath As String = SessionGetDirFullPathForId(SessId, AthId)
+	Dim SessFileName As String = SessionGetFileNameForId(SessId)
+	
+	If (Not(File.Exists(SessFullPath, SessFileName))) Then
+		' no data file to read from in the directory 
+		Return Null
+	End If
+	
+	'At this point we know there is a directory and data file to read from. 
+	
+	Dim Serializer As B4XSerializator
+	Dim InStream As InputStream = File.OpenInput(SessFullPath, SessFileName)
+	Dim ByteArr() As Byte = Bit.InputStreamToBytes(InStream)
+	Dim Data As SessionData = Serializer.ConvertBytesToObject(ByteArr)
+	Dim TheSession As Session
+	TheSession.Initialize
+	TheSession.AssignSessionDataFrom(Data)
+	Return TheSession
+
+End Sub
+
+
+' Determine if the Session represented by the passed session ID exists in the
+' persistent storage for the specified Athlete.  Session is considered to exist if the directory 
+' for the directory exists and the data file for the session exists in 
+' the directory.  The validity of the data file isn't checked.
+' Return True if session exists
+' Return False if doesn't exist or passed ID is Null or poorly formed
+Public Sub SessionExistsForId(SessId As String, AthId As String) As Boolean
+	If (SessionDirExistsForId(SessId, AthId) == False) Then
+		Return False
+	End If
+	
+	' Directory exists now check for data file.
+	Dim DataFileName As String = SessionGetFileNameForId(SessId)
+	Dim FullPath As String = SessionGetDirFullPathForId(SessId, AthId)
+	If (Not(File.Exists(FullPath, DataFileName))) Then
+		Return False
+	End If
+	
+	Return True
+End Sub
+

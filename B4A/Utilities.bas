@@ -17,6 +17,7 @@ Sub Process_Globals
 	
 	Private CurAthlete As Athlete
 	Private CurAthleteList As List
+	Private CurSessList As List
 	
 	Private DATABASE_SNAPSHOT_NAME As String = "DataMgrSnapShot"
 
@@ -29,6 +30,7 @@ Public Sub InitUtilities
 		ImpLog.LogWarn("Could not load current coach")
 	End If
 	
+	CurSessList.Initialize
 	
 	CurAthlete.Initialize
 	CurAthleteList.Initialize
@@ -36,6 +38,7 @@ Public Sub InitUtilities
 	
 	If (CurAthleteList.Size > 0) Then
 		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		SessionListLoadForCurrentAthleteFromDb(True)
 	End If
 	
 	ImpLog.LogInfo("Utilities module initialized")
@@ -84,7 +87,7 @@ End Sub
 
 ' Check if there is a current athlete in the DB
 ' Return True if there is one or false if is not one persistent in DB
-Public Sub AthleteCheckForCurrentInDb As Boolean
+Public Sub AthleteCurrentCheckExistsInDb As Boolean
 	Return DataFactory.GetDataManager().AthleteExistsForId(CurAthlete.GetAthleteId)
 End Sub
 
@@ -92,7 +95,7 @@ End Sub
 ' has an specific Id
 ' Returns the index of the athlete with matching ID if works
 ' Returns -1 if no such index was found of if any other error occured
-Private Sub AthleteFindIndexInListForId(Id As String) As Int
+Private Sub AthleteListFindIndexForId(Id As String) As Int
 	Dim Index As Int = 0
 	For Index = 1 To CurAthleteList.Size
 		If (CurAthleteList.Get(Index).As(Athlete).GetAthleteId == Id) Then
@@ -106,12 +109,12 @@ End Sub
 ' the ID of the current athlete.  The current athlete will be cleared and the 
 ' athlete in the current athlete list will be removed too.
 ' Returns true if works or false if doesn't
-Public Sub AthleteDeleteCurrentFromDb As Boolean
+Public Sub AthleteCurrentDeleteFromDb As Boolean
 	Dim RetVal As Boolean
 	RetVal = DataFactory.GetDataManager().AthleteDeleteForId(CurAthlete.GetAthleteId)
 	If (RetVal) Then
 		Dim Index As Int
-		Index = AthleteFindIndexInListForId(CurAthlete.GetAthleteId)
+		Index = AthleteListFindIndexForId(CurAthlete.GetAthleteId)
 		If (Index > 0) Then
 			CurAthleteList.RemoveAt(Index)
 		End If
@@ -172,7 +175,7 @@ End Sub
 
 ' Find an athlete in the list by ID and return pointer to the Athlete
 ' Return null if none in list matches ID
-Private Sub AthleteFindInListById(SearchId As String) As Athlete
+Private Sub AthleteListFindById(SearchId As String) As Athlete
 	For Each Ath As Athlete In CurAthleteList
 		If (Ath.GetAthleteId == SearchId) Then
 			Return Ath
@@ -202,6 +205,7 @@ Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
 		Return False
 	Else 
 		CurAthlete.AssignFrom(Src)
+		SessionListLoadForCurrentAthleteFromDb(True)
 	End If
 	Return True
 End Sub
@@ -209,16 +213,17 @@ End Sub
 
 ' Set the current athlete so that it is the same as athlete at index passed
 ' return true if worked or false if didnot work
-Public Sub AthleteSetCurrentToIndex(Index As Int) As Boolean
+Public Sub AthleteCurrentAssignFromListIndex(Index As Int) As Boolean
 	If (CurAthlete == Null) Then
 		Return False
 	End If
 	
 	If ((Index < 0) Or (Index > CurAthleteList.Size -1)) Then
-		ImpLog.LogWarn("AthleteSetCurrentToIndex, index was out of range: " & Index.As(String))
+		ImpLog.LogWarn("AthleteCurrentAssignFromListIndex, index was out of range: " & Index.As(String))
 		Return False
 	End If
-	CurAthlete.AssignFrom(CurAthleteList.Get(Index).As(Athlete)) 
+	'CurAthlete.AssignFrom(CurAthleteList.Get(Index).As(Athlete)) 
+	AthleteCurrentAssignFrom(CurAthleteList.Get(Index).As(Athlete))
 	Return True
 End Sub
 
@@ -252,10 +257,11 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 		TempAth.Initialize
 		TempAth.AssignFrom(CurAthlete)
 		CurAthleteList.Add(TempAth)
+		SessionListLoadForCurrentAthleteFromDb(True)
 	Else
 		' this Athlete already in DB, so its an update
 		' set the athlete in the list with same id with intenral values to match the current athlete.
-		Dim TempAthPtr As Athlete = AthleteFindInListById(CurAthlete.GetAthleteId)
+		Dim TempAthPtr As Athlete = AthleteListFindById(CurAthlete.GetAthleteId)
 		' The athlete list has been adjusted, now save to persistent storage
 		TempAthPtr.AssignFrom(CurAthlete)
 		DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, False)
@@ -505,5 +511,34 @@ End Sub
 
 Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 	NewSess.SetSessionAthleteId(CurAthlete.GetAthleteId)
-	Return DataFactory.GetDataManager().SessionCreate(NewSess, True, True)
+	Dim RetVal As Boolean = DataFactory.GetDataManager().SessionCreate(NewSess, True, True)
+	
+	If (RetVal) Then
+		SessionListLoadForCurrentAthleteFromDb(True)
+	End If
+
+	Return RetVal
+End Sub
+
+
+' Loads a list of sessions for the current athlete from the data store
+' returns the number of athletes loaded from DB
+Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int
+
+	' First Clear all athletes from the list
+	If (ClearListFirst) Then
+		CurSessList.Clear()
+	End If
+
+	' Get All athletes from the persistent storage into our current athlete list
+	
+	If (Not(CurAthlete.GetAthleteId == AppConsts.ATHLETE_INVALID_ID)) Then
+		' we have a real ID so load sessions
+		DataFactory.GetDataManager().SessionGetAllForAthlete(CurAthlete, CurSessList)
+		ToastMessageShow("Loaded " & CurSessList.Size & " sessions for athlete " & CurAthlete.GetAthleteId, False)
+	End If
+	
+	' return the size of the list (the number of athletes that were retrieved)
+	Return CurSessList.Size
+	
 End Sub

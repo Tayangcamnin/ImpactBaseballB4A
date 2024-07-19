@@ -274,7 +274,7 @@ Private Sub AthleteEditDeleteLabel_Click
 		AthleteToPage(AthleteToEdit)
 		Return
 	End If
-	Utilities.AthleteDeleteCurrentFromDb
+	Utilities.AthleteCurrentDeleteFromDb
 	ToastMessageShow("Athlete deleted", False)
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 End Sub
