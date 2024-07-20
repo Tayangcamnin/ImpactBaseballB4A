@@ -20,16 +20,17 @@ End Sub
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
 	
+	Data.Initialize
 	Data.SampleDateTimeTick = SAMPLE_DATE_TIME_NOT_SET ' The actual date/time the sample was taken in Ticks
 	Data.HeartRate = 0								   ' The HR at time sample was taken
 	Data.RespitoryRate = 0							   ' The RR at time sample was taken
 	
-	Dim IntArr(SAMPLE_NUM_SENSORS) As Int
-	Data.SensorValArr = IntArr
-	Dim Index As Int		
-	For Index = 0 To Data.SensorValArr.Length-1
-		Data.SensorValArr(Index) = 0				   ' The sensor value at time sample was taken
-	Next
+'	Dim IntArr(SAMPLE_NUM_SENSORS) As Int
+'	Data.SensorValArr = IntArr
+'	Dim Index As Int		
+'	For Index = 0 To Data.SensorValArr.Length-1
+'		Data.SensorValArr(Index) = 0				   ' The sensor value at time sample was taken
+'	Next
 End Sub
 
 
@@ -41,7 +42,7 @@ Public Sub CopySessionSampleData(SrcData As SessionSampleData, DestData As Sessi
 		Return False
 	End If
 	
-	If ((SrcData.SensorValArr == Null) Or (DestData.SensorValArr == Null)) Then
+	If ((SrcData.IsInitialized == False) Or (DestData.IsInitialized == False)) Then
 		Return False
 	End If
 	

@@ -5,15 +5,26 @@ Type=Class
 Version=12.8
 @EndOfDesignText@
 Sub Class_Globals
+
+	' Each Session contains 1 SessionData instance
+	'   Each SessionData Contains 
+	'     General header type info for the session (name/id/motion/session start date/time etc) 
+	'     TopSensorList that contains a list of SensorSampleData.  Each sample data contains
+	'       SampleDateTimeTick the offset from session start,
+	'       HeartRate the athletes HR at the time of sample
+	'       RespitoryRate: the ahtletes RR at the time of sample
+	'       SensorValList: List of 15 Int values, one for each sensor in top garment the index defines which sensor the value came from
+	'     BottomSensorList that contains a list of SensorSampleData.  Each sample data contains
+	'       SampleDateTimeTick the offset from session start,
+	'       HeartRate the athletes HR at the time of sample
+	'       RespitoryRate: the ahtletes RR at the time of sample
+	'       SensorValList: List of 15 Int values, one for each sensor in top garment the index defines which sensor the value came from
+
 	Type SessionData (SessionDataVer As Int, SessionId As String, SessionName As String, SessionHanded As Int, SessionMotion As Int, _
-	                  AthleteId As String, SessionVideoFileName As String, SessionDateTimeTicks As Long, SessSampDataList As List)
+	                  AthleteId As String, SessionVideoFileName As String, SessionDateTimeTicks As Long, TopSensorSampleList As List, BottomSensorSampleList As List)
 	Private Data As SessionData
 	
-	
-	' This is a list of SessionSample objects that wraps the SessionSampleData objects in the Data.SessSampleList.
-	' so accessing the Data pointer of any element in this list will be accessing one of the elements in Data.SessSampleDataList
-	' they point to the same SessionSampleData instance.
-	Private SampleList As List
+	Type SensorSampleData (SampleDateTimeTick As Long, HeartRate As Int, RespitoryRate As Int, SensorValList As List)
 	
 	Public Const SESSION_MOTION_PITCHING As Int = AppConsts.MOTION_PITCHING
 	Public Const SESSION_MOTION_HITTING As Int = AppConsts.MOTION_HITTING
@@ -27,8 +38,10 @@ Sub Class_Globals
 
 End Sub
 
-'Initializes the object. You can add parameters to this method if needed.
+'Initializes the object.
 Public Sub Initialize
+
+	Data.Initialize
 	Data.SessionDataVer = AppConsts.SESSION_DATA_VERSION
 	Data.SessionId = AppConsts.SESSION_INVALID_ID
 	Data.SessionName = ""
@@ -38,14 +51,17 @@ Public Sub Initialize
 	Data.SessionVideoFileName = ""
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
 	
-	' Allocate a sample data list for this session
-	Dim SampDataList As List
-	SampDataList.Initialize
-	Data.SessSampDataList = SampDataList
+	Dim BottomList As List
+	BottomList.Initialize
+	Data.BottomSensorSampleList = BottomList
 	
-	SampleList.Initialize
+	Dim TopList As List
+	TopList.Initialize
+	Data.TopSensorSampleList = TopList
+
 End Sub
 
+' Clear the entire session including all samples
 Public Sub Clear
 	Data.SessionDataVer = AppConsts.SESSION_DATA_VERSION
 	Data.SessionId = AppConsts.SESSION_INVALID_ID
@@ -55,15 +71,18 @@ Public Sub Clear
 	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
 	Data.SessionVideoFileName = ""
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
-	Data.SessSampDataList.Clear
-	SampleList.Clear
+	Data.BottomSensorSampleList.Clear
+	Data.TopSensorSampleList.Clear
 End Sub
 
 
-' Sets entire session to a copy of the values passed in
+	
+
+' Sets entire session except the Top and Bottom sensor sample lists to a copy of the values passed in
+' Top and Bottom sensor sample lists will remain unchanged.
 ' Returns True if works or false if doesn't
-Public Sub SetAll (InSessionId As String, InSessionName As String, InSessionHanded As Int, InSessionMotion As Int, _
-	               InAthleteId As String, InSessionVideoFileName As String, InSessionDateTimeTicks As Long, InSampList As List) As Boolean
+Public Sub SetAllExceptSamples (InSessionId As String, InSessionName As String, InSessionHanded As Int, InSessionMotion As Int, _
+	               				InAthleteId As String, InSessionVideoFileName As String, InSessionDateTimeTicks As Long) As Boolean
 	Data.SessionDataVer = AppConsts.SESSION_DATA_VERSION
 	Data.SessionId = InSessionId
 	Data.SessionName = InSessionName
@@ -72,54 +91,67 @@ Public Sub SetAll (InSessionId As String, InSessionName As String, InSessionHand
 	Data.AthleteId = InAthleteId
 	Data.SessionVideoFileName = InSessionVideoFileName
 	Data.SessionDateTimeTicks = InSessionDateTimeTicks
-	
-	SampleList.Clear
-	Data.SessSampDataList.Clear
-	Return AssignSessionSamplesFrom(InSampList)
-
-End Sub
-
-
-' make copies of samples in the passed list and store the copies in the internal sample list.
-' If the internal sample list is not empty it will be cleared before populated from the input list
-' Return True if works or false if does't work
-Public Sub AssignSessionSamplesFrom(InSampleList As List) As Boolean
-	If (InSampleList.IsInitialized == False) Then
-		Return False
-	End If
-	
-	SampleList.Clear
-	Data.SessSampDataList.Clear
-	
-	For Each Samp As SessionSample In InSampleList
-		Dim NewSample As SessionSample
-		NewSample.Initialize
-		NewSample.AssignFrom(Samp)
-		SampleList.Add(NewSample)
-		Data.SessSampDataList.Add(NewSample.GetSessionSampleDataPtr)
-	Next
 	Return True
+
+End Sub
+
+' Set the internal TopSensorSampleList to the list passed in.  
+' Note: this does not make a copy of the list it just sets the internal 
+'      list pointer to point to the one passed in
+Public Sub SetTopSensorSampleList(NewList As List) 
+	Data.TopSensorSampleList = NewList
 End Sub
 
 
-' Copy values in SrcData to the DestData
-' The SessionSampleData in the source will be duplicated into new 
-' SessionSampleData Objects and the new object will be added to dest data
-' Note that the Session objects in which the DestData may live has a 
-' SampleList that should have Sample instances that have Data pointers to 
-' the SampleData in DestData.SessSampleDataList. 
-' So if DestData lives in a Session Object then the session Object's SampleList 
-' Will need to be adjusted to match the dest data after calling this method.
+' Gets a pointer to the internal TopSensorSampleList.
+' Note: this does not make a copy of the list, it returns a pointer to 
+'       the internal List.  For this reason the list that is returned shouldn't 
+'       be modified, just read from
+Public Sub GetTopSensorSampleList() As List
+	Return Data.TopSensorSampleList
+End Sub
+
+' Set the internal BottomSensorSampleList to the list passed in.  
+' Note: this does not make a copy of the list it just sets the internal 
+'      list pointer to point to the one passed in
+Public Sub SetBottomSensorSampleList(NewList As List) 
+	Data.BottomSensorSampleList = NewList
+End Sub
+
+' Gets a pointer to the internal BottomSensorSampleList.
+' Note: this does not make a copy of the list, it returns a pointer to 
+'       the internal List.  For this reason the list that is returned shouldn't 
+'       be modified, just read from
+Public Sub GetBottomSensorSampleList() As List
+	Return Data.BottomSensorSampleList
+End Sub
+
+'Creates a new instance of SensorSampleData with values cloned from InSensorSampleData
+'and returns that new object
+Public Sub CloneSensorSampleData(InSensorSampleData As SensorSampleData) As SensorSampleData
+	Dim NewData As SensorSampleData
+	NewData.Initialize
+	NewData.SensorValList.Initialize
+	NewData.HeartRate = InSensorSampleData.HeartRate
+	NewData.RespitoryRate = InSensorSampleData.RespitoryRate
+	NewData.SampleDateTimeTick = InSensorSampleData.SampleDateTimeTick
+	For Each Value As Int In InSensorSampleData.SensorValList
+		NewData.SensorValList.Add(Value)
+	Next
+	Return NewData
+End Sub
+
+' Copy values in SrcData to the DestData including top and bottom sample lists.
 ' Return True if worked or false if did not work.
 ' does not set the data version
 Private Sub CopySessionData (SrcData As SessionData, DestData As SessionData) As Boolean
 	If ((SrcData == Null) Or (DestData == Null)) Then
 		Return False
 	End If
-
-	Dim TempSess As SessionSample
-	TempSess.Initialize
-
+	If ((SrcData.IsInitialized == False) Or (DestData.IsInitialized == False)) Then
+		Return False
+	End If
+	
 	DestData.SessionId = SrcData.SessionId
 	DestData.SessionName = SrcData.SessionName
 	DestData.SessionHanded = SrcData.SessionHanded
@@ -127,13 +159,17 @@ Private Sub CopySessionData (SrcData As SessionData, DestData As SessionData) As
 	DestData.AthleteId = SrcData.AthleteId
 	DestData.SessionVideoFileName = SrcData.SessionVideoFileName
 	DestData.SessionDateTimeTicks = SrcData.SessionDateTimeTicks
-
-	DestData.SessSampDataList.Clear
-	For Each SampData As SessionSampleData In SrcData.SessSampDataList
-		Dim NewSampData As SessionSampleData
-		TempSess.CopySessionSampleData(SampData, NewSampData)
-		DestData.SessSampDataList.Add(NewSampData)
+	
+	DestData.TopSensorSampleList.Clear
+	For Each OneSensorSample As SensorSampleData In DestData.TopSensorSampleList
+		DestData.TopSensorSampleList.Add(CloneSensorSampleData(OneSensorSample))
 	Next
+
+	DestData.BottomSensorSampleList.Clear
+	For Each OneSensorSample As SensorSampleData In DestData.BottomSensorSampleList
+		DestData.BottomSensorSampleList.Add(CloneSensorSampleData(OneSensorSample))
+	Next
+
 	Return True
 End Sub
 
@@ -144,10 +180,8 @@ Private Sub CopySession(SrcSess As Session, DestSess As Session) As Boolean
 		Return False
 	End If
 	
-	If (CopySessionData(SrcSess.Data, DestSess.Data)) Then
-		' copied the session data to the DestSess.Data, but now need to update the Samplelist
-		DestSess.UpdateSampleListFromData
-	Else
+	If (Not(CopySessionData(SrcSess.Data, DestSess.Data))) Then
+		' could not copy the session data to the DestSess.Data, but now need to update the Samplelist
 		Return False
 	End If
 	
@@ -155,31 +189,11 @@ Private Sub CopySession(SrcSess As Session, DestSess As Session) As Boolean
 End Sub
 
 
-' Update the internal SampleList to have instances that Point to the SessionSampleData in the SessionData
-' Only call this function if the Data.SessSampDataList is correct and out of sync with the 
-' SampleList
-Private Sub UpdateSampleListFromData
-	SampleList.Clear
-	For Each SampData As SessionSampleData In Data.SessSampDataList
-		Dim NewSamp As SessionSample
-		NewSamp.Initialize
-		' Set The new sample's data pointer to the data we already copied and are looping through
-		NewSamp.SetSessionSampleDataPtr(SampData)
-		SampleList.Add(NewSamp)
-	Next
-End Sub
-
 ' Copy the passed SessionData to this instance's Session data
 ' also updates the SampleList to match
 Public Sub AssignSessionDataFrom(SrcSessData As SessionData) As Boolean
-	If (SrcSessData == Null Or Data == Null) Then
-		Return False
-	End If
-	
 	If (CopySessionData(SrcSessData, Data) == False) Then
 		Return False
-	Else 
-		UpdateSampleListFromData
 	End If
 	
 	Return True
@@ -190,21 +204,24 @@ Public Sub AssignFrom(Src As Session)
 	CopySession(Src, Me)
 End Sub
 
-Private Sub CreateNewInitializedSessionData As SessionData
-	Dim RetData As SessionData
-	RetData.Initialize
-	RetData.SessSampDataList.Initialize
-	Return RetData
-End Sub
-
 
 ' Create a copy of this session's SessionData instance and return it
 Public Sub GetSessionData() As SessionData
-	Dim RetData As SessionData = CreateNewInitializedSessionData
+	Dim RetData As SessionData
+	RetData.Initialize
 	If (CopySessionData(Data, RetData) == False) Then
 		Return Null
 	End If
 	Return RetData
+End Sub
+
+
+Public Sub SetSessionDataPtr(DataPtr As SessionData)
+	Data = DataPtr
+End Sub
+
+Public Sub GetSessionDataPtr() As SessionData
+	Return Data
 End Sub
 
 
