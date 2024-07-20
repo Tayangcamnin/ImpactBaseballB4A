@@ -9,8 +9,6 @@ Version=12.8
 Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
-	'Public PageMgr As PageHelper
-	'Private nps As PairingPage
 	
 	Public Const PAIRING_PAGE_ID As String = "PairingPage"         ' use for AddPage, ShowPage etc.
 	Public Const PAIRING_LAYOUT_NAME As String = "PairingLayout"   ' use for LoadLayout

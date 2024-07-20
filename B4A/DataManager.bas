@@ -905,26 +905,26 @@ End Sub
 ' Return True if session dir exists upon return
 ' Return False if could not determine existence of or create the session dir or if
 '              athlete directory doesn't exist.
-Private Sub SessionCreateDirIfNeeded(SessId As String, AthId As String) As Boolean
-	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
-	Dim SessDirName As String = SessionGetDirNameForId(SessId)
-	
-	If (Not(AthleteDirExistsForId(AthId))) Then
-		Return False
-	End If
-	
-	If (File.Exists(AthDirFullPath, SessDirName)) Then
-		' sess dir exists make sure its a directory 
-		If (Not(File.IsDirectory(AthDirFullPath, SessDirName))) Then
-			Return False
-		End If
-	Else
-		' Sess dir does not exist so try to create it
-		File.MakeDir(AthDirFullPath, SessDirName)
-	End If
-	
-	Return True
-End Sub
+'Private Sub SessionCreateDirIfNeeded(SessId As String, AthId As String) As Boolean
+'	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+'	Dim SessDirName As String = SessionGetDirNameForId(SessId)
+'	
+'	If (Not(AthleteDirExistsForId(AthId))) Then
+'		Return False
+'	End If
+'	
+'	If (File.Exists(AthDirFullPath, SessDirName)) Then
+'		' sess dir exists make sure its a directory 
+'		If (Not(File.IsDirectory(AthDirFullPath, SessDirName))) Then
+'			Return False
+'		End If
+'	Else
+'		' Sess dir does not exist so try to create it
+'		File.MakeDir(AthDirFullPath, SessDirName)
+'	End If
+'	
+'	Return True
+'End Sub
 
 Private Sub SessionDirExistsForId(SessId As String, AthId As String) As Boolean
 	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
@@ -1069,10 +1069,18 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 	End If
 	
 	Dim Serializer As B4XSerializator
-	Dim ByteArr() As Byte = Serializer.ConvertObjectToBytes(SessionToStore.GetSessionData)
+	Dim ByteArr() As Byte = Serializer.ConvertObjectToBytes(SessionToStore.GetSessionDataPtr)
 	Dim OutStream As OutputStream = File.OpenOutput(SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), FileName, False)
 	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
 	OutStream.Close
+	
+	' Write top sensor sample data to separate file
+'	Dim Serializer2 As B4XSerializator
+'	Dim ByteArr2() As Byte = Serializer2.ConvertObjectToBytes(SessionToStore.GetTopSensorSampleList)
+'	Dim OutStream2 As OutputStream = File.OpenOutput(SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), FileName&".top", False)
+'	OutStream2.WriteBytes(ByteArr2, 0, ByteArr2.Length)
+'	OutStream2.Close
+	
 
 	Return True
 End Sub
@@ -1184,7 +1192,16 @@ Public Sub SessionGetForAthleteAndSessionId(SessId As String, AthId As String) A
 	Dim Data As SessionData = Serializer.ConvertBytesToObject(ByteArr)
 	Dim TheSession As Session
 	TheSession.Initialize
-	TheSession.AssignSessionDataFrom(Data)
+	TheSession.SetSessionDataPtr(Data)
+	
+
+	' read Top sample data from separate file
+'	Dim Serializer2 As B4XSerializator
+'	Dim InStream2 As InputStream = File.OpenInput(SessFullPath, SessFileName & ".top")
+'	Dim ByteArr2() As Byte = Bit.InputStreamToBytes(InStream2)
+'	Dim Data2 As List = Serializer2.ConvertBytesToObject(ByteArr2)
+'    TheSession.SetTopSensorSampleList(Data2)
+	
 	Return TheSession
 
 End Sub

@@ -74,10 +74,6 @@ Private Sub CopyAthleteData(Src As AthleteData, Dest As AthleteData) As Boolean
 		Return False
 	End If
 	
-    ' NPS Can't use serialization here because we don't want to create a new data object here
-	' We want to set the values in the existing data object.
-	'Dim Serializer As B4XSerializator
-	'Dest = Serializer.ConvertBytesToObject(Serializer.ConvertObjectToBytes(Src))
 	Dest.AthleteDataVer = Src.AthleteDataVer
 	Dest.AthleteId = Src.AthleteId
 	Dest.OrgId = Src.OrgId
