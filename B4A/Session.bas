@@ -37,6 +37,8 @@ Sub Class_Globals
 	Public Const SESSION_DATE_TIME_TICKS_NOT_SET As Long = -1
 	Public Const SESSION_TOP_NUM_SENSORS As Int = 15
 	Public Const SESSION_BOTTOM_NUM_SENSORS As Int = 15
+	
+	Private SessionDurationTicks As Long = -1
 
 End Sub
 
@@ -301,4 +303,33 @@ End Sub
 ' Data Version Get
 Public Sub GetSessionDataVersion() As Int
 	Return Data.SessionDataVer
+End Sub
+
+
+Private Sub Analyze
+	' NPS TODO: analyze all the samples and save duration, min sample, max sample, avg sample, etc.
+	SessionDurationTicks = DateTime.TicksPerMinute * 5 + Rnd(0-(DateTime.TicksPerMinute/2), DateTime.TicksPerMinute/2)
+End Sub
+
+Public Sub GetSessionDurationTicks As Long
+	If (Not(SessionDurationTicks > 1)) Then 
+		Analyze
+	End If
+	
+	Return SessionDurationTicks
+End Sub
+
+Public Sub GetSessionDurationMinutes As Int
+	Return GetSessionDurationTicks / DateTime.TicksPerMinute
+End Sub
+
+Public Sub GetSessionDurationSeconds As Int
+	Return GetSessionDurationTicks / DateTime.TicksPerSecond
+End Sub
+
+Public Sub GetSessionDurationDisplayText As String
+	Dim SessMin As Int = GetSessionDurationMinutes
+	Dim SessSec As Int = GetSessionDurationSeconds - (SessMin * 60)
+	
+	Return NumberFormat(SessMin, 2, 0) & ":" & NumberFormat(SessSec, 2, 0)
 End Sub

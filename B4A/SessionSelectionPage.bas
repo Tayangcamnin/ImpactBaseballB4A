@@ -79,7 +79,8 @@ Private Sub B4XPage_Appear
 			csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, Width, Height, True), Width, Height, True)
 			csb.Append("   ").VerticalAlign(-15dip).Alignment("ALIGN_CENTER")
 			csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(25dip).Append(Sess.GetName).Alignment("ALIGN_LEFT"). _
-		                              Size(20dip).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime).PopAll
+		                              Size(20dip).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
+									  Append("   -   Duration: " & Sess.GetSessionDurationDisplayText).PopAll
 									  
 			SessionSelectionCustomListView.AddTextItem(csb, Sess)
 			
