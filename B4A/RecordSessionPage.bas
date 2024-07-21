@@ -90,23 +90,7 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 Private Sub RecordSessionRecordButton_Click
-'	Dim Sess As Session
-'	Sess.Initialize
-'	Dim TopSampleList As List
-'	TopSampleList.Initialize
-'	Dim SensorSamp As SensorSampleData
-'	SensorSamp.Initialize
-'	If (Not(SensorSamp.SensorValList.IsInitialized)) Then
-'		SensorSamp.SensorValList.initialize
-'	End If
-'	SensorSamp.SensorValList.Add(69)
-'	TopSampleList.Add(SensorSamp)
-'	
-'	Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, "Test Session 1", 1, 2, "NPS", "video.mpg", 1)
-'	Sess.SetTopSensorSampleList(TopSampleList)	
-	
-	Dim Sess As Session = Utilities.SessionCreateRandom(AppConsts.ATHLETE_INVALID_ID, 3)
+	Dim Sess As Session = SessionHelper.SessionCreateRandom(AppConsts.ATHLETE_INVALID_ID, 600, 20)
 	Utilities.SessionAddSessionForCurAthlete(Sess)
 	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
-
 End Sub
