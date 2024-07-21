@@ -35,6 +35,8 @@ Sub Class_Globals
 	Public Const SESSION_HANDED_NOT_SET As Int = AppConsts.HANDED_UNKNOWN
 	
 	Public Const SESSION_DATE_TIME_TICKS_NOT_SET As Long = -1
+	Public Const SESSION_TOP_NUM_SENSORS As Int = 15
+	Public Const SESSION_BOTTOM_NUM_SENSORS As Int = 15
 
 End Sub
 
