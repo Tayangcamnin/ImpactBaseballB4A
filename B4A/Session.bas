@@ -128,53 +128,6 @@ Public Sub GetBottomSensorSampleList() As List
 	Return Data.BottomSensorSampleList
 End Sub
 
-'Creates a new instance of SensorSampleData with values cloned from InSensorSampleData
-'and returns that new object
-Public Sub CloneSensorSampleData(InSensorSampleData As SensorSampleData) As SensorSampleData
-	Dim NewData As SensorSampleData
-	NewData.Initialize
-	NewData.SensorValList.Initialize
-	NewData.HeartRate = InSensorSampleData.HeartRate
-	NewData.RespitoryRate = InSensorSampleData.RespitoryRate
-	NewData.SampleDateTimeTick = InSensorSampleData.SampleDateTimeTick
-	For Each Value As Int In InSensorSampleData.SensorValList
-		NewData.SensorValList.Add(Value)
-	Next
-	Return NewData
-End Sub
-
-' Copy values in SrcData to the DestData including top and bottom sample lists.
-' Return True if worked or false if did not work.
-' does not set the data version
-Private Sub CopySessionData (SrcData As SessionData, DestData As SessionData) As Boolean
-	If ((SrcData == Null) Or (DestData == Null)) Then
-		Return False
-	End If
-	If ((SrcData.IsInitialized == False) Or (DestData.IsInitialized == False)) Then
-		Return False
-	End If
-	
-	DestData.SessionId = SrcData.SessionId
-	DestData.SessionName = SrcData.SessionName
-	DestData.SessionHanded = SrcData.SessionHanded
-	DestData.SessionMotion = SrcData.SessionMotion
-	DestData.AthleteId = SrcData.AthleteId
-	DestData.SessionVideoFileName = SrcData.SessionVideoFileName
-	DestData.SessionDateTimeTicks = SrcData.SessionDateTimeTicks
-	
-	DestData.TopSensorSampleList.Clear
-	For Each OneSensorSample As SensorSampleData In DestData.TopSensorSampleList
-		DestData.TopSensorSampleList.Add(CloneSensorSampleData(OneSensorSample))
-	Next
-
-	DestData.BottomSensorSampleList.Clear
-	For Each OneSensorSample As SensorSampleData In DestData.BottomSensorSampleList
-		DestData.BottomSensorSampleList.Add(CloneSensorSampleData(OneSensorSample))
-	Next
-
-	Return True
-End Sub
-
 ' Copy values from SrcSess to DestSess. 
 ' Return true if worked or false if did not work
 Private Sub CopySession(SrcSess As Session, DestSess As Session) As Boolean
@@ -182,7 +135,7 @@ Private Sub CopySession(SrcSess As Session, DestSess As Session) As Boolean
 		Return False
 	End If
 	
-	If (Not(CopySessionData(SrcSess.Data, DestSess.Data))) Then
+	If (Not(SessionHelper.CopySessionData(SrcSess.Data, DestSess.Data))) Then
 		' could not copy the session data to the DestSess.Data, but now need to update the Samplelist
 		Return False
 	End If
@@ -194,7 +147,7 @@ End Sub
 ' Copy the passed SessionData to this instance's Session data
 ' also updates the SampleList to match
 Public Sub AssignSessionDataFrom(SrcSessData As SessionData) As Boolean
-	If (CopySessionData(SrcSessData, Data) == False) Then
+	If (SessionHelper.CopySessionData(SrcSessData, Data) == False) Then
 		Return False
 	End If
 	
@@ -211,7 +164,7 @@ End Sub
 Public Sub GetSessionData() As SessionData
 	Dim RetData As SessionData
 	RetData.Initialize
-	If (CopySessionData(Data, RetData) == False) Then
+	If (SessionHelper.CopySessionData(Data, RetData) == False) Then
 		Return Null
 	End If
 	Return RetData

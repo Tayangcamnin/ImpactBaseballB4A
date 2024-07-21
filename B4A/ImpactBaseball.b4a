@@ -63,10 +63,11 @@ Module19=RecordSessionPage
 Module2=AppConsts
 Module20=SecondActivity
 Module21=Session
-Module22=SessionSelectionPage
-Module23=Starter
-Module24=Utilities
-Module25=ViewSessionPage
+Module22=SessionHelper
+Module23=SessionSelectionPage
+Module24=Starter
+Module25=Utilities
+Module26=ViewSessionPage
 Module3=Athlete
 Module4=AthleteEditPage
 Module5=AthleteSelectionPage
@@ -76,7 +77,7 @@ Module8=CoachProfilePage
 Module9=DataFactory
 NumberOfFiles=21
 NumberOfLibraries=6
-NumberOfModules=25
+NumberOfModules=26
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
