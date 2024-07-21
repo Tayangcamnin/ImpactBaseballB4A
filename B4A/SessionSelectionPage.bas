@@ -34,19 +34,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Set the page background color
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
-	B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE)
 	
-	'Dim SessListSize As Int = Utilities.SessionListGetSize
-	
-	' put some items in the list of sessions
-	' NPS TODO: pull sessions from DB or filesystem
-'	For index = 0 To SessListSize
-'		SessionSelectionCustomListView.AddTextItem("Session 2024-07-" & index, "Obj")
-'	Next
-	
-	' NPS TODO: create custom view for list items not just text.
-	'SessionSelectionCustomListView.Add(b4x_view, obj)
-
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
@@ -57,14 +45,33 @@ End Sub
 
 
 Private Sub B4XPage_Appear
+	
+	Dim CurAth As Athlete 
+	CurAth.Initialize
+	Utilities.AthleteCurrentCopyTo(CurAth)
+	
+	B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE & " for " & CurAth.GetDisplayText)
+
+
 	Dim SessList As List = Utilities.SessionListGet
 	SessionSelectionCustomListView.Clear
+
+
 	If (SessList.Size <= 0) Then
 		ToastMessageShow("No Sessions recorded for currently selected athlete", True)
 	Else
 		For Each Sess As Session In SessList
-			Dim Name As String = Sess.GetName
-			SessionSelectionCustomListView.AddTextItem(Name, Sess)
+			'Dim Name As String = Sess.GetName
+			'SessionSelectionCustomListView.AddTextItem(Name, Sess)
+			Dim csb As CSBuilder
+			Dim SessDateTime As String 
+			SessDateTime = DateTime.Date(Sess.GetDateTimeTicks) & "  " & DateTime.Time(Sess.GetDateTimeTicks)
+			csb = csb.Initialize.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(40).Append(Sess.GetName). _
+		                              Size(30).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime).PopAll
+									  
+			SessionSelectionCustomListView.AddTextItem(csb, Sess)
+			
+			
 		Next
 	End If
 

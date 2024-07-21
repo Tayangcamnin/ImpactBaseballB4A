@@ -21,8 +21,11 @@ Sub Service_Create
 	'This is the program entry point.
 	'This is a good place to load resources that are not specific to a single activity.
 
-	DateTime.DateFormat = "yyyy-MM-dd"
-	DateTime.TimeFormat = "HH-mm-ss-SSS-Z"
+	DateTime.DateFormat = "EEE MMMM dd, yyyy"
+	DateTime.TimeFormat = "hh:mm a"
+	
+	'DateTime.DateFormat = "yyyy-MM-dd"
+	'DateTime.TimeFormat = "HH-mm-ss-SSS-Z"
 
 	' Initialize app logging
 	ImpLog.InitImpLog
