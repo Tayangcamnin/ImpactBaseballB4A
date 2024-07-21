@@ -552,3 +552,11 @@ Public Sub SessionListGetSize As Int
 End Sub
 
 
+' Get a pointer to the current session list.
+' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
+' updated outside of methods in this module, only read from
+Public Sub SessionListGet() As List
+	Return CurSessList	
+End Sub
+
+

@@ -36,11 +36,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.Color = Main.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE)
 	
+	'Dim SessListSize As Int = Utilities.SessionListGetSize
+	
 	' put some items in the list of sessions
 	' NPS TODO: pull sessions from DB or filesystem
-	For index = 0 To 25
-		SessionSelectionCustomListView.AddTextItem("Session 2024-07-" & index, "Obj")
-	Next
+'	For index = 0 To SessListSize
+'		SessionSelectionCustomListView.AddTextItem("Session 2024-07-" & index, "Obj")
+'	Next
 	
 	' NPS TODO: create custom view for list items not just text.
 	'SessionSelectionCustomListView.Add(b4x_view, obj)
@@ -52,6 +54,22 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+
+Private Sub B4XPage_Appear
+	Dim SessList As List = Utilities.SessionListGet
+	SessionSelectionCustomListView.Clear
+	If (SessList.Size <= 0) Then
+		ToastMessageShow("No Sessions recorded for currently selected athlete", True)
+	Else
+		For Each Sess As Session In SessList
+			Dim Name As String = Sess.GetName
+			SessionSelectionCustomListView.AddTextItem(Name, Sess)
+		Next
+	End If
+
+End Sub
+
 
 ' a particular item in the session list was selected.  
 ' Show the view session page for that item.
