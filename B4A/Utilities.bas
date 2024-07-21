@@ -41,6 +41,9 @@ Public Sub InitUtilities
 		SessionListLoadForCurrentAthleteFromDb(True)
 	End If
 	
+	' picked a seed that is a relatively large number but somewhat arbitrary
+	RndSeed(1257787)
+	
 	ImpLog.LogInfo("Utilities module initialized")
 End Sub
 
@@ -546,4 +549,64 @@ End Sub
 
 Public Sub SessionListGetSize As Int
 	Return CurSessList.Size
+End Sub
+
+
+' Creates and initializes a SensorSampleData instance.
+' no values are set but everything is initialized
+Public Sub SensorSampleDataCreateAndInitialize As SensorSampleData
+	Dim SensorSamp As SensorSampleData
+	SensorSamp.Initialize
+	SensorSamp.SensorValList.initialize
+	Return SensorSamp
+End Sub
+
+' Create and return a single Sensor Sample Data
+' filled with semi random values
+' NumSensors is the number of sensor values for to add to the SensorValList 
+' Returns the new instance or Null if error occured
+Public Sub SensorSampleDataCreateRandom(NumSensors As Int) As SensorSampleData
+	Dim SensorSamp As SensorSampleData = SensorSampleDataCreateAndInitialize
+	SensorSamp.HeartRate = Rnd(20, 80)
+	SensorSamp.RespitoryRate = Rnd(20, 45)
+	SensorSamp.SampleDateTimeTick = DateTime.Now
+	Dim Index As Int
+	For Index = 0 To NumSensors - 1
+		SensorSamp.SensorValList.Add(Rnd(20, 100))
+	Next
+	
+	Return SensorSamp
+End Sub
+
+
+Public Sub SessionCreateRandom(AthId As String, NumSamples As Int) As Session
+	Dim Sess As Session
+	Sess.Initialize
+	Dim TopSampleList As List
+	TopSampleList.Initialize
+	Dim BottomSampleList As List
+	BottomSampleList.Initialize
+	
+	Dim SessId As String = AppConsts.SESSION_INVALID_ID
+	Dim SessName As String = "My Session " & Rnd(0, 1000)
+	Dim SessHanded As Int = Rnd(AppConsts.HANDED_FIRST_VALUE, AppConsts.HANDED_LAST_VALUE+1)
+	Dim SessMotion As Int = Rnd(AppConsts.MOTION_FIRST_VALUE, AppConsts.MOTION_LAST_VALUE+1)
+	Dim SessVideoFileName As String = "SessVideo.mpg"
+	Dim SessDateTimeTicks As Long = DateTime.Now
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, AthId, SessVideoFileName, SessDateTimeTicks) 
+	
+	Dim SampleCount As Int
+	For SampleCount = 0 To NumSamples - 1
+		Dim SensorSampTop As SensorSampleData = SensorSampleDataCreateRandom(Sess.SESSION_TOP_NUM_SENSORS)
+		TopSampleList.Add(SensorSampTop)
+
+		Dim SensorSampBottom As SensorSampleData = SensorSampleDataCreateRandom(Sess.SESSION_BOTTOM_NUM_SENSORS)
+		BottomSampleList.Add(SensorSampBottom)
+	Next
+
+	Sess.SetTopSensorSampleList(TopSampleList)
+	Sess.SetBottomSensorSampleList(BottomSampleList)	
+	
+	Return Sess
+
 End Sub
