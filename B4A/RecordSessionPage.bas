@@ -95,7 +95,11 @@ Private Sub RecordSessionRecordButton_Click
 	Ath.Initialize
 	Utilities.AthleteCurrentCopyTo(Ath)
 	
-	Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, 600, 20)
+	Dim SessDurMin As Int = 1
+	Dim SessDurSecs As Int = (SessDurMin * 60) + Rnd(-30, 31)
+	Dim SessSampPerSec As Int = 20
+	Dim NumSamples As Int = SessSampPerSec * SessDurSecs
+	Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
 	Utilities.SessionAddSessionForCurAthlete(Sess)
 	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
 End Sub

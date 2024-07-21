@@ -308,11 +308,25 @@ End Sub
 
 Private Sub Analyze
 	' NPS TODO: analyze all the samples and save duration, min sample, max sample, avg sample, etc.
-	SessionDurationTicks = DateTime.TicksPerMinute * 5 + Rnd(0-(DateTime.TicksPerMinute/2), DateTime.TicksPerMinute/2)
+	
+	Dim EarliestTick As Long = AppConsts.MAX_TICKS
+	Dim LatestTick As Long = AppConsts.MIN_TICKS
+	
+	For Each TopSamp As SensorSampleData In GetTopSensorSampleList
+		If (TopSamp.SampleDateTimeTick < EarliestTick) Then
+			EarliestTick = TopSamp.SampleDateTimeTick
+		End If
+		If (TopSamp.SampleDateTimeTick > LatestTick) Then
+			LatestTick = TopSamp.SampleDateTimeTick
+		End If
+	Next
+	
+	SessionDurationTicks = LatestTick - EarliestTick
+	'SessionDurationTicks = DateTime.TicksPerMinute * 5 + Rnd(0-(DateTime.TicksPerMinute/2), DateTime.TicksPerMinute/2)
 End Sub
 
 Public Sub GetSessionDurationTicks As Long
-	If (Not(SessionDurationTicks > 1)) Then 
+	If (SessionDurationTicks < 1) Then 
 		Analyze
 	End If
 	

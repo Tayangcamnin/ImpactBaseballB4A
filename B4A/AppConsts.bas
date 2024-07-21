@@ -69,6 +69,7 @@ Sub Process_Globals
 	Public Const ASSETS_DEFAULT_PROFILE_HITTING_FILENAME As String = "profile_default_pic_hitting.png"
 	Public Const ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME As String = "profile_default_pic_pitching.png"
 	
-	
+	Public MAX_TICKS As Long = 9223372036854775807
+	Public MIN_TICKS As Long = -9223372036854775808
 	
 End Sub
