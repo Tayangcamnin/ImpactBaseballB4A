@@ -66,8 +66,20 @@ Private Sub B4XPage_Appear
 			Dim csb As CSBuilder
 			Dim SessDateTime As String 
 			SessDateTime = DateTime.Date(Sess.GetDateTimeTicks) & "  " & DateTime.Time(Sess.GetDateTimeTicks)
-			csb = csb.Initialize.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(40).Append(Sess.GetName). _
-		                              Size(30).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime).PopAll
+			csb = csb.Initialize
+			'csb.Alignment("ALIGN_CENTER")
+			Dim Width As Int = 60dip
+			Dim Height As Int = 60dip
+			Dim AssetsImageFileName As String
+			If Sess.IsMotionPitching Then
+				AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
+			Else
+				AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
+			End If
+			csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, Width, Height, True), Width, Height, True)
+			csb.Append("   ").VerticalAlign(-15dip).Alignment("ALIGN_CENTER")
+			csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(25dip).Append(Sess.GetName).Alignment("ALIGN_LEFT"). _
+		                              Size(20dip).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime).PopAll
 									  
 			SessionSelectionCustomListView.AddTextItem(csb, Sess)
 			

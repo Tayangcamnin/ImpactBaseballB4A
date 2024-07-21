@@ -60,7 +60,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' resize the profile image to these dimensions
 	Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
 	Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
-	MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profile_default_pic_general.png", imgViewWidth, imgViewHeight, True)
+	MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME, imgViewWidth, imgViewHeight, True)
 	
 	' setup the Record Last session Button, its a "spotlight" button
 	Dim LastSessDraw As ColorDrawable
@@ -173,12 +173,12 @@ Private Sub B4XPage_Appear
 			' resize the profile image to these dimensions
 			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
 			Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
-			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profile_default_pic_pitching.png", imgViewWidth, imgViewHeight, True)
+			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME, imgViewWidth, imgViewHeight, True)
 		Else
 			' resize the profile image to these dimensions
 			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
 			Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
-			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profile_default_pic_hitting.png", imgViewWidth, imgViewHeight, True)
+			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, imgViewWidth, imgViewHeight, True)
 	
 		End If
 		

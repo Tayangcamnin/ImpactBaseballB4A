@@ -90,7 +90,12 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 Private Sub RecordSessionRecordButton_Click
-	Dim Sess As Session = SessionHelper.SessionCreateRandom(AppConsts.ATHLETE_INVALID_ID, 600, 20)
+	
+	Dim Ath As Athlete
+	Ath.Initialize
+	Utilities.AthleteCurrentCopyTo(Ath)
+	
+	Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, 600, 20)
 	Utilities.SessionAddSessionForCurAthlete(Sess)
 	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
 End Sub

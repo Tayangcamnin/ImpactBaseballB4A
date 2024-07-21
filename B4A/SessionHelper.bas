@@ -92,7 +92,7 @@ End Sub
 ' Create a session with random data for the specified Athlete ID and with the 
 ' specified number of samples.
 ' Return the newly created session or Null if could not create it for any reason
-Public Sub SessionCreateRandom(AthId As String, NumSamples As Int, SamplesPerSec As Int) As Session
+Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec As Int) As Session
 	Dim Sess As Session
 	Sess.Initialize
 	Dim TopSampleList As List
@@ -103,10 +103,19 @@ Public Sub SessionCreateRandom(AthId As String, NumSamples As Int, SamplesPerSec
 	Dim SessId As String = AppConsts.SESSION_INVALID_ID
 	Dim SessName As String = "My Session " & Rnd(0, 1000)
 	Dim SessHanded As Int = Rnd(AppConsts.HANDED_FIRST_VALUE, AppConsts.HANDED_LAST_VALUE+1)
-	Dim SessMotion As Int = Rnd(AppConsts.MOTION_FIRST_VALUE, AppConsts.MOTION_LAST_VALUE+1)
+	Dim SessMotion As Int 
+	If (Ath.IsMotionPitching) Then
+		SessMotion = AppConsts.MOTION_PITCHING
+	Else
+		SessMotion = AppConsts.MOTION_HITTING
+	End If
+	
+	'SessMotion = Rnd(AppConsts.MOTION_FIRST_VALUE, AppConsts.MOTION_LAST_VALUE+1)
 	Dim SessVideoFileName As String = "SessVideo.mpg"
 	Dim SessDateTimeTicks As Long = DateTime.Now
-	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, AthId, SessVideoFileName, SessDateTimeTicks) 
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFileName, SessDateTimeTicks) 
+	
+	
 	
 	Dim TopOffsetTickArr(NumSamples) As Int
 	Dim BottomOffsetTickArr(NumSamples) As Int
