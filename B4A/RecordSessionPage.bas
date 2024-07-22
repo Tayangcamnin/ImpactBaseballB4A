@@ -15,6 +15,14 @@ Sub Class_Globals
 	
 	Private MenuHelper As PageMenuHelper
 	
+	' for camera2
+	Private TheTaskIndex As Int
+	Private Cam As CamEx2
+	Private RunPerm As RuntimePermissions
+	Private VideoFileDir As String
+	Private VideoFileName As String
+	
+	
 End Sub
 
 'You can add more parameters here.
@@ -80,6 +88,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 
+	' For Camera2 lib
+	VideoFileDir = RunPerm.GetSafeDirDefaultExternal("")  ' File.DirInternal
+	VideoFileName = "video1.mp4"
+	Cam.Initialize(RecordSessionCameraPanel)
+	ImpLog.LogInfo("Camera supported HW Level: " & Cam.SupportedHardwareLevel)
 
 End Sub
 
@@ -89,17 +102,131 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+
+Sub CaptureVideo
+	Try
+		'SetState(openstate, True, VideoMode)
+		If Cam.RecordingVideo = False Then
+			Cam.StartVideoRecording (TheTaskIndex)
+		Else
+			Cam.StopVideoRecording (TheTaskIndex)
+			File.Copy(VideoFileDir, "temp-" & VideoFileName, VideoFileDir, VideoFileName)
+			ToastMessageShow($"Video file saved: $1.2{File.Size(VideoFileDir, VideoFileName) / 1024 / 1024} MB"$, True)
+			Wait For (PrepareSurface) Complete (Success As Boolean)
+			'SetState(openstate, False, VideoMode)
+			
+		End If
+	Catch
+		HandleError(LastException)
+	End Try
+End Sub
+
+
+Sub HandleError (Error As Exception)
+	ImpLog.LogError("Exception is: " & Error)
+	ToastMessageShow(Error, True)
+	OpenCamera(False)
+End Sub
+
+
+Private Sub ResizePreviewPanelBasedPreviewSize
+	Dim pw = Cam.PreviewSize.Height, ph = Cam.PreviewSize.Width As Int
+	Dim r As Float = Max(Root.Width / pw, Root.Height / ph)  'FILL_NO_DISTORTIONS (change to Min for FIT)
+	Dim w As Int = pw * r
+	Dim h As Int = ph * r
+	RecordSessionCameraPanel.SetLayoutAnimated(0, Round(Root.Width / 2 - w / 2), Round(Root.Height / 2 - h / 2), Round(w), Round(h))
+End Sub
+
+
+Sub PrepareSurface As ResumableSub
+	'SetState(False, busystate, VideoMode)
+	'sizes can be modified here
+	ImpLog.LogInfo("PrepareSurface, sub start")
+	Cam.PreviewSize.Initialize(640, 480)
+	
+	ImpLog.LogInfo("PrepareSurface, about to call ResizePreviewPanelBasedPreviewSize")
+	ResizePreviewPanelBasedPreviewSize
+	ImpLog.LogInfo("PrepareSurface, back from ResizePreviewPanelBasedPreviewSize")
+
+	'Using a temporary file to store the video.
+	
+	ImpLog.LogInfo("PrepareSurface, calling Cam.PrepareSurfaceForVideo")
+	Wait For (Cam.PrepareSurfaceForVideo(TheTaskIndex, VideoFileDir, "temp-" & VideoFileName)) Complete (Success As Boolean)
+	ImpLog.LogInfo("PrepareSurface, back from Cam.PrepareSurfaceForVideo")
+	
+	If Success Then 
+		ImpLog.LogInfo("PrepareSurface, calling Cam.StartPreview")
+		Cam.StartPreview(TheTaskIndex, True)
+		ImpLog.LogInfo("PrepareSurface, back from Cam.startPreview camera preview")
+	Else
+		ImpLog.LogError("PrepareSurface, not starting preview")
+	End If
+	'SetState(Success, busystate, VideoMode)
+	ImpLog.LogInfo("PrepareSurface, sub end")
+	Return Success
+End Sub
+
+
+Sub OpenCamera (front As Boolean)
+	ImpLog.LogInfo("OpenCamera, sub start")
+	RunPerm.CheckAndRequest(RunPerm.PERMISSION_CAMERA)
+	RunPerm.CheckAndRequest(RunPerm.PERMISSION_RECORD_AUDIO)
+	
+	Wait For B4XPage_PermissionResult (Permission As String, Result As Boolean)
+	If Result = False Then
+		ImpLog.LogError("OpenCamera, did not get PERMISSION_CAMERA")
+		ToastMessageShow("No permission!", True)
+		Return
+	End If
+	ImpLog.LogInfo("Did get PERMISSION_CAMERA")
+	
+	'SetState(False, False, VideoMode)
+	Wait For (Cam.OpenCamera(front)) Complete (TaskIndex As Int)
+	If TaskIndex > 0 Then
+		TheTaskIndex = TaskIndex 'hold this index. It will be required in later calls.
+		Wait For(PrepareSurface) Complete (Success As Boolean)
+	End If
+	ImpLog.LogInfo("OpenCamera, Start success: " & Success)
+	'SetState(Success, False, VideoMode)
+	If Success = False Then
+		ImpLog.LogError("OpenCamera failed")
+		ToastMessageShow("Failed to open camera", True)
+	End If
+End Sub
+
+
+Sub B4XPage_Foreground
+	OpenCamera(False)
+End Sub
+
+Sub B4XPage_Background
+	Cam.Stop
+End Sub
+
+Sub B4XPage_Appear
+	'OpenCamera(False)
+End Sub
+
 Private Sub RecordSessionRecordButton_Click
 	
-	Dim Ath As Athlete
-	Ath.Initialize
-	Utilities.AthleteCurrentCopyTo(Ath)
-	
-	Dim SessDurMin As Int = 1
-	Dim SessDurSecs As Int = (SessDurMin * 60) + Rnd(-30, 31)
-	Dim SessSampPerSec As Int = 20
-	Dim NumSamples As Int = SessSampPerSec * SessDurSecs
-	Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
-	Utilities.SessionAddSessionForCurAthlete(Sess)
-	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
+'	Dim Ath As Athlete
+'	Ath.Initialize
+'	Utilities.AthleteCurrentCopyTo(Ath)
+'	
+'	Dim SessDurMin As Int = 1
+'	Dim SessDurSecs As Int = (SessDurMin * 60) + Rnd(-30, 31)
+'	Dim SessSampPerSec As Int = 20
+'	Dim NumSamples As Int = SessSampPerSec * SessDurSecs
+'	Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
+'	Utilities.SessionAddSessionForCurAthlete(Sess)
+'	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
+
+	CaptureVideo
+
+End Sub
+
+Private Sub RecordSessionCameraPanel_Click
+	ImpLog.LogInfo("camera panel clicked, opening camera")
+	OpenCamera(False)
+	ImpLog.LogInfo("Done opening camera")
 End Sub
