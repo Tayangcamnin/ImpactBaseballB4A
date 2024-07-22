@@ -94,6 +94,13 @@ End Sub
 ' a particular item in the session list was selected.  
 ' Show the view session page for that item.
 Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Object)
+	Dim SelectedPanel As Panel = SessionSelectionCustomListView.GetPanel(Index)
+	
+	' give some Feedback while this method works
+	SelectedPanel.Color = AppConsts.List_ITEM_SELECTED_ARGB
+	SelectedPanel.Invalidate
+	Sleep(0)
+	
 	If (MultiSelectionMode) Then
 		' Show the Metrics page
 		B4XPages.ShowPage(PageConsts.METRICS_PAGE_ID)
@@ -101,6 +108,8 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 		' Show the view session page
 		B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
 	End If
+	
+	SelectedPanel.Color = AppConsts.List_ITEM_UNSELECTED_ARGB
 End Sub
 
 
