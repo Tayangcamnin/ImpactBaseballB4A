@@ -55,7 +55,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 
 	' Set the page background color
-	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	
 	' resize the profile image to these dimensions
 	Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
@@ -64,13 +64,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' setup the Record Last session Button, its a "spotlight" button
 	Dim LastSessDraw As ColorDrawable
-	LastSessDraw.Initialize(Main.SPOTLIGHT_BUTTON_BG_ARGB, Main.DEFAULT_BUTTON_RADIUS)
+	LastSessDraw.Initialize(AppConsts.SPOTLIGHT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	LastRecordedSessionButton.Background = LastSessDraw
-	LastRecordedSessionButton.TextColor = Main.SPOTLIGHT_BUTTON_TEXT_ARGB
+	LastRecordedSessionButton.TextColor = AppConsts.SPOTLIGHT_BUTTON_TEXT_ARGB
 	
 	' Setup the rest of the buttons
 	Dim OtherDraw As ColorDrawable
-	OtherDraw.Initialize(Main.DEFAULT_BUTTON_BG_ARGB, Main.DEFAULT_BUTTON_RADIUS)
+	OtherDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	RecordSessionButton.Background = OtherDraw
 	ViewSessionsButton.Background = OtherDraw
 	MetricsButton.Background = OtherDraw

@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "72"
+	Public Const APP_BUILD_NUMBER As String = "75"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -68,7 +68,41 @@ Sub Process_Globals
 	Public Const ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME As String = "profile_default_pic_hitting.png"
 	Public Const ASSETS_DEFAULT_PROFILE_HITTING_FILENAME As String = "profile_default_pic_hitting.png"
 	Public Const ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME As String = "profile_default_pic_pitching.png"
+	Public Const ASSETS_ABOUT_LOGO_FILENAME As String = "about_logo.png"
 	
+	Public MAX_TICKS As Long = 9223372036854775807
+	Public MIN_TICKS As Long = -9223372036854775808
 	
+	' Core Impact Colors to be used throughout app
+	Public CORE_IMPACT_GREEN_RGB As Int = Colors.RGB(204, 220, 72)
+	Public CORE_IMPACT_GREEN_ARGB As Int = Colors.ARGB(255, 204, 220, 72)
+	Public CORE_IMPACT_BLACK_RGB As Int = Colors.RGB(0, 0, 0)
+	Public CORE_IMPACT_BLACK_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
+	
+	' Use for all buttons unless they are a different color to call out some special functionality
+	Public DEFAULT_BUTTON_BG_RGB As Int = CORE_IMPACT_GREEN_RGB
+	Public DEFAULT_BUTTON_BG_ARGB As Int = CORE_IMPACT_GREEN_ARGB
+	Public DEFAULT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
+	
+	' Most controls should have 10 dip units between other controls and edges.
+	' this can be used in calculations that move controls to match screen size
+	Public DEFAULT_CONTROL_SPACING As Int = 10dip
+	
+	' Use for all buttons
+	Public DEFAULT_BUTTON_RADIUS As Int = 30
+	Public DEFAULT_BUTTON_HEIGHT As Int = 60dip
+	
+
+	' Use for spotlight buttons.  These are supposed to stand out from the default buttons
+	Public SPOTLIGHT_BUTTON_BG_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
+	Public SPOTLIGHT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 255, 255, 255)
+
+	' Use For page background colors
+	Public DEFAULT_PAGE_BG_RGB As Int = Colors.RGB(235, 235, 235)
+	Public DEFAULT_PAGE_BG_ARGB As Int = Colors.ARGB(255, 235, 235, 235)
+	
+	Public LIST_ITEM_UNSELECTED_ARGB As Int = Colors.White
+	Public List_ITEM_SELECTED_ARGB As Int = CORE_IMPACT_GREEN_ARGB
+
 	
 End Sub

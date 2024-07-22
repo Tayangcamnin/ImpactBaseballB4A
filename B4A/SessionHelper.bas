@@ -117,8 +117,8 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 	
 	
 	
-	Dim TopOffsetTickArr(NumSamples) As Int
-	Dim BottomOffsetTickArr(NumSamples) As Int
+	'Dim TopOffsetTickArr(NumSamples) As Int
+	'Dim BottomOffsetTickArr(NumSamples) As Int
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
@@ -141,8 +141,8 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 		BottomSampleList.Add(SensorSampBottom)
 		
 		' NPS DEBUG.  keep the array of time offets just to examine
-		TopOffsetTickArr(SampleCount) = SensorSampTop.SampleDateTimeTick - SessDateTimeTicks
-		BottomOffsetTickArr(SampleCount) = SensorSampBottom.SampleDateTimeTick - SessDateTimeTicks
+		'TopOffsetTickArr(SampleCount) = SensorSampTop.SampleDateTimeTick - SessDateTimeTicks
+		'BottomOffsetTickArr(SampleCount) = SensorSampBottom.SampleDateTimeTick - SessDateTimeTicks
 	Next
 
 	Sess.SetTopSensorSampleList(TopSampleList)

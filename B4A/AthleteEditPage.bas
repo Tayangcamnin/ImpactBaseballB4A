@@ -55,8 +55,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout(PageConsts.ATHLETE_EDIT_LAYOUT_NAME)
 	
 	' Set the page background color
-	Root.Color = Main.DEFAULT_PAGE_BG_RGB
-	AthleteEditBigPanel.Color = Main.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
+	AthleteEditBigPanel.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	
 	B4XPages.SetTitle(Me, PageConsts.ATHLETE_EDIT_PAGE_TITLE)
 	
@@ -71,7 +71,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Set inner panel widths. 
 	' NPS TODO: The extra 5dip is a fudge because the scroll bar on the right takes a few pixels
-	AthleteEditStandardProfilePanel.Width = AthleteEditBigPanel.Width - (2.0*Main.DEFAULT_CONTROL_SPACING) - 5dip
+	AthleteEditStandardProfilePanel.Width = AthleteEditBigPanel.Width - (2.0*AppConsts.DEFAULT_CONTROL_SPACING) - 5dip
 	AthleteEditHandednessPanel.Width = AthleteEditStandardProfilePanel.Width
 	EditAthletePositionPanel.Width = AthleteEditStandardProfilePanel.Width
 	
@@ -81,20 +81,20 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' setup save button
 	Dim ButDraw As ColorDrawable
-	ButDraw.Initialize(Main.DEFAULT_BUTTON_BG_ARGB, Main.DEFAULT_BUTTON_RADIUS)
+	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	AthleteEditSaveButton.Background = ButDraw
 
 	' setup save button
 	Dim PanDraw As ColorDrawable
-	PanDraw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
+	PanDraw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
 	AthleteEditStandardProfilePanel.Background = PanDraw
 	
 	Dim Pan2Draw As ColorDrawable
-	Pan2Draw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
+	Pan2Draw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
 	AthleteEditHandednessPanel.Background = Pan2Draw
 
 	Dim Pan3Draw As ColorDrawable
-	Pan3Draw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
+	Pan3Draw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
 	EditAthletePositionPanel.Background = Pan3Draw
 	
 	' Setup menu helper for this page

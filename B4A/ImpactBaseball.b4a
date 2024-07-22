@@ -99,33 +99,7 @@ Version=12.8
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
 	
-	' Core Impact Colors to be used throughout app
-	Public CORE_IMPACT_GREEN_RGB As Int = Colors.RGB(204, 220, 72)
-	Public CORE_IMPACT_GREEN_ARGB As Int = Colors.ARGB(255, 204, 220, 72)
-	Public CORE_IMPACT_BLACK_RGB As Int = Colors.RGB(0, 0, 0)
-	Public CORE_IMPACT_BLACK_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
-	
-	' Most controls should have 10 dip units between other controls and edges. 
-	' this can be used in calculations that move controls to match screen size
-	Public DEFAULT_CONTROL_SPACING As Int = 10dip
-	
-	' Use for all buttons
-	Public DEFAULT_BUTTON_RADIUS As Int = 30
-	Public DEFAULT_BUTTON_HEIGHT As Int = 60dip
-	
-	' Use for all buttons unless they are a different color to call out some special functionality
-	Public DEFAULT_BUTTON_BG_RGB As Int = CORE_IMPACT_GREEN_RGB
-	Public DEFAULT_BUTTON_BG_ARGB As Int = CORE_IMPACT_GREEN_ARGB
-	Public DEFAULT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
-	
-	' Use for spotlight buttons.  These are supposed to stand out from the default buttons
-	Public SPOTLIGHT_BUTTON_BG_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
-	Public SPOTLIGHT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 255, 255, 255)
 
-	' Use For page background colors
-	Public DEFAULT_PAGE_BG_RGB As Int = Colors.RGB(235, 235, 235)
-	Public DEFAULT_PAGE_BG_ARGB As Int = Colors.ARGB(255, 235, 235, 235)
-	
 End Sub
 
 Sub Globals

@@ -33,7 +33,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout(PageConsts.SESSION_SELECTION_LAYOUT_NAME)
 	
 	' Set the page background color
-	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -79,7 +79,8 @@ Private Sub B4XPage_Appear
 			csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, Width, Height, True), Width, Height, True)
 			csb.Append("   ").VerticalAlign(-15dip).Alignment("ALIGN_CENTER")
 			csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(25dip).Append(Sess.GetName).Alignment("ALIGN_LEFT"). _
-		                              Size(20dip).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime).PopAll
+		                              Size(20dip).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
+									  Append("   -   Duration: " & Sess.GetSessionDurationDisplayText).PopAll
 									  
 			SessionSelectionCustomListView.AddTextItem(csb, Sess)
 			

@@ -39,11 +39,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	B4XPages.SetTitle(Me, PageConsts.ABOUT_PAGE_TITLE)
 	
 	' Set the page background color
-	Root.Color = Main.CORE_IMPACT_GREEN_ARGB
+	Root.Color = AppConsts.CORE_IMPACT_GREEN_ARGB
 	
 	Dim imgViewWidth As Int = LogoB4XImageView.mBase.Width
 	Dim imgViewHeight As Int = LogoB4XImageView.mBase.Height
-	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "about_logo.png", imgViewWidth, imgViewHeight, True)
+	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_ABOUT_LOGO_FILENAME, imgViewWidth, imgViewHeight, True)
 
 	SetVersion
 	SetAppName

@@ -37,17 +37,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	
 	' Set the page background color
-	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	
 	B4XPages.SetTitle(Me, PageConsts.COACH_PROFILE_PAGE_TITLE)
 	
 	'Set main panel to screen width
 	CoachProfileBigPanel.Width = 100%X
-	Dim MaxWidth As Int = CoachProfileBigPanel.Width - (Main.DEFAULT_CONTROL_SPACING*2)
+	Dim MaxWidth As Int = CoachProfileBigPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING*2)
 
 	' setup the save button
 	Dim ButDraw As ColorDrawable
-	ButDraw.Initialize(Main.DEFAULT_BUTTON_BG_ARGB, Main.DEFAULT_BUTTON_RADIUS)
+	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	CoachProfileSaveButton.Background = ButDraw
 	CoachProfileSaveButton.Width = MaxWidth * 0.75
 	CoachProfileSaveButton.Left = (CoachProfileBigPanel.Width / 2.0) - (CoachProfileSaveButton.Width/2.0)
