@@ -30,14 +30,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout(PageConsts.METRICS_LAYOUT_NAME)
 	
 	' Set the page background color
-	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, PageConsts.METRICS_PAGE_TITLE)
 	
 	Dim TempScrollView As ScrollView = MetricsScrollView
 	
-	Dim TempHeight As Int = MuscleActiviationPanel.Height + MetricsHeartRatePanel.Height + MetricsRespitoryRatePanel.Height + (5 * Main.DEFAULT_CONTROL_SPACING)
+	Dim TempHeight As Int = MuscleActiviationPanel.Height + MetricsHeartRatePanel.Height + MetricsRespitoryRatePanel.Height + (5 * AppConsts.DEFAULT_CONTROL_SPACING)
 	MetricsBigPanel.RemoveView
-	TempScrollView.Panel.AddView(MetricsBigPanel, 0, 0, MetricsScrollView.Width-(2*Main.DEFAULT_CONTROL_SPACING), MetricsBigPanel.Height)
+	TempScrollView.Panel.AddView(MetricsBigPanel, 0, 0, MetricsScrollView.Width-(2*AppConsts.DEFAULT_CONTROL_SPACING), MetricsBigPanel.Height)
 	MetricsScrollView.Height = 100%y
 	MetricsScrollView.ScrollViewContentHeight = TempHeight
 	
@@ -45,7 +45,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' right hand side from getting cut off by the scrollview.
 	' there should be Main.DEFAULT_CONTROL_SPACING dip units on
 	' the left and right side of the panel hence multiply by two below
-	MuscleActiviationPanel.Width = MetricsBigPanel.Width - (Main.DEFAULT_CONTROL_SPACING * 2)
+	MuscleActiviationPanel.Width = MetricsBigPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	MetricsHeartRatePanel.Width = MuscleActiviationPanel.Width
 	MetricsRespitoryRatePanel.Width = MuscleActiviationPanel.Width
 	

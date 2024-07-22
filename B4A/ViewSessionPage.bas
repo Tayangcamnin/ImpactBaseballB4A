@@ -28,7 +28,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout(PageConsts.VIEW_SESSION_LAYOUT_NAME)
 	
 	' Set the page background color
-	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, PageConsts.VIEW_SESSION_PAGE_TITLE)
 	
 	Dim MainPanelWidth As Int = Root.Width -(ViewSessionCameraPanel.Left*2)
@@ -37,7 +37,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionAvitarPanel.Width = MainPanelWidth
 	
 	' Camera panel
-	ViewSessionCameraPanel.Height = (Root.Height / 2.0) - (ViewSessionStatusPanel.Height/2.0) - (Main.DEFAULT_CONTROL_SPACING*3) 
+	ViewSessionCameraPanel.Height = (Root.Height / 2.0) - (ViewSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*3)
 	
 	' Status panel position
 	ViewSessionStatusPanel.Top = ViewSessionCameraPanel.Top + ViewSessionCameraPanel.Height + 10dip
@@ -48,17 +48,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Status panel background and round corners
 	Dim StatPanelDraw As ColorDrawable
-	StatPanelDraw.Initialize(Main.CORE_IMPACT_GREEN_ARGB, Main.DEFAULT_BUTTON_RADIUS)
+	StatPanelDraw.Initialize(AppConsts.CORE_IMPACT_GREEN_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	ViewSessionStatusPanel.Background = StatPanelDraw
 	
 	' Camera panel background and round corners
 	Dim CamPanelDraw As ColorDrawable
-	CamPanelDraw.Initialize(Colors.LightGray, Main.DEFAULT_BUTTON_RADIUS)
+	CamPanelDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
 	ViewSessionCameraPanel.Background = CamPanelDraw
 
 	' Avitar panel background and round corners
 	Dim AviPanelDraw As ColorDrawable
-	AviPanelDraw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
+	AviPanelDraw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
 	ViewSessionAvitarPanel.Background = AviPanelDraw
 
 	' Setup menu helper for this page

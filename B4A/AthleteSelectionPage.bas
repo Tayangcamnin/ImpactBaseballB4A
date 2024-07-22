@@ -80,7 +80,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout(PageConsts.ATHLETE_SELECTION_LAYOUT_NAME)
 
 	' Set the page background color
-	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	
 	' Set title for page
 	B4XPages.SetTitle(Me, PageConsts.ATHLETE_SELECTION_PAGE_TITLE)
@@ -88,6 +88,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+
 	
 End Sub
 
@@ -95,15 +96,18 @@ End Sub
 
 Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Object)
 	
-	'Dim SelectedAth As Athlete = Value
+	Dim SelectedPanel As Panel = AthleteSelectionCustomListView.GetPanel(Index)
 
+	' give some Feedback while this method works
+	SelectedPanel.Color = AppConsts.List_ITEM_SELECTED_ARGB
+	SelectedPanel.Invalidate
+	Sleep(0)
+	
 	Utilities.AthleteCurrentAssignFromListIndex(Index)
-
-	'Save the currently selected athlete in the current athlete
-	'Utilities.GetCurrentAthlete.CopyFrom(SelectedAth)
 
 	' If the next page id is null then just close out this page
 	If (GetNextPageId == InvalidPageId) Then
+		SelectedPanel.Color = AppConsts.List_ITEM_UNSELECTED_ARGB
 		ImpLog.LogInfo("Select Athlete page Item click, Next Page ID was Null")
 		B4XPages.ClosePage(Me)
 		Return
@@ -124,6 +128,9 @@ Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 	Else
 		ImpLog.LogError("Next Page ID (" & GetNextPageId & ") is not found in AthleteSelectionCustomListView_ItemClick")
 	End If
+	
+	SelectedPanel.Color = AppConsts.List_ITEM_UNSELECTED_ARGB
+	
 End Sub
 
 
