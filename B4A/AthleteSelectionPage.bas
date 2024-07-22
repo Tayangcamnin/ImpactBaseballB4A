@@ -152,11 +152,24 @@ Private Sub B4XPage_Appear
 	AthleteSelectionCustomListView.Clear
 
 	Dim AthList As List = Utilities.AthleteListGet()
+	Dim Width As Int = 60dip
+	Dim Height As Int = 60dip
+
+	
 	For Each Ath As Athlete In AthList
+		Dim AssetsImageFileName As String
+		If Ath.IsMotionPitching Then
+			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
+		Else
+			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
+		End If
+		
 		Dim csb As CSBuilder
-		csb = csb.Initialize.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(40).Append(Ath.GetLastName & ", " & Ath.GetFirstName). _
+		csb.Initialize
+		csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, Width, Height, True), Width, Height, True)
+		csb.Append("   ").VerticalAlign(-15dip). _
+			Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(40).Append(Ath.GetLastName & ", " & Ath.GetFirstName). _
 		                              Size(30).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & Ath.GetNickName).PopAll
-									  'Typeface(Typeface.FONTAWESOME).Append("fa-solid fa-baseball-bat-ball").PopAll
 		AthleteSelectionCustomListView.AddTextItem(csb, Ath)
 	Next
 	
