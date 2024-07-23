@@ -12,7 +12,8 @@ Sub Class_Globals
 	Private ViewSessionAvitarPanel As Panel 'ignore
 	
 	Private MenuHelper As PageMenuHelper
-	
+	Private VidPlayer As SimpleExoPlayer
+	Private ViewSessionSimpleExoPlayerView As SimpleExoPlayerView 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -65,6 +66,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
+	VidPlayer.Initialize("Player")
+	VidPlayer.Prepare(VidPlayer.CreateFileSource(File.DirAssets, "test_vid.mp4"))
+	
+	ViewSessionSimpleExoPlayerView.Player = VidPlayer
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -73,3 +79,10 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+
+
+Private Sub ViewSessionAvitarPanel_Click
+	ImpLog.LogInfo("Avitar panel clicked")
+	ViewSessionSimpleExoPlayerView.BringToFront
+	VidPlayer.Play
+End Sub
