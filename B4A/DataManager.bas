@@ -981,7 +981,7 @@ End Sub
 
 ' Returns the full path for a session ID and athlete ID
 ' Return Null if error or bad parameters passed
-Private Sub SessionGetDirFullPathForId(SessId As String, AthId As String) As String
+Public Sub SessionGetDirFullPathForId(SessId As String, AthId As String) As String
 	If (Not(SessionIdIsWellFormed(SessId)) Or Not(AthleteIdIsWellFormed(AthId))) Then
 		Return Null
 	End If

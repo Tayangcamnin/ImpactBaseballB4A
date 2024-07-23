@@ -126,8 +126,8 @@ Sub CaptureVideo
 		Else
 			Cam.StopVideoRecording (TheTaskIndex)
 			IsRecordingNow = False
-			File.Copy(GetVideoTempDirFullPath, GetVideoTempFileName, GetVideoFinalDirFullPath, GetVideoFinalFileName)
-			ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoFinalDirFullPath, GetVideoFinalFileName) / 1024 / 1024} MB"$, True)
+			
+			'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
 			Wait For (PrepareSurface) Complete (Success As Boolean)
 		End If
 	Catch
@@ -187,13 +187,6 @@ Private Sub GetVideoTempDirFullPath As String
 	Return VideoTempDirFullPath
 End Sub
 
-Private Sub GetVideoFinalDirFullPath As String
-	Return VideoTempDirFullPath
-End Sub
-
-Private Sub GetVideoFinalFileName As String
-	Return "SessionVideo.mp4"
-End Sub
 
 Sub OpenCamera (front As Boolean)
 	ImpLog.LogInfo("OpenCamera, sub start")
@@ -235,28 +228,33 @@ End Sub
 
 
 Private Sub RecordSessionRecordButton_Click
-	
-'	Dim Ath As Athlete
-'	Ath.Initialize
-'	Utilities.AthleteCurrentCopyTo(Ath)
-'	
-'	Dim SessDurMin As Int = 1
-'	Dim SessDurSecs As Int = (SessDurMin * 60) + Rnd(-30, 31)
-'	Dim SessSampPerSec As Int = 20
-'	Dim NumSamples As Int = SessSampPerSec * SessDurSecs
-'	Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
-'	Utilities.SessionAddSessionForCurAthlete(Sess)
-'	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
-	'ObscureCameraPanel.BringToFront
+
+	' CaptureVideo will start or stop the recording to temp file
+	' We can check IsRecordingNow to know which state we are in.
 	CaptureVideo
-	'ObscureCameraPanel.BringToFront
+	If (IsRecordingNow) Then
+		ToastMessageShow("Recording now", False)
+	Else
+		' Done Recording Create a random session for the video for now.
+		ToastMessageShow("Saving Session", False)
+		Dim Ath As Athlete
+		Ath.Initialize
+		Utilities.AthleteCurrentCopyTo(Ath)
+	
+		Dim SessDurMin As Int = 1
+		Dim SessDurSecs As Int = (SessDurMin * 60) + Rnd(-30, 31)
+		Dim SessSampPerSec As Int = 20
+		Dim NumSamples As Int = SessSampPerSec * SessDurSecs
+		Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
+		Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
+		Utilities.SessionAddSessionForCurAthlete(Sess)
+		Utilities.SessionSaveVideoFile(Sess, GetVideoTempDirFullPath, GetVideoTempFileName)
+		ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
+		
+	End If
 
 End Sub
 
 Private Sub RecordSessionCameraPanel_Click
 	ImpLog.LogInfo("camera panel clicked")
-'	RecordSessionObscureCameraPanel.BringToFront
-'	OpenCamera(False)
-'	RecordSessionObscureCameraPanel.BringToFront
-'	ImpLog.LogInfo("Done opening camera")
 End Sub
