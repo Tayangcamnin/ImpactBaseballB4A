@@ -23,6 +23,7 @@ Sub Class_Globals
 	Private VideoFileName As String
 	
 	
+	Private ObscureCameraPanel As Panel 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -51,19 +52,35 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	RecordSessionRecordButton.Left = (Root.Width / 2.0) - (RecordSessionRecordButton.Width/2.0)
 	
 	Dim MainPanelWidth As Int = Root.Width -(RecordSessionCameraPanel.Left*2)
-	RecordSessionCameraPanel.Width = MainPanelWidth
-	RecordSessionStatusPanel.Width = MainPanelWidth
-	RecordSessionAvitarPanel.Width = MainPanelWidth
+	Dim MainPanelHeight As Int = Root.Height
+	RecordSessionCameraPanel.Width = 100%x 'Root.Width 'MainPanelWidth
+	ObscureCameraPanel.Width = 100%x  'Root.Width
+	RecordSessionStatusPanel.Width = ObscureCameraPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING*2) 'MainPanelWidth
+	RecordSessionAvitarPanel.Width = RecordSessionStatusPanel.Width 'MainPanelWidth
+	RecordSessionStatusPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionAvitarPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
 	
 	' Camera panel
-	RecordSessionCameraPanel.Height = (Root.Height / 2.0) - (RecordSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*3) - (RecordSessionRecordButton.Height/2.0)
+	RecordSessionCameraPanel.Height = (Root.Height / 2.0) - (RecordSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*2) - (RecordSessionRecordButton.Height/2.0)
+	
+	' ObscureCameraPanel
+	ObscureCameraPanel.Top = RecordSessionCameraPanel.Height ' + AppConsts.DEFAULT_CONTROL_SPACING
+	ObscureCameraPanel.Height = MainPanelHeight - RecordSessionCameraPanel.Height
 	
 	' Status panel position
-	RecordSessionStatusPanel.Top = RecordSessionCameraPanel.Top + RecordSessionCameraPanel.Height + 10dip
+	'RecordSessionStatusPanel.Top = RecordSessionCameraPanel.Top + RecordSessionCameraPanel.Height + 10dip
+	RecordSessionStatusPanel.Top = AppConsts.DEFAULT_CONTROL_SPACING
 	
 	'Avitar panel position
 	RecordSessionAvitarPanel.Height = RecordSessionCameraPanel.Height
-	RecordSessionAvitarPanel.Top = RecordSessionStatusPanel.Top + RecordSessionStatusPanel.Height + 10dip
+	RecordSessionAvitarPanel.Top = RecordSessionStatusPanel.Height + (AppConsts.DEFAULT_CONTROL_SPACING*2)
+	'RecordSessionAvitarPanel.Top = RecordSessionStatusPanel.Top + RecordSessionStatusPanel.Height + 10dip
+	
+	
+	' Obscure camera panel background and corners
+	Dim ObscurePanelDraw As ColorDrawable
+	ObscurePanelDraw.Initialize(AppConsts.DEFAULT_PAGE_BG_RGB, 0)
+	ObscureCameraPanel.Background = ObscurePanelDraw
 	
 	' Status panel background and round corners
 	Dim StatPanelDraw As ColorDrawable
@@ -72,7 +89,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Camera panel background and round corners
 	Dim CamPanelDraw As ColorDrawable
-	CamPanelDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
+	CamPanelDraw.Initialize(Colors.LightGray, 0) ' AppConsts.DEFAULT_BUTTON_RADIUS)
 	RecordSessionCameraPanel.Background = CamPanelDraw
 
 	' Avitar panel background and round corners
@@ -89,10 +106,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 
 	' For Camera2 lib
-	VideoFileDir = RunPerm.GetSafeDirDefaultExternal("")  ' File.DirInternal
+	VideoFileDir = DataFactory.GetDataManager.GetTempDataFullPath ' RunPerm.GetSafeDirDefaultExternal("")  ' File.DirInternal
 	VideoFileName = "video1.mp4"
 	Cam.Initialize(RecordSessionCameraPanel)
 	ImpLog.LogInfo("Camera supported HW Level: " & Cam.SupportedHardwareLevel)
+	
+'	Dim CamPreviewCropRect As Rect
+'	CamPreviewCropRect.Initialize(0, 0, 500, 500)
+'	Cam.PreviewCropRegion = CamPreviewCropRect
 
 End Sub
 
@@ -141,8 +162,15 @@ End Sub
 Sub PrepareSurface As ResumableSub
 	'SetState(False, busystate, VideoMode)
 	'sizes can be modified here
+	
 	ImpLog.LogInfo("PrepareSurface, sub start")
-	Cam.PreviewSize.Initialize(640, 480)
+	ImpLog.LogInfo("PrepareSurface, preview width: is " & Cam.PreviewSize.Width & " height is: " & Cam.PreviewSize.Height)
+	'ImpLog.LogInfo("PrepareSurface, preview crop width: is " & Cam.PreviewCropRegion & " height is: " & Cam.PreviewSize.Height)
+	'Cam.PreviewSize.Initialize(640, 480)
+	Cam.PreviewSize.Initialize(1920, 1080)
+'	Dim CamPreviewCropRect As Rect
+'	CamPreviewCropRect.Initialize(0, 0, 500, 500)
+'	Cam.PreviewCropRegion = CamPreviewCropRect
 	
 	ImpLog.LogInfo("PrepareSurface, about to call ResizePreviewPanelBasedPreviewSize")
 	ResizePreviewPanelBasedPreviewSize
@@ -220,13 +248,16 @@ Private Sub RecordSessionRecordButton_Click
 '	Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
 '	Utilities.SessionAddSessionForCurAthlete(Sess)
 '	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
-
+	'ObscureCameraPanel.BringToFront
 	CaptureVideo
+	'ObscureCameraPanel.BringToFront
 
 End Sub
 
 Private Sub RecordSessionCameraPanel_Click
 	ImpLog.LogInfo("camera panel clicked, opening camera")
+	ObscureCameraPanel.BringToFront
 	OpenCamera(False)
+	ObscureCameraPanel.BringToFront
 	ImpLog.LogInfo("Done opening camera")
 End Sub

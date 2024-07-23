@@ -76,10 +76,10 @@ Public Sub OpenCamera (Front As Boolean) As ResumableSub
 End Sub
 
 Private Sub CloseSession
-	Dim session As JavaObject = jcamera.GetFieldJO("captureSession")
-	If session.IsInitialized Then
-		session.RunMethod("stopRepeating", Null)
-		session.RunMethod("abortCaptures", Null)
+	Dim sess As JavaObject = jcamera.GetFieldJO("captureSession")
+	If sess.IsInitialized Then
+		sess.RunMethod("stopRepeating", Null)
+		sess.RunMethod("abortCaptures", Null)
 		jcamera.SetField("captureSession", Null)
 	End If
 End Sub
@@ -260,6 +260,11 @@ End Sub
 Public Sub setPreviewCropRegion(r As Rect)
 	PreviewSettingsMap.Put("SCALER_CROP_REGION", r)
 	CaptureSettingMap.Put("SCALER_CROP_REGION", r)
+End Sub
+
+Public Sub Neal As Rect
+	Dim ScalCropReg As Rect = PreviewSettingsMap.Get("SCALER_CROP_REGION")
+	Return ScalCropReg
 End Sub
 
 'Gets the image sensor region.

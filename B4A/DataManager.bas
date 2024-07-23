@@ -17,6 +17,8 @@ Sub Class_Globals
 	Private Const AppBaseDirFullPath As String = File.DirInternal
 	Private Const DmDirName As String = "DataMgr"
 	Private Const DmBaseDirFullPath As String = AppBaseDirFullPath & "/" & DmDirName
+	Private Const DmTempDirName As String = "temp"
+	Private Const DmTempDirFullPath As String = DmBaseDirFullPath & "/" & DmTempDirName
 	Private Const CoachFileNamePrefix As String = "CoachData"  & "."
 	Private Const CoachFileNamePostfix As String = ".v" & AppConsts.COACH_DATA_VERSION & ".ibcd"  ' Impact Baseball Coach Data file
 	Private Const COACH_ID_PREFIX As String = "C-"
@@ -54,6 +56,8 @@ Public Sub Initialize
 		End If
 	End If
 	
+	File.MakeDir(DmBaseDirFullPath, DmTempDirName)
+	
 	If (Not(AthleteIdIsWellFormed(AppConsts.ATHLETE_INVALID_ID))) Then
 		ImpLog.LogFatal("The Invalid Athlete ID was malformed")
 		ExitApplication
@@ -86,6 +90,10 @@ Private Sub VerifyDataManagerDir As Boolean
 	End If
 	
 	Return RetValue
+End Sub
+
+Public Sub GetTempDataFullPath As String
+	Return DmTempDirFullPath
 End Sub
 
 
