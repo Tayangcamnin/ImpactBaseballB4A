@@ -52,7 +52,7 @@ Public Sub Initialize
 	Data.SessionHanded = SESSION_HANDED_NOT_SET
 	Data.SessionMotion = SESSION_MOTION_NOT_SET
 	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
-	Data.SessionVideoFileName = ""
+	Data.SessionVideoFileName = SessionHelper.SESSION_DEFAULT_VIDEO_FILE_NAME
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
 	
 	Dim BottomList As List
@@ -73,7 +73,7 @@ Public Sub Clear
 	Data.SessionHanded = SESSION_HANDED_NOT_SET
 	Data.SessionMotion = SESSION_MOTION_NOT_SET
 	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
-	Data.SessionVideoFileName = ""
+	Data.SessionVideoFileName = SessionHelper.SESSION_DEFAULT_VIDEO_FILE_NAME
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
 	Data.BottomSensorSampleList.Clear
 	Data.TopSensorSampleList.Clear

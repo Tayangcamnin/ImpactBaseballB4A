@@ -9,6 +9,8 @@ Version=12.8
 Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
+	
+	Public Const SESSION_DEFAULT_VIDEO_FILE_NAME As String = "SessionVideo.mp4"
 
 End Sub
 
@@ -111,7 +113,7 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 	End If
 	
 	'SessMotion = Rnd(AppConsts.MOTION_FIRST_VALUE, AppConsts.MOTION_LAST_VALUE+1)
-	Dim SessVideoFileName As String = "SessVideo.mpg"
+	Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
 	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFileName, SessDateTimeTicks) 
 	

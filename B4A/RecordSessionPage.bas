@@ -15,6 +15,17 @@ Sub Class_Globals
 	
 	Private MenuHelper As PageMenuHelper
 	
+	' for camera2
+	Private TheTaskIndex As Int
+	Private Cam As CamEx2
+	Private RunPerm As RuntimePermissions
+	Private VideoTempDirFullPath As String
+	Private VideoTempFileName As String
+	Private PREVIEW_WIDTH As Int = 1920    ' cam preview width
+	Private PREVIEW_HEIGHT As Int = 1080   ' cam preview height
+	Private IsRecordingNow As Boolean = False
+	
+	Private RecordSessionObscureCameraPanel As Panel 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -42,20 +53,31 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	'Horizontally center the start recording button
 	RecordSessionRecordButton.Left = (Root.Width / 2.0) - (RecordSessionRecordButton.Width/2.0)
 	
-	Dim MainPanelWidth As Int = Root.Width -(RecordSessionCameraPanel.Left*2)
-	RecordSessionCameraPanel.Width = MainPanelWidth
-	RecordSessionStatusPanel.Width = MainPanelWidth
-	RecordSessionAvitarPanel.Width = MainPanelWidth
+	RecordSessionCameraPanel.Width = 100%x 
+	RecordSessionObscureCameraPanel.Width = 100%x
+	RecordSessionStatusPanel.Width = RecordSessionObscureCameraPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING*2) 'MainPanelWidth
+	RecordSessionAvitarPanel.Width = RecordSessionStatusPanel.Width 'MainPanelWidth
+	RecordSessionStatusPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionAvitarPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
 	
 	' Camera panel
-	RecordSessionCameraPanel.Height = (Root.Height / 2.0) - (RecordSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*3) - (RecordSessionRecordButton.Height/2.0)
+	RecordSessionCameraPanel.Height = (Root.Height / 2.0) - (RecordSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*2) - (RecordSessionRecordButton.Height/2.0)
+	
+	' ObscureCameraPanel
+	RecordSessionObscureCameraPanel.Top = RecordSessionCameraPanel.Height ' + AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionObscureCameraPanel.Height = 100%y - RecordSessionCameraPanel.Height
 	
 	' Status panel position
-	RecordSessionStatusPanel.Top = RecordSessionCameraPanel.Top + RecordSessionCameraPanel.Height + 10dip
+	RecordSessionStatusPanel.Top = AppConsts.DEFAULT_CONTROL_SPACING ' this far down from the top of the obscure panel
 	
 	'Avitar panel position
 	RecordSessionAvitarPanel.Height = RecordSessionCameraPanel.Height
-	RecordSessionAvitarPanel.Top = RecordSessionStatusPanel.Top + RecordSessionStatusPanel.Height + 10dip
+	RecordSessionAvitarPanel.Top = RecordSessionStatusPanel.Height + (AppConsts.DEFAULT_CONTROL_SPACING*2)
+
+	' Obscure camera panel background and corners
+	Dim ObscurePanelDraw As ColorDrawable
+	ObscurePanelDraw.Initialize(AppConsts.DEFAULT_PAGE_BG_RGB, 0)
+	RecordSessionObscureCameraPanel.Background = ObscurePanelDraw
 	
 	' Status panel background and round corners
 	Dim StatPanelDraw As ColorDrawable
@@ -64,7 +86,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Camera panel background and round corners
 	Dim CamPanelDraw As ColorDrawable
-	CamPanelDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
+	CamPanelDraw.Initialize(Colors.LightGray, 0) ' AppConsts.DEFAULT_BUTTON_RADIUS)
 	RecordSessionCameraPanel.Background = CamPanelDraw
 
 	' Avitar panel background and round corners
@@ -80,6 +102,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 
+	' For Camera2 lib
+	VideoTempDirFullPath = DataFactory.GetDataManager.GetTempDataFullPath 
+	VideoTempFileName = "TempSessionVideo.mp4"
+	
+	Cam.Initialize(RecordSessionCameraPanel)
+	ImpLog.LogInfo("Camera supported HW Level: " & Cam.SupportedHardwareLevel)
 
 End Sub
 
@@ -89,17 +117,144 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+
+Sub CaptureVideo
+	Try
+		If Cam.RecordingVideo = False Then
+			Cam.StartVideoRecording (TheTaskIndex)
+			IsRecordingNow = True
+		Else
+			Cam.StopVideoRecording (TheTaskIndex)
+			IsRecordingNow = False
+			
+			'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
+			Wait For (PrepareSurface) Complete (Success As Boolean)
+		End If
+	Catch
+		HandleError(LastException)
+	End Try
+End Sub
+
+
+Sub HandleError (Error As Exception)
+	ImpLog.LogError("Exception is: " & Error)
+	ToastMessageShow(Error, True)
+	OpenCamera(False)
+	RecordSessionObscureCameraPanel.BringToFront
+End Sub
+
+
+Private Sub ResizePreviewPanelBasedPreviewSize
+	Dim pw = Cam.PreviewSize.Height, ph = Cam.PreviewSize.Width As Int
+	Dim r As Float = Max(Root.Width / pw, Root.Height / ph)  'FILL_NO_DISTORTIONS (change to Min for FIT)
+	Dim w As Int = pw * r
+	Dim h As Int = ph * r
+	RecordSessionCameraPanel.SetLayoutAnimated(0, Round(Root.Width / 2 - w / 2), Round(Root.Height / 2 - h / 2), Round(w), Round(h))
+End Sub
+
+
+Sub PrepareSurface As ResumableSub
+	ImpLog.LogInfo("PrepareSurface, sub start")
+	ImpLog.LogInfo("PrepareSurface, preview width: is " & Cam.PreviewSize.Width & " height is: " & Cam.PreviewSize.Height)
+	Cam.PreviewSize.Initialize(PREVIEW_WIDTH, PREVIEW_HEIGHT)
+	
+	ImpLog.LogInfo("PrepareSurface, about to call ResizePreviewPanelBasedPreviewSize")
+	ResizePreviewPanelBasedPreviewSize
+	ImpLog.LogInfo("PrepareSurface, back from ResizePreviewPanelBasedPreviewSize")
+
+	'Using a temporary file to store the video.
+	ImpLog.LogInfo("PrepareSurface, calling Cam.PrepareSurfaceForVideo")
+	Wait For (Cam.PrepareSurfaceForVideo(TheTaskIndex, GetVideoTempDirFullPath, GetVideoTempFileName)) Complete (Success As Boolean)
+	ImpLog.LogInfo("PrepareSurface, back from Cam.PrepareSurfaceForVideo")
+	
+	If Success Then 
+		ImpLog.LogInfo("PrepareSurface, calling Cam.StartPreview")
+		Cam.StartPreview(TheTaskIndex, True)
+		ImpLog.LogInfo("PrepareSurface, back from Cam.startPreview camera preview")
+	Else
+		ImpLog.LogError("PrepareSurface, not starting preview")
+	End If
+
+	ImpLog.LogInfo("PrepareSurface, sub end, returning: " & Success)
+	Return Success
+End Sub
+
+Private Sub GetVideoTempFileName As String
+	Return VideoTempFileName
+End Sub
+
+Private Sub GetVideoTempDirFullPath As String
+	Return VideoTempDirFullPath
+End Sub
+
+
+Sub OpenCamera (front As Boolean)
+	ImpLog.LogInfo("OpenCamera, sub start")
+	RunPerm.CheckAndRequest(RunPerm.PERMISSION_CAMERA)
+	RunPerm.CheckAndRequest(RunPerm.PERMISSION_RECORD_AUDIO)
+	
+	Wait For B4XPage_PermissionResult (Permission As String, Result As Boolean)
+	If Result = False Then
+		ImpLog.LogError("OpenCamera, did not get PERMISSION_CAMERA")
+		ToastMessageShow("No permission!", True)
+		Return
+	End If
+	ImpLog.LogInfo("Did get PERMISSION_CAMERA")
+	
+	Wait For (Cam.OpenCamera(front)) Complete (TaskIndex As Int)
+	If TaskIndex > 0 Then
+		TheTaskIndex = TaskIndex 'hold this index. It will be required in later calls.
+		Wait For(PrepareSurface) Complete (Success As Boolean)
+	End If
+	ImpLog.LogInfo("OpenCamera, Start success: " & Success)
+
+	If Success = False Then
+		ImpLog.LogError("OpenCamera failed")
+		ToastMessageShow("Failed to open camera", True)
+	End If
+End Sub
+
+
+Sub B4XPage_Appear
+	RecordSessionObscureCameraPanel.BringToFront
+	OpenCamera(False)
+	RecordSessionObscureCameraPanel.BringToFront
+End Sub
+
+Sub B4XPage_Disappear
+	Cam.Stop
+	IsRecordingNow = False
+End Sub
+
+
 Private Sub RecordSessionRecordButton_Click
+
+	' CaptureVideo will start or stop the recording to temp file
+	' We can check IsRecordingNow to know which state we are in.
+	CaptureVideo
+	If (IsRecordingNow) Then
+		ToastMessageShow("Recording now", False)
+	Else
+		' Done Recording Create a random session for the video for now.
+		ToastMessageShow("Saving Session", False)
+		Dim Ath As Athlete
+		Ath.Initialize
+		Utilities.AthleteCurrentCopyTo(Ath)
 	
-	Dim Ath As Athlete
-	Ath.Initialize
-	Utilities.AthleteCurrentCopyTo(Ath)
-	
-	Dim SessDurMin As Int = 1
-	Dim SessDurSecs As Int = (SessDurMin * 60) + Rnd(-30, 31)
-	Dim SessSampPerSec As Int = 20
-	Dim NumSamples As Int = SessSampPerSec * SessDurSecs
-	Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
-	Utilities.SessionAddSessionForCurAthlete(Sess)
-	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
+		Dim SessDurMin As Int = 1
+		Dim SessDurSecs As Int = (SessDurMin * 60) + Rnd(-30, 31)
+		Dim SessSampPerSec As Int = 20
+		Dim NumSamples As Int = SessSampPerSec * SessDurSecs
+		Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
+		Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
+		Utilities.SessionAddSessionForCurAthlete(Sess)
+		Utilities.SessionSaveVideoFile(Sess, GetVideoTempDirFullPath, GetVideoTempFileName)
+		ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
+		
+	End If
+
+End Sub
+
+Private Sub RecordSessionCameraPanel_Click
+	ImpLog.LogInfo("camera panel clicked")
 End Sub

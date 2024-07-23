@@ -524,6 +524,31 @@ Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 End Sub
 
 
+' Saves the video file for a session.
+' Sess is the Session, it must have Session ID, Athlete ID and video file name all set
+Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFileName As String) As Boolean
+	If (Sess.GetSessionId == AppConsts.SESSION_INVALID_ID) Then
+		Return False
+	End If
+	If (ImpStr.StrNullOrEmpty(SrcDirFullPath) Or ImpStr.StrNullOrEmpty(SrcFileName) Or ImpStr.StrNullOrEmpty(Sess.GetVideoFileName)) Then
+		Return False
+	End If
+	
+	Dim DestDirFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
+	File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, Sess.GetVideoFileName)
+
+	Return True
+End Sub
+
+Public Sub SessionSaveVideoFileForId(SessId As String, AthId As String, SrcDirFullPath As String, SrcFileName As String, DestFileName As String) As Boolean
+	If (SessId == AppConsts.SESSION_INVALID_ID) Then 
+		Return False
+	End If
+	Dim DestDirFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(SessId, AthId)
+	File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, DestFileName)
+	Return True
+End Sub
+
 ' Loads a list of sessions for the current athlete from the data store
 ' returns the number of athletes loaded from DB
 Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int
