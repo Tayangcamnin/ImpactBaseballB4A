@@ -10,9 +10,11 @@ Sub Class_Globals
 	Private ViewSessionCameraPanel As Panel 'ignore
 	Private ViewSessionStatusPanel As Panel 'ignore
 	Private ViewSessionAvitarPanel As Panel 'ignore
+	Private SessToView As Session
 	
 	Private MenuHelper As PageMenuHelper
-	
+	Private VidPlayer As SimpleExoPlayer
+	Private ViewSessionSimpleExoPlayerView As SimpleExoPlayerView 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -33,27 +35,30 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	Dim MainPanelWidth As Int = Root.Width -(ViewSessionCameraPanel.Left*2)
 	ViewSessionCameraPanel.Width = MainPanelWidth
-	ViewSessionStatusPanel.Width = MainPanelWidth
-	ViewSessionAvitarPanel.Width = MainPanelWidth
+	ViewSessionStatusPanel.Width = 100%x - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
+	ViewSessionAvitarPanel.Width = 100%x - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	
 	' Camera panel
 	ViewSessionCameraPanel.Height = (Root.Height / 2.0) - (ViewSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*3)
 	
 	' Status panel position
 	ViewSessionStatusPanel.Top = ViewSessionCameraPanel.Top + ViewSessionCameraPanel.Height + 10dip
+	ViewSessionStatusPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
 	
 	'Avitar panel position
 	ViewSessionAvitarPanel.Height = ViewSessionCameraPanel.Height
 	ViewSessionAvitarPanel.Top = ViewSessionStatusPanel.Top + ViewSessionStatusPanel.Height + 10dip
+	ViewSessionAvitarPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
 	
 	' Status panel background and round corners
 	Dim StatPanelDraw As ColorDrawable
 	StatPanelDraw.Initialize(AppConsts.CORE_IMPACT_GREEN_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	ViewSessionStatusPanel.Background = StatPanelDraw
 	
-	' Camera panel background and round corners
+	' Camera panel background and corners
 	Dim CamPanelDraw As ColorDrawable
-	CamPanelDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
+	CamPanelDraw.Initialize(Colors.LightGray, 0)
+	'CamPanelDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
 	ViewSessionCameraPanel.Background = CamPanelDraw
 
 	' Avitar panel background and round corners
@@ -65,6 +70,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
+	VidPlayer.Initialize("Player")
+	'VidPlayer.Prepare(VidPlayer.CreateFileSource(File.DirAssets, "test_vid.mp4"))
+	'ViewSessionSimpleExoPlayerView.UseController = False
+
+	ViewSessionSimpleExoPlayerView.Width = 100%x
+	ViewSessionSimpleExoPlayerView.Height = 122%y  'NPS TODO compute this value need to be big enough so the width fills screen
+	
+	ViewSessionSimpleExoPlayerView.Top = 0
+	ViewSessionSimpleExoPlayerView.Left = (100%x / 2) - (ViewSessionSimpleExoPlayerView.Width/2)
+	'ViewSessionSimpleExoPlayerView.Player = VidPlayer
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -73,3 +89,25 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+Private Sub B4XPage_Appear
+End Sub
+
+Private Sub B4XPage_Disappear
+	
+End Sub
+
+Private Sub ViewSessionAvitarPanel_Click
+	ImpLog.LogInfo("Avitar panel clicked")
+	Dim VidFullPath As String = Utilities.SessionGetVideoDirFullPath(SessToView)
+	VidPlayer.Prepare(VidPlayer.CreateFileSource(VidFullPath, SessToView.GetVideoFileName))
+	ViewSessionSimpleExoPlayerView.Player = VidPlayer
+	ViewSessionSimpleExoPlayerView.BringToFront
+	VidPlayer.Play
+End Sub
+
+Public Sub SessionToViewAssignFrom(SrcSess As Session)
+	If (SessToView.IsInitialized == False) Then
+		SessToView.Initialize
+	End If
+	SessToView.AssignFrom(SrcSess)
+End Sub

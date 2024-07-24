@@ -106,6 +106,8 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 		B4XPages.ShowPage(PageConsts.METRICS_PAGE_ID)
 	Else
 		' Show the view session page
+		Dim ViewSess As ViewSessionPage = B4XPages.GetPage(PageConsts.VIEW_SESSION_PAGE_ID)
+		ViewSess.SessionToViewAssignFrom(Value.As(Session))
 		B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
 	End If
 	

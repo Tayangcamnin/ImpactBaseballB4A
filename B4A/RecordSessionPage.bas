@@ -24,6 +24,8 @@ Sub Class_Globals
 	Private PREVIEW_WIDTH As Int = 1920    ' cam preview width
 	Private PREVIEW_HEIGHT As Int = 1080   ' cam preview height
 	Private IsRecordingNow As Boolean = False
+	Private RecordingStartTicks As Long
+	Private RecordingEndTicks As Long
 	
 	Private RecordSessionObscureCameraPanel As Panel 'ignore
 End Sub
@@ -126,7 +128,6 @@ Sub CaptureVideo
 		Else
 			Cam.StopVideoRecording (TheTaskIndex)
 			IsRecordingNow = False
-			
 			'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
 			Wait For (PrepareSurface) Complete (Success As Boolean)
 		End If
@@ -231,18 +232,21 @@ Private Sub RecordSessionRecordButton_Click
 
 	' CaptureVideo will start or stop the recording to temp file
 	' We can check IsRecordingNow to know which state we are in.
+	
 	CaptureVideo
 	If (IsRecordingNow) Then
+		RecordingStartTicks = DateTime.Now
 		ToastMessageShow("Recording now", False)
 	Else
 		' Done Recording Create a random session for the video for now.
+		RecordingEndTicks = DateTime.Now
 		ToastMessageShow("Saving Session", False)
 		Dim Ath As Athlete
 		Ath.Initialize
 		Utilities.AthleteCurrentCopyTo(Ath)
 	
-		Dim SessDurMin As Int = 1
-		Dim SessDurSecs As Int = (SessDurMin * 60) + Rnd(-30, 31)
+		Dim SessDurTicks As Long = RecordingEndTicks - RecordingStartTicks
+		Dim SessDurSecs As Int = SessDurTicks / DateTime.TicksPerSecond
 		Dim SessSampPerSec As Int = 20
 		Dim NumSamples As Int = SessSampPerSec * SessDurSecs
 		Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)

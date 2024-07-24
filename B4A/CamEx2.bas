@@ -262,11 +262,6 @@ Public Sub setPreviewCropRegion(r As Rect)
 	CaptureSettingMap.Put("SCALER_CROP_REGION", r)
 End Sub
 
-Public Sub Neal As Rect
-	Dim ScalCropReg As Rect = PreviewSettingsMap.Get("SCALER_CROP_REGION")
-	Return ScalCropReg
-End Sub
-
 'Gets the image sensor region.
 Public Sub getActiveArraySize As Rect
 	Return GetFromCameraCharacteristic("SENSOR_INFO_ACTIVE_ARRAY_SIZE")
