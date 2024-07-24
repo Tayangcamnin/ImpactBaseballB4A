@@ -54,7 +54,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Camera panel background and round corners
 	Dim CamPanelDraw As ColorDrawable
-	CamPanelDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
+	CamPanelDraw.Initialize(Colors.LightGray, 0)
+	'CamPanelDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
 	ViewSessionCameraPanel.Background = CamPanelDraw
 
 	' Avitar panel background and round corners
@@ -68,8 +69,16 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	VidPlayer.Initialize("Player")
 	VidPlayer.Prepare(VidPlayer.CreateFileSource(File.DirAssets, "test_vid.mp4"))
+	ViewSessionSimpleExoPlayerView.UseController = False
+
+	ViewSessionSimpleExoPlayerView.Width = 100%x
+	ViewSessionSimpleExoPlayerView.Height = 122%y  'NPS TODO compute this value need to be big enough so the width fills screen
 	
+	ViewSessionSimpleExoPlayerView.Top = 0
+	ViewSessionSimpleExoPlayerView.Left = (100%x / 2) - (ViewSessionSimpleExoPlayerView.Width/2)
 	ViewSessionSimpleExoPlayerView.Player = VidPlayer
+	
+
 	
 End Sub
 
