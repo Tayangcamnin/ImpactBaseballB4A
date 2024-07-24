@@ -114,6 +114,9 @@ Public Sub ClearDataStore() As Boolean
 		ExitApplication
 	End If
 	
+	' Create the temp data dir
+	File.MakeDir(DmBaseDirFullPath, DmTempDirName)
+	
 	Return True
 
 End Sub
@@ -898,7 +901,7 @@ End Sub
 ' with no leading or trailing slashes
 ' Return Null if bad ID or otherwise couldn't create a dir name for the ID
 ' Returns the dir name if works
-Private Sub SessionGetDirNameForId(SessId As String) As String
+Public Sub SessionGetDirNameForId(SessId As String) As String
 	Dim RetStr As String = SessId
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null

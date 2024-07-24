@@ -524,6 +524,11 @@ Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 End Sub
 
 
+Public Sub SessionGetVideoDirFullPath(Sess As Session) As String
+	Dim VidFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
+	Return VidFullPath
+End Sub
+
 ' Saves the video file for a session.
 ' Sess is the Session, it must have Session ID, Athlete ID and video file name all set
 Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFileName As String) As Boolean

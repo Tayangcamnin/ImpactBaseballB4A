@@ -10,6 +10,7 @@ Sub Class_Globals
 	Private ViewSessionCameraPanel As Panel 'ignore
 	Private ViewSessionStatusPanel As Panel 'ignore
 	Private ViewSessionAvitarPanel As Panel 'ignore
+	Private SessToView As Session
 	
 	Private MenuHelper As PageMenuHelper
 	Private VidPlayer As SimpleExoPlayer
@@ -70,17 +71,15 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
 	VidPlayer.Initialize("Player")
-	VidPlayer.Prepare(VidPlayer.CreateFileSource(File.DirAssets, "test_vid.mp4"))
-	ViewSessionSimpleExoPlayerView.UseController = False
+	'VidPlayer.Prepare(VidPlayer.CreateFileSource(File.DirAssets, "test_vid.mp4"))
+	'ViewSessionSimpleExoPlayerView.UseController = False
 
 	ViewSessionSimpleExoPlayerView.Width = 100%x
 	ViewSessionSimpleExoPlayerView.Height = 122%y  'NPS TODO compute this value need to be big enough so the width fills screen
 	
 	ViewSessionSimpleExoPlayerView.Top = 0
 	ViewSessionSimpleExoPlayerView.Left = (100%x / 2) - (ViewSessionSimpleExoPlayerView.Width/2)
-	ViewSessionSimpleExoPlayerView.Player = VidPlayer
-	
-
+	'ViewSessionSimpleExoPlayerView.Player = VidPlayer
 	
 End Sub
 
@@ -90,10 +89,25 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+Private Sub B4XPage_Appear
+End Sub
 
+Private Sub B4XPage_Disappear
+	
+End Sub
 
 Private Sub ViewSessionAvitarPanel_Click
 	ImpLog.LogInfo("Avitar panel clicked")
+	Dim VidFullPath As String = Utilities.SessionGetVideoDirFullPath(SessToView)
+	VidPlayer.Prepare(VidPlayer.CreateFileSource(VidFullPath, SessToView.GetVideoFileName))
+	ViewSessionSimpleExoPlayerView.Player = VidPlayer
 	ViewSessionSimpleExoPlayerView.BringToFront
 	VidPlayer.Play
+End Sub
+
+Public Sub SessionToViewAssignFrom(SrcSess As Session)
+	If (SessToView.IsInitialized == False) Then
+		SessToView.Initialize
+	End If
+	SessToView.AssignFrom(SrcSess)
 End Sub
