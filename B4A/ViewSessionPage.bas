@@ -34,25 +34,27 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	Dim MainPanelWidth As Int = Root.Width -(ViewSessionCameraPanel.Left*2)
 	ViewSessionCameraPanel.Width = MainPanelWidth
-	ViewSessionStatusPanel.Width = MainPanelWidth
-	ViewSessionAvitarPanel.Width = MainPanelWidth
+	ViewSessionStatusPanel.Width = 100%x - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
+	ViewSessionAvitarPanel.Width = 100%x - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	
 	' Camera panel
 	ViewSessionCameraPanel.Height = (Root.Height / 2.0) - (ViewSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*3)
 	
 	' Status panel position
 	ViewSessionStatusPanel.Top = ViewSessionCameraPanel.Top + ViewSessionCameraPanel.Height + 10dip
+	ViewSessionStatusPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
 	
 	'Avitar panel position
 	ViewSessionAvitarPanel.Height = ViewSessionCameraPanel.Height
 	ViewSessionAvitarPanel.Top = ViewSessionStatusPanel.Top + ViewSessionStatusPanel.Height + 10dip
+	ViewSessionAvitarPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
 	
 	' Status panel background and round corners
 	Dim StatPanelDraw As ColorDrawable
 	StatPanelDraw.Initialize(AppConsts.CORE_IMPACT_GREEN_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	ViewSessionStatusPanel.Background = StatPanelDraw
 	
-	' Camera panel background and round corners
+	' Camera panel background and corners
 	Dim CamPanelDraw As ColorDrawable
 	CamPanelDraw.Initialize(Colors.LightGray, 0)
 	'CamPanelDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
