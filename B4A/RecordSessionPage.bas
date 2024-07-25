@@ -8,7 +8,7 @@ Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
 	
-	Private RecordSessionRecordButton As Button 'ignore
+	'Private RecordSessionRecordButton As Button 'ignore
 	Private RecordSessionAvitarPanel As Panel 'ignore
 	Private RecordSessionStatusPanel As Panel 'ignore
 	Private RecordSessionCameraPanel As Panel 'ignore
@@ -29,6 +29,7 @@ Sub Class_Globals
 	Private RecordingEndTicks As Long
 	
 	Private RecordSessionObscureCameraPanel As Panel 'ignore
+	Private RecordSessionStartStopLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -47,14 +48,15 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, PageConsts.RECORD_SESSION_PAGE_TITLE)
 
+	RecordSessionStartStopLabel.Text = "" ' Start recording Icon
+	'RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
+
 	' Setup the start recording button
 	Dim ButDraw As ColorDrawable
 	ButDraw.Initialize(Colors.RGB(255, 0, 0), 100)
-	RecordSessionRecordButton.Background = ButDraw
-	RecordSessionRecordButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
 	
 	'Horizontally center the start recording button
-	RecordSessionRecordButton.Left = (Root.Width / 2.0) - (RecordSessionRecordButton.Width/2.0)
+	UiHelper.HorizCenterViews(RecordSessionStartStopLabel, Root)
 	
 	RecordSessionCameraPanel.Width = 100%x 
 	RecordSessionObscureCameraPanel.Width = 100%x
@@ -64,7 +66,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	RecordSessionAvitarPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
 	
 	' Camera panel
-	RecordSessionCameraPanel.Height = (Root.Height / 2.0) - (RecordSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*2) - (RecordSessionRecordButton.Height/2.0)
+	RecordSessionCameraPanel.Height = (Root.Height / 2.0) - (RecordSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*2) - (RecordSessionStartStopLabel.Height/2.0)
 	
 	' ObscureCameraPanel
 	RecordSessionObscureCameraPanel.Top = RecordSessionCameraPanel.Height ' + AppConsts.DEFAULT_CONTROL_SPACING
@@ -97,9 +99,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	AviPanelDraw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
 	RecordSessionAvitarPanel.Background = AviPanelDraw
 	
-	' Record button position
-	RecordSessionRecordButton.Top = RecordSessionAvitarPanel.Top + RecordSessionAvitarPanel.Height + AppConsts.DEFAULT_CONTROL_SPACING
-	RecordSessionRecordButton.Width = RecordSessionRecordButton.Height
+	' Record start/stop label position
+	RecordSessionStartStopLabel.Top = RecordSessionAvitarPanel.Top + RecordSessionAvitarPanel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionStartStopLabel.Width = RecordSessionStartStopLabel.Height
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -230,8 +232,11 @@ Sub B4XPage_Disappear
 End Sub
 
 
-Private Sub RecordSessionRecordButton_Click
+Private Sub RecordSessionCameraPanel_Click
+	ImpLog.LogInfo("camera panel clicked")
+End Sub
 
+Private Sub RecordSessionStartStopLabel_Click
 	' CaptureVideo will start or stop the recording to temp file
 	' We can check IsRecordingNow to know which state we are in.
 	
@@ -239,19 +244,24 @@ Private Sub RecordSessionRecordButton_Click
 	If (IsRecordingNow) Then
 		RecordingStartTicks = DateTime.Now
 		ToastMessageShow("Recording now", False)
+		'RecordSessionStartStopLabel.Text = "" ' Start recording Icon
+		RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
 	Else
 		' Done Recording Create a random session for the video for now.
 		RecordingEndTicks = DateTime.Now
 		Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
-
+		
+		RecordSessionStartStopLabel.Text = "" ' Start recording Icon
+		'RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
+		
 		' NPS TODO: Figure out why this intermediate move of the video file is required.
-		' Its only needed when the SaveNameDialog is shown.  If we show the savenamedialog before 
+		' Its only needed when the SaveNameDialog is shown.  If we show the savenamedialog before
 		' copying the video file that was recorded to the session then gets corrupted or for some
-		' other reason only displays a black screen.  But if we copy the recorded video file to 
-		' an intermediate file before showing the savenamedialog then save the intermediate file to 
+		' other reason only displays a black screen.  But if we copy the recorded video file to
+		' an intermediate file before showing the savenamedialog then save the intermediate file to
 		' the session it works.  Perhaps a new custom dialog wouldn't would not have this problem
 		' or perhaps we could save the file to the session directory before the rest of the session
-		' created. 
+		' created.
 		'File.Copy(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
 		FileHelper.MoveFile(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
 			
@@ -278,7 +288,7 @@ Private Sub RecordSessionRecordButton_Click
 
 		InputTemplate.lblTitle.Text = "Enter Session Name"
 		
-		' Setup a default session name with the date and time 
+		' Setup a default session name with the date and time
 		Dim SaveFormat As String = DateTime.DateFormat
 		DateTime.DateFormat = "yyyy-MM-dd"
 		Dim SessNameToUse As String = "Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)
@@ -286,7 +296,7 @@ Private Sub RecordSessionRecordButton_Click
 		DateTime.DateFormat = SaveFormat
 		
 		' To use a simple default session name
-		'Dim SessNameToUse As String = "Session Name" 
+		'Dim SessNameToUse As String = "Session Name"
 		
 		Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Discard Session")) Complete (Result As Int)
 		SaveNameDialog.Close(Result)
@@ -297,7 +307,7 @@ Private Sub RecordSessionRecordButton_Click
 			End If
 			ImpLog.LogInfo("Session Name is: " & SessNameToUse)
 
-		Else 
+		Else
 			ImpLog.LogInfo("User discarded session before saving.")
 			ToastMessageShow("Session Not Saved", False)
 			Return
@@ -321,9 +331,5 @@ Private Sub RecordSessionRecordButton_Click
 		ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
 		
 	End If
-
-End Sub
-
-Private Sub RecordSessionCameraPanel_Click
-	ImpLog.LogInfo("camera panel clicked")
+	
 End Sub

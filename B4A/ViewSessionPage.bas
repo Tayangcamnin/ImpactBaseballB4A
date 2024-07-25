@@ -20,7 +20,7 @@ Sub Class_Globals
 	
 	Private UpdateSeekbarTimer As Timer
 
-	Private ViewSessionPlayPauseLabel As Label
+	Private ViewSessionPlayPauseLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -124,6 +124,12 @@ End Sub
 Sub UpdateSeekbar_Tick
 	If (VidPlayer.IsPlaying) Then
 		Dim NewValue As Int = (VidPlayer.Position / VidPlayer.Duration) * 100
+		' Sometimes timer is disabled before seekbar is at 100
+		' but video is stopped.  This fudge will push it to 100
+		' a better solution might be to run the timer another tick or two
+		If (NewValue > 97) Then
+			NewValue = 100
+		End If
 		ViewSessionVideoB4XSeekBar.Value = NewValue
 	End If
 End Sub
@@ -142,6 +148,8 @@ Private Sub ForceStopVideoPlayer
 	VidPlayer.Pause
 	VidPlayer.Release
 	ViewSessionPlayPauseLabel.Text = "" 'Play
+	ViewSessionVideoB4XSeekBar.Value = 0
+	ViewSessionVideoB4XSeekBar.Update
 End Sub
 
 Private Sub RestartVideoPlayer
