@@ -15,6 +15,9 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	Private VidPlayer As SimpleExoPlayer
 	Private ViewSessionSimpleExoPlayerView As SimpleExoPlayerView 'ignore
+	Private ViewSessionVideoControlsPanel As Panel 'ignore
+	Private ViewSessionVideoB4XSeekBar As B4XSeekBar 'ignore
+
 End Sub
 
 'You can add more parameters here.
@@ -70,7 +73,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
-	VidPlayer.Initialize("Player")
+	'VidPlayer.Initialize("Player")
 	'VidPlayer.Prepare(VidPlayer.CreateFileSource(File.DirAssets, "test_vid.mp4"))
 	'ViewSessionSimpleExoPlayerView.UseController = False
 
@@ -81,6 +84,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionSimpleExoPlayerView.Left = (100%x / 2) - (ViewSessionSimpleExoPlayerView.Width/2)
 	'ViewSessionSimpleExoPlayerView.Player = VidPlayer
 	
+	ViewSessionVideoB4XSeekBar.Color1 = Colors.LightGray
+	ViewSessionVideoB4XSeekBar.Color2 = Colors.Gray
+	ViewSessionVideoB4XSeekBar.MinValue = 0
+	ViewSessionVideoB4XSeekBar.MaxValue = 100
+	ViewSessionVideoB4XSeekBar.Value = 0
+	ViewSessionVideoB4XSeekBar.Update
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -90,21 +100,42 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 Private Sub B4XPage_Appear
+	RestartVideoPlayer
 End Sub
 
 Private Sub B4XPage_Disappear
-	VidPlayer.Pause
-	VidPlayer.Release
-	VidPlayer.Initialize("Player")
+	ForceStopVideoPlayer
 End Sub
 
 Private Sub ViewSessionAvitarPanel_Click
-	ImpLog.LogInfo("Avitar panel clicked")
+	If (VidPlayer.IsPlaying) Then
+		VidPlayer.Pause
+	Else
+		If (VidPlayer.Position >= VidPlayer.Duration) Then
+			ResetVideoPlayer			
+		End If
+		VidPlayer.Play
+	End If
+	ViewSessionSimpleExoPlayerView.BringToFront
+	ViewSessionVideoControlsPanel.BringToFront
+End Sub
+
+Private Sub ResetVideoPlayer
+	ForceStopVideoPlayer
+	RestartVideoPlayer
+End Sub
+
+Private Sub ForceStopVideoPlayer
+	VidPlayer.Pause
+	VidPlayer.Release
+End Sub
+
+Private Sub RestartVideoPlayer
+	VidPlayer.Initialize("Player")
 	Dim VidFullPath As String = Utilities.SessionGetVideoDirFullPath(SessToView)
 	VidPlayer.Prepare(VidPlayer.CreateFileSource(VidFullPath, SessToView.GetVideoFileName))
 	ViewSessionSimpleExoPlayerView.Player = VidPlayer
-	ViewSessionSimpleExoPlayerView.BringToFront
-	VidPlayer.Play
+	VidPlayer.Position = 0
 End Sub
 
 Public Sub SessionToViewAssignFrom(SrcSess As Session)
@@ -112,4 +143,12 @@ Public Sub SessionToViewAssignFrom(SrcSess As Session)
 		SessToView.Initialize
 	End If
 	SessToView.AssignFrom(SrcSess)
+End Sub
+
+Private Sub ViewSessionCameraPanel_Click
+	ImpLog.LogInfo("camera panel clicked")
+
+	ViewSessionSimpleExoPlayerView.BringToFront
+	VidPlayer.Play
+	ViewSessionVideoControlsPanel.BringToFront
 End Sub
