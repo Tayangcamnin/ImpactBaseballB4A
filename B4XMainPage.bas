@@ -39,7 +39,7 @@ Sub Class_Globals
 End Sub
 
 Public Sub Initialize
-'	B4XPages.GetManager.LogEvents = True
+	B4XPages.GetManager.LogEvents = True
 End Sub
 
 'This event will be called once, before the page becomes visible.

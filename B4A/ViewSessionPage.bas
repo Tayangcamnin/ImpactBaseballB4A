@@ -15,6 +15,12 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	Private VidPlayer As SimpleExoPlayer
 	Private ViewSessionSimpleExoPlayerView As SimpleExoPlayerView 'ignore
+	Private ViewSessionVideoControlsPanel As Panel 'ignore
+	Private ViewSessionVideoB4XSeekBar As B4XSeekBar 'ignore
+	
+	Private UpdateSeekbarTimer As Timer
+
+	Private ViewSessionPlayPauseLabel As Label
 End Sub
 
 'You can add more parameters here.
@@ -70,16 +76,33 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
-	VidPlayer.Initialize("Player")
-	'VidPlayer.Prepare(VidPlayer.CreateFileSource(File.DirAssets, "test_vid.mp4"))
-	'ViewSessionSimpleExoPlayerView.UseController = False
-
 	ViewSessionSimpleExoPlayerView.Width = 100%x
 	ViewSessionSimpleExoPlayerView.Height = 122%y  'NPS TODO compute this value need to be big enough so the width fills screen
 	
 	ViewSessionSimpleExoPlayerView.Top = 0
 	ViewSessionSimpleExoPlayerView.Left = (100%x / 2) - (ViewSessionSimpleExoPlayerView.Width/2)
-	'ViewSessionSimpleExoPlayerView.Player = VidPlayer
+
+	' Center the video controls panel and place at bottom of video view	
+	ViewSessionVideoControlsPanel.Left = ViewSessionSimpleExoPlayerView.Left + 3
+	ViewSessionVideoControlsPanel.Width = ViewSessionSimpleExoPlayerView.Width - 6
+	ViewSessionVideoControlsPanel.Top = ViewSessionStatusPanel.Top - ViewSessionVideoControlsPanel.Height - AppConsts.DEFAULT_CONTROL_SPACING
+	
+	' Resize and center the seekbar scrubber within the video controls panel
+	ViewSessionVideoB4XSeekBar.Base_Resize(ViewSessionVideoControlsPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING), 20)
+	ViewSessionVideoB4XSeekBar.mBase.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	
+	' Center pause/play button in middle of video controls panel
+	ViewSessionPlayPauseLabel.Left = (ViewSessionVideoControlsPanel.Width / 2) - (ViewSessionPlayPauseLabel.Width/2)
+	
+	' Set the colors Range and current value for the seekbar scrubber	
+	ViewSessionVideoB4XSeekBar.Color1 = Colors.LightGray ' left of current position indicator (already played area)
+	ViewSessionVideoB4XSeekBar.Color2 = Colors.Gray      ' Right of the current position (yet to be played portion)
+	ViewSessionVideoB4XSeekBar.MinValue = 0	             ' 0 to 100 values
+	ViewSessionVideoB4XSeekBar.MaxValue = 100            ' 0 to 100 values
+	ViewSessionVideoB4XSeekBar.Value = 0                 ' start at 0 value
+	ViewSessionVideoB4XSeekBar.Update
+	
+	UpdateSeekbarTimer.Initialize("UpdateSeekbar", 50)
 	
 End Sub
 
@@ -90,21 +113,45 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 Private Sub B4XPage_Appear
+	RestartVideoPlayer
 End Sub
 
 Private Sub B4XPage_Disappear
-	VidPlayer.Pause
-	VidPlayer.Release
-	VidPlayer.Initialize("Player")
+	ForceStopVideoPlayer
+
 End Sub
 
+Sub UpdateSeekbar_Tick
+	If (VidPlayer.IsPlaying) Then
+		Dim NewValue As Int = (VidPlayer.Position / VidPlayer.Duration) * 100
+		ViewSessionVideoB4XSeekBar.Value = NewValue
+	End If
+End Sub
+
+
 Private Sub ViewSessionAvitarPanel_Click
-	ImpLog.LogInfo("Avitar panel clicked")
+End Sub
+
+Private Sub ResetVideoPlayer
+	ForceStopVideoPlayer
+	RestartVideoPlayer
+End Sub
+
+Private Sub ForceStopVideoPlayer
+	UpdateSeekbarTimer.Enabled = False
+	VidPlayer.Pause
+	VidPlayer.Release
+	ViewSessionPlayPauseLabel.Text = "" 'Play
+End Sub
+
+Private Sub RestartVideoPlayer
+	VidPlayer.Initialize("Player")
 	Dim VidFullPath As String = Utilities.SessionGetVideoDirFullPath(SessToView)
 	VidPlayer.Prepare(VidPlayer.CreateFileSource(VidFullPath, SessToView.GetVideoFileName))
 	ViewSessionSimpleExoPlayerView.Player = VidPlayer
-	ViewSessionSimpleExoPlayerView.BringToFront
-	VidPlayer.Play
+	VidPlayer.Position = 0
+	UpdateSeekbarTimer.Enabled = True
+	ViewSessionPlayPauseLabel.Text = "" 'Play
 End Sub
 
 Public Sub SessionToViewAssignFrom(SrcSess As Session)
@@ -112,4 +159,51 @@ Public Sub SessionToViewAssignFrom(SrcSess As Session)
 		SessToView.Initialize
 	End If
 	SessToView.AssignFrom(SrcSess)
+End Sub
+
+Private Sub ViewSessionCameraPanel_Click
+	ImpLog.LogInfo("camera panel clicked")
+
+	ViewSessionSimpleExoPlayerView.BringToFront
+	VidPlayer.Play
+	ViewSessionVideoControlsPanel.BringToFront
+End Sub
+
+
+
+
+Private Sub ViewSessionVideoB4XSeekBar_ValueChanged (Value As Int)
+	'ImpLog.LogInfo("Seekbar value changed to :" & Value)
+	
+	ImpLog.LogInfo("Vid duration is: " & VidPlayer.Duration)
+	Dim NewVidPos As Long = (Value / 100) * VidPlayer.Duration
+	ImpLog.LogInfo("scrubbing video to: " & Value & "%")
+	ImpLog.LogInfo("new position is: " & NewVidPos)
+	VidPlayer.Position = NewVidPos
+	
+End Sub
+
+Private Sub ViewSessionVideoB4XSeekBar_TouchStateChanged (Pressed As Boolean)
+	If Pressed == True Then
+		ImpLog.LogInfo("Seekbar Pressed")
+	Else
+		ImpLog.LogInfo("Seekbar Released")
+	End If
+
+	
+End Sub
+
+Private Sub ViewSessionPlayPauseLabel_Click
+	If (VidPlayer.IsPlaying) Then
+		VidPlayer.Pause
+		ViewSessionPlayPauseLabel.Text = "" 'Play
+	Else
+		If (VidPlayer.Position >= VidPlayer.Duration) Then
+			ResetVideoPlayer
+		End If
+		VidPlayer.Play
+		ViewSessionPlayPauseLabel.Text = "" 'Pause Icon
+	End If
+	ViewSessionSimpleExoPlayerView.BringToFront
+	ViewSessionVideoControlsPanel.BringToFront
 End Sub
