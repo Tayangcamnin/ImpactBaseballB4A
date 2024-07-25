@@ -93,7 +93,9 @@ Private Sub B4XPage_Appear
 End Sub
 
 Private Sub B4XPage_Disappear
-	
+	VidPlayer.Pause
+	VidPlayer.Release
+	VidPlayer.Initialize("Player")
 End Sub
 
 Private Sub ViewSessionAvitarPanel_Click
