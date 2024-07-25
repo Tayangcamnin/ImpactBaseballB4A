@@ -74,8 +74,9 @@ Module23=Session
 Module24=SessionHelper
 Module25=SessionSelectionPage
 Module26=Starter
-Module27=Utilities
-Module28=ViewSessionPage
+Module27=UiHelper
+Module28=Utilities
+Module29=ViewSessionPage
 Module3=Athlete
 Module4=AthleteEditPage
 Module5=AthleteSelectionPage
@@ -85,7 +86,7 @@ Module8=Coach
 Module9=CoachProfilePage
 NumberOfFiles=22
 NumberOfLibraries=10
-NumberOfModules=28
+NumberOfModules=29
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
