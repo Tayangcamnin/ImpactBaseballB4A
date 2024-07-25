@@ -560,7 +560,7 @@ End Sub
 ' Get the full path directory for the athlete based on passed ID
 ' Return Null if Id is Null or poorly formed
 ' Return The string to the full path of the directory without trailing slash if works
-Private Sub AthleteGetDirFullPathForId(AthId As String) As String
+Public Sub AthleteGetDirFullPathForId(AthId As String) As String
 	If (ImpStr.StrNullOrEmpty(AthId)) Then
 		Return Null
 	End If

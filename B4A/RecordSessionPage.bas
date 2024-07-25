@@ -14,6 +14,7 @@ Sub Class_Globals
 	Private RecordSessionCameraPanel As Panel 'ignore
 	
 	Private MenuHelper As PageMenuHelper
+
 	
 	' for camera2
 	Private TheTaskIndex As Int
@@ -128,6 +129,7 @@ Sub CaptureVideo
 		Else
 			Cam.StopVideoRecording (TheTaskIndex)
 			IsRecordingNow = False
+			ImpLog.LogInfo($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
 			'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
 			Wait For (PrepareSurface) Complete (Success As Boolean)
 		End If
@@ -240,6 +242,47 @@ Private Sub RecordSessionRecordButton_Click
 	Else
 		' Done Recording Create a random session for the video for now.
 		RecordingEndTicks = DateTime.Now
+
+		File.Copy(GetVideoTempDirFullPath, GetVideoTempFileName, File.DirInternal, "test.mp4")
+			
+		Dim SaveNameDialog As B4XDialog
+		SaveNameDialog.Initialize(Root)
+		
+		Dim SaveFormat As String = DateTime.DateFormat
+		DateTime.DateFormat = "yyyy-MM-dd"
+		Dim InputTemplate As B4XInputTemplate
+		InputTemplate.Initialize
+		InputTemplate.mBase.Width = 70%x
+
+		InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width
+		InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width
+		For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
+			If (ChildView Is EditText) Then
+				ChildView.Width = 0.94 * InputTemplate.mBase.Width
+				ChildView.Left = 0.03 * InputTemplate.mBase.Width
+			End If
+		Next
+
+		InputTemplate.lblTitle.Text = "Enter Session Name"
+		Dim SessNameToUse As String = "Session Name" '"Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)
+		InputTemplate.Text = SessNameToUse
+		DateTime.DateFormat = SaveFormat
+		
+		Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Discard Session")) Complete (Result As Int)
+		SaveNameDialog.Close(Result)
+		If (Result == xui.DialogResponse_Positive) Then
+			InputTemplate.Text = InputTemplate.Text.Trim
+			If (Not(ImpStr.StrNullOrEmpty(InputTemplate.Text.Trim))) Then
+				SessNameToUse = InputTemplate.Text.Trim
+			End If
+			ImpLog.LogInfo("Session Name is: " & SessNameToUse)
+
+		Else 
+			ImpLog.LogInfo("User discarded session before saving.")
+			ToastMessageShow("Session Not Saved", False)
+			Return
+		End If
+		
 		ToastMessageShow("Saving Session", False)
 		Dim Ath As Athlete
 		Ath.Initialize
@@ -251,8 +294,12 @@ Private Sub RecordSessionRecordButton_Click
 		Dim NumSamples As Int = SessSampPerSec * SessDurSecs
 		Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
 		Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
+		Sess.SetName(SessNameToUse)
 		Utilities.SessionAddSessionForCurAthlete(Sess)
-		Utilities.SessionSaveVideoFile(Sess, GetVideoTempDirFullPath, GetVideoTempFileName)
+
+		'Utilities.SessionSaveVideoFile(Sess, GetVideoTempDirFullPath, GetVideoTempFileName)
+		Utilities.SessionSaveVideoFile(Sess, File.DirInternal, "test.mp4")
+
 		ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
 		
 	End If
