@@ -35,6 +35,8 @@ Sub Service_Create
 	'Initialize the string module
 	ImpStr.InitImpStr
 	
+	FileHelper.InitFileHelper
+	
 	' Initialize data manager.
 	DataFactory.InitDataFactory
 	
