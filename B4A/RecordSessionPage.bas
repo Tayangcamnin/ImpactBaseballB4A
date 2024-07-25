@@ -106,8 +106,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 
 	' For Camera2 lib
-	VideoTempDirFullPath = DataFactory.GetDataManager.GetTempDataFullPath 
-	VideoTempFileName = "TempSessionVideo.mp4"
+	VideoTempDirFullPath = FileHelper.GetTempDirPath
+	VideoTempFileName = FileHelper.GetUniqueTempFileNameWithPrePost("TempSessVid_", ".mp4")
 	
 	Cam.Initialize(RecordSessionCameraPanel)
 	ImpLog.LogInfo("Camera supported HW Level: " & Cam.SupportedHardwareLevel)
@@ -242,20 +242,33 @@ Private Sub RecordSessionRecordButton_Click
 	Else
 		' Done Recording Create a random session for the video for now.
 		RecordingEndTicks = DateTime.Now
+		Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
 
-		File.Copy(GetVideoTempDirFullPath, GetVideoTempFileName, File.DirInternal, "test.mp4")
+		' NPS TODO: Figure out why this intermediate move of the video file is required.
+		' Its only needed when the SaveNameDialog is shown.  If we show the savenamedialog before 
+		' copying the video file that was recorded to the session then gets corrupted or for some
+		' other reason only displays a black screen.  But if we copy the recorded video file to 
+		' an intermediate file before showing the savenamedialog then save the intermediate file to 
+		' the session it works.  Perhaps a new custom dialog wouldn't would not have this problem
+		' or perhaps we could save the file to the session directory before the rest of the session
+		' created. 
+		'File.Copy(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
+		FileHelper.MoveFile(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
 			
 		Dim SaveNameDialog As B4XDialog
 		SaveNameDialog.Initialize(Root)
 		
-		Dim SaveFormat As String = DateTime.DateFormat
-		DateTime.DateFormat = "yyyy-MM-dd"
 		Dim InputTemplate As B4XInputTemplate
 		InputTemplate.Initialize
-		InputTemplate.mBase.Width = 70%x
-
-		InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width
-		InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width
+		
+		
+		' make the input dialog wider to accomodate a longer session name
+		InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
+		InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
+		InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
+		
+		' Find the edittext child view and expand it to be 94% of dialog width and
+		' put its left edge at 3% of the width of the dialog to be aligned with title left edge
 		For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
 			If (ChildView Is EditText) Then
 				ChildView.Width = 0.94 * InputTemplate.mBase.Width
@@ -264,9 +277,16 @@ Private Sub RecordSessionRecordButton_Click
 		Next
 
 		InputTemplate.lblTitle.Text = "Enter Session Name"
-		Dim SessNameToUse As String = "Session Name" '"Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)
+		
+		' Setup a default session name with the date and time 
+		Dim SaveFormat As String = DateTime.DateFormat
+		DateTime.DateFormat = "yyyy-MM-dd"
+		Dim SessNameToUse As String = "Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)
 		InputTemplate.Text = SessNameToUse
 		DateTime.DateFormat = SaveFormat
+		
+		' To use a simple default session name
+		'Dim SessNameToUse As String = "Session Name" 
 		
 		Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Discard Session")) Complete (Result As Int)
 		SaveNameDialog.Close(Result)
@@ -296,9 +316,7 @@ Private Sub RecordSessionRecordButton_Click
 		Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
 		Sess.SetName(SessNameToUse)
 		Utilities.SessionAddSessionForCurAthlete(Sess)
-
-		'Utilities.SessionSaveVideoFile(Sess, GetVideoTempDirFullPath, GetVideoTempFileName)
-		Utilities.SessionSaveVideoFile(Sess, File.DirInternal, "test.mp4")
+		Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
 		ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
 		

@@ -531,7 +531,7 @@ End Sub
 
 ' Saves the video file for a session.
 ' Sess is the Session, it must have Session ID, Athlete ID and video file name all set
-Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFileName As String) As Boolean
+Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFileName As String, MoveFile As Boolean) As Boolean
 	If (Sess.GetSessionId == AppConsts.SESSION_INVALID_ID) Then
 		Return False
 	End If
@@ -540,8 +540,14 @@ Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFi
 	End If
 	
 	Dim DestDirFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
-	File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, Sess.GetVideoFileName)
-
+	
+	If (MoveFile) Then
+		FileHelper.MoveFile(SrcDirFullPath, SrcFileName, DestDirFullPath, Sess.GetVideoFileName)
+	Else
+		File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, Sess.GetVideoFileName)
+	End If
+	
+	
 	Return True
 End Sub
 
