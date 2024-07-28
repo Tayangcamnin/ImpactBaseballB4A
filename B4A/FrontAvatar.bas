@@ -47,8 +47,8 @@ Public Sub Initialize (InOwningPanel As Panel)
 	BitmapBaseFileNameList.Initialize
 	
 	' bitmap filenames must match the order of the Muscle IDs in FrontAvatarHelper
-	BitmapBaseFileNameList.AddAll(Array As String("right_forearm_red", "right_deltoid_green", "right_bicept_yellow", "right_peck_red", "right_upper_ab_green", "right_lower_ab_green", "right_thigh_yellow", "right_tib_red", _
-                                                  "left_peck_yellow", "left_upper_ab", "left_lower_ab", "left_thigh", "left_tib", "left_deltoid", "left_bicept", "left_forearm"))
+	BitmapBaseFileNameList.AddAll(Array As String("right_forearm", "right_deltoid", "right_bicept", "right_peck", "right_upper_ab", "right_lower_ab", "right_thigh", "right_tib", _
+                                                  "left_peck", "left_upper_ab", "left_lower_ab", "left_thigh", "left_tib", "left_deltoid", "left_bicept", "left_forearm"))
 End Sub
 
 
