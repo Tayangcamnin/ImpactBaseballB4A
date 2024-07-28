@@ -1,26 +1,74 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
-File1=AthleteEditLayout.bal
-File10=RecordSessionLayout.bal
-File11=SessionSelectionLayout.bal
-File12=SplashLayout.bal
-File13=SplashLogo.png
-File14=ViewSessionLayout.bal
-File2=AthleteSelectionLayout.bal
-File3=CoachProfileLayout.bal
-File4=DeviceTestLayout.bal
-File5=home.png
-File6=MainPage.bal
-File7=MetricsLayout.bal
-File8=PairingLayout.bal
-File9=profiledefaultpic.png
+File1=about_logo.png
+File10=home.png
+File11=left_bicept.png
+File12=left_deltoid.png
+File13=left_forearm.png
+File14=left_lower_ab.png
+File15=left_peck.png
+File16=left_thigh.png
+File17=left_tib.png
+File18=left_upper_ab.png
+File19=MainPage.bal
+File2=AboutLayout.bal
+File20=MetricsLayout.bal
+File21=PairingLayout.bal
+File22=profile_default_pic_general.png
+File23=profile_default_pic_hitting.png
+File24=profile_default_pic_pitching.png
+File25=RecordSessionLayout.bal
+File26=right_bicept.png
+File27=right_deltoid.png
+File28=right_forearm.png
+File29=right_lower_ab.png
+File3=AthleteEditLayout.bal
+File30=right_peck.png
+File31=right_thigh.png
+File32=right_tib.png
+File33=right_upper_ab.png
+File34=SessionSelectionLayout.bal
+File35=SplashLayout.bal
+File36=SplashLogo.png
+File37=test_vid.mp4
+File38=ViewSessionLayout.bal
+File4=AthleteSelectionLayout.bal
+File5=CoachProfileLayout.bal
+File6=demo_athletes.txt
+File7=demo_coaches.txt
+File8=DeviceTestLayout.bal
+File9=empty_file.txt
 FileGroup1=Default Group
 FileGroup10=Default Group
 FileGroup11=Default Group
 FileGroup12=Default Group
 FileGroup13=Default Group
 FileGroup14=Default Group
+FileGroup15=Default Group
+FileGroup16=Default Group
+FileGroup17=Default Group
+FileGroup18=Default Group
+FileGroup19=Default Group
 FileGroup2=Default Group
+FileGroup20=Default Group
+FileGroup21=Default Group
+FileGroup22=Default Group
+FileGroup23=Default Group
+FileGroup24=Default Group
+FileGroup25=Default Group
+FileGroup26=Default Group
+FileGroup27=Default Group
+FileGroup28=Default Group
+FileGroup29=Default Group
 FileGroup3=Default Group
+FileGroup30=Default Group
+FileGroup31=Default Group
+FileGroup32=Default Group
+FileGroup33=Default Group
+FileGroup34=Default Group
+FileGroup35=Default Group
+FileGroup36=Default Group
+FileGroup37=Default Group
+FileGroup38=Default Group
 FileGroup4=Default Group
 FileGroup5=Default Group
 FileGroup6=Default Group
@@ -28,27 +76,49 @@ FileGroup7=Default Group
 FileGroup8=Default Group
 FileGroup9=Default Group
 Group=Default Group
-Library1=b4xpages
-Library2=core
-Library3=xui
-Library4=xui views
-ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~
-Module1=AthleteEditPage
-Module10=SecondActivity
-Module11=SessionSelectionPage
-Module12=Starter
-Module13=ViewSessionPage
-Module2=AthleteSelectionPage
-Module3=|relative|..\B4XMainPage
-Module4=CoachProfilePage
-Module5=DeviceTestPage
-Module6=MetricsPage
-Module7=PageMenuHelper
-Module8=PairingPage
-Module9=RecordSessionPage
-NumberOfFiles=14
-NumberOfLibraries=4
-NumberOfModules=13
+Library1=b4xcollections
+Library10=exoplayer
+Library2=b4xpages
+Library3=camera2
+Library4=core
+Library5=phone
+Library6=randomaccessfile
+Library7=runtimepermissions
+Library8=xui
+Library9=xui views
+ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~AddPermission(android.permission.RECORD_AUDIO)
+Module1=AboutPage
+Module10=DataFactory
+Module11=DataManager
+Module12=DeviceTestPage
+Module13=FileHelper
+Module14=ImpLog
+Module15=ImpStr
+Module16=MetricsPage
+Module17=PageConsts
+Module18=PageHelper
+Module19=PageMenuHelper
+Module2=AppConsts
+Module20=PairingPage
+Module21=RecordSessionPage
+Module22=SecondActivity
+Module23=Session
+Module24=SessionHelper
+Module25=SessionSelectionPage
+Module26=Starter
+Module27=UiHelper
+Module28=Utilities
+Module29=ViewSessionPage
+Module3=Athlete
+Module4=AthleteEditPage
+Module5=AthleteSelectionPage
+Module6=|relative|..\B4XMainPage
+Module7=CamEx2
+Module8=Coach
+Module9=CoachProfilePage
+NumberOfFiles=38
+NumberOfLibraries=10
+NumberOfModules=29
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -70,93 +140,6 @@ Version=12.8
 Sub Process_Globals
 	Public ActionBarHomeClicked As Boolean
 	
-	
-	' components of the version string to display
-	Public AppVersion As String = "1.0.0"
-	Public AppBuildType As String = "dev"
-	Public AppBuildNumber As String = "34"
-	
-	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
-	Public AppVerDisplayStr As String = "v" & AppVersion & "-" & AppBuildType & " b" & AppBuildNumber
-
-	Public AppName As String = "Impact Baseball"
-	Public AppNameAndVer As String = AppName & " " & AppVerDisplayStr
-	
-	' Core Impact Colors to be used throughout app
-	Public CORE_IMPACT_GREEN_RGB As Int = Colors.RGB(204, 220, 72)
-	Public CORE_IMPACT_GREEN_ARGB As Int = Colors.ARGB(255, 204, 220, 72)
-	Public CORE_IMPACT_BLACK_RGB As Int = Colors.RGB(0, 0, 0)
-	Public CORE_IMPACT_BLACK_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
-	
-	' Most controls should have 10 dip units between other controls and edges. 
-	' this can be used in calculations that move controls to match screen size
-	Public DEFAULT_CONTROL_SPACING As Int = 10dip
-	
-	' Use for all buttons
-	Public DEFAULT_BUTTON_RADIUS As Int = 30
-	Public DEFAULT_BUTTON_HEIGHT As Int = 60dip
-	
-	' Use for all buttons unless they are a different color to call out some special functionality
-	Public DEFAULT_BUTTON_BG_RGB As Int = CORE_IMPACT_GREEN_RGB
-	Public DEFAULT_BUTTON_BG_ARGB As Int = CORE_IMPACT_GREEN_ARGB
-	Public DEFAULT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
-	
-	' Use for spotlight buttons.  These are supposed to stand out from the default buttons
-	Public SPOTLIGHT_BUTTON_BG_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
-	Public SPOTLIGHT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 255, 255, 255)
-
-	' Use For page background colors
-	Public DEFAULT_PAGE_BG_RGB As Int = Colors.RGB(235, 235, 235)
-	Public DEFAULT_PAGE_BG_ARGB As Int = Colors.ARGB(255, 235, 235, 235)
-	
-	'Dashboard Page Globals
-	Public DASHBOARD_PAGE_LAYOUT_NAME As String = "MainPage" ' use for LoadLayout, but MainPage is special case so don't change it.
-	Public DASHBOARD_PAGE_TITLE As String = "Dashboard"      ' use for SetTitle
-	
-	'Pairing Page Globals
-	Public PAIRING_PAGE_ID As String = "PairingPage"         ' use for AddPage, ShowPage etc.
-	Public PAIRING_LAYOUT_NAME As String = "PairingLayout"   ' use for LoadLayout
-	Public PAIRING_PAGE_TITLE As String = "Device Pairing"   ' use for SetTitle
-	
-	'Device Test Page Globals
-	Public DEVICE_TEST_PAGE_ID As String = "DeviceTestPage"         ' use for AddPage, ShowPage etc
-	Public DEVICE_TEST_LAYOUT_NAME As String = "DeviceTestLayout"   ' use for LoadLayout
-	Public DEVICE_TEST_PAGE_TITLE As String = "Device Testing"      ' use for SetTitle
-
-	'Record Session Page Globals
-	Public RECORD_SESSION_PAGE_ID As String = "RecordSessionPage"        ' use for AddPage, ShowPage etc
-	Public RECORD_SESSION_LAYOUT_NAME As String = "RecordSessionLayout"  ' use for LoadLayout
-	Public RECORD_SESSION_PAGE_TITLE As String = "Record Session"        ' use for SetTitle
-
-	'Session Selection Page Globals
-	Public SESSION_SELECTION_PAGE_ID As String = "SessionSelectionPage"         ' use for AddPage, ShowPage etc
-	Public SESSION_SELECTION_LAYOUT_NAME As String = "SessionSelectionLayout"   ' use for LoadLayout
-	Public SESSION_SELECTION_PAGE_TITLE As String = "Select Session"      		' use for SetTitle
-
-	'View Session Page Globals
-	Public VIEW_SESSION_PAGE_ID As String = "ViewSessionPage"         ' use for AddPage, ShowPage etc
-	Public VIEW_SESSION_LAYOUT_NAME As String = "ViewSessionLayout"   ' use for LoadLayout
-	Public VIEW_SESSION_PAGE_TITLE As String = "View Session"      		' use for SetTitle
-
-	'View Session Page Globals
-	Public METRICS_PAGE_ID As String = "MetricsPage"         ' use for AddPage, ShowPage etc
-	Public METRICS_LAYOUT_NAME As String = "MetricsLayout"   ' use for LoadLayout
-	Public METRICS_PAGE_TITLE As String = "Metrics"      		' use for SetTitle
-
-	'Coach Profile Page Globals
-	Public COACH_PROFILE_PAGE_ID As String = "CoachProfilePage"         ' use for AddPage, ShowPage etc
-	Public COACH_PROFILE_LAYOUT_NAME As String = "CoachProfileLayout"   ' use for LoadLayout
-	Public COACH_PROFILE_PAGE_TITLE As String = "Coach's Profile"       ' use for SetTitle
-
-	'Athlete Selection Page Globals
-	Public ATHLETE_SELECTION_PAGE_ID As String = "AthleteSelectionPage"         ' use for AddPage, ShowPage etc
-	Public ATHLETE_SELECTION_LAYOUT_NAME As String = "AthleteSelectionLayout"   ' use for LoadLayout
-	Public ATHLETE_SELECTION_PAGE_TITLE As String = "Select Athlete"      		' use for SetTitle
-
-	'Athlete Selection Page Globals
-	Public ATHLETE_EDIT_PAGE_ID As String = "AthleteEditPage"         ' use for AddPage, ShowPage etc
-	Public ATHLETE_EDIT_LAYOUT_NAME As String = "AthleteEditLayout"   ' use for LoadLayout
-	Public ATHLETE_EDIT_PAGE_TITLE As String = "Edit Athlete"      		' use for SetTitle
 
 End Sub
 
@@ -170,7 +153,7 @@ End Sub
 Sub Activity_Create(FirstTime As Boolean)
 	Activity.LoadLayout("SplashLayout")
 
-	SplashVersionLabel.Text = AppVerDisplayStr
+	SplashVersionLabel.Text = AppConsts.APP_VER_DISPLAY_STR
 
 	'Get the Splash image view width
 	Dim imgViewWidth As Int

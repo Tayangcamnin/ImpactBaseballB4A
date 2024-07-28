@@ -16,7 +16,30 @@ Sub Class_Globals
 	Private AthleteEditSaveButton As Button 'ignore
 	
 	Private MenuHelper As PageMenuHelper
+	Private AthleteToEdit As Athlete
 	
+	' Different modes in which the page can operate
+	Public PAGE_MODE_NEW As Int = 1
+	Public PAGE_MODE_EDIT As Int = 2
+	Private PAGE_MODE_FIRST As Int = PAGE_MODE_NEW
+	Private PAGE_MODE_LAST As Int = PAGE_MODE_EDIT
+	Private PAGE_MODE_NOT_SET As Int = PAGE_MODE_FIRST - 1
+	
+	Private CurPageMode As Int = PAGE_MODE_NOT_SET
+	
+	Private AthleteEditOrgIdEditText As EditText 'ignore
+	Private AthleteEditFirstNameEditText As EditText 'ignore
+	Private AthleteEditLastNameEditText As EditText 'ignore
+	Private AthleteEditNicknameEditText As EditText 'ignore
+	Private AthleteEditLefthandedB4XRadioButton As B4XRadioButton 'ignore
+	Private AthleteEditRighthandedB4XRadioButton As B4XRadioButton 'ignore
+	Private EditAthletePitchingB4XRadioButton As B4XRadioButton 'ignore
+	Private EditAthleteHittingB4XRadioButton As B4XRadioButton 'ignore
+	Private AthleteEditDeleteLabel As Label 'ignore
+	Private AthleteEditRefreshLabel As Label 'ignore
+	Private AthleteEditSaveLabel As Label 'ignore
+
+	Private AthleteEditNumSessionsLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -29,13 +52,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	
 	'load the layout to Root
-	Root.LoadLayout(Main.ATHLETE_EDIT_LAYOUT_NAME)
+	Root.LoadLayout(PageConsts.ATHLETE_EDIT_LAYOUT_NAME)
 	
 	' Set the page background color
-	Root.Color = Main.DEFAULT_PAGE_BG_RGB
-	AthleteEditBigPanel.Color = Main.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
+	AthleteEditBigPanel.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	
-	B4XPages.SetTitle(Me, Main.ATHLETE_EDIT_PAGE_TITLE)
+	B4XPages.SetTitle(Me, PageConsts.ATHLETE_EDIT_PAGE_TITLE)
 	
 	' cast from B4XPanel to ScrollView which we know it is
 	Dim TempScrollView As ScrollView = AthleteEditScrollView
@@ -48,43 +71,223 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Set inner panel widths. 
 	' NPS TODO: The extra 5dip is a fudge because the scroll bar on the right takes a few pixels
-	AthleteEditStandardProfilePanel.Width = AthleteEditBigPanel.Width - (2.0*Main.DEFAULT_CONTROL_SPACING) - 5dip
+	AthleteEditStandardProfilePanel.Width = AthleteEditBigPanel.Width - (2.0*AppConsts.DEFAULT_CONTROL_SPACING) - 5dip
 	AthleteEditHandednessPanel.Width = AthleteEditStandardProfilePanel.Width
 	EditAthletePositionPanel.Width = AthleteEditStandardProfilePanel.Width
 	
 	' Center the image view and set its bitmap
 	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
-	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "profiledefaultpic.png", AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
+	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
 	
 	' setup save button
 	Dim ButDraw As ColorDrawable
-	ButDraw.Initialize(Main.DEFAULT_BUTTON_BG_ARGB, Main.DEFAULT_BUTTON_RADIUS)
+	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	AthleteEditSaveButton.Background = ButDraw
 
 	' setup save button
 	Dim PanDraw As ColorDrawable
-	PanDraw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
+	PanDraw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
 	AthleteEditStandardProfilePanel.Background = PanDraw
 	
 	Dim Pan2Draw As ColorDrawable
-	Pan2Draw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
+	Pan2Draw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
 	AthleteEditHandednessPanel.Background = Pan2Draw
 
 	Dim Pan3Draw As ColorDrawable
-	Pan3Draw.Initialize(Colors.White, Main.DEFAULT_BUTTON_RADIUS)
+	Pan3Draw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
 	EditAthletePositionPanel.Background = Pan3Draw
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
+	SetupDeleteLabel
+	SetupRefreshLabel
+	SetupSaveLabel
+		
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+Public Sub SetupRefreshLabel()
+	Dim csb As CSBuilder
+	csb.Initialize
+	
+	' refresh
+	csb = csb.RelativeSize(2.0).Append("").PopAll
+	
+	AthleteEditRefreshLabel.Text = csb
+	
+End Sub
+
+
+Public Sub SetupSaveLabel()
+	
+	Dim csb As CSBuilder
+	csb.Initialize
+	
+	' refresh
+	csb = csb.RelativeSize(2.0).Append("").PopAll
+	
+	AthleteEditSaveLabel.Text = csb
+	
+End Sub
+
+
+Public Sub SetupDeleteLabel()
+	Dim csb As CSBuilder
+	csb.Initialize
+	
+	' Trash can
+	csb = csb.RelativeSize(2.0).Append("").PopAll
+		
+	AthleteEditDeleteLabel.Text = csb
+End Sub
+
+
+' Sets the page mode for the page.  This should always 
+' Returns true if works or false if an invalid page mode was passed
+Public Sub SetPageMode(NewPageMode As Int) As Boolean
+	If ((NewPageMode < PAGE_MODE_FIRST) Or (NewPageMode > PAGE_MODE_LAST)) Then
+		ImpLog.LogError("AthleteEditPage, SetPageMode received invalid page mode: " & NewPageMode)
+		Return False
+	End If
+	CurPageMode = NewPageMode
+	
+	If (CurPageMode == PAGE_MODE_EDIT) Then
+		' editing an existing athlete
+		
+		
+	Else If (CurPageMode == PAGE_MODE_NEW) Then
+		' Creating a new athlete
+		
+	End If
+	
+	Return True
+End Sub
+
+
+Public Sub SetAthleteToEdit(AthToEdit As Athlete)
+	If (Not(AthleteToEdit.IsInitialized)) Then
+		AthleteToEdit.Initialize
+	End If
+	AthleteToEdit.AssignFrom(AthToEdit)
+End Sub
+
+' copy source object instance to the fields on this page
+Private Sub AthleteToPage(Src As Athlete)
+	AthleteEditOrgIdEditText.Text = Src.GetOrgId
+	AthleteEditFirstNameEditText.Text = Src.GetFirstName
+	AthleteEditLastNameEditText.Text = Src.GetLastName
+	AthleteEditNicknameEditText.Text = Src.GetNickName
+	
+	AthleteEditLefthandedB4XRadioButton.Checked = Src.IsLeftHanded
+	AthleteEditRighthandedB4XRadioButton.Checked = Src.IsRightHanded
+	EditAthletePitchingB4XRadioButton.Checked = Src.IsMotionPitching
+	EditAthleteHittingB4XRadioButton.Checked = Src.IsMotionHitting
+
+End Sub
+
+' Copy contents of the page to the destination object
+Private Sub PageToAthlete(Dest As Athlete)
+	Dest.SetFirstName(AthleteEditFirstNameEditText.Text)
+	Dest.SetLastName(AthleteEditLastNameEditText.Text)
+	Dest.SetNickName(AthleteEditNicknameEditText.Text)
+	
+	If (AthleteEditLefthandedB4XRadioButton.Checked) Then
+		Dest.SetLeftHanded()
+	Else 
+		Dest.SetRightHanded()
+	End If
+
+	If (EditAthletePitchingB4XRadioButton.Checked) Then
+		Dest.SetMotionPitching()
+	Else
+		Dest.SetMotionHitting()
+	End If
+
+End Sub
+
+
+Private Sub ClearAllFields()
+	AthleteEditOrgIdEditText.Text = ""
+	AthleteEditFirstNameEditText.Text = ""
+	AthleteEditLastNameEditText.Text = ""
+	AthleteEditNicknameEditText.Text = ""
+	
+	AthleteEditLefthandedB4XRadioButton.Checked = False
+	AthleteEditRighthandedB4XRadioButton.Checked = False
+	EditAthletePitchingB4XRadioButton.Checked = False
+	EditAthleteHittingB4XRadioButton.Checked = False
+End Sub
 
 
 Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+Private Sub B4XPage_Appear
+	ImpLog.LogInfo("AthleteEditpage B4XPage_Appear")
+	AthleteToPage(AthleteToEdit)
+	If (CurPageMode == PAGE_MODE_EDIT) Then
+		B4XPages.SetTitle(Me, "Editing Athlete")
+	Else If (CurPageMode == PAGE_MODE_NEW) Then
+		B4XPages.SetTitle(Me, "Creating New Athlete")
+	End If
+	
+	If (CurPageMode == PAGE_MODE_NEW) Then
+		AthleteEditNumSessionsLabel.Text = "Number of Sessions: 0"
+	Else
+		AthleteEditNumSessionsLabel.Text = "Number of Sessions: " & Utilities.SessionListGetSize
+	End If
+End Sub
 
+Private Sub B4XPage_Disappear
+	ImpLog.LogInfo("AthleteEditpage B4XPage_Disappear")
+	PageToAthlete(AthleteToEdit)
+	
+End Sub
+
+
+
+Private Sub AthleteEditSaveButton_Click
+	DoSave
+End Sub
+
+Private Sub DoSave
+	PageToAthlete(AthleteToEdit)
+	Utilities.AthleteCurrentAssignFrom(AthleteToEdit)
+	
+	If (Utilities.AthleteStoreCurrentToDb() == False) Then
+		ImpLog.LogError("SaveCurrentAthleteToDb failed")
+		xui.MsgboxAsync("Error while saving.", "Error")
+	Else
+		'xui.MsgboxAsync("Saved.", "Message")
+		ToastMessageShow("Athlete Saved", False)
+	End If
+
+	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+
+	ClearAllFields
+End Sub
+
+
+
+Private Sub AthleteEditDeleteLabel_Click
+	If (CurPageMode == PAGE_MODE_NEW) Then
+		AthleteToPage(AthleteToEdit)
+		Return
+	End If
+	Utilities.AthleteCurrentDeleteFromDb
+	ToastMessageShow("Athlete deleted", False)
+	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+End Sub
+
+Private Sub AthleteEditRefreshLabel_Click
+	ToastMessageShow("Page refreshed", False)
+	AthleteToPage(AthleteToEdit)
+End Sub
+
+Private Sub AthleteEditSaveLabel_Click
+	DoSave
+End Sub

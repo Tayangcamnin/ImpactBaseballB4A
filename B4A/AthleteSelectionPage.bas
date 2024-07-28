@@ -14,23 +14,57 @@ Sub Class_Globals
 	
 	Private MenuHelper As PageMenuHelper
 	
+	
+
+	Public PAGE_MODE_SELECT As Int = 1
+	Public PAGE_MODE_SELECT_FOR_EDIT As Int = 2
+	Private PAGE_MODE_FIRST As Int = PAGE_MODE_SELECT
+	Private PAGE_MODE_LAST As Int = PAGE_MODE_SELECT_FOR_EDIT
+	Private PAGE_MODE_NOT_SET As Int = PAGE_MODE_FIRST - 1
+	
+	
+	Private CurPageMode As Int = PAGE_MODE_NOT_SET
+	
 End Sub
 
 
 ' Set the page ID for the page to show after an athlete has been selected.
-Public Sub SetNextPageId(NewValueForNextPageId As String) 
+Private Sub SetNextPageId(NewValueForNextPageId As String) 
 	NextPageId = NewValueForNextPageId
 End Sub
 
-Public Sub ClearNextPageId()
+' Next Page ID not needed, just selecting.
+Private Sub ClearNextPageId()
 	NextPageId = InvalidPageId
 End Sub
 
 ' Get the currently set next page ID for the page to show after an athlete has been selected.
-Public Sub GetNextPageId() As String
+Private Sub GetNextPageId() As String
 	Return NextPageId
 End Sub
 
+
+' Sets the page mode for the page.  This should always 
+' Returns true if works or false if an invalid page mode was passed
+Public Sub SetPageMode(NewPageMode As Int) As Boolean
+	If ((NewPageMode < PAGE_MODE_FIRST) Or (NewPageMode > PAGE_MODE_LAST)) Then
+		ImpLog.LogError("AthleteSelectionPage, SetPageMode received invalid page mode: " & NewPageMode)
+		Return False
+	End If
+	CurPageMode = NewPageMode
+	
+	If (CurPageMode == PAGE_MODE_SELECT) Then
+		' just selecting the current athlete
+		ClearNextPageId
+		
+	Else If (CurPageMode == PAGE_MODE_SELECT_FOR_EDIT) Then
+		' Selecting the athlete to edit.	
+		SetNextPageId(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		
+	End If
+	
+	Return True	
+End Sub
 
 
 'You can add more parameters here.
@@ -43,52 +77,105 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	
 	'load the layout to Root
-	Root.LoadLayout(Main.ATHLETE_SELECTION_LAYOUT_NAME)
+	Root.LoadLayout(PageConsts.ATHLETE_SELECTION_LAYOUT_NAME)
 
 	' Set the page background color
-	Root.Color = Main.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	
 	' Set title for page
-	B4XPages.SetTitle(Me, Main.ATHLETE_SELECTION_PAGE_TITLE)
-	
-	
-	' put some items in the list of athletes
-	' NPS TODO: pull athletes from DB or filesystem
-	Dim NamesArr() As String = Array As String("Bruce Stimson", "Chad Gates", "Clint Reno", "Danny Fisher", "Jess Wade", "Lucky Jackson", "Neal Smith", "Robert Cooksey", "Ross Carpenter", "Sam Taylor", "Scott Hayward", "Tulsa McLean", "Vince Everett", "Walter Gulick")
-	For index = 0 To (NamesArr.Length - 1)
-		AthleteSelectionCustomListView.AddTextItem(NamesArr(index), NamesArr(index))
-	Next
-	
+	B4XPages.SetTitle(Me, PageConsts.ATHLETE_SELECTION_PAGE_TITLE)
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+
 	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Object)
+	
+	Dim SelectedPanel As Panel = AthleteSelectionCustomListView.GetPanel(Index)
 
-	'NPS TODO: Save the currently selected athlete here
+	' give some Feedback while this method works
+	SelectedPanel.Color = AppConsts.List_ITEM_SELECTED_ARGB
+	SelectedPanel.Invalidate
+	Sleep(0)
+	
+	Utilities.AthleteCurrentAssignFromListIndex(Index)
 
 	' If the next page id is null then just close out this page
-	If (NextPageId == InvalidPageId) Then
+	If (GetNextPageId == InvalidPageId) Then
+		SelectedPanel.Color = AppConsts.List_ITEM_UNSELECTED_ARGB
+		ImpLog.LogInfo("Select Athlete page Item click, Next Page ID was Null")
 		B4XPages.ClosePage(Me)
 		Return
 	End If
 	
-	If (Not(B4XPages.GetPage(NextPageId) == Null)) Then
+	If (Not(B4XPages.GetPage(GetNextPageId) == Null)) Then
 		' The next page id seems to be valid so show it.
-		B4XPages.ShowPage(NextPageId)
+		If (GetNextPageId == PageConsts.ATHLETE_EDIT_PAGE_ID) Then
+			Dim AthEdit As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+			Dim TempAth As Athlete
+			TempAth.Initialize
+			Utilities.AthleteCurrentCopyTo(TempAth)
+			AthEdit.SetAthleteToEdit(TempAth)
+			AthEdit.SetPageMode(AthEdit.PAGE_MODE_EDIT)
+		End If
+		
+		B4XPages.ShowPage(GetNextPageId)
 	Else
-		'NPS TODO make better error handling scheme to easily remove messages in final build.
-		' a bad next page ID was set
-		xui.MsgboxAsync("ERROR - Next Page ID (" & NextPageId & ") is not found in AthleteSelectionCustomListView_ItemClick", "Error Message")
+		ImpLog.LogError("Next Page ID (" & GetNextPageId & ") is not found in AthleteSelectionCustomListView_ItemClick")
 	End If
+	
+	SelectedPanel.Color = AppConsts.List_ITEM_UNSELECTED_ARGB
+	
 End Sub
 
 
 Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
+End Sub
+
+
+Private Sub B4XPage_Appear
+	ImpLog.LogInfo("AthleteSelectionPage B4XPage_Appear")
+
+	' Set title for page depending on mode of page
+	If (CurPageMode == PAGE_MODE_SELECT) Then
+		B4XPages.SetTitle(Me, "Select Athlete")
+	Else if (CurPageMode == PAGE_MODE_SELECT_FOR_EDIT) Then
+		B4XPages.SetTitle(Me, "Select Athlete to Edit")
+	End If
+
+	AthleteSelectionCustomListView.Clear
+
+	Dim AthList As List = Utilities.AthleteListGet()
+	Dim Width As Int = 60dip
+	Dim Height As Int = 60dip
+
+	
+	For Each Ath As Athlete In AthList
+		Dim AssetsImageFileName As String
+		If Ath.IsMotionPitching Then
+			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
+		Else
+			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
+		End If
+		
+		Dim csb As CSBuilder
+		csb.Initialize
+		csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, Width, Height, True), Width, Height, True)
+		csb.Append("   ").VerticalAlign(-15dip). _
+			Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(40).Append(Ath.GetLastName & ", " & Ath.GetFirstName). _
+		                              Size(30).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & Ath.GetNickName).PopAll
+		AthleteSelectionCustomListView.AddTextItem(csb, Ath)
+	Next
+	
+End Sub
+
+Private Sub B4XPage_Disappear
+	ImpLog.LogInfo("AthleteSelectionPage B4XPage_Disappear")
+	
 End Sub

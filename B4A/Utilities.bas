@@ -1,0 +1,598 @@
+﻿B4A=true
+Group=Default Group
+ModulesStructureVersion=1
+Type=StaticCode
+Version=12.8
+@EndOfDesignText@
+'Code module
+'Subs in this code module will be accessible from all modules.
+Sub Process_Globals
+	'These global variables will be declared once when the application starts.
+	'These variables can be accessed from all modules.
+
+	' Current coach should never be null after Initialize has been called
+	' if there is no persistent coach then it should filled with empty values 
+	' so that it can always be used by the UI without fear..
+	Private CurCoach As Coach
+	
+	Private CurAthlete As Athlete
+	Private CurAthleteList As List
+	Private CurSessList As List
+	
+	Private DATABASE_SNAPSHOT_NAME As String = "DataMgrSnapShot"
+
+End Sub
+
+' call one time before calling other functions in here
+Public Sub InitUtilities
+	CurCoach.Initialize
+	If (CoachLoadCurrentFromDb == False) Then
+		ImpLog.LogWarn("Could not load current coach")
+	End If
+	
+	CurSessList.Initialize
+	
+	CurAthlete.Initialize
+	CurAthleteList.Initialize
+	AthleteListLoadFromDb
+	
+	If (CurAthleteList.Size > 0) Then
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		SessionListLoadForCurrentAthleteFromDb(True)
+	End If
+	
+	' picked a seed that is a relatively large number but somewhat arbitrary
+	RndSeed(1257787)
+	
+	ImpLog.LogInfo("Utilities module initialized")
+End Sub
+
+
+''' Coach Methods
+
+' Get the current coach.  This Does not read from persistent storage
+' it just gets the current in memory coach which will never be null after initialize 
+' has been called
+'Public Sub GetCurrentCoach() As Coach
+'	Return CurCoach
+'End Sub
+
+' Copy the current coach to the passed destination coach.  This Does not read from 
+' persistent storage it just gets the current in memory object which Should never be 
+' null after initialize has been called
+Public Sub CoachCurrentCopyTo(Dest As Coach) As Boolean
+	If ((Dest == Null) Or (Not(Dest.IsInitialized)) Or (CurCoach == Null)) Then
+		Return False
+	End If
+	Dest.AssignFrom(CurCoach)
+	Return True
+End Sub
+
+' Copy the passed Source instance to the current coach
+' return false if either source or current coach are Null
+' return true if copied successfully
+Public Sub CoachCurrentAssignFrom(Src As Coach) As Boolean
+	If ((Src == Null) Or (Not(Src.IsInitialized)) Or (CurCoach == Null)) Then
+		Return False
+	Else
+		CurCoach.AssignFrom(Src)
+	End If
+	Return True
+End Sub
+
+
+' Check if there is a current coach in the DB
+' Return True if there is one or false if is not one persistent in DB
+Public Sub CoachCheckForCurrentInDb As Boolean
+	Return DataFactory.GetDataManager().CoachExistsForId(AppConsts.COACH_SINGLE_ID)
+End Sub
+
+
+' Check if there is a current athlete in the DB
+' Return True if there is one or false if is not one persistent in DB
+Public Sub AthleteCurrentCheckExistsInDb As Boolean
+	Return DataFactory.GetDataManager().AthleteExistsForId(CurAthlete.GetAthleteId)
+End Sub
+
+' Find the index of an athlete in the current athlete list that 
+' has an specific Id
+' Returns the index of the athlete with matching ID if works
+' Returns -1 if no such index was found of if any other error occured
+Private Sub AthleteListFindIndexForId(Id As String) As Int
+	Dim Index As Int = 0
+	For Index = 1 To CurAthleteList.Size
+		If (CurAthleteList.Get(Index).As(Athlete).GetAthleteId == Id) Then
+			Return Index
+		End If
+	Next
+	Return -1
+End Sub
+
+' Finds and deletes an athlete in the database that has an ID which matches 
+' the ID of the current athlete.  The current athlete will be cleared and the 
+' athlete in the current athlete list will be removed too.
+' Returns true if works or false if doesn't
+Public Sub AthleteCurrentDeleteFromDb As Boolean
+	Dim RetVal As Boolean
+	RetVal = DataFactory.GetDataManager().AthleteDeleteForId(CurAthlete.GetAthleteId)
+	If (RetVal) Then
+		Dim Index As Int
+		Index = AthleteListFindIndexForId(CurAthlete.GetAthleteId)
+		If (Index > 0) Then
+			CurAthleteList.RemoveAt(Index)
+		End If
+		If (CurAthleteList.Size > 0) Then
+			CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		Else
+			CurAthlete.Clear
+		End If
+	End If
+	
+	Return RetVal
+End Sub
+
+' get the current coach from persistent storage.  If there is not a persistent
+' coach in the database then this method will clear out the CurCoach
+Public Sub CoachLoadCurrentFromDb() As Boolean
+	Dim DataMgr As DataManager = DataFactory.GetDataManager()
+	Dim TempCoach As Coach
+	TempCoach.Initialize
+	TempCoach = DataMgr.CoachGetForId(AppConsts.COACH_SINGLE_ID)
+	If (TempCoach == Null) Then
+		ImpLog.LogInfo("LoadCurrentCoachFromDb, No Current Coach found")
+		Dim EmptyCoach As Coach
+		EmptyCoach.Initialize
+		CurCoach.AssignFrom(EmptyCoach)
+		Return False
+	Else
+		CurCoach.AssignFrom(TempCoach)
+	End If
+	Return True
+End Sub
+
+
+' Store the current coach into persistent storage. 
+' If there is already a persistent coach with the CoachId in
+' CurCoach then it is updated.  if there is not currently a 
+' persisted Coach with that ID then it will be created.
+' Return True If saved the current coach Or False If there
+' was an error saving the coach to persistent storage. 
+Public Sub CoachStoreCurrentToDb() As Boolean
+	Dim RetVal As Boolean = False
+	Dim DataMgr As DataManager = DataFactory.GetDataManager()
+	If (CurCoach.GetCoachId == AppConsts.COACH_INVALID_ID) Then
+		' new coach not in DB yet
+		CurCoach.SetCoachId(AppConsts.COACH_SINGLE_ID)
+		RetVal = DataMgr.CoachCreate(CurCoach, True, True)
+	Else
+		' Presumably an existing coach in DB
+		RetVal = DataMgr.CoachUpdate(CurCoach)
+	End If
+	
+	Return RetVal
+End Sub
+
+
+''' Athlete methods 
+
+
+' Find an athlete in the list by ID and return pointer to the Athlete
+' Return null if none in list matches ID
+Private Sub AthleteListFindById(SearchId As String) As Athlete
+	For Each Ath As Athlete In CurAthleteList
+		If (Ath.GetAthleteId == SearchId) Then
+			Return Ath
+		End If
+	Next
+	Return Null
+End Sub
+
+
+' Copy the current athlete to the passed destination athlete.  This Does not read from 
+' persistent storage it just gets the current in memory object which Should never be 
+' null after initialize has been called
+Public Sub AthleteCurrentCopyTo(Dest As Athlete) As Boolean
+	If ((Dest == Null) Or (Not(Dest.IsInitialized)) Or (CurAthlete == Null)) Then
+		Return False
+	End If
+	Dest.AssignFrom(CurAthlete)
+	Return True
+End Sub
+
+
+' Copy the passed Source athlete to the current athlete
+' return false if either source or current athlete are Null
+' return true if copied successfully
+Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
+	If ((Src == Null) Or (Not(Src.IsInitialized)) Or (CurAthlete == Null)) Then
+		Return False
+	Else 
+		CurAthlete.AssignFrom(Src)
+		SessionListLoadForCurrentAthleteFromDb(True)
+	End If
+	Return True
+End Sub
+
+
+' Set the current athlete so that it is the same as athlete at index passed
+' return true if worked or false if didnot work
+Public Sub AthleteCurrentAssignFromListIndex(Index As Int) As Boolean
+	If (CurAthlete == Null) Then
+		Return False
+	End If
+	
+	If ((Index < 0) Or (Index > CurAthleteList.Size -1)) Then
+		ImpLog.LogWarn("AthleteCurrentAssignFromListIndex, index was out of range: " & Index.As(String))
+		Return False
+	End If
+	'CurAthlete.AssignFrom(CurAthleteList.Get(Index).As(Athlete)) 
+	AthleteCurrentAssignFrom(CurAthleteList.Get(Index).As(Athlete))
+	Return True
+End Sub
+
+' Return the number of athletes in the list
+Public Sub AthleteListGetSize() As Int
+	Return CurAthleteList.Size
+End Sub
+
+' Get a pointer to the current athlete list.
+' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
+' updated outside of methods in this module, only read from
+Public Sub AthleteListGet() As List
+	Return CurAthleteList	
+End Sub
+
+
+' Saves the current athlete to the persistent storage.
+' If the current athlete hasn't been given an ID then it will 
+' get an ID as a result of this method.  
+' If an ID is created for the athlete it will also be added to 
+' the athlete list.  If the athlete already had and ID then it
+' won't be added to the list
+' returns true if works or false if doesn't work
+Public Sub AthleteStoreCurrentToDb() As Boolean
+	
+	' First update the in memory list
+	If (CurAthlete.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) Then
+		' No ID for this athlete yet so create one before saving
+		DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, True)
+		Dim TempAth As Athlete
+		TempAth.Initialize
+		TempAth.AssignFrom(CurAthlete)
+		CurAthleteList.Add(TempAth)
+		SessionListLoadForCurrentAthleteFromDb(True)
+	Else
+		' this Athlete already in DB, so its an update
+		' set the athlete in the list with same id with intenral values to match the current athlete.
+		Dim TempAthPtr As Athlete = AthleteListFindById(CurAthlete.GetAthleteId)
+		' The athlete list has been adjusted, now save to persistent storage
+		TempAthPtr.AssignFrom(CurAthlete)
+		DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, False)
+
+	End If
+
+	Return True
+	
+End Sub
+
+' Loads a list of athletes from the data store
+' returns the number of athletes loaded from DB
+Public Sub AthleteListLoadFromDb() As Int
+
+	' First Clear all athletes from the list
+	CurAthleteList.Clear()
+
+	' Get All athletes from the persistent storage into our current athlete list
+	DataFactory.GetDataManager().AthleteGetAll(CurAthleteList)
+	
+	' return the size of the list (the number of athletes that were retrieved)
+	Return CurAthleteList.Size
+	
+End Sub
+
+
+' Delete all athletes from list and from DB
+' Return true if worked or false if could not delete all athletes
+Public Sub AthleteListDeleteAllFromDb() As Boolean
+	Dim DelAthRetVal As Boolean
+	DelAthRetVal = DataFactory.GetDataManager().AthleteDeleteAll()
+	If (Not(DelAthRetVal)) Then
+		ImpLog.LogError("AthleteListDeleteAllFromDb, Could not delete all athletes from database")
+	End If
+
+	' DB should be empty here unless there was an error above
+	' In either case sync the CurAthleteList to the DB
+	AthleteListLoadFromDb
+
+	If (CurAthleteList.Size == 0) Then
+		CurAthlete.Clear()
+	Else 
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	End If
+	
+	Return True
+End Sub
+
+
+' Removes database entities including all athletes, coaches, etc.
+' No user prompt here.  The entire database just wiped so proceed
+' with caution.  After calling this subroutine it will be like the 
+' First time running the application as far as whats in the DB
+' Returns True if works and DB is wiped completely or False if 
+' could not complete the operation for any reason in which case
+' the database is in an unknown state
+Public Sub WipeDb() As Boolean
+	Dim RetVal As Boolean
+	
+	' first clean out the DB
+	RetVal = DataFactory.GetDataManager().ClearDataStore()
+	
+	' DB should be empty here unless there was an error above
+	' In either case sync the CurAthleteList to the DB
+	AthleteListLoadFromDb
+	
+	If (CurAthleteList.Size == 0) Then
+		' No Athletes in the DB as expected so clear the Current athlete
+		CurAthlete.Clear()
+	Else
+		' For some reason there is at least one athlete in the list
+		' this will only happen if there was an error clearing the data store
+		' But if it happens we'll just use the first athlete in the list for 
+		' the current athlete
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	End If
+	
+	CoachLoadCurrentFromDb
+	
+	Return RetVal
+End Sub
+
+
+' Save a persistent copy of the existing database 
+' The existing database will remain unchanged.
+' Return true if worked or false if did not.
+Public Sub SaveCopyOfDb() As Boolean
+	Dim RetVal As Boolean
+	RetVal = DataFactory.GetDataManager().MakeDataStoreSnapshot(DATABASE_SNAPSHOT_NAME)
+	If (RetVal) Then
+		ImpLog.LogInfo("SaveCopyOfDb successfully saved")
+	Else
+		ImpLog.LogInfo("SaveCopyOfDb could not save copy of DB")
+	End If
+	
+	Return RetVal
+End Sub
+
+
+' This wipes out the current DB and replaces it with a saved copy. 
+' Returns false if there is no saved copy of the db or if an error occurs
+' Return true if the current db was successfully replaced with the saved copy.
+Public Sub RestoreFromCopyOfDb() As Boolean
+	Dim RetVal As Boolean
+	RetVal = DataFactory.GetDataManager().RestoreDataStoreFromSnapshot(DATABASE_SNAPSHOT_NAME)
+	If (RetVal) Then
+		ImpLog.LogInfo("SaveCopyOfDb successfully saved")
+	Else
+		ImpLog.LogInfo("SaveCopyOfDb could not save copy of DB")
+	End If
+
+	' DB should be restored to something new unless there was an error above
+	' In either case sync the CurAthleteList to the DB
+	AthleteListLoadFromDb
+	
+	If (CurAthleteList.Size == 0) Then
+		' No Athletes in the DB as expected so clear the Current athlete
+		CurAthlete.Clear()
+	Else
+		' For some reason there is at least one athlete in the list
+		' this will only happen if there was an error clearing the data store
+		' But if it happens we'll just use the first athlete in the list for
+		' the current athlete
+		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	End If
+	
+	Dim TempCoach As Coach
+	TempCoach.Initialize
+	TempCoach = DataFactory.GetDataManager.CoachGetForId(AppConsts.COACH_SINGLE_ID)
+	CurCoach.AssignFrom(TempCoach)
+	
+	Return RetVal
+End Sub
+
+
+' Create a new Coach based on the comma separated value string passed
+' the format of the csv string is: 
+' "CoachId, FirstName, LastName, NickName, EmailAddress, PhoneNumber, OrgId"
+'     All values are strings (no commas in strings and no quotes needed) 
+' return Null if error
+' Return the newly created Object if worked.
+Private Sub CreateCoachFromCsvStr(CsvStr As String) As Coach
+	Dim RetCoach As Coach
+	RetCoach.Initialize
+	Dim FieldArr() As String
+	FieldArr = Regex.Split(",", CsvStr)
+	
+	' The expected number of comma separated fields in the string  is 7
+	If (Not(FieldArr.Length == 7)) Then
+		Return Null
+	End If
+	
+	RetCoach.SetAll(FieldArr(0), FieldArr(1), FieldArr(2), FieldArr(3), FieldArr(4), FieldArr(5), FieldArr(6))
+
+	Return RetCoach
+End Sub
+
+
+' Create a new Athlete based on the comma separated value string passed
+' the format of the csv string is: 
+' "AthleteId, FirstName, LastName, NickName, Handedness, Motion, OrgId"
+'     All values are strings (no commas in strings and no quotes needed) except for 
+'     Handedness and Motion which are Int.  See Athlete class for what ints
+' return Null if error
+' Return the newly created Object if worked.
+Private Sub CreateAthleteFromCsvStr(CsvStr As String) As Athlete
+	Dim RetAth As Athlete
+	RetAth.Initialize
+	Dim FieldArr() As String
+	FieldArr = Regex.Split(",", CsvStr)
+	
+	' The expected number of comma separated fields in the string  is 7
+	If (Not(FieldArr.Length == 7)) Then
+		Return Null
+	End If
+	
+	' convert the int fields to ints for SetAll call
+	Dim Handedness As Int = FieldArr(4).As(Int)
+	Dim Motion As Int = FieldArr(5).As(Int)
+	
+	RetAth.SetAll(FieldArr(0), FieldArr(1), FieldArr(2), FieldArr(3), Handedness, Motion, FieldArr(6))
+
+	Return RetAth
+End Sub
+
+
+' Load the current athletes and coach via a built in demo database.  This will
+' wipe out the extisting DB and overwrite it with the demo database
+' returns true if worked or false if didn't
+' If returns false then DB is in an unknown state.
+Public Sub LoadDemoDb() As Boolean
+	
+	If (Not(WipeDb)) Then
+		Return False
+	End If
+	
+	Dim CoachRetVal As Boolean = True
+	Dim CoachFileList As List
+	
+	' Read the csv file with coaches.  it should have two lines
+	' first line is a header and the next line is the one coach we expect
+	CoachFileList = File.ReadList(File.DirAssets, "demo_coaches.txt")
+	
+	If ((Not(CoachFileList.IsInitialized)) Or (CoachFileList.Size < 2)) Then
+		Return False
+	Else
+		Dim TempCoach As Coach = CreateCoachFromCsvStr(CoachFileList.Get(1))
+		If (TempCoach == Null) Then
+			Return False
+		Else
+			CoachRetVal = CurCoach.AssignFrom(TempCoach)
+			If (CoachRetVal == True) Then
+				CoachRetVal = CoachStoreCurrentToDb
+			End If	
+		End If
+	End If
+		
+			
+	Dim AthleteFileList As List
+	Dim AthRetVal As Boolean = True
+	' Read the csv file with coaches.  it should have two lines
+	' first line is a header and the next line is the one coach we expect
+	AthleteFileList = File.ReadList(File.DirAssets, "demo_athletes.txt")
+	
+	If ((Not(AthleteFileList.IsInitialized)) Or (AthleteFileList.Size < 2)) Then
+		Return False
+	Else
+		Dim Index As Int = 1
+		For Index=1 To AthleteFileList.Size-1
+			Dim TempAthlete As Athlete = CreateAthleteFromCsvStr(AthleteFileList.Get(Index))
+			If (TempAthlete == Null) Then
+				Continue
+			Else
+				CurAthlete.AssignFrom(TempAthlete)
+				CurAthleteList.Add(TempAthlete)
+				AthRetVal = AthleteStoreCurrentToDb
+				If (Not(AthRetVal)) Then
+					Return False
+				End If
+			End If
+		Next
+	End If
+	
+	Return (CoachRetVal And AthRetVal)
+End Sub
+
+
+Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
+	NewSess.SetSessionAthleteId(CurAthlete.GetAthleteId)
+	Dim RetVal As Boolean = DataFactory.GetDataManager().SessionCreate(NewSess, True, True)
+	
+	If (RetVal) Then
+		SessionListLoadForCurrentAthleteFromDb(True)
+	End If
+
+	Return RetVal
+End Sub
+
+
+Public Sub SessionGetVideoDirFullPath(Sess As Session) As String
+	Dim VidFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
+	Return VidFullPath
+End Sub
+
+' Saves the video file for a session.
+' Sess is the Session, it must have Session ID, Athlete ID and video file name all set
+Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFileName As String, MoveFile As Boolean) As Boolean
+	If (Sess.GetSessionId == AppConsts.SESSION_INVALID_ID) Then
+		Return False
+	End If
+	If (ImpStr.StrNullOrEmpty(SrcDirFullPath) Or ImpStr.StrNullOrEmpty(SrcFileName) Or ImpStr.StrNullOrEmpty(Sess.GetVideoFileName)) Then
+		Return False
+	End If
+	
+	Dim DestDirFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
+	
+	If (MoveFile) Then
+		FileHelper.MoveFile(SrcDirFullPath, SrcFileName, DestDirFullPath, Sess.GetVideoFileName)
+	Else
+		File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, Sess.GetVideoFileName)
+	End If
+	
+	
+	Return True
+End Sub
+
+Public Sub SessionSaveVideoFileForId(SessId As String, AthId As String, SrcDirFullPath As String, SrcFileName As String, DestFileName As String) As Boolean
+	If (SessId == AppConsts.SESSION_INVALID_ID) Then 
+		Return False
+	End If
+	Dim DestDirFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(SessId, AthId)
+	File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, DestFileName)
+	Return True
+End Sub
+
+' Loads a list of sessions for the current athlete from the data store
+' returns the number of athletes loaded from DB
+Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int
+
+	' First Clear all athletes from the list
+	If (ClearListFirst) Then
+		CurSessList.Clear()
+	End If
+
+	' Get All Sessions from the persistent storage into the current sessions list
+	
+	If (Not(CurAthlete.GetAthleteId == AppConsts.ATHLETE_INVALID_ID)) Then
+		' we have a real ID so load sessions
+		DataFactory.GetDataManager().SessionGetAllForAthlete(CurAthlete, CurSessList)
+		ImpLog.LogInfo("Loaded " & CurSessList.Size & " sessions for athlete " & CurAthlete.GetAthleteId)
+	End If
+	
+	' return the size of the list (the number of athletes that were retrieved)
+	Return CurSessList.Size
+	
+End Sub
+
+
+Public Sub SessionListGetSize As Int
+	Return CurSessList.Size
+End Sub
+
+
+' Get a pointer to the current session list.
+' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
+' updated outside of methods in this module, only read from
+Public Sub SessionListGet() As List
+	Return CurSessList	
+End Sub
+
+

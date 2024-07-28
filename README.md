@@ -92,6 +92,11 @@ If running on a physical device without the B4A Bridge app you will need to turn
   - USB Debugging  
 
 
+## Developer Mode in the App
+The app has a developer mode that is accessible by opening the about page via the menu and then clicking on the version at the bottom of the page 5 times.  After That is done a toast message will appeart telling the user they have turned developer mode on.  Once developer mode is on, a ... menu will appear on the title bar of the about page.  That menu will contain developer options such as save, restore, or clear the database or portions of the database.
+
+## Further Documentation
+See [the doc directory](doc/README.md) For futher documentatation
 
 
 

@@ -1,0 +1,1156 @@
+﻿B4A=true
+Group=Default Group
+ModulesStructureVersion=1
+Type=Class
+Version=12.8
+@EndOfDesignText@
+' A class to manage data for the app.  
+
+' Don't create a class instance of this, use the GetDataManager in the DataFactory code module
+' This class doesn't "really" care that only a single Coach is supported.  The caller to this class
+' should really make sure that only one coach is used.  its just for safety that this class 
+' verifies that only COACH_SINGLE_ID is used.  In the future these checks should be able to be removed
+' and multiple coaches should work.
+
+Sub Class_Globals
+
+	Private Const AppBaseDirFullPath As String = File.DirInternal
+	Private Const DmDirName As String = "DataMgr"
+	Private Const DmBaseDirFullPath As String = AppBaseDirFullPath & "/" & DmDirName
+	Private Const DmTempDirName As String = "temp"
+	Private Const DmTempDirFullPath As String = DmBaseDirFullPath & "/" & DmTempDirName
+	Private Const CoachFileNamePrefix As String = "CoachData"  & "."
+	Private Const CoachFileNamePostfix As String = ".v" & AppConsts.COACH_DATA_VERSION & ".ibcd"  ' Impact Baseball Coach Data file
+	Private Const COACH_ID_PREFIX As String = "C-"
+
+	Private Const AthleteFileNamePrefix As String = "AthleteData"  & "."
+	Private Const AthleteFileNamePostfix As String = ".v" & AppConsts.ATHLETE_DATA_VERSION & ".ibad"  ' Impact Baseball Athlete Data file
+	Private AthleteLastIdNumSaved As Int = 0
+	Private Const ATHLETE_ID_PREFIX As  String = "A-"
+	
+	Private Const SessionFileNamePrefix As String = "SessionData"  & "."
+	Private Const SessionFileNamePostfix As String = ".v" & AppConsts.SESSION_DATA_VERSION & ".ibsd"  ' Impact Baseball Session Data file
+	Private Const SESSION_ID_PREFIX As  String = "S-"
+	
+	' Set a somewhat arbitrary limit to the number of athletes allowed
+	Dim Const MAX_ATHLETES As Int = 200
+	
+End Sub
+
+
+'''' Subroutines for the DataManager in general
+
+
+'Initializes the object. You can add parameters to this method if needed.
+Public Sub Initialize
+	ImpLog.LogInfo("DataManager starting initialization")
+	
+	ImpLog.LogInfo("Data manager directory is: " & DmBaseDirFullPath)
+	
+	' make sure the DataMgr directory exists and is writable
+	If (VerifyDataManagerDir == False) Then
+		File.MakeDir(AppBaseDirFullPath, DmDirName)
+		If (VerifyDataManagerDir == False) Then
+			ImpLog.LogFatal("Data manager directory does not exist and couldn't be created")
+			ExitApplication
+		End If
+	End If
+	
+	File.MakeDir(DmBaseDirFullPath, DmTempDirName)
+	
+	If (Not(AthleteIdIsWellFormed(AppConsts.ATHLETE_INVALID_ID))) Then
+		ImpLog.LogFatal("The Invalid Athlete ID was malformed")
+		ExitApplication
+	End If
+
+	If (Not(CoachIdIsWellFormed(AppConsts.COACH_INVALID_ID))) Then
+		ImpLog.LogFatal("The Invalid Coach ID was malformed")
+		ExitApplication
+	End If
+
+	
+	ImpLog.LogInfo("DataManager Class Initialized")
+End Sub
+
+
+' Returns true if the datamanager directory exists and is a directory
+Private Sub VerifyDataManagerDir As Boolean
+	Dim RetValue As Boolean = True
+	If (File.Exists(AppBaseDirFullPath, DmDirName)) Then
+		ImpLog.LogInfo("Data Manager Dir exists")
+		If (File.IsDirectory(AppBaseDirFullPath, DmDirName)) Then
+			ImpLog.LogInfo("Data Manager Dir is in fact a directory")
+		Else
+			ImpLog.LogError("Data Manager Dir is NOT a directory")
+			RetValue = False
+		End If
+	Else
+		ImpLog.LogInfo("Data Manager Dir does not exist")
+		RetValue = False
+	End If
+	
+	Return RetValue
+End Sub
+
+Public Sub GetTempDataFullPath As String
+	Return DmTempDirFullPath
+End Sub
+
+
+' Clears the entire database including all data types (Athletes/Coaches/etc)
+Public Sub ClearDataStore() As Boolean
+
+	If (File.Exists(AppBaseDirFullPath, DmDirName)) Then
+		ImpLog.LogInfo("ClearDataStore, DataManager directory does exist.  Deleting it.")
+		FileHelper.DeleteDir(File.Combine(AppBaseDirFullPath, DmDirName))
+	End If
+	
+	' datamanager base directory does not exist at this point.  create it.
+	ImpLog.LogInfo("ClearDataStore, Creating new DataManager directory.")
+	File.MakeDir(AppBaseDirFullPath, DmDirName)
+	
+	If (VerifyDataManagerDir == False) Then
+		ImpLog.LogFatal("ClearDataStore, new DataManager directory could not be created")
+		ExitApplication
+	End If
+	
+	' Create the temp data dir
+	File.MakeDir(DmBaseDirFullPath, DmTempDirName)
+	
+	Return True
+
+End Sub
+
+' Will make a copy of datastore and give it the passed name
+' Note if there is an existing snapshot with the same name it will
+' be completely overwriten.
+' Returns true if worked or false if did not.
+' The data store itself will be unchanged.
+Public Sub MakeDataStoreSnapshot(SnapShotName As String) As Boolean
+	If ImpStr.StrNullOrEmpty(SnapShotName) Then
+		Return False
+	End If
+	
+	Dim RetVal As Boolean
+	RetVal = FileHelper.CopyDir(DmBaseDirFullPath, File.Combine(AppBaseDirFullPath, SnapShotName), True)
+	Return RetVal
+	
+End Sub
+
+
+' Deletes the current data store and replaces it with the Snapshot
+' that was previously created with MakeDataStoreSnapshot
+' Returns True if works or false if does not work.
+' If False is returned then DataStore is in an unknown state.
+Public Sub RestoreDataStoreFromSnapshot(SnapshotName As String) As Boolean
+	If ImpStr.StrNullOrEmpty(SnapshotName) Then
+		Return False
+	End If
+	
+	Dim RetVal As Boolean
+	RetVal = FileHelper.CopyDir(File.Combine(AppBaseDirFullPath, SnapshotName), DmBaseDirFullPath, True)
+	Return RetVal
+End Sub
+
+
+'''''' Subroutines that are not data type (Coach/Athlete/etc) specific
+
+
+' Determine if any ID is well formed.  The passed ID should be of the 
+' general form [prefix][positive Int]
+' return true if it is or false if its not
+Private Sub IsIdWelFormed(IdToCheck As String, IdPrefix As String) As Boolean
+	
+	If (ImpStr.StrNullOrEmpty(IdToCheck)) Then
+		Return False
+	End If
+	
+	Dim PrefixLen As Int = IdPrefix.Length
+	If (IdToCheck.Length < (PrefixLen + 1)) Then
+		Return False
+	End If
+	
+	If (Not(IdToCheck.StartsWith(IdPrefix))) Then
+		Return False
+	End If
+	
+	If (Not(IsNumber(IdToCheck.SubString(PrefixLen)))) Then
+		Return False
+	End If
+	
+	Return True
+	
+End Sub
+
+
+''''' Coach Subroutines start here
+
+
+' Determine if a coach ID is well formed
+' Return true if it is or false if its not
+Private Sub CoachIdIsWellFormed(IdToCheck As String) As Boolean
+	Return IsIdWelFormed(IdToCheck, COACH_ID_PREFIX)
+End Sub
+
+
+' Creates a Coach ID string from a number
+Private Sub CoachMakeId(Num As Int) As String
+	Return COACH_ID_PREFIX & Num.As(String)
+End Sub
+
+
+' gets a directory name for a coach.  returns null if coach hasn't been
+' initialized or has no CoachId
+Private Sub CoachGetDirName(SrcCoach As Coach) As String
+	If (Not(SrcCoach.IsInitialized)) Then
+		Return Null
+	End If
+	
+	Dim RetStr As String = CoachGetDirNameForId(SrcCoach.GetCoachId)
+	
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return RetStr
+End Sub
+
+
+' gets a directory name for a coach based on the coach ID.  
+' returns null if coach ID is null or empty or otherwise bad
+Private Sub CoachGetDirNameForId(InCoachId As String) As String
+	Dim RetStr As String = InCoachId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return RetStr
+End Sub
+
+' gets a file name for a coach based on the coach ID.  
+' returns null if coach ID is null or empty or otherwise bad
+Private Sub CoachGetFileNameForId(InCoachId As String) As String
+	Dim RetStr As String = InCoachId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return CoachFileNamePrefix & RetStr & CoachFileNamePostfix
+End Sub
+
+
+' Get the full path for the directory for a specific coach's data
+' Returns Null if couldn't get the directory full path or
+' Returns the string with the directory full path in it if worked
+Private Sub CoachGetDirFullPath(SrcCoach As Coach) As String
+	If (SrcCoach == Null) Then
+		' no coach, cant get the path
+		Return Null
+	End If
+	Return CoachGetDirFullPathForId(SrcCoach.GetCoachId)
+End Sub
+
+
+' Get the full path for the directory of a coach based on the ID.
+' Return Null if error or the directory string if works.
+Private Sub CoachGetDirFullPathForId (InId As String) As String
+	Dim RetStr As String = CoachGetDirNameForId(InId)
+	
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	Return DmBaseDirFullPath & "/" & RetStr
+End Sub
+
+
+' Determine if the directory for a coach based on ID exists
+' Return True if it does or false if it does not or if couldn't 
+' determine because of an error or bad ID
+Private Sub CoachDirExistsForId(InCoachId As String) As Boolean
+	Dim RetVal As Boolean = True
+	Dim DirName As String = CoachGetDirNameForId(InCoachId)
+	
+	If (ImpStr.StrNullOrEmpty(DirName)) Then
+		RetVal = False
+	Else If (Not (File.Exists(DmBaseDirFullPath, DirName))) Then
+		RetVal = False
+	Else If (Not(File.IsDirectory(DmBaseDirFullPath, DirName))) Then
+		RetVal = False
+	End If
+	Return RetVal
+	
+End Sub
+
+
+' Determine if the directory for passed coach exists.
+' If passed coach is null return or dir doesn't exist then return false
+' If works and coach dir does exist then return true
+Private Sub CoachDirExists(SrcCoach As Coach) As Boolean
+	
+	If (SrcCoach == Null) Then
+		Return False
+	End If
+	Return CoachDirExistsForId(SrcCoach.GetCoachId)
+	
+End Sub
+
+
+' Creates new coach to the persistent storage using the CoachId in the object as its ID
+' if this coach already exists (based on CoachId in CoachToStore) then 
+'    If overwrite is true it will try to delete the existing coach and create a new one.
+'    If overwrite is false then return true, 
+' If CreateNewId is passed as true then the coach id will be set to a new coach ID
+' If CreateNewId is passed as false then the coach id in CoachToStore will be used.  
+'    In this case, if the CoachId in CoachToStore is Null or invalid then false will be returned
+' If any other error occurs it will return False
+' if it stores successfully then it will return True
+Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
+	If ((CoachToStore == Null) Or (Not(CoachToStore.IsInitialized))) Then
+		ImpLog.LogError("CoachCreate was passed a Null or uninitialized Coach")
+		Return False
+	End If
+
+	If (Not(CoachIdIsWellFormed(CoachToStore.GetCoachId))) Then
+		ImpLog.LogError("CoachCreate was passed coach with malformed CoachId")
+		Return False
+	End If
+	
+	' Do a check to make sure there isn't a rogue coach id set by caller.
+	If ((Not(CoachToStore.GetCoachId() == AppConsts.COACH_SINGLE_ID)) And (Not(CreateNewId))) Then
+		ImpLog.LogError("CoachCreate attempt to create coach with wrong ID")
+		Return False
+	End If
+	
+	If (CreateNewId) Then
+		' we only have one id for coaches so just use it.
+		' If we wanted to allow multiple coaches then we'd need to find an available coach id here
+		CoachToStore.SetCoachId(AppConsts.COACH_SINGLE_ID)
+	End If
+
+	Dim ThisCoachDir As String = CoachGetDirName(CoachToStore)
+	
+	If (ImpStr.StrNullOrEmpty(ThisCoachDir)) Then
+		' bad coach dir
+		Return False
+	End If
+		
+	If (CoachDirExists(CoachToStore)) Then
+		' Coach dir exists.  If overwrite flag set then delete it and create new one
+		If (Not (Overwrite)) Then
+			' Not overwriting, the coach directory exists already.
+			' check if the Coach data file exists too
+			Dim TheId As String = CoachToStore.GetCoachId
+			Dim Path As String = CoachGetDirFullPathForId(TheId)
+			Dim FileName As String = CoachGetFileNameForId(TheId)
+			If (File.Exists(Path, FileName)) Then
+				' Coach data file does exist, return true
+				Return True
+			End If
+		End If
+	Else
+		' Directory doesn't exist so try to create it
+		File.MakeDir(DmBaseDirFullPath, ThisCoachDir)
+		If (Not(File.Exists(DmBaseDirFullPath, ThisCoachDir))) Then
+			ImpLog.LogError("CoachCreate could not create dir: " & ThisCoachDir)
+			Return False
+		End If
+		If (Not(File.IsDirectory(DmBaseDirFullPath, ThisCoachDir))) Then
+			ImpLog.LogError("CoachCreate did not properly create directory: " & ThisCoachDir)
+			Return False
+		End If
+	End If
+	
+	' now there is a coach diretory it may or may not have a coach file in it.  If there
+	' is a coach file in it then we know overwrite is true so just overwrite the file
+
+	Dim FileName As String = CoachGetFileNameForId(CoachToStore.GetCoachId)
+	If (ImpStr.StrNullOrEmpty(FileName)) Then
+		ImpLog.LogError("CoachCreate passed a coach with bad CoachId")
+		Return False
+	End If
+	
+	Dim Serializer As B4XSerializator
+	Dim ByteArr() As Byte = Serializer.ConvertObjectToBytes(CoachToStore.GetCoachData)
+	Dim OutStream As OutputStream = File.OpenOutput(CoachGetDirFullPath(CoachToStore), FileName, False)
+	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
+	OutStream.Close
+
+	Return True
+End Sub
+
+' Determine if Coach with passed ID Exists in Data Store
+Public Sub CoachExistsForId(CoachId As String) As Boolean
+
+	If (Not(CoachIdIsWellFormed(CoachId))) Then
+		ImpLog.LogError("CoachExistsForId was passed malformed CoachId")
+		Return False
+	End If
+
+	' first make sure the base directory exists for the coach
+	If (Not(CoachDirExistsForId(AppConsts.COACH_SINGLE_ID))) Then
+		Return False
+	End If
+	
+	' Now make sure a valid coach file exists in the coach dir
+	Dim Path As String = CoachGetDirFullPathForId(CoachId)
+	Dim FileName As String = CoachGetFileNameForId(CoachId)
+	If (File.Exists(Path, FileName)) Then
+		' Coach data file does exist, return true
+		Return True
+	End If
+	
+	Return True
+End Sub
+
+' update coach in persistent storage based on the CoachId in object
+' if no such id exists in persistent storage then return false
+Public Sub CoachUpdate(CoachToUpdate As Coach) As Boolean
+	If (CoachToUpdate == Null Or (Not(CoachToUpdate.IsInitialized))) Then
+		ImpLog.LogError("CoachUpdate was passed Null or uninitialized Coach")
+		Return False
+	End If
+	
+	If Not((CoachToUpdate.GetCoachId == AppConsts.COACH_SINGLE_ID)) Then
+		ImpLog.LogError("CoachUpdate was passed Coach with wrong coach ID")
+		Return False
+	End If
+	
+	If (Not(CoachIdIsWellFormed(CoachToUpdate.GetCoachId))) Then
+		ImpLog.LogError("CoachUpdate was passed malformed CoachId")
+		Return False
+	End If
+	
+	Return CoachCreate(CoachToUpdate, True, False)
+End Sub
+
+' Create an instance of Coach with specified ID from persistent storage
+' if no coach with passed Id exists then return Null
+Public Sub CoachGetForId(CoachId As String) As Coach
+	If (Not(CoachIdIsWellFormed(CoachId))) Then
+		ImpLog.LogError("CoachGetForId passed malformed ID")
+		Return Null
+	End If
+	
+	If Not((CoachId == AppConsts.COACH_SINGLE_ID)) Then
+		ImpLog.LogError("CoachGetForId passed wrong ID")
+		Return Null
+	End If
+	
+	If (Not(CoachDirExistsForId(CoachId))) Then
+		' The coach directory doesn't exist so no coach file can exists in it.
+		Return Null
+	End If
+	
+	
+	If (Not(File.Exists(CoachGetDirFullPathForId(CoachId), CoachGetFileNameForId(CoachId)))) Then
+		' no coach's file to read from in the coach directory for this coach.
+		Return Null
+	End If
+	
+	'At this point we know there is a coach dir and coach file to read from. 
+	
+	Dim Serializer As B4XSerializator
+	Dim InStream As InputStream = File.OpenInput(CoachGetDirFullPathForId(CoachId), CoachGetFileNameForId(CoachId))
+	Dim ByteArr() As Byte = Bit.InputStreamToBytes(InStream)
+	Dim Data As CoachData = Serializer.ConvertBytesToObject(ByteArr)
+	Dim TheCoach As Coach
+	TheCoach.Initialize
+	TheCoach.AssignCoachDataFrom(Data)
+	Return TheCoach
+
+End Sub
+
+
+
+
+''''''' Athlete methods
+
+' Determine whether an athlete Id is well formed
+' return true if it is or false if its not
+Private Sub AthleteIdIsWellFormed(IdToCheck As String) As Boolean
+	Return IsIdWelFormed(IdToCheck, ATHLETE_ID_PREFIX)
+End Sub
+
+
+' Get the full path directory for the athlete based on passed ID
+' Return Null if Id is Null or poorly formed
+' Return The string to the full path of the directory without trailing slash if works
+Public Sub AthleteGetDirFullPathForId(AthId As String) As String
+	If (ImpStr.StrNullOrEmpty(AthId)) Then
+		Return Null
+	End If
+	
+	Dim DirNameOnly As String = AthleteGetDirNameForId(AthId)
+	
+	If (ImpStr.StrNullOrEmpty(DirNameOnly)) Then
+		Return Null
+	End If
+	Return DmBaseDirFullPath & "/" & DirNameOnly
+	
+End Sub
+
+
+' Get the directory name for an athlete's ID.  This is just the dir name
+' with no leading or trailing slashes
+' Return Null if bad ID or otherwise couldn't create a dir name for the ID
+' Returns the dir name if works
+Private Sub AthleteGetDirNameForId(AthId As String) As String
+	Dim RetStr As String = AthId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return RetStr
+End Sub
+
+' Determine if there is already a directory on the filesystem for the athlete 
+' specified by the passed ID
+' Return False if no dir exists for the ID or if the passed ID was Null or poorly formed.
+Private Sub AthleteDirExistsForId(AthId As String) As Boolean
+
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
+		Return False
+	End If
+	
+	Dim RetVal As Boolean = True
+	Dim DirName As String = AthleteGetDirNameForId(AthId)
+	
+	If (ImpStr.StrNullOrEmpty(DirName)) Then
+		RetVal = False
+	Else If (Not (File.Exists(DmBaseDirFullPath, DirName))) Then
+		RetVal = False
+	Else If (Not(File.IsDirectory(DmBaseDirFullPath, DirName))) Then
+		RetVal = False
+	End If
+	Return RetVal
+	
+End Sub
+
+
+' Determine if the athlete represented by the passed ID exists in the
+' persistent storage.  Athlete is considered to exist if the directory 
+' for the athlete exists and the data file for the athlete exists in 
+' the directory.  The validity of the data file isn't checked.
+' Return True if athlete exists
+' Return False if doesn't exist or passed ID is Null or poorly formed
+Public Sub AthleteExistsForId(AthId As String) As Boolean
+	If (AthleteDirExistsForId(AthId) == False) Then
+		Return False
+	End If
+	
+	' Directory exists now check for data file.
+	Dim DataFileName As String = AthleteGetFileNameForId(AthId)
+	Dim FullPath As String = AthleteGetDirFullPathForId(AthId)
+	If (Not(File.Exists(FullPath, DataFileName))) Then
+		Return False
+	End If
+	
+	Return True
+End Sub
+
+
+' Get the next Athlete ID to use for a new Athlete.
+' Athlete ID returned will be in the form "A-1", "A-2", "A-3"...
+' the "A-" prefix for the IDs is based on ATHLETE_ID_PREFIX
+' Returns Null if there is any error 
+' Returns the Id string to use if works
+Private Sub AthleteGetNextId() As String
+	
+	' IdNum will start out at the last id number we saved plus one
+	' The first time this function is called will check every single 
+	' ID for every athlete stored.  but future calls should only need to check
+	' One Id for its avilability since the last Id found is saved.
+	Dim IdNum As Int = AthleteLastIdNumSaved + 1
+	Dim NextId As String = Null
+	
+	Do While (AthleteDirExistsForId(ATHLETE_ID_PREFIX & IdNum.As(String)) And (IdNum <= MAX_ATHLETES))
+		IdNum = IdNum + 1
+	Loop
+	
+	If (IdNum > MAX_ATHLETES) Then
+		ImpLog.LogError("AthleteGetNextId found too many athletes, can't add any more")
+	Else
+		NextId = ATHLETE_ID_PREFIX & IdNum.As(String)
+		AthleteLastIdNumSaved = IdNum
+	End If
+	
+	Return NextId
+End Sub
+
+
+' gets an athlete data file name for a ID.  
+' returns null if ID is null or empty or otherwise bad
+Private Sub AthleteGetFileNameForId(InAthId As String) As String
+	Dim RetStr As String = InAthId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return AthleteFileNamePrefix & RetStr & AthleteFileNamePostfix
+End Sub	
+	
+
+' Creates new data object to the persistent storage using the Id in the object as its ID
+' if this object already exists (based on ID in the object) then 
+'    If overwrite is true it will try to overwrite the existing object
+'    If overwrite is false then return true, 
+' If CreateNewId is passed as true then the object's ID will be set to the next available value
+' If CreateNewId is passed as false then the ID in object will be used.  
+'    In this case, if the ID in the object is Null or invalid then false will be returned
+' If any other error occurs it will return False
+' if it stores successfully then it will return True
+Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
+	If ((AthleteToStore == Null) Or (Not(AthleteToStore.IsInitialized))) Then
+		ImpLog.LogError("AthleteCreate was passed a Null or uninitialized Object")
+		Return False
+	End If
+	
+	If (Not(AthleteIdIsWellFormed(AthleteToStore.GetAthleteId))) Then
+		Return False
+	End If
+	
+	' Do a check to make sure there isn't a rogue id set by caller.
+	If ((AthleteToStore.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) And (Not(CreateNewId))) Then
+		ImpLog.LogError("AthleteCreate found uninitialized or bad ID")
+		Return False
+	End If
+	
+	If (CreateNewId) Then
+		' Find the next available athlete ID and set it to the athlete to store
+		AthleteToStore.SetAthleteId(AthleteGetNextId)
+		If (ImpStr.StrNullOrEmpty(AthleteToStore.GetAthleteId)) Then
+			ImpLog.LogError("AthleteCreate could not get next athlete ID")
+			Return False
+		End If
+	End If
+
+	Dim DestDirName As String = AthleteGetDirNameForId(AthleteToStore.GetAthleteId)
+	
+	If (ImpStr.StrNullOrEmpty(DestDirName)) Then
+		' bad dir
+		Return False
+	End If
+		
+	If (AthleteDirExistsForId(AthleteToStore.GetAthleteId)) Then
+		' The dir exists.  If overwrite flag set then delete it and create new one
+		If (Not (Overwrite)) Then
+			' Not overwriting, the directory exists already.
+			' check if the a data file exists too
+			Dim TheId As String = AthleteToStore.GetAthleteId()
+			Dim Path As String = AthleteGetDirFullPathForId(TheId)
+			Dim FileName As String = AthleteGetFileNameForId(TheId)
+			If (File.Exists(Path, FileName)) Then
+				' Data file does exist, return true
+				Return True
+			End If
+		End If
+	Else
+		' Directory doesn't exist so try to create it
+		File.MakeDir(DmBaseDirFullPath, DestDirName)
+		If (Not(File.Exists(DmBaseDirFullPath, DestDirName))) Then
+			ImpLog.LogError("Could not create dir: " & DestDirName)
+			Return False
+		End If
+		If (Not(File.IsDirectory(DmBaseDirFullPath, DestDirName))) Then
+			ImpLog.LogError("Did not properly create directory: " & DestDirName)
+			Return False
+		End If
+	End If
+	
+	' now there is a diretory it may or may not have a data file in it.  If there
+	' is a data file in it then we know overwrite is true so just overwrite the file
+
+	Dim FileName As String = AthleteGetFileNameForId(AthleteToStore.GetAthleteId)
+	If (ImpStr.StrNullOrEmpty(FileName)) Then
+		ImpLog.LogError("AthleteCreate was passed a an Athlete with bad ID")
+		Return False
+	End If
+	
+	Dim Serializer As B4XSerializator
+	Dim ByteArr() As Byte = Serializer.ConvertObjectToBytes(AthleteToStore.GetAthleteData)
+	Dim OutStream As OutputStream = File.OpenOutput(AthleteGetDirFullPathForId(AthleteToStore.GetAthleteId), FileName, False)
+	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
+	OutStream.Close
+
+	Return True
+End Sub
+
+
+
+' Create an instance of Athlete with specified ID from persistent storage
+' if no Athlete with passed Id exists or Null or poorly formed ID then return Null
+Public Sub AthleteGetForId(AthId As String) As Athlete
+	
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
+		Return Null
+	End If
+	
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		' If was passed the invalid athlete id then don't even try to find 
+		' an althlete with that ID just return Null
+		Return Null
+	End If
+	
+	If (Not(AthleteDirExistsForId(AthId))) Then
+		' The directory doesn't exist so no data file can exist in it.
+		Return Null
+	End If
+	
+	If (Not(File.Exists(AthleteGetDirFullPathForId(AthId), AthleteGetFileNameForId(AthId)))) Then
+		' no data file to read from in the directory 
+		Return Null
+	End If
+	
+	'At this point we know there is a directory and data file to read from. 
+	
+	Dim Serializer As B4XSerializator
+	Dim InStream As InputStream = File.OpenInput(AthleteGetDirFullPathForId(AthId), AthleteGetFileNameForId(AthId))
+	Dim ByteArr() As Byte = Bit.InputStreamToBytes(InStream)
+	Dim Data As AthleteData = Serializer.ConvertBytesToObject(ByteArr)
+	Dim TheAthlete As Athlete
+	TheAthlete.Initialize
+	TheAthlete.AssignAthleteDataFrom(Data)
+	Return TheAthlete
+
+End Sub
+
+
+' Get all Athletes in persistent storage add each one to the passed list to fill
+' Return False if pass list is null or not initialized.
+' Return True if all stored athletes are added to the list
+Public Sub AthleteGetAll(ListToFill As List) As Boolean
+	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
+		Return False
+	End If
+	
+	Dim AllFilesList As List = File.ListFiles(DmBaseDirFullPath)
+	For Each Entry As String In AllFilesList
+		If (Entry.StartsWith(ATHLETE_ID_PREFIX)) Then
+			If (AthleteIdIsWellFormed(Entry)) Then
+				If (AthleteExistsForId(Entry)) Then
+					Dim NewAthlete As Athlete = AthleteGetForId(Entry)
+					ListToFill.Add(NewAthlete)
+				End If		
+			End If
+		End If
+	Next
+	
+	Return True
+End Sub
+
+
+' update Athlete in persistent storage based on the Id in object
+' if no such id exists in persistent storage then return false
+Public Sub AthleteUpdate(AthToUpdate As Athlete) As Boolean
+	If ((AthToUpdate == Null) Or (Not(AthToUpdate.IsInitialized))) Then
+		ImpLog.LogError("AthleteUpdate invalid Athlete")
+		Return False
+	End If
+	
+	If (AthToUpdate.GetAthleteId == AppConsts.ATHLETE_INVALID_ID) Then
+		ImpLog.LogError("AthleteUpdate Invalid Athlete ID")
+		Return False
+	End If
+	
+	If (Not(AthleteIdIsWellFormed(AthToUpdate.GetAthleteId))) Then
+		ImpLog.LogError("AthleteUpdate encountered malformed ID")
+		Return False
+	End If
+	
+	Return AthleteCreate(AthToUpdate, True, False)
+End Sub
+
+
+' Creates a Coach ID string from a number
+Private Sub AthleteMakeId(Num As Int) As String
+	Return ATHLETE_ID_PREFIX & Num.As(String)
+End Sub
+
+
+' Delete the athlete for the given ID
+' Return true if worked and athlete was deleted
+' Return False if bad ID passed or an error while deleting occured
+Public Sub AthleteDeleteForId(IdToDelete As String) As Boolean
+	If (Not(AthleteIdIsWellFormed(IdToDelete))) Then
+		Return False
+	End If
+	
+	Dim AthleteDirFullPath As String = AthleteGetDirFullPathForId(IdToDelete)
+	Dim RetVal As Boolean
+	RetVal = FileHelper.DeleteDir(AthleteDirFullPath)
+	Return RetVal
+End Sub
+
+
+' Delete All Athletes in the database
+' Return True if worked and all athletes were deleted
+' Return False if an error occured
+Public Sub AthleteDeleteAll() As Boolean
+	Dim IdStrToDelete As String = AppConsts.ATHLETE_INVALID_ID
+	Dim IdNumToDelete As Int = 1
+	Dim AccumRetVal As Boolean = True
+	Dim TempRetVal As Boolean = True
+	
+	IdStrToDelete = AthleteMakeId(IdNumToDelete)
+	Do While (IdNumToDelete <= MAX_ATHLETES)
+		If (AthleteExistsForId(IdStrToDelete)) Then
+			TempRetVal = AthleteDeleteForId(IdStrToDelete)
+			AccumRetVal = AccumRetVal And TempRetVal
+		End If
+		IdNumToDelete = IdNumToDelete + 1
+		IdStrToDelete = AthleteMakeId(IdNumToDelete)
+	Loop
+
+	Return AccumRetVal
+End Sub
+
+
+'''''' Session Methods
+
+' Determine if passed session ID is well formed
+Private Sub SessionIdIsWellFormed(SessId As String) As Boolean
+	Return IsIdWelFormed(SessId, SESSION_ID_PREFIX)
+End Sub
+
+' Get the directory name for an athlete's ID.  This is just the dir name
+' with no leading or trailing slashes
+' Return Null if bad ID or otherwise couldn't create a dir name for the ID
+' Returns the dir name if works
+Public Sub SessionGetDirNameForId(SessId As String) As String
+	Dim RetStr As String = SessId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return RetStr
+End Sub
+
+
+' Creates Session dir for an athlete.  The athlete must already exist in the DB
+' If the session driectory already exists it will remain unchanged and return true
+' Return True if session dir exists upon return
+' Return False if could not determine existence of or create the session dir or if
+'              athlete directory doesn't exist.
+'Private Sub SessionCreateDirIfNeeded(SessId As String, AthId As String) As Boolean
+'	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+'	Dim SessDirName As String = SessionGetDirNameForId(SessId)
+'	
+'	If (Not(AthleteDirExistsForId(AthId))) Then
+'		Return False
+'	End If
+'	
+'	If (File.Exists(AthDirFullPath, SessDirName)) Then
+'		' sess dir exists make sure its a directory 
+'		If (Not(File.IsDirectory(AthDirFullPath, SessDirName))) Then
+'			Return False
+'		End If
+'	Else
+'		' Sess dir does not exist so try to create it
+'		File.MakeDir(AthDirFullPath, SessDirName)
+'	End If
+'	
+'	Return True
+'End Sub
+
+Private Sub SessionDirExistsForId(SessId As String, AthId As String) As Boolean
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	Dim SessDirName As String = SessionGetDirNameForId(SessId)
+	
+	If (Not(AthleteDirExistsForId(AthId))) Then
+		Return False
+	End If
+
+	If (File.Exists(AthDirFullPath, SessDirName)) Then
+		' sess dir exists make sure its a directory
+		If (Not(File.IsDirectory(AthDirFullPath, SessDirName))) Then
+			Return False
+		End If
+	Else
+		Return False
+	End If
+	Return True
+End Sub
+
+'Note that the session athlete ID must be set in the session
+'Public Sub SessionAddForAthleteId(NewSess As Session) As Boolean
+'	If (Not(SessionIdIsWellFormed(NewSess.GetSessionId)) Or Not(AthleteIdIsWellFormed(NewSess.GetSessionAthleteId))) Then
+'	 Return False
+'	End If
+'	
+'	If (SessionCreateDirIfNeeded(NewSess.GetSessionId, NewSess.GetSessionAthleteId) == False) Then
+'		Return False
+'	End If
+'	
+'	Return True
+'End Sub
+
+
+' gets an athlete data file name for a ID.  
+' returns null if ID is null or empty or otherwise bad
+Private Sub SessionGetFileNameForId(InSessId As String) As String
+	Dim RetStr As String = InSessId
+	If (ImpStr.StrNullOrEmpty(RetStr)) Then
+		Return Null
+	End If
+	
+	Return SessionFileNamePrefix & RetStr & SessionFileNamePostfix
+End Sub	
+
+
+' Returns the full path for a session ID and athlete ID
+' Return Null if error or bad parameters passed
+Public Sub SessionGetDirFullPathForId(SessId As String, AthId As String) As String
+	If (Not(SessionIdIsWellFormed(SessId)) Or Not(AthleteIdIsWellFormed(AthId))) Then
+		Return Null
+	End If
+	
+	Dim DirNameOnly As String = SessionGetDirNameForId(SessId)
+	
+	If (ImpStr.StrNullOrEmpty(DirNameOnly)) Then
+		Return Null
+	End If
+	
+	Return AthleteGetDirFullPathForId(AthId) & "/" & DirNameOnly
+End Sub
+
+' Creates new data object to the persistent storage using the Id in the object as its ID
+' SessionToStore: is the session to store to the DB. Its SessionAthleteId must be set
+' Overwrite: Specifies if we should overwrite an existing session if there is one for this
+'            SessionId and SessionAthleteId.  In the case the session already exists and 
+'            overwrite is false we just return true and write nothing
+' CreateNewId: if true then a new session Id will be created and set in the session to store
+'              When true, Overwrite won't matter because it will be garunteed to not exists
+' If any other error occurs it will return False
+' If it stores successfully then it will return True
+Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
+	If ((SessionToStore == Null) Or (Not(SessionToStore.IsInitialized))) Then
+		ImpLog.LogError("SessionCreate was passed a Null or uninitialized Object")
+		Return False
+	End If
+	
+	
+	If (Not(AthleteIdIsWellFormed(SessionToStore.GetSessionAthleteId))) Then
+		Return False
+	End If
+	
+	Dim AthId As String = SessionToStore.GetSessionAthleteId
+	
+	' Do a check to make sure there isn't a rogue id set by caller.
+	If ((SessionToStore.GetSessionId() == AppConsts.SESSION_INVALID_ID) And (Not(CreateNewId))) Then
+		ImpLog.LogError("SessionCreate found uninitialized or bad ID")
+		Return False
+	End If
+	
+	If (CreateNewId) Then
+		' Find the next available Session ID and set it to the session to store
+		SessionToStore.SetSessionId(SessionGetNextIdForAthlete(AthId))
+		If (ImpStr.StrNullOrEmpty(SessionToStore.GetSessionId)) Then
+			ImpLog.LogError("SessionCreate could not get next Session ID")
+			Return False
+		End If
+	End If
+
+	Dim DestDirName As String = SessionGetDirNameForId(SessionToStore.GetSessionId)
+	
+	If (ImpStr.StrNullOrEmpty(DestDirName)) Then
+		' bad dir
+		Return False
+	End If
+		
+	If (SessionDirExistsForId(SessionToStore.GetSessionId, AthId)) Then
+		' The dir exists.  If overwrite flag set then delete it and create new one
+		If (Not (Overwrite)) Then
+			' Not overwriting, the directory exists already.
+			' check if the a data file exists too
+			Dim TheId As String = SessionToStore.GetSessionId()
+			Dim Path As String = SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId)
+			Dim FileName As String = SessionGetFileNameForId(TheId)
+			If (File.Exists(Path, FileName)) Then
+				' Data file does exist, return true
+				Return True
+			End If
+		End If
+	Else
+		' Directory doesn't exist so try to create it
+		Dim TheId As String = SessionToStore.GetSessionId()
+		Dim BasePath As String = AthleteGetDirFullPathForId(AthId)
+		File.MakeDir(BasePath, DestDirName)
+		If (Not(File.Exists(BasePath, DestDirName))) Then
+			ImpLog.LogError("Could not create dir: " & DestDirName)
+			Return False
+		End If
+		If (Not(File.IsDirectory(BasePath, DestDirName))) Then
+			ImpLog.LogError("Did not properly create directory: " & DestDirName)
+			Return False
+		End If
+	End If
+	
+	' now there is a diretory it may or may not have a data file in it.  If there
+	' is a data file in it then we know overwrite is true so just overwrite the file
+
+	Dim FileName As String = SessionGetFileNameForId(SessionToStore.GetSessionId)
+	If (ImpStr.StrNullOrEmpty(FileName)) Then
+		ImpLog.LogError("SessionCreate was passed a an object with bad ID")
+		Return False
+	End If
+	
+	Dim Serializer As B4XSerializator
+	Dim ByteArr() As Byte = Serializer.ConvertObjectToBytes(SessionToStore.GetSessionDataPtr)
+	Dim OutStream As OutputStream = File.OpenOutput(SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), FileName, False)
+	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
+	OutStream.Close
+	
+	' Write top sensor sample data to separate file
+'	Dim Serializer2 As B4XSerializator
+'	Dim ByteArr2() As Byte = Serializer2.ConvertObjectToBytes(SessionToStore.GetTopSensorSampleList)
+'	Dim OutStream2 As OutputStream = File.OpenOutput(SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), FileName&".top", False)
+'	OutStream2.WriteBytes(ByteArr2, 0, ByteArr2.Length)
+'	OutStream2.Close
+	
+
+	Return True
+End Sub
+
+
+' Get the next Session ID to use for a new session for a specified Athlete.
+' Session ID returned will be in the form "S-1", "S-2", "S-3"...
+' the "S-" prefix for the IDs is based on SESSION_ID_PREFIX
+' Returns Null if there is any error 
+' Returns the Id string to use if works
+Private Sub SessionGetNextIdForAthlete(AthId As String) As String
+	If (Not(AthleteExistsForId(AthId))) Then
+		Return Null
+	End If
+	
+	' NPS TODO: keep a map of AthleteId -> LastSessionIdSaved so we don't need to start
+	' at 1 and go up every time we want a new session ID
+	
+	' IdNum will start at 1 and increase until we find an avilable session Id
+	Dim IdNum As Int = 1
+	Dim NextId As String = Null
+	
+	' somewhat arbitrary max sessions per athlete
+	Dim Const MAX_SESSIONS_PER_ATHLETE As Int = 100
+	
+	Do While (SessionDirExistsForId(SESSION_ID_PREFIX & IdNum.As(String), AthId) And (IdNum <= MAX_SESSIONS_PER_ATHLETE))
+		IdNum = IdNum + 1
+	Loop
+	
+	If (IdNum > MAX_SESSIONS_PER_ATHLETE) Then
+		ImpLog.LogError("SessionGetNextIdForAthlete found too many sessions, can't add any more")
+	Else
+		NextId = SESSION_ID_PREFIX & IdNum.As(String)
+	End If
+	
+	Return NextId
+End Sub
+
+
+
+
+Public Sub SessionGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
+	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
+		Return False
+	End If
+	
+	Dim AthId As String = Ath.GetAthleteId
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		Return False
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	
+	Dim AllFilesList As List = File.ListFiles(AthDirFullPath)
+	For Each Entry As String In AllFilesList
+		If (Entry.StartsWith(SESSION_ID_PREFIX)) Then
+			If (SessionIdIsWellFormed(Entry)) Then
+				If (SessionExistsForId(Entry, AthId)) Then
+					Dim NewSession As Session = SessionGetForAthleteAndSessionId(Entry, AthId)
+					ListToFill.Add(NewSession)
+				End If
+			End If
+		End If
+	Next
+	
+	Return True
+	
+End Sub
+
+
+' Create an instance of Session with specified ID from persistent storage for the specified athlete
+' if no Athlete with passed Id exists or no session exists with passed athlete for that session ID
+'  or Null or poorly formed IDs then return Null
+Public Sub SessionGetForAthleteAndSessionId(SessId As String, AthId As String) As Session
+	
+	If ((Not(AthleteIdIsWellFormed(AthId))) Or (Not(SessionIdIsWellFormed(SessId)))) Then
+		Return Null
+	End If
+	
+	If ((AthId == AppConsts.ATHLETE_INVALID_ID) Or (SessId == AppConsts.SESSION_INVALID_ID)) Then
+		' If was passed the invalid athlete id then don't even try to find 
+		' an althlete with that ID just return Null
+		Return Null
+	End If
+	
+	If (Not(AthleteDirExistsForId(AthId))) Then
+		' The directory doesn't exist so no data file can exist in it.
+		Return Null
+	End If
+	
+	If (Not(SessionExistsForId(SessId, AthId))) Then
+		' session dir doesn't exist for this this athlete
+		Return Null
+	End If
+	
+	Dim SessFullPath As String = SessionGetDirFullPathForId(SessId, AthId)
+	Dim SessFileName As String = SessionGetFileNameForId(SessId)
+	
+	If (Not(File.Exists(SessFullPath, SessFileName))) Then
+		' no data file to read from in the directory 
+		Return Null
+	End If
+	
+	'At this point we know there is a directory and data file to read from. 
+	
+	Dim Serializer As B4XSerializator
+	Dim InStream As InputStream = File.OpenInput(SessFullPath, SessFileName)
+	Dim ByteArr() As Byte = Bit.InputStreamToBytes(InStream)
+	Dim Data As SessionData = Serializer.ConvertBytesToObject(ByteArr)
+	Dim TheSession As Session
+	TheSession.Initialize
+	TheSession.SetSessionDataPtr(Data)
+	
+
+	' read Top sample data from separate file
+'	Dim Serializer2 As B4XSerializator
+'	Dim InStream2 As InputStream = File.OpenInput(SessFullPath, SessFileName & ".top")
+'	Dim ByteArr2() As Byte = Bit.InputStreamToBytes(InStream2)
+'	Dim Data2 As List = Serializer2.ConvertBytesToObject(ByteArr2)
+'    TheSession.SetTopSensorSampleList(Data2)
+	
+	Return TheSession
+
+End Sub
+
+
+' Determine if the Session represented by the passed session ID exists in the
+' persistent storage for the specified Athlete.  Session is considered to exist if the directory 
+' for the directory exists and the data file for the session exists in 
+' the directory.  The validity of the data file isn't checked.
+' Return True if session exists
+' Return False if doesn't exist or passed ID is Null or poorly formed
+Public Sub SessionExistsForId(SessId As String, AthId As String) As Boolean
+	If (SessionDirExistsForId(SessId, AthId) == False) Then
+		Return False
+	End If
+	
+	' Directory exists now check for data file.
+	Dim DataFileName As String = SessionGetFileNameForId(SessId)
+	Dim FullPath As String = SessionGetDirFullPathForId(SessId, AthId)
+	If (Not(File.Exists(FullPath, DataFileName))) Then
+		Return False
+	End If
+	
+	Return True
+End Sub
+
