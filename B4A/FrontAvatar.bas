@@ -12,9 +12,6 @@ Sub Class_Globals
 	                                       ' need to add extention and "_red" etc to the base filename to get the real filename
 	Private BitmapRectList As List         ' List of rects, one for each bitmap indexed same as BitmapList
 	
-	' NPS TODO: maybe this can be returned by the canvas.TargetView, and TargetRect
-	Private OwningPanel As Panel           ' the panel in which the canvas will go and bitmaps will be drawn
-										   
 	Private Const BITMAP_DIR_PATH As String = File.DirAssets
 	
 	' activation portion of bitmap filenames
@@ -45,7 +42,6 @@ End Sub
 ' in this panel
 Public Sub Initialize (InOwningPanel As Panel)
 	FrontAvatarCanvas.Initialize(InOwningPanel)
-	OwningPanel = InOwningPanel ' save pointer to owning panel so 
 	BitmapList.Initialize
 	BitmapRectList.Initialize
 	BitmapBaseFileNameList.Initialize
@@ -64,17 +60,16 @@ Public Sub LoadBitmapsAutoScale
 	Dim AvaNativeHeight As Int = 730
 	
 	' Use get appropriate height and width scale factors that would make the avatar fit on the canvas
-	Dim HeightScale As Double = OwningPanel.Height / AvaNativeHeight
-	Dim WidthScale As Double = OwningPanel.Width / AvaNativeWidth
+	Dim HeightScale As Double = FrontAvatarCanvas.TargetRect.Height / AvaNativeHeight
+	Dim WidthScale As Double = FrontAvatarCanvas.TargetRect.Width / AvaNativeWidth
 	
 	' use the smaller scale to make sure the whole avatar fits on the canvas in both dimensions
 	Dim Scale As Float = Min(HeightScale, WidthScale)
 	
-	Dim AvatarTop As Int = (OwningPanel.Height / 2.0) - ((AvaNativeHeight * Scale)/2.0)
-	Dim AvatarLeft As Int =  (OwningPanel.Width / 2.0) - ((AvaNativeWidth * Scale)/2.0)
+	Dim AvatarTop As Int = (FrontAvatarCanvas.TargetRect.Height / 2.0) - ((AvaNativeHeight * Scale)/2.0)
+	Dim AvatarLeft As Int =  (FrontAvatarCanvas.TargetRect.Width / 2.0) - ((AvaNativeWidth * Scale)/2.0)
 
 	Dim MuscleIdIndex As Int
-	
 	' load all the bitmaps from their files and scale them 
 	For MuscleIdIndex = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
 		Dim NormBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, Scale)
