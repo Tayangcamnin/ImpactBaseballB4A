@@ -24,6 +24,10 @@ Sub Class_Globals
 	Private ViewSessionFrontAvatarPanel As Panel 'ignore
 	Private ViewSessionBackAvatarPanel As Panel 'ignore
 	Private SessFrontAvatar As FrontAvatar
+	
+	Private Const VIEW_SESSION_MENU_TEST_FRONT_AVATAR As String = "Test Front Avatar"
+	Private Const VIEW_SESIONS_DEV_MENU_OPTIONS() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_FRONT_AVATAR)
+
 
 End Sub
 
@@ -78,7 +82,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
-	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	If (AppVars.DeveloperMode) Then
+		MenuHelper.SetItems(VIEW_SESIONS_DEV_MENU_OPTIONS)
+	Else
+		MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	End If
 	
 	ViewSessionSimpleExoPlayerView.Width = 100%x
 	ViewSessionSimpleExoPlayerView.Height = 122%y  'NPS TODO compute this value need to be big enough so the width fills screen
@@ -135,11 +143,45 @@ End Sub
 
 
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (Not(MenuHelper.HandleClick(Tag))) Then
+		If (Tag == VIEW_SESSION_MENU_TEST_FRONT_AVATAR) Then
+			ImpLog.LogInfo("about to test front avatar")
+			Wait for (TestFrontAvatar) Complete(Unused As String)
+			ImpLog.LogInfo("back from testing front avatar")
+		End If
+	End If
+End Sub
+
+Sub TestFrontAvatar As ResumableSub
+	ForceStopVideoPlayer
+	
+	Dim MuscleId As Int
+	Dim MuscleLevel As Int
+	For MuscleLevel = SessFrontAvatar.MUSCLE_LEVEL_FIRST To SessFrontAvatar.MUSCLE_LEVEL_LAST
+		For MuscleId = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
+			SessFrontAvatar.SetMuscleLevel(MuscleId, MuscleLevel, True)
+			Sleep(30)		
+		Next
+	Next
+	
+	' set everything back to none
+	For MuscleId = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
+		SessFrontAvatar.SetMuscleLevel(MuscleId, SessFrontAvatar.MUSCLE_LEVEL_NONE, True)
+		Sleep(20)
+	Next
+	
+	RestartVideoPlayer
+	Return ""
 End Sub
 
 
 Private Sub B4XPage_Appear
+	If (AppVars.DeveloperMode) Then
+		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_FRONT_AVATAR
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, TestFrontAvatarMenuItem)
+	
+		MenuHelper.ChangeItems(Root, NewMenuOptions)
+	End If
 	RestartVideoPlayer
 End Sub
 

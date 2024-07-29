@@ -30,7 +30,7 @@ Sub Class_Globals
 	Private Const BITMAP_FILENAME_VERY_LOW As String = "_red"
 	Private Const BITMAP_FILENAME_LOW As String = "_orange"
 	Private Const BITMAP_FILENAME_MED As String = "_yellow"
-	Private Const BITMAP_FILENAME_HIGH As String = "_red"
+	Private Const BITMAP_FILENAME_HIGH As String = "_green"
 	Private Const BITMAP_FILENAME_LEVEL_ARR() As String = Array As String(BITMAP_FILENAME_NONE, BITMAP_FILENAME_VERY_LOW, BITMAP_FILENAME_LOW, BITMAP_FILENAME_MED, BITMAP_FILENAME_HIGH)
 
 	' filename extension	
