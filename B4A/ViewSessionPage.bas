@@ -30,10 +30,13 @@ Sub Class_Globals
 	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_LOW As String = "Set Front Avatar Low"
 	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_MED As String = "Set Front Avatar Med"
 	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_HIGH As String = "Set Front Avatar High"
+	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_NONE As String = "Clear Front Avatar"
+	
 	
 	Private Const VIEW_SESIONS_DEV_MENU_OPTIONS() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_FRONT_AVATAR, _
 	                                                                           VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW, VIEW_SESSION_MENU_FRONT_AVATAR_LOW, _
-																			   VIEW_SESSION_MENU_FRONT_AVATAR_MED, VIEW_SESSION_MENU_FRONT_AVATAR_HIGH)
+																			   VIEW_SESSION_MENU_FRONT_AVATAR_MED, VIEW_SESSION_MENU_FRONT_AVATAR_HIGH, _
+																			   VIEW_SESSION_MENU_FRONT_AVATAR_NONE)
 
 
 End Sub
@@ -164,6 +167,8 @@ Sub b4xpage_MenuClick(Tag As String)
 			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_MED, True)
 		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_HIGH) Then
 			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_HIGH, True)
+		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_NONE) Then
+			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_NONE, True)
 		End If
 	End If
 End Sub
@@ -207,9 +212,10 @@ Private Sub B4XPage_Appear
 		Dim FrontAvatarLowMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_LOW
 		Dim FrontAvatarMedMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_MED
 		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_HIGH
+		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_NONE
 		
 		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
-		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem)
+		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
 	
 		MenuHelper.ChangeItems(Root, NewMenuOptions)
 	End If
