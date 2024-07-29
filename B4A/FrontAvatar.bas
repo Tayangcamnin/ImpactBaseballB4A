@@ -8,6 +8,7 @@ Sub Class_Globals
 	Private xui As XUI
 	Private FrontAvatarCanvas As B4XCanvas
 	Private LevelNoneBitmapList As List     ' one bitmap for each muscle indexed by consts FT_xxx in FrontAvatarHelper
+	Private LevelVeryLowBitmapList As List  ' 
 	Private LevelLowBitmapList As List      '
 	Private LevelMedBitmapList As List      '
 	Private LevelHighBitmapList As List      '
@@ -26,10 +27,11 @@ Sub Class_Globals
 	
 	' activation portion of bitmap filenames
 	Private Const BITMAP_FILENAME_NONE As String = ""        ' no highlite just the muscle
-	Private Const BITMAP_FILENAME_LOW As String = "_green"
+	Private Const BITMAP_FILENAME_VERY_LOW As String = "_red"
+	Private Const BITMAP_FILENAME_LOW As String = "_orange"
 	Private Const BITMAP_FILENAME_MED As String = "_yellow"
 	Private Const BITMAP_FILENAME_HIGH As String = "_red"
-	Private Const BITMAP_FILENAME_LEVEL_ARR() As String = Array As String(BITMAP_FILENAME_NONE, BITMAP_FILENAME_LOW, BITMAP_FILENAME_MED, BITMAP_FILENAME_HIGH)
+	Private Const BITMAP_FILENAME_LEVEL_ARR() As String = Array As String(BITMAP_FILENAME_NONE, BITMAP_FILENAME_VERY_LOW, BITMAP_FILENAME_LOW, BITMAP_FILENAME_MED, BITMAP_FILENAME_HIGH)
 
 	' filename extension	
 	Private Const BITMAP_FILENAME_EXT As String = ".png"
@@ -38,9 +40,10 @@ Sub Class_Globals
 	Public Const MUSCLE_LEVEL_FIRST As Int = 0
 	Public Const MUSCLE_LEVEL_INVALID As Int = -1
 	Public Const MUSCLE_LEVEL_NONE As Int  = MUSCLE_LEVEL_FIRST + 0
-	Public Const MUSCLE_LEVEL_LOW As Int   = MUSCLE_LEVEL_FIRST + 1
-	Public Const MUSCLE_LEVEL_MED As Int   = MUSCLE_LEVEL_FIRST + 2
-	Public Const MUSCLE_LEVEL_HIGH As Int  = MUSCLE_LEVEL_FIRST + 3
+	Public Const MUSCLE_LEVEL_VERY_LOW As Int = MUSCLE_LEVEL_FIRST +1
+	Public Const MUSCLE_LEVEL_LOW As Int   = MUSCLE_LEVEL_FIRST + 2
+	Public Const MUSCLE_LEVEL_MED As Int   = MUSCLE_LEVEL_FIRST + 3
+	Public Const MUSCLE_LEVEL_HIGH As Int  = MUSCLE_LEVEL_FIRST + 4
 	Public Const MUSCLE_LEVEL_LAST As Int  = MUSCLE_LEVEL_HIGH
 	Public Const MUSCLE_LEVEL_COUNT As Int = MUSCLE_LEVEL_LAST - MUSCLE_LEVEL_FIRST + 1
 	
@@ -54,6 +57,7 @@ End Sub
 Public Sub Initialize (InOwningPanel As Panel)
 	FrontAvatarCanvas.Initialize(InOwningPanel)
 	LevelNoneBitmapList.Initialize
+	LevelVeryLowBitmapList.Initialize
 	LevelLowBitmapList.Initialize
 	LevelMedBitmapList.Initialize
 	LevelHighBitmapList.Initialize
@@ -114,11 +118,13 @@ Public Sub LoadBitmapsAutoScale
 	' load all the bitmaps from their files and scale them 
 	For MuscleIdIndex = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
 		Dim NormBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_NONE, Scale)
+		Dim VeryLowBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_VERY_LOW, Scale)
 		Dim LowBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_LOW, Scale)
 		Dim MedBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_MED, Scale)
 		Dim HighBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_HIGH, Scale)
 		
 		LevelNoneBitmapList.Add(NormBitmap)
+		LevelVeryLowBitmapList.Add(VeryLowBitmap)
 		LevelLowBitmapList.Add(LowBitmap)
 		LevelMedBitmapList.Add(MedBitmap)
 		LevelHighBitmapList.Add(HighBitmap)
@@ -234,6 +240,7 @@ End Sub
 ' Will need to initialize again before using
 Public Sub Release
 	LevelNoneBitmapList.Clear
+	LevelVeryLowBitmapList.Clear
 	LevelLowBitmapList.Clear
 	LevelMedBitmapList.Clear
 	LevelHighBitmapList.Clear
@@ -248,6 +255,8 @@ Public Sub DrawOneMuscle(MuscleId As Int, DoInvalidate As Boolean) As Boolean
 	Dim Level As Int = GetMuscleLevel(MuscleId)
 	If (Level == MUSCLE_LEVEL_NONE) Then
 		OneBitmap = LevelNoneBitmapList.Get(MuscleId)
+	Else if (Level = MUSCLE_LEVEL_VERY_LOW) Then
+		OneBitmap = LevelVeryLowBitmapList.Get(MuscleId)
 	Else if (Level = MUSCLE_LEVEL_LOW) Then
 		OneBitmap = LevelLowBitmapList.Get(MuscleId)
 	Else if (Level = MUSCLE_LEVEL_MED) Then
