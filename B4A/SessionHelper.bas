@@ -52,12 +52,12 @@ Public Sub CopySessionData (SrcData As SessionData, DestData As SessionData) As 
 	DestData.SessionDateTimeTicks = SrcData.SessionDateTimeTicks
 	
 	DestData.TopSensorSampleList.Clear
-	For Each OneSensorSample As SensorSampleData In DestData.TopSensorSampleList
+	For Each OneSensorSample As SensorSampleData In SrcData.TopSensorSampleList
 		DestData.TopSensorSampleList.Add(CloneSensorSampleData(OneSensorSample))
 	Next
 
 	DestData.BottomSensorSampleList.Clear
-	For Each OneSensorSample As SensorSampleData In DestData.BottomSensorSampleList
+	For Each OneSensorSample As SensorSampleData In SrcData.BottomSensorSampleList
 		DestData.BottomSensorSampleList.Add(CloneSensorSampleData(OneSensorSample))
 	Next
 

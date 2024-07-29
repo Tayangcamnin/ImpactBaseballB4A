@@ -44,6 +44,7 @@ Sub Process_Globals
 	' which is the order in which the rectangles for each bitmap must be calculated
 	
 	Public Const FT_FIRST As Int  = 0  ' First Muscle
+	Public Const FT_INVALID As Int = -1 ' an invalid muscle id for front avatar.
 		
 	Public Const FT_RT_FOREARM As Int = FT_FIRST + 0 ' 6 in doc
 	Public Const FT_RT_DELT As Int    = FT_FIRST + 1 ' 8 in doc
