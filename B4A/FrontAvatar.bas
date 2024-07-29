@@ -97,6 +97,21 @@ Public Sub SetMuscleLevel(MuscleId As Int, NewMuscleLevel As Int, DoInvalidate A
 	Return RetVal
 End Sub
 
+
+Public Sub SetAllMuscleLevels(NewMuscleLevel As Int, DoInvalidate As Boolean) As Boolean
+	
+	For MuscleIdIndex = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
+		If (SetMuscleLevel(MuscleIdIndex, NewMuscleLevel, False) == False) Then
+			Return False
+		End If
+	Next
+	If (DoInvalidate) Then
+		InvalidateAvatar
+	End If
+	Return True
+End Sub
+
+
 Public Sub LoadBitmapsAutoScale
 	' This is the native resolution of the complete front avatar from which all muscles bitmaps were sliced
 	' NPS TODO, we could get this by reading the whole avatar as a bitmap rather than hardcoding it here.
@@ -277,16 +292,9 @@ Public Sub DrawOneMuscle(MuscleId As Int, DoInvalidate As Boolean) As Boolean
 	Return True
 End Sub
 
-Public Sub ForceInvalidate
-	InvalidateAvatar
-End Sub
-
 Public Sub DrawWholeAvatar(DoInvalidate As Boolean)
 	For MuscleIdIndex = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
 		DrawOneMuscle(MuscleIdIndex, False)
-		'Dim OneBitmap As Bitmap = LevelNoneBitmapList.Get(MuscleIdIndex)
-		'Dim OneRect As B4XRect = BitmapRectList.Get(MuscleIdIndex)
-		'FrontAvatarCanvas.DrawBitmap(OneBitmap, OneRect)
 	Next
 	
 	If (DoInvalidate) Then
