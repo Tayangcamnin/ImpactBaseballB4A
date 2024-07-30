@@ -43,6 +43,9 @@ Sub Service_Create
 	' initialize utilities
 	Utilities.InitUtilities
 	
+	' Session helper
+	SessionHelper.InitSessionHelper
+	
 		
 End Sub
 

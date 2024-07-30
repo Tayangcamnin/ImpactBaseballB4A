@@ -35,10 +35,20 @@ Sub Class_Globals
 	Public Const SESSION_HANDED_NOT_SET As Int = AppConsts.HANDED_UNKNOWN
 	
 	Public Const SESSION_DATE_TIME_TICKS_NOT_SET As Long = -1
-	Public Const SESSION_TOP_NUM_SENSORS As Int = 15
-	Public Const SESSION_BOTTOM_NUM_SENSORS As Int = 15
+
 	
+	'''''''  These items are calculated During Analysis
+	' Set to true after session has been analyzed
+	Private AnalyzeDone As Boolean = False
+	
+	' The number of ticks that the session lasted based on the
+	' time of the first and last sample.
 	Private SessionDurationTicks As Long = -1
+	
+	' This is a Sensor sample that contains all the max values 
+	' for the session.  So the HeartRate value in here will be the max 
+	' heart rate reported by the top core during this session.
+	Private TopMaxSensorSample As SensorSampleData
 
 End Sub
 
@@ -62,7 +72,14 @@ Public Sub Initialize
 	Dim TopList As List
 	TopList.Initialize
 	Data.TopSensorSampleList = TopList
-
+	
+	TopMaxSensorSample.Initialize
+	Dim EmptyValList As List
+	EmptyValList.Initialize
+	TopMaxSensorSample.SensorValList = EmptyValList
+	TopMaxSensorSample.HeartRate = 0
+	TopMaxSensorSample.RespitoryRate = 0
+	TopMaxSensorSample.SampleDateTimeTick = 0
 End Sub
 
 ' Clear the entire session including all samples
@@ -77,9 +94,23 @@ Public Sub Clear
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
 	Data.BottomSensorSampleList.Clear
 	Data.TopSensorSampleList.Clear
+	ClearTopMaxSensorSample
+	AnalyzeDone = False
+
+	
 End Sub
 
-
+Private Sub ClearTopMaxSensorSample
+	TopMaxSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+	TopMaxSensorSample.HeartRate = 0
+	TopMaxSensorSample.RespitoryRate = 0
+	TopMaxSensorSample.SampleDateTimeTick = 0
+	Dim SensorIndex As Int
+	For SensorIndex = 0 To SessionHelper.SESSION_TOP_NUM_SENSORS - 1
+		Dim ZeroVal As Int = 0
+		TopMaxSensorSample.SensorValList.Add(ZeroVal)
+	Next
+End Sub
 	
 
 ' Sets entire session except the Top and Bottom sensor sample lists to a copy of the values passed in
@@ -308,7 +339,6 @@ End Sub
 
 Private Sub Analyze
 	' NPS TODO: analyze all the samples and save duration, min sample, max sample, avg sample, etc.
-	
 	Dim EarliestTick As Long = AppConsts.MAX_TICKS
 	Dim LatestTick As Long = AppConsts.MIN_TICKS
 	
@@ -322,7 +352,45 @@ Private Sub Analyze
 	Next
 	
 	SessionDurationTicks = LatestTick - EarliestTick
-	'SessionDurationTicks = DateTime.TicksPerMinute * 5 + Rnd(0-(DateTime.TicksPerMinute/2), DateTime.TicksPerMinute/2)
+
+	' Start with a new TopMaxSensorSample that is zeroed out
+	ClearTopMaxSensorSample
+	
+	' loop through all samples and save data like max values for the session
+	' get a new max sensor sample data
+	For Each SampData As SensorSampleData In GetTopSensorSampleList
+		If (SampData.HeartRate > TopMaxSensorSample.HeartRate) Then
+			' found a new max heart rate
+			TopMaxSensorSample.HeartRate = SampData.HeartRate
+		End If
+		If (SampData.RespitoryRate > TopMaxSensorSample.RespitoryRate) Then
+			' found a new max respitory rate
+			TopMaxSensorSample.RespitoryRate = SampData.RespitoryRate
+		End If
+
+		' Now go through the EMG activation values
+	    Dim ValIndex As Int = 0
+		For Each SensorVal As Int In SampData.SensorValList
+			If (SensorVal > TopMaxSensorSample.SensorValList.Get(ValIndex)) Then
+				TopMaxSensorSample.SensorValList.Set(ValIndex, SensorVal)
+			End If
+			ValIndex = ValIndex + 1
+		Next
+	Next
+	
+	AnalyzeDone = True
+End Sub
+
+' Makes a copy of the TopMaxSensorSampleData which Contains the Max values for 
+' for each sensor during the session.
+' This method will call Analyze if the session has not been analyzed yet which 
+' could be a lenghty operation depending on the duration of the session
+Public Sub GetCopyOfTopMaxSensorSampleData As SensorSampleData
+	If (Not(AnalyzeDone)) Then
+		Analyze
+	End If
+	
+	Return SessionHelper.CloneSensorSampleData(TopMaxSensorSample)
 End Sub
 
 Public Sub GetSessionDurationTicks As Long
