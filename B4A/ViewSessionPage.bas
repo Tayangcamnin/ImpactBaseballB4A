@@ -411,9 +411,14 @@ Private Sub ViewSessionVideoB4XSeekBar_TouchStateChanged (Pressed As Boolean)
 End Sub
 
 Private Sub ViewSessionAvitarPanel_Click
-	ImpLog.LogInfo("avatar panlel clicked")
+	ImpLog.LogInfo("Avatar panel clicked")
 End Sub
 
 Private Sub ViewSessionCameraPanel_Click
 End Sub
 
+
+
+Private Sub ViewSessionFrontAvatarPanel_Click
+	ImpLog.LogInfo("Front Avatar panel clicked")
+End Sub
