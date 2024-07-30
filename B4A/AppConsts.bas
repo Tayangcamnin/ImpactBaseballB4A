@@ -104,5 +104,23 @@ Sub Process_Globals
 	Public LIST_ITEM_UNSELECTED_ARGB As Int = Colors.White
 	Public List_ITEM_SELECTED_ARGB As Int = CORE_IMPACT_GREEN_ARGB
 
+	' Activation Level for muscles.  These are the different descrete levels a muscle can be in
+	' They may be used to index into lists and arrays and are garunteed to be sequential starting at zero
+	Public Const MUSCLE_LEVEL_FIRST As Int = 0
+	Public Const MUSCLE_LEVEL_INVALID As Int = -1
+	Public Const MUSCLE_LEVEL_NONE As Int  = MUSCLE_LEVEL_FIRST + 0
+	Public Const MUSCLE_LEVEL_VERY_LOW As Int = MUSCLE_LEVEL_FIRST +1
+	Public Const MUSCLE_LEVEL_LOW As Int   = MUSCLE_LEVEL_FIRST + 2
+	Public Const MUSCLE_LEVEL_MED As Int   = MUSCLE_LEVEL_FIRST + 3
+	Public Const MUSCLE_LEVEL_HIGH As Int  = MUSCLE_LEVEL_FIRST + 4
+	Public Const MUSCLE_LEVEL_LAST As Int  = MUSCLE_LEVEL_HIGH
+	Public Const MUSCLE_LEVEL_COUNT As Int = MUSCLE_LEVEL_LAST - MUSCLE_LEVEL_FIRST + 1
 	
+	' Sensor values above or equal to these threshold values 
+	' are classified as high, med, low, very low 
+	Public Const SENSOR_HIGH_THRESHOLD As Int     = 89 ' 89 to 100 are HIGH
+	Public Const SENSOR_MED_THRESHOLD As Int      = 75 ' 75 to 88 are MED
+	Public Const SENSOR_LOW_THRESHOLD As Int      = 60 ' 60 to 74 are LOW
+	Public Const SENSOR_VERY_LOW_THRESHOLD As Int = 1  '1 to 59 are VERY_LOW
+
 End Sub

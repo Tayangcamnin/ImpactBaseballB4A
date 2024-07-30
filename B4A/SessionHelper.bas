@@ -80,10 +80,17 @@ Sub Process_Globals
 	Public Const BOT_SEN_COUNT As Int = BOT_SEN_LAST - BOT_SEN_FIRST + 1 ' number of sensors
 	
 	Private TopSensorToFrontAvatarHittingMap As Map
+	Private TopSensorToFrontAvatarPitchingMap As Map
+
+	Private BottomSensorToFrontAvatarHittingMap As Map
+	Private BottomSensorToFrontAvatarPitchingMap As Map
+
 	
 End Sub
 
 Public Sub InitSessionHelper
+	
+	' Top sensor to front avatar map for HITTING
 	If (Not(TopSensorToFrontAvatarHittingMap.IsInitialized)) Then
 		TopSensorToFrontAvatarHittingMap.Initialize
 		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_LOW_AB, FrontAvatarHelper.FT_LF_LOW_AB)
@@ -97,6 +104,36 @@ Public Sub InitSessionHelper
 		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_PECK, FrontAvatarHelper.FT_LF_PECK)
 		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_UP_AB, FrontAvatarHelper.FT_LF_UP_AB)
 	End If
+	
+	' Top Sensor to front avatar map for PITCHING
+	If (Not(TopSensorToFrontAvatarPitchingMap.IsInitialized)) Then
+		TopSensorToFrontAvatarPitchingMap.Initialize
+		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_LF_BICEPT, FrontAvatarHelper.FT_LF_BICEPT)
+		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_RT_BICEPT, FrontAvatarHelper.FT_RT_BICEPT)
+		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_RT_UP_AB, FrontAvatarHelper.FT_RT_UP_AB)
+		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_RT_FOREARM, FrontAvatarHelper.FT_RT_FOREARM)
+		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_RT_DELT, FrontAvatarHelper.FT_RT_DELT)
+		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_LF_DELT, FrontAvatarHelper.FT_LF_DELT)
+		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_LF_FOREARM, FrontAvatarHelper.FT_LF_FOREARM)
+		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_LF_UP_AB, FrontAvatarHelper.FT_LF_UP_AB)
+	End If
+
+	' Bottom Sensor to front avatar map for HITTING
+	If (Not(BottomSensorToFrontAvatarHittingMap.IsInitialized)) Then
+		BottomSensorToFrontAvatarHittingMap.Initialize
+		BottomSensorToFrontAvatarHittingMap.Put(BOT_SEN_RT_THIGH, FrontAvatarHelper.FT_RT_THIGH)
+		BottomSensorToFrontAvatarHittingMap.Put(BOT_SEN_LF_THIGH, FrontAvatarHelper.FT_LF_THIGH)
+	End If
+
+	' Bottom Sensor to front avatar map for PITCHING
+	If (Not(BottomSensorToFrontAvatarPitchingMap.IsInitialized)) Then
+		BottomSensorToFrontAvatarPitchingMap.Initialize
+		BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_RT_THIGH, FrontAvatarHelper.FT_RT_THIGH)
+		BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_LF_THIGH, FrontAvatarHelper.FT_LF_THIGH)
+		BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_RT_TIB, FrontAvatarHelper.FT_RT_TIB)
+		BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_LF_TIB, FrontAvatarHelper.FT_LF_TIB)
+	End If
+
 End Sub
 
 
@@ -108,6 +145,36 @@ Public Sub MapHitterTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As Int
 		Return FrontAvatarHelper.FT_INVALID
 	End If
 	Return TopSensorToFrontAvatarHittingMap.Get(TopSensorId)
+End Sub
+
+' Translates the Top Sensor Id to a front avatar muscle Id if possible.
+' if there is no corresponding front avatar muscle Id then FT_INVALID
+' is returned
+Public Sub MapPitcherTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As Int
+	If (Not(TopSensorToFrontAvatarPitchingMap.ContainsKey(TopSensorId))) Then
+		Return FrontAvatarHelper.FT_INVALID
+	End If
+	Return TopSensorToFrontAvatarPitchingMap.Get(TopSensorId)
+End Sub
+
+' Translates the Bottom Sensor Id to a front avatar muscle Id if possible.
+' if there is no corresponding front avatar muscle Id then FT_INVALID
+' is returned
+Public Sub MapHitterBottomSensorIdToFrontAvatarMuscleId (BottomSensorId As Int) As Int
+	If (Not(BottomSensorToFrontAvatarHittingMap.ContainsKey(BottomSensorId))) Then
+		Return FrontAvatarHelper.FT_INVALID
+	End If
+	Return BottomSensorToFrontAvatarHittingMap.Get(BottomSensorId)
+End Sub
+
+' Translates the Top Sensor Id to a front avatar muscle Id if possible.
+' if there is no corresponding front avatar muscle Id then FT_INVALID
+' is returned
+Public Sub MapPitcherBottomSensorIdToFrontAvatarMuscleId (BottomSensorId As Int) As Int
+	If (Not(BottomSensorToFrontAvatarPitchingMap.ContainsKey(BottomSensorId))) Then
+		Return FrontAvatarHelper.FT_INVALID
+	End If
+	Return BottomSensorToFrontAvatarPitchingMap.Get(BottomSensorId)
 End Sub
 
 
@@ -246,5 +313,35 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 	Sess.SetBottomSensorSampleList(BottomSampleList)	
 	
 	Return Sess
+
+End Sub
+
+
+' Change a sensor value to a muscle Level.  Sensor values are integers from 
+' 0 to 100 and muscle levels are on of the AppConsts.MUSCLE_LEVEL_XXX consts
+Public Sub SensorValueToMuscleLevel(SensorValue As Int) As Int
+	' We have mapped the sensor id to a muscle id in the front avatar
+	' Now get the level for the muscle based on its value
+	
+	If (SensorValue >= AppConsts.SENSOR_HIGH_THRESHOLD) Then
+		' 89 to 100 is high (Green)
+		Return AppConsts.MUSCLE_LEVEL_HIGH
+		
+	Else if (SensorValue >= AppConsts.SENSOR_MED_THRESHOLD) Then
+		' 75 to 88 is medium (Yellow)
+		Return AppConsts.MUSCLE_LEVEL_MED
+			
+	Else if (SensorValue >= AppConsts.SENSOR_LOW_THRESHOLD) Then
+		' 60 to 74 is Low (Orange)
+		Return AppConsts.MUSCLE_LEVEL_LOW
+			
+	Else If (SensorValue >= AppConsts.SENSOR_VERY_LOW_THRESHOLD) Then
+		' 1 to 59 is very low (Red)
+		Return AppConsts.MUSCLE_LEVEL_VERY_LOW
+	Else 
+		' must be zero
+		Return AppConsts.MUSCLE_LEVEL_NONE
+	End If
+
 
 End Sub

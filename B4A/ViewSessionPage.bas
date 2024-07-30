@@ -160,15 +160,15 @@ Sub b4xpage_MenuClick(Tag As String)
 		If (Tag == VIEW_SESSION_MENU_TEST_FRONT_AVATAR) Then
 			Wait for (TestFrontAvatar) Complete(Unused As String)
 		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW) Then
-			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_VERY_LOW, True) 
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_VERY_LOW, True) 
 		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_LOW) Then
-			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_LOW, True)
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True)
 		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_MED) Then
-			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_MED, True)
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_MED, True)
 		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_HIGH) Then
-			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_HIGH, True)
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_HIGH, True)
 		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_NONE) Then
-			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_NONE, True)
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 		End If
 	End If
 End Sub
@@ -184,17 +184,17 @@ Sub TestFrontAvatar As ResumableSub
 	
 	Dim MuscleId As Int
 	Dim MuscleLevel As Int
-	For MuscleLevel = SessFrontAvatar.MUSCLE_LEVEL_FIRST To SessFrontAvatar.MUSCLE_LEVEL_LAST
+	For MuscleLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
 		For MuscleId = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
 			SessFrontAvatar.SetMuscleLevel(MuscleId, MuscleLevel, True)
 			Sleep(30)		
 		Next
 	Next
 	
-	For MuscleLevel = SessFrontAvatar.MUSCLE_LEVEL_FIRST To SessFrontAvatar.MUSCLE_LEVEL_LAST
+	For MuscleLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
 		SessFrontAvatar.SetAllMuscleLevels(MuscleLevel, True)
 		Sleep(300)
-		SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_NONE, True)
+		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 		Sleep(300)
 	Next
 	
@@ -231,12 +231,8 @@ Private Sub B4XPage_Disappear
 End Sub
 
 
-' updates the avatar to match muscle levels at UpdateSpot where
-' UpdateSpot is a float from 0.0 to 1.0 indicating how far into the session
-' the avatar should be updated to.
-Private Sub UpdateFrontAvatar(UpdateSpot As Float)
+Private Sub UpdateFrontAvatarTop(UpdateSpot As Float)
 	Dim TopTotalSamples As Int = SessToView.GetTopSensorSampleList.Size
-	
 	Dim TopSampleWanted As Int = TopTotalSamples * UpdateSpot
 
 	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
@@ -247,8 +243,16 @@ Private Sub UpdateFrontAvatar(UpdateSpot As Float)
 	
 	Dim TopSensorValIndex As Int = 0
 	For Each Val As Int In TheTopSample.SensorValList
+		Dim FrontAvatarMuscleId As Int
 		
-		Dim FrontAvatarMuscleId As Int = SessionHelper.MapHitterTopSensorIdToFrontAvatarMuscleId(TopSensorValIndex)
+		' NPS TODO. this can be more efficient if we have the map here instead of calling a method
+		' to access the map and do the conversion.  If we set a pointer to the map above the loop start
+		' then no comparison in the loop.
+		If (SessToView.IsMotionHitting) Then
+			FrontAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToFrontAvatarMuscleId(TopSensorValIndex)
+		Else
+			FrontAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToFrontAvatarMuscleId(TopSensorValIndex)
+		End If
 		
 		TopSensorValIndex = TopSensorValIndex + 1
 		If (FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID) Then
@@ -256,29 +260,54 @@ Private Sub UpdateFrontAvatar(UpdateSpot As Float)
 			Continue
 		End If
 		
-		' We have mapped the sensor id to a muscle id in the front avatar
-		' Now get the level for the muscle based on its value
-		Dim Level As Int = SessFrontAvatar.MUSCLE_LEVEL_NONE
-		If (Val >= 89) Then
-			' 89 to 100 is high (Green)
-			Level = SessFrontAvatar.MUSCLE_LEVEL_HIGH
-		
-		Else if (Val >= 75) Then
-			' 75 to 88 is medium (Yellow)	
-			Level = SessFrontAvatar.MUSCLE_LEVEL_MED
-			
-		Else if (Val >= 60) Then
-			' 60 to 74 is Low (Orange)
-			Level = SessFrontAvatar.MUSCLE_LEVEL_LOW
-			
-		Else If (Val >= 1) Then
-			' 1 to 59 is very low (Red)
-			Level = SessFrontAvatar.MUSCLE_LEVEL_VERY_LOW
-		End If
-		
+		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(Val)
 		SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, False)
 	Next
 	
+End Sub
+
+Private Sub UpdateFrontAvatarBottom(UpdateSpot As Float)
+	Dim BotTotalSamples As Int = SessToView.GetBottomSensorSampleList.Size
+	Dim BotSampleWanted As Int = BotTotalSamples * UpdateSpot
+
+	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
+	' at SessToView.GetBottomSensorSampleList.Size-1
+	BotSampleWanted = Min(BotSampleWanted, 	SessToView.GetBottomSensorSampleList.Size-1)
+	
+	Dim TheBotSample As SensorSampleData = SessToView.GetBottomSensorSampleList.Get(BotSampleWanted)
+	
+	Dim BotSensorValIndex As Int = 0
+	For Each Val As Int In TheBotSample.SensorValList
+		Dim FrontAvatarMuscleId As Int
+		
+		' NPS TODO. this can be more efficient if we have the map here instead of calling a method
+		' to access the map and do the conversion.  If we set a pointer to the map above the loop start
+		' then no comparison in the loop.
+		If (SessToView.IsMotionHitting) Then
+			FrontAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToFrontAvatarMuscleId(BotSensorValIndex)
+		Else
+			FrontAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToFrontAvatarMuscleId(BotSensorValIndex)
+		End If
+		
+		BotSensorValIndex = BotSensorValIndex + 1
+		If (FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID) Then
+			' The index in the data values list doesn't map to a front avatar muscle ID
+			Continue
+		End If
+		
+		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(Val)
+		SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, False)
+	Next
+	
+End Sub
+
+
+' updates the avatar to match muscle levels at UpdateSpot where
+' UpdateSpot is a float from 0.0 to 1.0 indicating how far into the session
+' the avatar should be updated to.
+Private Sub UpdateFrontAvatar(UpdateSpot As Float)
+	UpdateFrontAvatarTop(UpdateSpot)
+	UpdateFrontAvatarBottom(UpdateSpot)
 	SessFrontAvatar.InvalidateAvatar
 End Sub
 
@@ -329,6 +358,10 @@ Private Sub RestartVideoPlayer
 	VidPlayer.Position = 0
 	UpdateSeekbarTimer.Enabled = True
 	ViewSessionPlayPauseLabel.Text = "" 'Play
+	
+	' Clear all muscles on the front avatar
+	SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+	
 End Sub
 
 
@@ -357,10 +390,13 @@ End Sub
 ' to playing, the opposite state of what its in.
 Private Sub ViewSessionPlayPauseLabel_Click
 	If (VidPlayer.IsPlaying) Then
+		' already playing so we'll pause and show the play icon
 		VidPlayer.Pause
 		ViewSessionPlayPauseLabel.Text = "" 'Play Icon from FontAwesome
 	Else
+		' Not playing so we'll play and show the pause icon 
 		If (VidPlayer.Position >= VidPlayer.Duration) Then
+			' Already at the end so reset to beginning before playing
 			ResetVideoPlayer
 		End If
 		VidPlayer.Play
@@ -375,6 +411,7 @@ Private Sub ViewSessionVideoB4XSeekBar_TouchStateChanged (Pressed As Boolean)
 End Sub
 
 Private Sub ViewSessionAvitarPanel_Click
+	ImpLog.LogInfo("avatar panlel clicked")
 End Sub
 
 Private Sub ViewSessionCameraPanel_Click
