@@ -25,6 +25,20 @@ Sub Class_Globals
 	
 	Private Const BITMAP_DIR_PATH As String = File.DirAssets
 	
+	' Activation Level for muscles.  These are the different descrete levels a muscle can be in
+	' They may be used to index into arrays among other things.  The must have values
+	' that match the AppConsts version with the same name.  they are repeated here for shorthand 
+	' to use within this class but the app consts is the master place for these values
+	Private Const MUSCLE_LEVEL_FIRST As Int = AppConsts.MUSCLE_LEVEL_FIRST
+	Private Const MUSCLE_LEVEL_INVALID As Int = AppConsts.MUSCLE_LEVEL_INVALID
+	Private Const MUSCLE_LEVEL_NONE As Int  = AppConsts.MUSCLE_LEVEL_NONE
+	Private Const MUSCLE_LEVEL_VERY_LOW As Int = AppConsts.MUSCLE_LEVEL_VERY_LOW
+	Private Const MUSCLE_LEVEL_LOW As Int = AppConsts.MUSCLE_LEVEL_LOW
+	Private Const MUSCLE_LEVEL_MED As Int   = AppConsts.MUSCLE_LEVEL_MED
+	Private Const MUSCLE_LEVEL_HIGH As Int  = AppConsts.MUSCLE_LEVEL_HIGH
+	Private Const MUSCLE_LEVEL_LAST As Int  = AppConsts.MUSCLE_LEVEL_LAST
+	Private Const MUSCLE_LEVEL_COUNT As Int = AppConsts.MUSCLE_LEVEL_COUNT
+	
 	' activation portion of bitmap filenames
 	Private Const BITMAP_FILENAME_NONE As String = ""        ' no highlite just the muscle
 	Private Const BITMAP_FILENAME_VERY_LOW As String = "_red"
@@ -35,17 +49,6 @@ Sub Class_Globals
 
 	' filename extension	
 	Private Const BITMAP_FILENAME_EXT As String = ".png"
-	
-	' Activation Level for muscles.  these are indexes into BITMAP_FILENAME_ACT_ARR among other things
-	Public Const MUSCLE_LEVEL_FIRST As Int = 0
-	Public Const MUSCLE_LEVEL_INVALID As Int = -1
-	Public Const MUSCLE_LEVEL_NONE As Int  = MUSCLE_LEVEL_FIRST + 0
-	Public Const MUSCLE_LEVEL_VERY_LOW As Int = MUSCLE_LEVEL_FIRST +1
-	Public Const MUSCLE_LEVEL_LOW As Int   = MUSCLE_LEVEL_FIRST + 2
-	Public Const MUSCLE_LEVEL_MED As Int   = MUSCLE_LEVEL_FIRST + 3
-	Public Const MUSCLE_LEVEL_HIGH As Int  = MUSCLE_LEVEL_FIRST + 4
-	Public Const MUSCLE_LEVEL_LAST As Int  = MUSCLE_LEVEL_HIGH
-	Public Const MUSCLE_LEVEL_COUNT As Int = MUSCLE_LEVEL_LAST - MUSCLE_LEVEL_FIRST + 1
 	
 	
 End Sub
