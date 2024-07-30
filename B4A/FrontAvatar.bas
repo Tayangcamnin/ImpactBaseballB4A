@@ -30,7 +30,7 @@ Sub Class_Globals
 	Private Const BITMAP_FILENAME_VERY_LOW As String = "_red"
 	Private Const BITMAP_FILENAME_LOW As String = "_orange"
 	Private Const BITMAP_FILENAME_MED As String = "_yellow"
-	Private Const BITMAP_FILENAME_HIGH As String = "_red"
+	Private Const BITMAP_FILENAME_HIGH As String = "_green"
 	Private Const BITMAP_FILENAME_LEVEL_ARR() As String = Array As String(BITMAP_FILENAME_NONE, BITMAP_FILENAME_VERY_LOW, BITMAP_FILENAME_LOW, BITMAP_FILENAME_MED, BITMAP_FILENAME_HIGH)
 
 	' filename extension	
@@ -96,6 +96,21 @@ Public Sub SetMuscleLevel(MuscleId As Int, NewMuscleLevel As Int, DoInvalidate A
 	RetVal = DrawOneMuscle(MuscleId, DoInvalidate)
 	Return RetVal
 End Sub
+
+
+Public Sub SetAllMuscleLevels(NewMuscleLevel As Int, DoInvalidate As Boolean) As Boolean
+	
+	For MuscleIdIndex = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
+		If (SetMuscleLevel(MuscleIdIndex, NewMuscleLevel, False) == False) Then
+			Return False
+		End If
+	Next
+	If (DoInvalidate) Then
+		InvalidateAvatar
+	End If
+	Return True
+End Sub
+
 
 Public Sub LoadBitmapsAutoScale
 	' This is the native resolution of the complete front avatar from which all muscles bitmaps were sliced
@@ -277,16 +292,9 @@ Public Sub DrawOneMuscle(MuscleId As Int, DoInvalidate As Boolean) As Boolean
 	Return True
 End Sub
 
-Public Sub ForceInvalidate
-	InvalidateAvatar
-End Sub
-
 Public Sub DrawWholeAvatar(DoInvalidate As Boolean)
 	For MuscleIdIndex = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
 		DrawOneMuscle(MuscleIdIndex, False)
-		'Dim OneBitmap As Bitmap = LevelNoneBitmapList.Get(MuscleIdIndex)
-		'Dim OneRect As B4XRect = BitmapRectList.Get(MuscleIdIndex)
-		'FrontAvatarCanvas.DrawBitmap(OneBitmap, OneRect)
 	Next
 	
 	If (DoInvalidate) Then

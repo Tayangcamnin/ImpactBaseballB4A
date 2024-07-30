@@ -24,6 +24,20 @@ Sub Class_Globals
 	Private ViewSessionFrontAvatarPanel As Panel 'ignore
 	Private ViewSessionBackAvatarPanel As Panel 'ignore
 	Private SessFrontAvatar As FrontAvatar
+	
+	Private Const VIEW_SESSION_MENU_TEST_FRONT_AVATAR As String = "Test Front Avatar"
+	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW As String = "Set Front Avatar Very Low"
+	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_LOW As String = "Set Front Avatar Low"
+	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_MED As String = "Set Front Avatar Med"
+	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_HIGH As String = "Set Front Avatar High"
+	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_NONE As String = "Clear Front Avatar"
+	
+	
+	Private Const VIEW_SESIONS_DEV_MENU_OPTIONS() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_FRONT_AVATAR, _
+	                                                                           VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW, VIEW_SESSION_MENU_FRONT_AVATAR_LOW, _
+																			   VIEW_SESSION_MENU_FRONT_AVATAR_MED, VIEW_SESSION_MENU_FRONT_AVATAR_HIGH, _
+																			   VIEW_SESSION_MENU_FRONT_AVATAR_NONE)
+
 
 End Sub
 
@@ -78,7 +92,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
-	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	If (AppVars.DeveloperMode) Then
+		MenuHelper.SetItems(VIEW_SESIONS_DEV_MENU_OPTIONS)
+	Else
+		MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	End If
 	
 	ViewSessionSimpleExoPlayerView.Width = 100%x
 	ViewSessionSimpleExoPlayerView.Height = 122%y  'NPS TODO compute this value need to be big enough so the width fills screen
@@ -118,6 +136,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 End Sub
 
+' Sets up the front facing avatar panel to correct size
 Private Sub SetupFrontAvatarPanel
 	Dim TotPanWidth As Int = ViewSessionAvatarPanel.Width / 2
 	Dim TotPanHeight As Int = ViewSessionAvatarPanel.Height
@@ -127,26 +146,88 @@ Private Sub SetupFrontAvatarPanel
 End Sub
 
 
+' Setup the back facing avatar panel to correct size
 Private Sub SetupBackAvatarPanel
 	ViewSessionBackAvatarPanel.Width = ViewSessionAvatarPanel.Width / 2
 	ViewSessionBackAvatarPanel.Height = ViewSessionAvatarPanel.Height
 	ViewSessionBackAvatarPanel.Left = ViewSessionFrontAvatarPanel.Width
 End Sub
 
-
+' menu item was clicked.  Most optiosn are handled in the MenuHelper but
+' the developer items that only apply to this page are handled here.
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (Not(MenuHelper.HandleClick(Tag))) Then
+		If (Tag == VIEW_SESSION_MENU_TEST_FRONT_AVATAR) Then
+			Wait for (TestFrontAvatar) Complete(Unused As String)
+		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW) Then
+			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_VERY_LOW, True) 
+		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_LOW) Then
+			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_LOW, True)
+		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_MED) Then
+			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_MED, True)
+		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_HIGH) Then
+			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_HIGH, True)
+		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_NONE) Then
+			SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_NONE, True)
+		End If
+	End If
 End Sub
 
 
+' Tests all the muscle levels for all the muscles by cycling through them all
+' it sleeps between changing muscles on avatar so it is resumeable and 
+' the caller can wait for it to complete by doing wait for complete
+' if the video is playing we'll stop it before the avatar test and
+' restart it after the avatar test completes.
+Sub TestFrontAvatar As ResumableSub
+	ForceStopVideoPlayer
+	
+	Dim MuscleId As Int
+	Dim MuscleLevel As Int
+	For MuscleLevel = SessFrontAvatar.MUSCLE_LEVEL_FIRST To SessFrontAvatar.MUSCLE_LEVEL_LAST
+		For MuscleId = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
+			SessFrontAvatar.SetMuscleLevel(MuscleId, MuscleLevel, True)
+			Sleep(30)		
+		Next
+	Next
+	
+	For MuscleLevel = SessFrontAvatar.MUSCLE_LEVEL_FIRST To SessFrontAvatar.MUSCLE_LEVEL_LAST
+		SessFrontAvatar.SetAllMuscleLevels(MuscleLevel, True)
+		Sleep(300)
+		SessFrontAvatar.SetAllMuscleLevels(SessFrontAvatar.MUSCLE_LEVEL_NONE, True)
+		Sleep(300)
+	Next
+	
+	RestartVideoPlayer
+	Return ""
+End Sub
+
+
+' Called whenever the page appears.  Will restart the video player from the beginning for
+' the video in the session to view.  Also sets a developer menu up to test the avatar.
 Private Sub B4XPage_Appear
+	If (AppVars.DeveloperMode) Then
+		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_FRONT_AVATAR
+		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW
+		Dim FrontAvatarLowMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_LOW
+		Dim FrontAvatarMedMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_MED
+		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_HIGH
+		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_NONE
+		
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
+		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
+	
+		MenuHelper.ChangeItems(Root, NewMenuOptions)
+	End If
 	RestartVideoPlayer
 End Sub
 
 
+' When the page disappears this is called and it will force the 
+' video player to stop playing a video if it is.  otherwise you still hear 
+' it playing in the background and presumably its still taking resources to play
 Private Sub B4XPage_Disappear
 	ForceStopVideoPlayer
-
 End Sub
 
 
@@ -169,9 +250,11 @@ Private Sub UpdateFrontAvatar(UpdateSpot As Float)
 	End If
 	SessFrontAvatar.SetMuscleLevel(FrontAvatarHelper.FT_LF_BICEPT, Level, False)
 	
-	SessFrontAvatar.ForceInvalidate
+	SessFrontAvatar.InvalidateAvatar
 End Sub
 
+' Timer to update the seek bar to match the time in the video 
+' also used to update the avatar if needed.
 Sub UpdateSeekbar_Tick
 	If (VidPlayer.IsPlaying) Then
 		Dim NewValue As Int = (VidPlayer.Position / VidPlayer.Duration) * 100
@@ -187,16 +270,16 @@ Sub UpdateSeekbar_Tick
 End Sub
 
 
-Private Sub ViewSessionAvitarPanel_Click
-End Sub
-
-
+' Stops and restarts the video player with the video for the session.
 Private Sub ResetVideoPlayer
 	ForceStopVideoPlayer
 	RestartVideoPlayer
 End Sub
 
-
+' Force the video player to stop if it is playing a video
+' also stops the UpdateSeekbar Timer
+' After calling this the video may be restarted at the beginning by
+' calling RestartVideoPlayer
 Private Sub ForceStopVideoPlayer
 	UpdateSeekbarTimer.Enabled = False
 	VidPlayer.Pause
@@ -207,6 +290,8 @@ Private Sub ForceStopVideoPlayer
 End Sub
 
 
+' Restarts the video player so that it can play the session video from the beginning
+' This can be called after ForceStopVideoPlayer to play the video from the start
 Private Sub RestartVideoPlayer
 	VidPlayer.Initialize("Player")
 	Dim VidFullPath As String = Utilities.SessionGetVideoDirFullPath(SessToView)
@@ -218,6 +303,9 @@ Private Sub RestartVideoPlayer
 End Sub
 
 
+' Assign the SessionToView to a copy of the SrcSession passed in. 
+' This is a deep copy that includes the sample data.
+' This must becalled before the page appears.
 Public Sub SessionToViewAssignFrom(SrcSess As Session)
 	If (SessToView.IsInitialized == False) Then
 		SessToView.Initialize
@@ -226,44 +314,40 @@ Public Sub SessionToViewAssignFrom(SrcSess As Session)
 End Sub
 
 
-Private Sub ViewSessionCameraPanel_Click
-	ImpLog.LogInfo("camera panel clicked")
-
-	ViewSessionSimpleExoPlayerView.BringToFront
-	VidPlayer.Play
-	ViewSessionVideoControlsPanel.BringToFront
-End Sub
-
-
+' Called when the seekbar is moved by the user
+' It will figureout the new position for the video based on 
+' where the user moved the bar and set the video player to 
+' that new possition.
 Private Sub ViewSessionVideoB4XSeekBar_ValueChanged (Value As Int)
-	ImpLog.LogInfo("Vid duration is: " & VidPlayer.Duration)
 	Dim NewVidPos As Long = (Value / 100) * VidPlayer.Duration
-	ImpLog.LogInfo("scrubbing video to: " & Value & "%")
-	ImpLog.LogInfo("new position is: " & NewVidPos)
 	VidPlayer.Position = NewVidPos
 End Sub
 
-
-Private Sub ViewSessionVideoB4XSeekBar_TouchStateChanged (Pressed As Boolean)
-	If Pressed == True Then
-		ImpLog.LogInfo("Seekbar Pressed")
-	Else
-		ImpLog.LogInfo("Seekbar Released")
-	End If
-End Sub
-
-
+' Called when the Play/Pause button (label) is tapped
+' It will toggle the video player from playing to paused or paused
+' to playing, the opposite state of what its in.
 Private Sub ViewSessionPlayPauseLabel_Click
 	If (VidPlayer.IsPlaying) Then
 		VidPlayer.Pause
-		ViewSessionPlayPauseLabel.Text = "" 'Play
+		ViewSessionPlayPauseLabel.Text = "" 'Play Icon from FontAwesome
 	Else
 		If (VidPlayer.Position >= VidPlayer.Duration) Then
 			ResetVideoPlayer
 		End If
 		VidPlayer.Play
-		ViewSessionPlayPauseLabel.Text = "" 'Pause Icon
+		ViewSessionPlayPauseLabel.Text = "" 'Pause Icon from FontAwesome
 	End If
 	ViewSessionSimpleExoPlayerView.BringToFront
 	ViewSessionVideoControlsPanel.BringToFront
 End Sub
+
+
+Private Sub ViewSessionVideoB4XSeekBar_TouchStateChanged (Pressed As Boolean)
+End Sub
+
+Private Sub ViewSessionAvitarPanel_Click
+End Sub
+
+Private Sub ViewSessionCameraPanel_Click
+End Sub
+
