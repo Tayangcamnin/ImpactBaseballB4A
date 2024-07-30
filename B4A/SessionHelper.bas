@@ -11,9 +11,104 @@ Sub Process_Globals
 	'These variables can be accessed from all modules.
 	
 	Public Const SESSION_DEFAULT_VIDEO_FILE_NAME As String = "SessionVideo.mp4"
+	
+	' Number of sensors per core and hence the number of data values per sample
+	Public Const SESSION_TOP_NUM_SENSORS As Int = 16
+	Public Const SESSION_BOTTOM_NUM_SENSORS As Int = 16
+	
+	' Top Sensor definitions from 0 to SESSION_TOP_NUM_SENSORS-1
+	' These can be used as indcies into the data values in the 
+	' TopSensorList in the session.  Note a few of the top sensor
+	' definitions share the same values usch as right bicept and 
+	' right peck.  The type of session hitting or pitching must be known
+	' to know how to interpret the data at that index and map it to a muscle
+	Public Const TOP_SEN_FIRST As Int  = 0  ' First sensor
+	Public Const TOP_SEN_INVALID As Int = -1 ' an invalid Sensor ID
+	
+	Public Const TOP_SEN_LF_LOW_AB As Int  = TOP_SEN_FIRST + 0 ' 1 in doc, aka oblique.......... Left Lower Ab
+	Public Const TOP_SEN_RT_LOW_AB As Int  = TOP_SEN_FIRST + 1 ' 2 in doc, aka oblique.......... Right Lower Ab
+	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 2 ' 3 in doc?
+	Public Const TOP_SEN_RT_UP_AB As Int   = TOP_SEN_FIRST + 3 ' 4 in doc, aka just ab.......... Right Upper Ab
+	Public Const TOP_SEN_RT_BICEPT As Int  = TOP_SEN_FIRST + 4 ' 5 in doc, Pitching only........ Right Bicept
+	Public Const TOP_SEN_RT_PECK As Int    = TOP_SEN_FIRST + 4 ' 5 in doc, Hitting only......... Right Peck
+	Public Const TOP_SEN_RT_FOREARM As Int = TOP_SEN_FIRST + 5 ' 6 in doc....................... Right Forearm
+	Public Const TOP_SEN_RT_TRAP As Int    = TOP_SEN_FIRST + 6 ' 7 in doc. Hitting Only......... Right Trap
+	Public Const TOP_SEN_RT_TRICEPT As Int = TOP_SEN_FIRST + 6 ' 7 in doc. Pitching Only........ Right Tricept
+	Public Const TOP_SEN_RT_DELT As Int    = TOP_SEN_FIRST + 7 ' 8 in doc....................... Right Deltoid
+	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 8 ' 9 in doc?
+	Public Const TOP_SEN_LT_TRAP As Int    = TOP_SEN_FIRST + 9 ' 10 in doc. Hitting Only........ Left Trap
+	Public Const TOP_SEN_LT_TRICEPT As Int = TOP_SEN_FIRST + 9 ' 10 in doc. Pitching Only....... Left Tricept
+	Public Const TOP_SEN_LF_DELT As Int    = TOP_SEN_FIRST + 10 ' 11 in doc..................... Left Deltoid
+	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 11 ' 12 in doc?
+	Public Const TOP_SEN_LF_FOREARM As Int = TOP_SEN_FIRST + 12 ' 13 in doc..................... Left Forearm
+	Public Const TOP_SEN_LF_BICEPT As Int  = TOP_SEN_FIRST + 13 ' 14 in doc, Pitching Only...... Left Bicept
+	Public Const TOP_SEN_LF_PECK As Int    = TOP_SEN_FIRST + 13 ' 14 in doc, Hitting Only....... Left Peck
+	Public Const TOP_SEN_LF_UP_AB As Int   = TOP_SEN_FIRST + 14 ' 15 in doc, aka just ab ....... Left Upper Ab
+	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 15 ' 16 in doc?
+								   
+	Public Const TOP_SEN_LAST As Int  = SESSION_TOP_NUM_SENSORS-1        ' last muscle,  but its unknown
+	Public Const TOP_SEN_COUNT As Int = TOP_SEN_LAST - TOP_SEN_FIRST + 1 ' number of muscles
 
+
+	' Bottom Sensor muscle definitions
+	' These can be used as indcies into the data values in the
+	' Bottom SensorList in the session.  Note a few of the sensor values
+	' only apply to hitting or only to pitching motions
+	' so the type of session must be known in order to translate the sensor
+	' values to appropriate muscles
+	Public Const BOT_SEN_FIRST As Int  = 0  ' First sensor
+	Public Const BOT_SEN_INVALID As Int = -1 ' an invalid Sensor ID
+	
+	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 0 ' 1 in doc?
+	Public Const BOT_SEN_RT_THIGH As Int      = BOT_SEN_FIRST + 1 ' 2 in doc. AKA Rectus Femoris.. Right Thigh
+	Public Const BOT_SEN_LT_BACK_THIGH As Int = BOT_SEN_FIRST + 2 ' 3 in doc. AKA Femoris in doc.. Left Back Thigh
+	Public Const BOT_SEN_RT_TIB As Int        = BOT_SEN_FIRST + 3 ' 4 in doc, Pitching only ...... Right Tibialis
+	Public Const BOT_SEN_RT_CALF As Int       = BOT_SEN_FIRST + 4 ' 5 in doc, Pitching only ...... Right Calf
+	Public Const BOT_SEN_RT_BACK_THIGH As Int = BOT_SEN_FIRST + 5 ' 6 in doc. AKA Femoris in doc.. Right Back thigh
+	Public Const BOT_SEN_LF_GLUTE As Int      = BOT_SEN_FIRST + 6 ' 7 in doc...................... Left Glute
+	Public Const BOT_SEN_RT_GLUTE As Int      = BOT_SEN_FIRST + 7 ' 8 in doc...................... Right Glute
+	Public Const BOT_SEN_LF_TIB As Int        = BOT_SEN_FIRST + 8 ' 9 in doc, Pitching only....... Left Tibialis
+	Public Const BOT_SEN_LF_THIGH As Int      = BOT_SEN_FIRST + 9 ' 10 in doc AKA Rectus Femoris.. Left Thigh
+	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 10 '11 in doc?
+	Public Const BOT_SEN_LF_CALF As Int       = BOT_SEN_FIRST + 11 '12 in doc, Pitching only ..... Left Calf
+	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 12 '13 in doc?
+	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 13 '14 in doc?
+	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 14 '15 in doc?
+	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 15 '16 in doc?
+	
+	Public Const BOT_SEN_LAST As Int  = SESSION_TOP_NUM_SENSORS-1        ' last muscle, but its known
+	Public Const BOT_SEN_COUNT As Int = BOT_SEN_LAST - BOT_SEN_FIRST + 1 ' number of sensors
+	
+	Private TopSensorToFrontAvatarHittingMap As Map
+	
 End Sub
 
+Public Sub InitSessionHelper
+	If (Not(TopSensorToFrontAvatarHittingMap.IsInitialized)) Then
+		TopSensorToFrontAvatarHittingMap.Initialize
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_LOW_AB, FrontAvatarHelper.FT_LF_LOW_AB)
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_LOW_AB, FrontAvatarHelper.FT_RT_LOW_AB)
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_UP_AB, FrontAvatarHelper.FT_RT_UP_AB)
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_PECK, FrontAvatarHelper.FT_RT_PECK)
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_FOREARM, FrontAvatarHelper.FT_RT_FOREARM)
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_DELT, FrontAvatarHelper.FT_RT_DELT)
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_DELT, FrontAvatarHelper.FT_LF_DELT)
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_FOREARM, FrontAvatarHelper.FT_LF_FOREARM)
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_PECK, FrontAvatarHelper.FT_LF_PECK)
+		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_UP_AB, FrontAvatarHelper.FT_LF_UP_AB)
+	End If
+End Sub
+
+
+' Translates the Top Sensor Id to a front avatar muscle Id if possible.
+' if there is no corresponding front avatar muscle Id then FT_INVALID
+' is returned
+Public Sub MapHitterTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As Int
+	If (Not(TopSensorToFrontAvatarHittingMap.ContainsKey(TopSensorId))) Then
+		Return FrontAvatarHelper.FT_INVALID
+	End If
+	Return TopSensorToFrontAvatarHittingMap.Get(TopSensorId)
+End Sub
 
 
 'Creates a new instance of SensorSampleData with values cloned from InSensorSampleData
@@ -127,7 +222,7 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 	Dim GiveOrTakeTicks As Int = 5
 	
 	For SampleCount = 0 To NumSamples - 1
-		Dim SensorSampTop As SensorSampleData = SensorSampleDataCreateRandom(Sess.SESSION_TOP_NUM_SENSORS)
+		Dim SensorSampTop As SensorSampleData = SensorSampleDataCreateRandom(SESSION_TOP_NUM_SENSORS)
 		
 		' Update the time stamp to look like there is time between samples.
 		SensorSampTop.SampleDateTimeTick = (SessDateTimeTicks + (AvgTicksBetweenSamples * (SampleCount+1))) + Rnd(0-GiveOrTakeTicks, GiveOrTakeTicks+1)
@@ -135,7 +230,7 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 		' Add to the list
 		TopSampleList.Add(SensorSampTop)
 
-		Dim SensorSampBottom As SensorSampleData = SensorSampleDataCreateRandom(Sess.SESSION_BOTTOM_NUM_SENSORS)
+		Dim SensorSampBottom As SensorSampleData = SensorSampleDataCreateRandom(SESSION_BOTTOM_NUM_SENSORS)
 
 		' Update the time stamp to look like there is time between samples.
 		SensorSampBottom.SampleDateTimeTick = (SessDateTimeTicks + (AvgTicksBetweenSamples * (SampleCount+1))) + Rnd(0-GiveOrTakeTicks, GiveOrTakeTicks+1)

@@ -236,19 +236,48 @@ End Sub
 ' the avatar should be updated to.
 Private Sub UpdateFrontAvatar(UpdateSpot As Float)
 	Dim TopTotalSamples As Int = SessToView.GetTopSensorSampleList.Size
+	
 	Dim TopSampleWanted As Int = TopTotalSamples * UpdateSpot
+
+	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
+	' at SessToView.GetTopSensorSampleList.Size-1
+	TopSampleWanted = Min(TopSampleWanted, 	SessToView.GetTopSensorSampleList.Size-1)
+	
 	Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
 	
-	Dim BiceptValue As Int = TheTopSample.SensorValList.Get(0)
-	Dim Level As Int = SessFrontAvatar.MUSCLE_LEVEL_NONE
-	If (BiceptValue > 80) Then
-		Level = SessFrontAvatar.MUSCLE_LEVEL_HIGH
-	Else if (BiceptValue > 60) Then
-		Level = SessFrontAvatar.MUSCLE_LEVEL_MED
-	Else if (BiceptValue > 40) Then
-		Level = SessFrontAvatar.MUSCLE_LEVEL_LOW
-	End If
-	SessFrontAvatar.SetMuscleLevel(FrontAvatarHelper.FT_LF_BICEPT, Level, False)
+	Dim TopSensorValIndex As Int = 0
+	For Each Val As Int In TheTopSample.SensorValList
+		
+		Dim FrontAvatarMuscleId As Int = SessionHelper.MapHitterTopSensorIdToFrontAvatarMuscleId(TopSensorValIndex)
+		
+		TopSensorValIndex = TopSensorValIndex + 1
+		If (FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID) Then
+			' The index in the data values list doesn't map to a front avatar muscle ID
+			Continue
+		End If
+		
+		' We have mapped the sensor id to a muscle id in the front avatar
+		' Now get the level for the muscle based on its value
+		Dim Level As Int = SessFrontAvatar.MUSCLE_LEVEL_NONE
+		If (Val >= 89) Then
+			' 89 to 100 is high (Green)
+			Level = SessFrontAvatar.MUSCLE_LEVEL_HIGH
+		
+		Else if (Val >= 75) Then
+			' 75 to 88 is medium (Yellow)	
+			Level = SessFrontAvatar.MUSCLE_LEVEL_MED
+			
+		Else if (Val >= 60) Then
+			' 60 to 74 is Low (Orange)
+			Level = SessFrontAvatar.MUSCLE_LEVEL_LOW
+			
+		Else If (Val >= 1) Then
+			' 1 to 59 is very low (Red)
+			Level = SessFrontAvatar.MUSCLE_LEVEL_VERY_LOW
+		End If
+		
+		SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, False)
+	Next
 	
 	SessFrontAvatar.InvalidateAvatar
 End Sub
