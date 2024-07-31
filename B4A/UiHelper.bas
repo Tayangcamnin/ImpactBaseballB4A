@@ -12,6 +12,7 @@ Sub Process_Globals
 
 End Sub
 
+'Horizontally center a child view inside its parent (usually a panel)
 Public Sub HorizCenterInParent(ViewToCenter As B4XView)
 	Dim ParWidth As Int = ViewToCenter.Parent.Width
 	ViewToCenter.Left = (ParWidth / 2) - (ViewToCenter.Width/2)
@@ -31,4 +32,10 @@ End Sub
 ' at Left for Width units
 Public Sub HorizCenterViewInRange(ViewToCenter As B4XView, Left As Int, Width As Int)
 	ViewToCenter.Left = Left + ((Width / 2) - (ViewToCenter.Width/2))
+End Sub
+
+'Vertically center a child view inside its parent (usually a panel)
+Public Sub VertCenterViewInParent(ViewToCenter As B4XView)
+	Dim ParHeight As Int = ViewToCenter.Parent.Height
+	ViewToCenter.Top = (ParHeight - ViewToCenter.Height)/2
 End Sub

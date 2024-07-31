@@ -45,7 +45,12 @@ Sub Class_Globals
 																			   VIEW_SESSION_MENU_FRONT_AVATAR_MED, VIEW_SESSION_MENU_FRONT_AVATAR_HIGH, _
 																			   VIEW_SESSION_MENU_FRONT_AVATAR_NONE)
 	''''''''''''' End developer mode stuff
-
+	'Private Const FontAwesomeHeart As String = ""
+	Private ViewSessionHeartRateLabel As Label 'ignore
+	Private ViewSessionRespitoryRateLabel As Label 'ignore
+	
+	Private ViewSessionHeartB4XImageView As B4XImageView ' ignore
+	Private ViewSessionLungB4XImageView As B4XImageView ' ignore
 End Sub
 
 'You can add more parameters here.
@@ -142,6 +147,41 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UpdateSeekbarTimer.Initialize("UpdateSeekbar", 50)
 	SyncFrontAvatarWithVideo = True
 	ShowAvatarMaxValues = False
+
+	SetupItemsInStatusPanel
+	
+End Sub
+
+Private Sub SetupItemsInStatusPanel
+	
+	' Setup heart image 
+	Dim StatusHeight As Int = ViewSessionStatusPanel.Height
+	Dim InsideStatusHeight As Int = StatusHeight - AppConsts.DEFAULT_CONTROL_SPACING * 2
+	ViewSessionHeartB4XImageView.mBase.Height = InsideStatusHeight
+	ViewSessionHeartB4XImageView.mBase.Width = ViewSessionHeartB4XImageView.mBase.Height
+	ViewSessionHeartB4XImageView.mBase.Left = (ViewSessionStatusPanel.Width / 4) - (ViewSessionHeartB4XImageView.mBase.Width / 2)
+	UiHelper.VertCenterViewInParent(ViewSessionHeartB4XImageView.mBase)
+	ViewSessionHeartB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "heart_w_bolt.png", InsideStatusHeight, InsideStatusHeight, True)
+	
+	' Setup HeartRate label
+	ViewSessionHeartRateLabel.Left = ViewSessionHeartB4XImageView.mBase.Left + ViewSessionHeartB4XImageView.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	ViewSessionHeartRateLabel.Height = InsideStatusHeight
+	UiHelper.VertCenterViewInParent(ViewSessionHeartRateLabel)
+	ViewSessionHeartRateLabel.Text = "75"
+	
+
+	' Setup Respitory Rate lung image
+	ViewSessionLungB4XImageView.mBase.Height = InsideStatusHeight
+	ViewSessionLungB4XImageView.mBase.Width = ViewSessionLungB4XImageView.mBase.Height
+	ViewSessionLungB4XImageView.mBase.Left = ((ViewSessionStatusPanel.Width / 4)*3) - (ViewSessionLungB4XImageView.mBase.Width / 2)
+	UiHelper.VertCenterViewInParent(ViewSessionLungB4XImageView.mBase)
+	ViewSessionLungB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "lung.png", InsideStatusHeight, InsideStatusHeight, True)
+	
+	' Setup Respitory Rate Label
+	ViewSessionRespitoryRateLabel.Left = ViewSessionLungB4XImageView.mBase.Left + ViewSessionLungB4XImageView.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	ViewSessionRespitoryRateLabel.Height = InsideStatusHeight
+	UiHelper.VertCenterViewInParent(ViewSessionRespitoryRateLabel)
+	ViewSessionRespitoryRateLabel.Text = "15"
 	
 End Sub
 
@@ -251,29 +291,6 @@ Private Sub UpdateFrontAvatarTop(UpdateSpot As Float)
 	Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
 	SetFrontAvatarToTopSample(TheTopSample)
 	
-'	Dim TopSensorValIndex As Int = 0
-'	For Each Val As Int In TheTopSample.SensorValList
-'		Dim FrontAvatarMuscleId As Int
-'		
-'		' NPS TODO. this can be more efficient if we have the map here instead of calling a method
-'		' to access the map and do the conversion.  If we set a pointer to the map above the loop start
-'		' then no comparison in the loop.
-'		If (SessToView.IsMotionHitting) Then
-'			FrontAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToFrontAvatarMuscleId(TopSensorValIndex)
-'		Else
-'			FrontAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToFrontAvatarMuscleId(TopSensorValIndex)
-'		End If
-'		
-'		TopSensorValIndex = TopSensorValIndex + 1
-'		If (FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID) Then
-'			' The index in the data values list doesn't map to a front avatar muscle ID
-'			Continue
-'		End If
-'		
-'		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(Val)
-'		SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, False)
-'	Next
-	
 End Sub
 
 Private Sub UpdateFrontAvatarBottom(UpdateSpot As Float)
@@ -287,29 +304,19 @@ Private Sub UpdateFrontAvatarBottom(UpdateSpot As Float)
 	Dim TheBotSample As SensorSampleData = SessToView.GetBottomSensorSampleList.Get(BotSampleWanted)
 	SetFrontAvatarToBottomSample(TheBotSample)
 	
+End Sub
+
+Private Sub UpdateStatusPanel(UpdateSpot As Float)
+	Dim TopTotalSamples As Int = SessToView.GetTopSensorSampleList.Size
+	Dim TopSampleWanted As Int = TopTotalSamples * UpdateSpot
+
+	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
+	' at SessToView.GetTopSensorSampleList.Size-1
+	TopSampleWanted = Min(TopSampleWanted, 	SessToView.GetTopSensorSampleList.Size-1)
 	
-'	Dim BotSensorValIndex As Int = 0
-'	For Each Val As Int In TheBotSample.SensorValList
-'		Dim FrontAvatarMuscleId As Int
-'		
-'		' NPS TODO. this can be more efficient if we have the map here instead of calling a method
-'		' to access the map and do the conversion.  If we set a pointer to the map above the loop start
-'		' then no comparison in the loop.
-'		If (SessToView.IsMotionHitting) Then
-'			FrontAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToFrontAvatarMuscleId(BotSensorValIndex)
-'		Else
-'			FrontAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToFrontAvatarMuscleId(BotSensorValIndex)
-'		End If
-'		
-'		BotSensorValIndex = BotSensorValIndex + 1
-'		If (FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID) Then
-'			' The index in the data values list doesn't map to a front avatar muscle ID
-'			Continue
-'		End If
-'		
-'		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(Val)
-'		SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, False)
-'	Next
+	Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
+	ViewSessionHeartRateLabel.Text = TheTopSample.HeartRate
+	ViewSessionRespitoryRateLabel.Text = TheTopSample.RespitoryRate
 	
 End Sub
 
@@ -366,13 +373,13 @@ Private Sub SetFrontAvatarToTopSample(TheSample As SensorSampleData)
 End Sub
 
 
-Private Sub SetAvatarToMaxSensorValues
-
+Private Sub SetAvatarAndStatusToMaxSensorValues
 	Dim MaxSample As SensorSampleData =	SessToView.GetCopyOfTopMaxSensorSampleData()
 	SetFrontAvatarToTopSample (MaxSample)
 	SetFrontAvatarToBottomSample (MaxSample)
 	SessFrontAvatar.InvalidateAvatar
-	
+	ViewSessionRespitoryRateLabel.Text = MaxSample.RespitoryRate
+	ViewSessionHeartRateLabel.Text = MaxSample.HeartRate	
 End Sub
 
 ' updates the avatar to match muscle levels at UpdateSpot where
@@ -399,6 +406,7 @@ Sub UpdateSeekbar_Tick
 		
 		If (SyncFrontAvatarWithVideo) Then
 			UpdateFrontAvatar(VidPlayer.Position / VidPlayer.Duration)
+			UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
 		End If
 
 	End If
@@ -438,6 +446,8 @@ Private Sub RestartVideoPlayer
 	
 	' Clear all muscles on the front avatar
 	SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+	ViewSessionHeartRateLabel.Text = ""
+	ViewSessionRespitoryRateLabel.Text = ""
 	
 End Sub
 
@@ -514,7 +524,7 @@ Private Sub ViewSessionFrontAvatarPanel_LongClick
 	If (ShowAvatarMaxValues) Then
 		ToastMessageShow("Showing max values for session.  Click again to exit mode", True)
 		SyncFrontAvatarWithVideo = False
-		SetAvatarToMaxSensorValues
+		SetAvatarAndStatusToMaxSensorValues
 	Else
 		'ToastMessageShow("Leaving max values mode.", True)
 		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
