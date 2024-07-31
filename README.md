@@ -26,20 +26,22 @@ Emulators (optional)
 ## Software Development Tool Setup and First Run
 Follow these instructions to setup a build environment using an emulator or a physical android device.
 1. Install B4A via the instructions here: https://www.b4x.com/b4a.html including JDK and other required software
-2. Clone this repository to your local machien with the git clone command
-3. In Windows Explorer navigate to HelloWorldB4A\B4A in the cloned repository and double click on HelloWorldB4A.b4a to open the project
+2. Clone this repository to your local machine with the git clone command
+3. In Windows Explorer navigate to ImpactBaseball\B4A in the cloned repository and double click on ImpactBaseball.b4a to open the project
 4. In B4A select from the B4A menu Tools->Configure Paths
 5. In Configure paths window set java.exe path, for me it was C:\Program Files\Java\jdk-1.8\bin\javac.exe
 6. In Configure paths window set the Android.jar path, for me it was: C:\android\platforms\android-33\android.jar
-7. Save the paths just set and close the window.
-   
-8. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
+7. In Configure paths window set the Additional Library path to point a directory that contains the files from the repository in the ImpactBaseballB4A/additional_b4a_libs directory.  For the ExoPlayer dependencies use the ExoPlayer2 files.
+8. Save the paths just set and close the window.
+9. In B4A select the Project->Choose Icon from the IDE menu and select the file ImpactBaseball\B4A\CoreImpactLogo.png file.
+10. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
   - **For BlueStacks App Player Emulator**
     - Download and Install BlueStacks Android Emulator from https://www.bluestacks.com/download.html
     - Start the emulator from windows start menu or otherwise.
     - In the emulator click the Gear icon along the right hand side of the emulator window to open the settings screen
     - In the settings screen in the emulator click on Advanced for the Advanced settings
-    - In the Advanced Settings click the toggle to enable Android Debug Bridge (ADB) and take note of the IP address and port number shown ![image](https://github.com/nealvis/HelloWorldB4A/assets/21041294/9fd97a33-d911-4989-8241-47da686cedf6)
+    - In the Advanced Settings click the toggle to enable Android Debug Bridge (ADB) and take note of the IP address and port number shown ![adb_ip](https://github.com/user-attachments/assets/f2d6c3bc-b84c-40be-91fa-945d9c25c4e7)
+
     - On Development machine open a command shell window in administrator mode
     - In the command shell change directory to the platform-tools directory that you previously unzipped. For me it was here: C:\android\platform-tools>
     - In the command shell connect adb to the emulator with the adb command `adb connect 127.0.0.1:5555`  If the IP address/Port number shown in the emulator was different, then use what was shown.
