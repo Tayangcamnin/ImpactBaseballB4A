@@ -49,8 +49,8 @@ Sub Class_Globals
 	Private ViewSessionHeartRateLabel As Label 'ignore
 	Private ViewSessionRespitoryRateLabel As Label 'ignore
 	
-	Private ViewSessionHeartB4XImageView As B4XImageView ' ignore
-	Private ViewSessionLungB4XImageView As B4XImageView ' ignore
+	Private ViewSessionHeartB4XImageView As B4XImageView 'ignore
+	Private ViewSessionLungB4XImageView As B4XImageView 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -472,6 +472,7 @@ Private Sub ViewSessionVideoB4XSeekBar_ValueChanged (Value As Int)
 	VidPlayer.Position = NewVidPos
 	If (SyncFrontAvatarWithVideo) Then
 		UpdateFrontAvatar(VidPlayer.Position / VidPlayer.Duration)
+		UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
 	End If
 End Sub
 
