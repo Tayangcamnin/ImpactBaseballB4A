@@ -25,20 +25,6 @@ Sub Class_Globals
 	
 	Private Const BITMAP_DIR_PATH As String = File.DirAssets
 	
-	' Activation Level for muscles.  These are the different descrete levels a muscle can be in
-	' They may be used to index into arrays among other things.  The must have values
-	' that match the AppConsts version with the same name.  they are repeated here for shorthand 
-	' to use within this class but the app consts is the master place for these values
-	Private Const MUSCLE_LEVEL_FIRST As Int = AppConsts.MUSCLE_LEVEL_FIRST
-	Private Const MUSCLE_LEVEL_INVALID As Int = AppConsts.MUSCLE_LEVEL_INVALID
-	Private Const MUSCLE_LEVEL_NONE As Int  = AppConsts.MUSCLE_LEVEL_NONE
-	Private Const MUSCLE_LEVEL_VERY_LOW As Int = AppConsts.MUSCLE_LEVEL_VERY_LOW
-	Private Const MUSCLE_LEVEL_LOW As Int = AppConsts.MUSCLE_LEVEL_LOW
-	Private Const MUSCLE_LEVEL_MED As Int   = AppConsts.MUSCLE_LEVEL_MED
-	Private Const MUSCLE_LEVEL_HIGH As Int  = AppConsts.MUSCLE_LEVEL_HIGH
-	Private Const MUSCLE_LEVEL_LAST As Int  = AppConsts.MUSCLE_LEVEL_LAST
-	Private Const MUSCLE_LEVEL_COUNT As Int = AppConsts.MUSCLE_LEVEL_COUNT
-	
 	' activation portion of bitmap filenames
 	Private Const BITMAP_FILENAME_NONE As String = ""        ' no highlite just the muscle
 	Private Const BITMAP_FILENAME_VERY_LOW As String = "_red"
@@ -74,7 +60,7 @@ Public Sub Initialize (InOwningPanel As Panel)
                                                   "left_peck", "left_upper_ab", "left_lower_ab", "left_thigh", "left_tib", "left_deltoid", "left_bicept", "left_forearm"))
 	Dim Index As Int
 	For Index = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
-		Dim LevelNone As Int = MUSCLE_LEVEL_NONE
+		Dim LevelNone As Int = AppConsts.MUSCLE_LEVEL_NONE
 		MuscleLevelList.Add(LevelNone)
 	Next
 End Sub
@@ -83,7 +69,7 @@ End Sub
 ' Gets the muscle level for the muscle specified or MUSCLE_LEVEL_INVALID if an error
 Public Sub GetMuscleLevel(MuscleId As Int) As Int
 	If (MuscleId < FrontAvatarHelper.FT_FIRST Or MuscleId > FrontAvatarHelper.FT_LAST) Then
-		Return MUSCLE_LEVEL_INVALID
+		Return AppConsts.MUSCLE_LEVEL_INVALID
 	End If
 	Return MuscleLevelList.Get(MuscleId)
 End Sub
@@ -127,19 +113,26 @@ Public Sub LoadBitmapsAutoScale
 	Dim WidthScale As Double = FrontAvatarCanvas.TargetRect.Width / AvaNativeWidth
 	
 	' use the smaller scale to make sure the whole avatar fits on the canvas in both dimensions
+	' get the actual scale
 	Dim Scale As Float = Min(HeightScale, WidthScale)
 	
-	Dim AvatarTop As Int = (FrontAvatarCanvas.TargetRect.Height / 2.0) - ((AvaNativeHeight * Scale)/2.0)
-	Dim AvatarLeft As Int =  (FrontAvatarCanvas.TargetRect.Width / 2.0) - ((AvaNativeWidth * Scale)/2.0)
+	' round scale down to nearest tenth because adjustments that are too small end up with 
+	' bitmaps not lining up quite right since bitmaps are integers rater than floats
+	Scale = Round2(Scale - 0.05, 1)
+	ImpLog.LogInfo("FrontAvatar Scale is: " & Scale)
+	
+	Dim AvatarTop As Int = (Round(FrontAvatarCanvas.TargetRect.Height / 2.0)) - (Round((AvaNativeHeight * Scale)/2.0))
+	Dim AvatarLeft As Int =  (Round(FrontAvatarCanvas.TargetRect.Width / 2.0)) - (Round((AvaNativeWidth * Scale)/2.0))
+
 
 	Dim MuscleIdIndex As Int
 	' load all the bitmaps from their files and scale them 
 	For MuscleIdIndex = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
-		Dim NormBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_NONE, Scale)
-		Dim VeryLowBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_VERY_LOW, Scale)
-		Dim LowBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_LOW, Scale)
-		Dim MedBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_MED, Scale)
-		Dim HighBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, MUSCLE_LEVEL_HIGH, Scale)
+		Dim NormBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, AppConsts.MUSCLE_LEVEL_NONE, Scale)
+		Dim VeryLowBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, AppConsts.MUSCLE_LEVEL_VERY_LOW, Scale)
+		Dim LowBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, AppConsts.MUSCLE_LEVEL_LOW, Scale)
+		Dim MedBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, AppConsts.MUSCLE_LEVEL_MED, Scale)
+		Dim HighBitmap As Bitmap = LoadAndScaleBitmap(MuscleIdIndex, AppConsts.MUSCLE_LEVEL_HIGH, Scale)
 		
 		LevelNoneBitmapList.Add(NormBitmap)
 		LevelVeryLowBitmapList.Add(VeryLowBitmap)
@@ -167,6 +160,7 @@ Public Sub LoadBitmapsAutoScale
 	OneBitmap = LevelNoneBitmapList.Get(FrontAvatarHelper.FT_RT_DELT)
 	Dim RightDeltRect As B4XRect =  MakeBitmapRect(OneBitmap, RightForearmRect.Right, AvatarTop)
 	BitmapRectList.Add(RightDeltRect)
+
 	
 	' Right Bicept
 	If (FrontAvatarHelper.FT_RT_BICEPT > FrontAvatarHelper.FT_LAST) Then Return
@@ -271,15 +265,15 @@ Public Sub DrawOneMuscle(MuscleId As Int, DoInvalidate As Boolean) As Boolean
 	
 	Dim OneBitmap As Bitmap
 	Dim Level As Int = GetMuscleLevel(MuscleId)
-	If (Level == MUSCLE_LEVEL_NONE) Then
+	If (Level == AppConsts.MUSCLE_LEVEL_NONE) Then
 		OneBitmap = LevelNoneBitmapList.Get(MuscleId)
-	Else if (Level = MUSCLE_LEVEL_VERY_LOW) Then
+	Else if (Level = AppConsts.MUSCLE_LEVEL_VERY_LOW) Then
 		OneBitmap = LevelVeryLowBitmapList.Get(MuscleId)
-	Else if (Level = MUSCLE_LEVEL_LOW) Then
+	Else if (Level = AppConsts.MUSCLE_LEVEL_LOW) Then
 		OneBitmap = LevelLowBitmapList.Get(MuscleId)
-	Else if (Level = MUSCLE_LEVEL_MED) Then
+	Else if (Level = AppConsts.MUSCLE_LEVEL_MED) Then
 		OneBitmap = LevelMedBitmapList.Get(MuscleId)
-	Else if (Level = MUSCLE_LEVEL_HIGH) Then
+	Else if (Level = AppConsts.MUSCLE_LEVEL_HIGH) Then
 		OneBitmap = LevelHighBitmapList.Get(MuscleId)
 	Else
 		Return False
@@ -319,7 +313,8 @@ End Sub
 Private Sub LoadAndScaleBitmap(MuscleId As Int, MuscleLevel As Int, Scale As Float) As B4XBitmap
 	Dim TempBitmap As B4XBitmap
 	TempBitmap = xui.LoadBitmap(BITMAP_DIR_PATH, GetBitmapFilename(MuscleId, MuscleLevel))
-	Return TempBitmap.Resize(TempBitmap.Width * Scale, TempBitmap.Height * Scale, True)
+	Return TempBitmap.Resize(Round(TempBitmap.Width * Scale), Round(TempBitmap.Height * Scale), True)
+
 End Sub
 
 Private Sub MakeBitmapRect(TheBitmap As B4XBitmap, Left As Float, Top As Float) As B4XRect
