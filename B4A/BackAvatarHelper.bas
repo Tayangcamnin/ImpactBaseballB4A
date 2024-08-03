@@ -11,12 +11,12 @@ Sub Process_Globals
 	'These variables can be accessed from all modules.
 
 	'''''''''''''''''''''''''''''''''''''''''' MUSCLE IDs '''''''''''''''''''''''''''''''''''''
-	' Front Avatar Right Side Top Muscles
+	' Back Avatar Right Side Top Muscles
 	' These must be in order left to right moving down before moving to the right
 	' which is the order in which the rectangles for each bitmap must be calculated
 	
 	Public Const BK_FIRST As Int  = 0  ' First Muscle
-	Public Const BK_INVALID As Int = -1 ' an invalid muscle id for front avatar.
+	Public Const BK_INVALID As Int = -1 ' an invalid muscle id for avatar.
 		
 	' Back Left side muscles
 	Public Const BK_LF_FOREARM As Int = BK_FIRST + 0 ' X in doc

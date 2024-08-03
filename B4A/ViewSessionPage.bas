@@ -24,6 +24,7 @@ Sub Class_Globals
 	Private ViewSessionFrontAvatarPanel As Panel 'ignore
 	Private ViewSessionBackAvatarPanel As Panel 'ignore
 	Private SessFrontAvatar As FrontAvatar
+	Private SessBackAvatar As BackAvatar
 	
 	' Set to True to sync avatar with video or False to show max values
 	Private SyncFrontAvatarWithVideo As Boolean = True
@@ -136,13 +137,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionVideoB4XSeekBar.Value = 0                 ' start at 0 value
 	ViewSessionVideoB4XSeekBar.Update
 	
-	'FrontAvatarCanvas.Initialize(ViewSessionFrontAvatarPanel)
+
 	SetupFrontAvatarPanel
 	SetupBackAvatarPanel
 	
 	SessFrontAvatar.Initialize(ViewSessionFrontAvatarPanel)
 	SessFrontAvatar.LoadBitmapsAutoScale
 	SessFrontAvatar.DrawWholeAvatar(True)
+	
+	SessBackAvatar.Initialize(ViewSessionBackAvatarPanel)
+	SessBackAvatar.LoadBitmapsAutoScale
+	SessBackAvatar.DrawWholeAvatar(True)
 	
 	UpdateSeekbarTimer.Initialize("UpdateSeekbar", 50)
 	SyncFrontAvatarWithVideo = True
@@ -446,6 +451,7 @@ Private Sub RestartVideoPlayer
 	
 	' Clear all muscles on the front avatar
 	SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+	SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 	ViewSessionHeartRateLabel.Text = ""
 	ViewSessionRespitoryRateLabel.Text = ""
 	
