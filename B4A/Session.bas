@@ -49,7 +49,7 @@ Sub Class_Globals
 	' for the session.  So the HeartRate value in here will be the max 
 	' heart rate reported by the top core during this session.
 	Private TopMaxSensorSample As SensorSampleData
-
+	Private BottomMaxSensorSample As SensorSampleData
 End Sub
 
 'Initializes the object.
@@ -74,12 +74,21 @@ Public Sub Initialize
 	Data.TopSensorSampleList = TopList
 	
 	TopMaxSensorSample.Initialize
-	Dim EmptyValList As List
-	EmptyValList.Initialize
-	TopMaxSensorSample.SensorValList = EmptyValList
+	Dim TopEmptyValList As List
+	TopEmptyValList.Initialize
+	TopMaxSensorSample.SensorValList = TopEmptyValList
 	TopMaxSensorSample.HeartRate = 0
 	TopMaxSensorSample.RespitoryRate = 0
 	TopMaxSensorSample.SampleDateTimeTick = 0
+	
+	BottomMaxSensorSample.Initialize
+	Dim BottomEmptyValList As List
+	BottomEmptyValList.Initialize
+	BottomMaxSensorSample.SensorValList = BottomEmptyValList
+	BottomMaxSensorSample.HeartRate = 0
+	BottomMaxSensorSample.RespitoryRate = 0
+	BottomMaxSensorSample.SampleDateTimeTick = 0
+	
 End Sub
 
 ' Clear the entire session including all samples
@@ -94,13 +103,13 @@ Public Sub Clear
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
 	Data.BottomSensorSampleList.Clear
 	Data.TopSensorSampleList.Clear
-	ClearTopMaxSensorSample
+	ClearMaxSensorSamples
 	AnalyzeDone = False
 
 	
 End Sub
 
-Private Sub ClearTopMaxSensorSample
+Private Sub ClearMaxSensorSamples
 	TopMaxSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
 	TopMaxSensorSample.HeartRate = 0
 	TopMaxSensorSample.RespitoryRate = 0
@@ -110,6 +119,17 @@ Private Sub ClearTopMaxSensorSample
 		Dim ZeroVal As Int = 0
 		TopMaxSensorSample.SensorValList.Add(ZeroVal)
 	Next
+	
+	BottomMaxSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+	BottomMaxSensorSample.HeartRate = 0
+	BottomMaxSensorSample.RespitoryRate = 0
+	BottomMaxSensorSample.SampleDateTimeTick = 0
+	For SensorIndex = 0 To SessionHelper.SESSION_BOTTOM_NUM_SENSORS - 1
+		Dim ZeroVal As Int = 0
+		BottomMaxSensorSample.SensorValList.Add(ZeroVal)
+	Next
+	
+	AnalyzeDone = False
 End Sub
 	
 
@@ -126,6 +146,7 @@ Public Sub SetAllExceptSamples (InSessionId As String, InSessionName As String, 
 	Data.AthleteId = InAthleteId
 	Data.SessionVideoFileName = InSessionVideoFileName
 	Data.SessionDateTimeTicks = InSessionDateTimeTicks
+	AnalyzeDone = False
 	Return True
 
 End Sub
@@ -169,9 +190,13 @@ Private Sub CopySession(SrcSess As Session, DestSess As Session) As Boolean
 	End If
 	
 	If (Not(SessionHelper.CopySessionData(SrcSess.Data, DestSess.Data))) Then
-		' could not copy the session data to the DestSess.Data, but now need to update the Samplelist
+		' could not copy the session data to the DestSess.Data
 		Return False
 	End If
+	
+	DestSess.TopMaxSensorSample = SessionHelper.CloneSensorSampleData(SrcSess.TopMaxSensorSample)
+	DestSess.BottomMaxSensorSample = SessionHelper.CloneSensorSampleData(SrcSess.BottomMaxSensorSample)
+	DestSess.AnalyzeDone = SrcSess.AnalyzeDone
 	
 	Return True
 End Sub
@@ -353,28 +378,50 @@ Private Sub Analyze
 	
 	SessionDurationTicks = LatestTick - EarliestTick
 
-	' Start with a new TopMaxSensorSample that is zeroed out
-	ClearTopMaxSensorSample
+	' Start with a new TopMaxSensorSample and BottomMaxSensorSample that is zeroed out
+	ClearMaxSensorSamples
 	
 	' loop through all samples and save data like max values for the session
 	' get a new max sensor sample data
-	For Each SampData As SensorSampleData In GetTopSensorSampleList
-		If (SampData.HeartRate > TopMaxSensorSample.HeartRate) Then
+	For Each TopSampData As SensorSampleData In GetTopSensorSampleList
+		If (TopSampData.HeartRate > TopMaxSensorSample.HeartRate) Then
 			' found a new max heart rate
-			TopMaxSensorSample.HeartRate = SampData.HeartRate
+			TopMaxSensorSample.HeartRate = TopSampData.HeartRate
 		End If
-		If (SampData.RespitoryRate > TopMaxSensorSample.RespitoryRate) Then
+		If (TopSampData.RespitoryRate > TopMaxSensorSample.RespitoryRate) Then
 			' found a new max respitory rate
-			TopMaxSensorSample.RespitoryRate = SampData.RespitoryRate
+			TopMaxSensorSample.RespitoryRate = TopSampData.RespitoryRate
 		End If
 
 		' Now go through the EMG activation values
-	    Dim ValIndex As Int = 0
-		For Each SensorVal As Int In SampData.SensorValList
-			If (SensorVal > TopMaxSensorSample.SensorValList.Get(ValIndex)) Then
-				TopMaxSensorSample.SensorValList.Set(ValIndex, SensorVal)
+	    Dim TopValIndex As Int = 0
+		For Each SensorVal As Int In TopSampData.SensorValList
+			If (SensorVal > TopMaxSensorSample.SensorValList.Get(TopValIndex)) Then
+				TopMaxSensorSample.SensorValList.Set(TopValIndex, SensorVal)
 			End If
-			ValIndex = ValIndex + 1
+			TopValIndex = TopValIndex + 1
+		Next
+	Next
+
+	' loop through all samples and save data like max values for the session
+	' get a new max sensor sample data
+	For Each BotSampData As SensorSampleData In GetBottomSensorSampleList
+		If (BotSampData.HeartRate > BottomMaxSensorSample.HeartRate) Then
+			' found a new max heart rate
+			BottomMaxSensorSample.HeartRate = BotSampData.HeartRate
+		End If
+		If (BotSampData.RespitoryRate > BottomMaxSensorSample.RespitoryRate) Then
+			' found a new max respitory rate
+			BottomMaxSensorSample.RespitoryRate = BotSampData.RespitoryRate
+		End If
+
+		' Now go through the EMG activation values
+		Dim BotValIndex As Int = 0
+		For Each SensorVal As Int In BotSampData.SensorValList
+			If (SensorVal > BottomMaxSensorSample.SensorValList.Get(BotValIndex)) Then
+				BottomMaxSensorSample.SensorValList.Set(BotValIndex, SensorVal)
+			End If
+			BotValIndex = BotValIndex + 1
 		Next
 	Next
 	
@@ -391,6 +438,18 @@ Public Sub GetCopyOfTopMaxSensorSampleData As SensorSampleData
 	End If
 	
 	Return SessionHelper.CloneSensorSampleData(TopMaxSensorSample)
+End Sub
+
+' Makes a copy of the BottomMaxSensorSampleData which Contains the Max values for 
+' for each sensor during the session.
+' This method will call Analyze if the session has not been analyzed yet which 
+' could be a lenghty operation depending on the duration of the session
+Public Sub GetCopyOfBottomMaxSensorSampleData As SensorSampleData
+	If (Not(AnalyzeDone)) Then
+		Analyze
+	End If
+	
+	Return SessionHelper.CloneSensorSampleData(BottomMaxSensorSample)
 End Sub
 
 Public Sub GetSessionDurationTicks As Long
