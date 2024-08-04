@@ -322,7 +322,7 @@ Private Sub RecordSessionStartStopLabel_Click
 		Dim SessDurSecs As Int = SessDurTicks / DateTime.TicksPerSecond
 		Dim SessSampPerSec As Int = 20
 		Dim NumSamples As Int = SessSampPerSec * SessDurSecs
-		Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
+		Dim Sess As Session = SessionHelper.SessionCreateRandom2(Ath, NumSamples, 20)
 		Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
 		Sess.SetName(SessNameToUse)
 		Utilities.SessionAddSessionForCurAthlete(Sess)

@@ -422,12 +422,14 @@ End Sub
 
 
 Private Sub SetAvatarAndStatusToMaxSensorValues
-	Dim MaxSample As SensorSampleData =	SessToView.GetCopyOfTopMaxSensorSampleData()
-	SetAvatarsToTopSample(MaxSample)
-	SetAvatarsToBottomSample(MaxSample)
+	Dim TopMaxSample As SensorSampleData =	SessToView.GetCopyOfTopMaxSensorSampleData()
+	SetAvatarsToTopSample(TopMaxSample)
 	SessFrontAvatar.InvalidateAvatar
-	ViewSessionRespitoryRateLabel.Text = MaxSample.RespitoryRate
-	ViewSessionHeartRateLabel.Text = MaxSample.HeartRate	
+	ViewSessionRespitoryRateLabel.Text = TopMaxSample.RespitoryRate
+	ViewSessionHeartRateLabel.Text = TopMaxSample.HeartRate
+	
+	Dim BotMaxSample As SensorSampleData =	SessToView.GetCopyOfBottomMaxSensorSampleData()
+	SetAvatarsToBottomSample(BotMaxSample)
 End Sub
 
 ' updates the avatar to match muscle levels at UpdateSpot where

@@ -334,6 +334,149 @@ Public Sub SensorSampleDataCreateRandom(NumSensors As Int) As SensorSampleData
 	Return SensorSamp
 End Sub
 
+
+' Create and return a single Sensor Sample Data
+' filled with semi random values
+' NumSensors is the number of sensor values for to add to the SensorValList 
+' Returns the new instance or Null if error occured
+Public Sub SensorSampleDataCreateRandom2(NumSensors As Int, PeakValueList As List, PercentToPeakList As List) As SensorSampleData
+	If ((PeakValueList.Size <> NumSensors) Or (PercentToPeakList.Size <> NumSensors)) Then
+		Return Null
+	End If
+	
+	Dim SensorSamp As SensorSampleData = SensorSampleDataCreateAndInitialize
+	SensorSamp.HeartRate = Rnd(50, 80)
+	SensorSamp.RespitoryRate = Rnd(10, 30)
+	SensorSamp.SampleDateTimeTick = DateTime.Now
+	Dim Index As Int
+	For Index = 0 To NumSensors - 1
+		Dim Peak As Int = PeakValueList.Get(Index)
+		Dim PercentToPeak As Float = PercentToPeakList.Get(Index)
+		Dim OneVal As Int = Round(PercentToPeak * Peak)
+		If (PercentToPeak > 1.0) Then
+			OneVal = Max(0, Round(Peak - ((PercentToPeak - 1.0) * Peak)))
+		End If
+		SensorSamp.SensorValList.Add(OneVal)
+	Next
+	
+	Return SensorSamp
+End Sub
+
+
+
+' Create a session with random data for the specified Athlete ID and with the 
+' specified number of samples.  This subroutine will create random max values
+' for each muscle and random times in the session at which the peak will be reached
+' the rest of the data will be extrapolated.
+' Return the newly created session or Null if could not create it for any reason
+Public Sub SessionCreateRandom2(Ath As Athlete, NumSamples As Int, SamplesPerSec As Int) As Session
+	Dim Sess As Session
+	Sess.Initialize
+	Dim TopSampleList As List
+	TopSampleList.Initialize
+	Dim BottomSampleList As List
+	BottomSampleList.Initialize
+	
+	Dim SessId As String = AppConsts.SESSION_INVALID_ID
+	Dim SessName As String = "My Session " & Rnd(0, 1000)
+	Dim SessHanded As Int = Rnd(AppConsts.HANDED_FIRST_VALUE, AppConsts.HANDED_LAST_VALUE+1)
+	Dim SessMotion As Int
+	If (Ath.IsMotionPitching) Then
+		SessMotion = AppConsts.MOTION_PITCHING
+	Else
+		SessMotion = AppConsts.MOTION_HITTING
+	End If
+	
+	Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
+	Dim SessDateTimeTicks As Long = DateTime.Now
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFileName, SessDateTimeTicks)
+	
+	Dim SampleCount As Int
+	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
+	Dim GiveOrTakeTicks As Int = 5
+	
+	
+	Dim PeakTopValueList As List
+	Dim PeakTopTimePercent As List
+	Dim PeakBotValueList As List
+	Dim PeakBotTimePercent As List
+	PeakTopValueList.Initialize
+	PeakTopTimePercent.Initialize
+	PeakBotValueList.Initialize
+	PeakBotTimePercent.Initialize
+	For TopSensorCounter = 0 To SESSION_TOP_NUM_SENSORS - 1
+		
+		' Set a peak value for this sensor 
+		Dim OneTopPeakVal As Int = Rnd(50, 96)
+		PeakTopValueList.Add(OneTopPeakVal)
+		
+		' Set a percentage through the session at which the peak should be hit.
+		PeakTopTimePercent.Add((Rnd(35, 75)/100))
+	Next
+
+	For BotSensorCounter = 0 To SESSION_BOTTOM_NUM_SENSORS - 1
+		
+		' Set a peak value for this sensor
+		Dim OneBotPeakVal As Int = Rnd(50, 96)
+		PeakBotValueList.Add(OneBotPeakVal)
+		
+		' Set a percentage through the session at which the peak should be hit.
+		PeakBotTimePercent.Add((Rnd(35, 75)/100))
+	Next
+
+
+	
+	For SampleCount = 0 To NumSamples - 1
+			
+		Dim PercentOfSession As Float = SampleCount / NumSamples
+		
+		Dim TopPercentOfPeakList As List
+		TopPercentOfPeakList.Initialize
+		Dim TopSensorIndex As Int
+		For TopSensorIndex = 0 To SESSION_TOP_NUM_SENSORS - 1
+			Dim PercentOfOnePeakTop As Float = PercentOfSession / PeakTopTimePercent.Get(TopSensorIndex)
+			TopPercentOfPeakList.Add(PercentOfOnePeakTop)
+		Next
+		
+		Dim SensorSampTop As SensorSampleData = SensorSampleDataCreateRandom2(SESSION_TOP_NUM_SENSORS, PeakTopValueList, TopPercentOfPeakList)
+		
+		' Update the time stamp to look like there is time between samples.
+		SensorSampTop.SampleDateTimeTick = (SessDateTimeTicks + (AvgTicksBetweenSamples * (SampleCount+1))) + Rnd(0-GiveOrTakeTicks, GiveOrTakeTicks+1)
+		
+		' Add to the list
+		TopSampleList.Add(SensorSampTop)
+
+
+		Dim BotPercentOfPeakList As List
+		BotPercentOfPeakList.Initialize
+		Dim BotSensorIndex As Int
+		For BotSensorIndex = 0 To SESSION_BOTTOM_NUM_SENSORS - 1
+			Dim PercentOfOnePeakBot As Float = PercentOfSession / PeakBotTimePercent.Get(BotSensorIndex)
+			BotPercentOfPeakList.Add(PercentOfOnePeakBot)
+		Next
+		Dim SensorSampBottom As SensorSampleData = SensorSampleDataCreateRandom2(SESSION_BOTTOM_NUM_SENSORS, PeakBotValueList, BotPercentOfPeakList)
+
+		' Update the time stamp to look like there is time between samples.
+		SensorSampBottom.SampleDateTimeTick = (SessDateTimeTicks + (AvgTicksBetweenSamples * (SampleCount+1))) + Rnd(0-GiveOrTakeTicks, GiveOrTakeTicks+1)
+
+		BottomSampleList.Add(SensorSampBottom)
+
+	' NPS DEBUG.  keep the array of time offets just to examine
+		'TopOffsetTickArr(SampleCount) = SensorSampTop.SampleDateTimeTick - SessDateTimeTicks
+		'BottomOffsetTickArr(SampleCount) = SensorSampBottom.SampleDateTimeTick - SessDateTimeTicks
+	Next
+
+	Sess.SetTopSensorSampleList(TopSampleList)
+	Sess.SetBottomSensorSampleList(BottomSampleList)
+	
+	Return Sess
+
+End Sub
+
+
+
+
+
 ' Create a session with random data for the specified Athlete ID and with the 
 ' specified number of samples.
 ' Return the newly created session or Null if could not create it for any reason
