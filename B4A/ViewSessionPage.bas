@@ -322,7 +322,7 @@ Private Sub B4XPage_Disappear
 End Sub
 
 
-Private Sub UpdateFrontAvatarTop(UpdateSpot As Float)
+Private Sub UpdateAvatarToTopSensor(UpdateSpot As Float)
 	Dim TopTotalSamples As Int = SessToView.GetTopSensorSampleList.Size
 	Dim TopSampleWanted As Int = TopTotalSamples * UpdateSpot
 
@@ -331,11 +331,11 @@ Private Sub UpdateFrontAvatarTop(UpdateSpot As Float)
 	TopSampleWanted = Min(TopSampleWanted, 	SessToView.GetTopSensorSampleList.Size-1)
 	
 	Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
-	SetFrontAvatarToTopSample(TheTopSample)
+	SetAvatarsToTopSample(TheTopSample)
 	
 End Sub
 
-Private Sub UpdateFrontAvatarBottom(UpdateSpot As Float)
+Private Sub UpdateAvatarToBottomSensor(UpdateSpot As Float)
 	Dim BotTotalSamples As Int = SessToView.GetBottomSensorSampleList.Size
 	Dim BotSampleWanted As Int = BotTotalSamples * UpdateSpot
 
@@ -344,9 +344,9 @@ Private Sub UpdateFrontAvatarBottom(UpdateSpot As Float)
 	BotSampleWanted = Min(BotSampleWanted, 	SessToView.GetBottomSensorSampleList.Size-1)
 	
 	Dim TheBotSample As SensorSampleData = SessToView.GetBottomSensorSampleList.Get(BotSampleWanted)
-	SetFrontAvatarToBottomSample(TheBotSample)
-	
+	SetAvatarsToBottomSample(TheBotSample)
 End Sub
+
 
 Private Sub UpdateStatusPanel(UpdateSpot As Float)
 	Dim TopTotalSamples As Int = SessToView.GetTopSensorSampleList.Size
@@ -363,62 +363,68 @@ Private Sub UpdateStatusPanel(UpdateSpot As Float)
 End Sub
 
 
-Private Sub SetFrontAvatarToBottomSample(TheSample As SensorSampleData)
+
+Private Sub SetAvatarsToBottomSample(TheSample As SensorSampleData)
 	Dim SensorValIndex As Int = 0
-	For Each Val As Int In TheSample.SensorValList
+	
+	For Each SensorVal As Int In TheSample.SensorValList
 		Dim FrontAvatarMuscleId As Int
+		Dim BackAvatarMuscleId As Int
+		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(SensorVal)
 		
 		' NPS TODO. this can be more efficient if we have the map here instead of calling a method
 		' to access the map and do the conversion.  If we set a pointer to the map above the loop start
 		' then no comparison in the loop.
 		If (SessToView.IsMotionHitting) Then
 			FrontAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
+			BackAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
 		Else
+			' its pitching
 			FrontAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
+			BackAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
 		End If
 		
 		SensorValIndex = SensorValIndex + 1
-		If (FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID) Then
-			' The index in the data values list doesn't map to a front avatar muscle ID
-			Continue
-		End If
 		
-		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(Val)
+		' we are counting on the SetMuscleLevel Sub to ignore invalid muscleIds
+		SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, False)
 		SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, False)
 	Next
 End Sub
 
 
-Private Sub SetFrontAvatarToTopSample(TheSample As SensorSampleData)
+Private Sub SetAvatarsToTopSample(TheSample As SensorSampleData)
 	Dim SensorValIndex As Int = 0
 	For Each Val As Int In TheSample.SensorValList
 		Dim FrontAvatarMuscleId As Int
+		Dim BackAvatarMuscleId As Int
 		
 		' NPS TODO. this can be more efficient if we have the map here instead of calling a method
 		' to access the map and do the conversion.  If we set a pointer to the map above the loop start
 		' then no comparison in the loop.
 		If (SessToView.IsMotionHitting) Then
 			FrontAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
+			BackAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToBackAvatarMuscleId(SensorValIndex)
 		Else
+			' Its pitching
 			FrontAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
+			BackAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToBackAvatarMuscleId(SensorValIndex)
 		End If
 		
 		SensorValIndex = SensorValIndex + 1
-		If (FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID) Then
-			' The index in the data values list doesn't map to a front avatar muscle ID
-			Continue
-		End If
-		
 		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(Val)
+
 		SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, False)
+		SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, False)
+
 	Next
 End Sub
 
 
 Private Sub SetAvatarAndStatusToMaxSensorValues
 	Dim MaxSample As SensorSampleData =	SessToView.GetCopyOfTopMaxSensorSampleData()
-	SetFrontAvatarToTopSample (MaxSample)
-	SetFrontAvatarToBottomSample (MaxSample)
+	SetAvatarsToTopSample(MaxSample)
+	SetAvatarsToBottomSample(MaxSample)
 	SessFrontAvatar.InvalidateAvatar
 	ViewSessionRespitoryRateLabel.Text = MaxSample.RespitoryRate
 	ViewSessionHeartRateLabel.Text = MaxSample.HeartRate	
@@ -427,9 +433,9 @@ End Sub
 ' updates the avatar to match muscle levels at UpdateSpot where
 ' UpdateSpot is a float from 0.0 to 1.0 indicating how far into the session
 ' the avatar should be updated to.
-Private Sub UpdateFrontAvatar(UpdateSpot As Float)
-	UpdateFrontAvatarTop(UpdateSpot)
-	UpdateFrontAvatarBottom(UpdateSpot)
+Private Sub UpdateAvatars(UpdateSpot As Float)
+	UpdateAvatarToTopSensor(UpdateSpot)
+	UpdateAvatarToBottomSensor(UpdateSpot)
 	SessFrontAvatar.InvalidateAvatar
 End Sub
 
@@ -447,7 +453,7 @@ Sub UpdateSeekbar_Tick
 		ViewSessionVideoB4XSeekBar.Value = NewValue
 		
 		If (SyncFrontAvatarWithVideo) Then
-			UpdateFrontAvatar(VidPlayer.Position / VidPlayer.Duration)
+			UpdateAvatars(VidPlayer.Position / VidPlayer.Duration)
 			UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
 		End If
 
@@ -514,7 +520,7 @@ Private Sub ViewSessionVideoB4XSeekBar_ValueChanged (Value As Int)
 	Dim NewVidPos As Long = (Value / 100) * VidPlayer.Duration
 	VidPlayer.Position = NewVidPos
 	If (SyncFrontAvatarWithVideo) Then
-		UpdateFrontAvatar(VidPlayer.Position / VidPlayer.Duration)
+		UpdateAvatars(VidPlayer.Position / VidPlayer.Duration)
 		UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
 	End If
 End Sub
@@ -570,7 +576,6 @@ Private Sub ViewSessionFrontAvatarPanel_LongClick
 		SyncFrontAvatarWithVideo = False
 		SetAvatarAndStatusToMaxSensorValues
 	Else
-		'ToastMessageShow("Leaving max values mode.", True)
 		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 	End If
 

@@ -36,8 +36,8 @@ Sub Process_Globals
 	Public Const TOP_SEN_RT_TRICEPT As Int = TOP_SEN_FIRST + 6 ' 7 in doc. Pitching Only........ Right Tricept
 	Public Const TOP_SEN_RT_DELT As Int    = TOP_SEN_FIRST + 7 ' 8 in doc....................... Right Deltoid
 	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 8 ' 9 in doc?
-	Public Const TOP_SEN_LT_TRAP As Int    = TOP_SEN_FIRST + 9 ' 10 in doc. Hitting Only........ Left Trap
-	Public Const TOP_SEN_LT_TRICEPT As Int = TOP_SEN_FIRST + 9 ' 10 in doc. Pitching Only....... Left Tricept
+	Public Const TOP_SEN_LF_TRAP As Int    = TOP_SEN_FIRST + 9 ' 10 in doc. Hitting Only........ Left Trap
+	Public Const TOP_SEN_LF_TRICEPT As Int = TOP_SEN_FIRST + 9 ' 10 in doc. Pitching Only....... Left Tricept
 	Public Const TOP_SEN_LF_DELT As Int    = TOP_SEN_FIRST + 10 ' 11 in doc..................... Left Deltoid
 	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 11 ' 12 in doc?
 	Public Const TOP_SEN_LF_FOREARM As Int = TOP_SEN_FIRST + 12 ' 13 in doc..................... Left Forearm
@@ -61,7 +61,7 @@ Sub Process_Globals
 	
 	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 0 ' 1 in doc?
 	Public Const BOT_SEN_RT_THIGH As Int      = BOT_SEN_FIRST + 1 ' 2 in doc. AKA Rectus Femoris.. Right Thigh
-	Public Const BOT_SEN_LT_BACK_THIGH As Int = BOT_SEN_FIRST + 2 ' 3 in doc. AKA Femoris in doc.. Left Back Thigh
+	Public Const BOT_SEN_LF_BACK_THIGH As Int = BOT_SEN_FIRST + 2 ' 3 in doc. AKA Femoris in doc.. Left Back Thigh
 	Public Const BOT_SEN_RT_TIB As Int        = BOT_SEN_FIRST + 3 ' 4 in doc, Pitching only ...... Right Tibialis
 	Public Const BOT_SEN_RT_CALF As Int       = BOT_SEN_FIRST + 4 ' 5 in doc, Pitching only ...... Right Calf
 	Public Const BOT_SEN_RT_BACK_THIGH As Int = BOT_SEN_FIRST + 5 ' 6 in doc. AKA Femoris in doc.. Right Back thigh
@@ -81,10 +81,13 @@ Sub Process_Globals
 	
 	Private TopSensorToFrontAvatarHittingMap As Map
 	Private TopSensorToFrontAvatarPitchingMap As Map
+	Private TopSensorToBackAvatarHittingMap As Map
+	Private TopSensorToBackAvatarPitchingMap As Map
 
 	Private BottomSensorToFrontAvatarHittingMap As Map
 	Private BottomSensorToFrontAvatarPitchingMap As Map
-
+	Private BottomSensorToBackAvatarHittingMap As Map
+	Private BottomSensorToBackAvatarPitchingMap As Map
 	
 End Sub
 
@@ -134,6 +137,42 @@ Public Sub InitSessionHelper
 		BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_LF_TIB, FrontAvatarHelper.FT_LF_TIB)
 	End If
 
+	' Top Sensor to back avatar for HITTING
+	If (Not(TopSensorToBackAvatarHittingMap.IsInitialized)) Then
+		TopSensorToBackAvatarHittingMap.Initialize
+		TopSensorToBackAvatarHittingMap.Put(TOP_SEN_RT_TRAP, BackAvatarHelper.BK_RT_TRAP)
+		TopSensorToBackAvatarHittingMap.Put(TOP_SEN_LF_TRAP, BackAvatarHelper.BK_LF_TRAP)
+	End If
+	
+	
+	'Top Sensor to back avatar for PITCHING
+	If (Not(TopSensorToBackAvatarPitchingMap.IsInitialized)) Then
+		TopSensorToBackAvatarPitchingMap.Initialize
+		TopSensorToBackAvatarPitchingMap.Put(TOP_SEN_RT_TRICEPT, BackAvatarHelper.BK_RT_TRICEPT)
+		TopSensorToBackAvatarPitchingMap.Put(TOP_SEN_LF_TRICEPT, BackAvatarHelper.BK_LF_TRICEPT)
+	End If
+	
+	' Bottom Sensor to back avatar HITTING
+	If (Not(BottomSensorToBackAvatarHittingMap.IsInitialized)) Then
+		BottomSensorToBackAvatarHittingMap.Initialize
+		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_RT_GLUTE, BackAvatarHelper.BK_RT_GLUTE)
+		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_LF_GLUTE, BackAvatarHelper.BK_LF_GLUTE)
+		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_RT_THIGH, BackAvatarHelper.BK_RT_THIGH)
+		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_LF_THIGH, BackAvatarHelper.BK_LF_THIGH)
+
+	End If
+	
+	' Bottom Sensor to Back Avatar PITCHING
+	If (Not(BottomSensorToBackAvatarPitchingMap.IsInitialized)) Then
+		BottomSensorToBackAvatarPitchingMap.Initialize
+		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_GLUTE, BackAvatarHelper.BK_RT_GLUTE)
+		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_GLUTE, BackAvatarHelper.BK_LF_GLUTE)
+		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_THIGH, BackAvatarHelper.BK_RT_THIGH)
+		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_THIGH, BackAvatarHelper.BK_LF_THIGH)
+		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_CALF, BackAvatarHelper.BK_RT_CALF)
+		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_CALF, BackAvatarHelper.BK_LF_CALF)
+	End If
+
 End Sub
 
 
@@ -175,6 +214,48 @@ Public Sub MapPitcherBottomSensorIdToFrontAvatarMuscleId (BottomSensorId As Int)
 		Return FrontAvatarHelper.FT_INVALID
 	End If
 	Return BottomSensorToFrontAvatarPitchingMap.Get(BottomSensorId)
+End Sub
+
+
+
+' Translates the Top Sensor Id to a Back avatar muscle Id if possible.
+' if there is no corresponding avatar muscle Id then FT_INVALID
+' is returned
+Public Sub MapHitterTopSensorIdToBackAvatarMuscleId (TopSensorId As Int) As Int
+	If (Not(TopSensorToBackAvatarHittingMap.ContainsKey(TopSensorId))) Then
+		Return BackAvatarHelper.BK_INVALID
+	End If
+	Return TopSensorToBackAvatarHittingMap.Get(TopSensorId)
+End Sub
+
+' Translates the Top Sensor Id to a back avatar muscle Id if possible.
+' if there is no corresponding avatar muscle Id then FT_INVALID
+' is returned
+Public Sub MapPitcherTopSensorIdToBackAvatarMuscleId (TopSensorId As Int) As Int
+	If (Not(TopSensorToBackAvatarPitchingMap.ContainsKey(TopSensorId))) Then
+		Return BackAvatarHelper.BK_INVALID
+	End If
+	Return TopSensorToBackAvatarPitchingMap.Get(TopSensorId)
+End Sub
+
+' Translates the Bottom Sensor Id to a back avatar muscle Id if possible.
+' if there is no corresponding avatar muscle Id then FT_INVALID
+' is returned
+Public Sub MapHitterBottomSensorIdToBackAvatarMuscleId (BottomSensorId As Int) As Int
+	If (Not(BottomSensorToBackAvatarHittingMap.ContainsKey(BottomSensorId))) Then
+		Return BackAvatarHelper.BK_INVALID
+	End If
+	Return BottomSensorToBackAvatarHittingMap.Get(BottomSensorId)
+End Sub
+
+' Translates the Top Sensor Id to a front avatar muscle Id if possible.
+' if there is no corresponding avatar muscle Id then FT_INVALID
+' is returned
+Public Sub MapPitcherBottomSensorIdToBackAvatarMuscleId (BottomSensorId As Int) As Int
+	If (Not(BottomSensorToBackAvatarPitchingMap.ContainsKey(BottomSensorId))) Then
+		Return BackAvatarHelper.BK_INVALID
+	End If
+	Return BottomSensorToBackAvatarPitchingMap.Get(BottomSensorId)
 End Sub
 
 
@@ -274,15 +355,9 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 		SessMotion = AppConsts.MOTION_HITTING
 	End If
 	
-	'SessMotion = Rnd(AppConsts.MOTION_FIRST_VALUE, AppConsts.MOTION_LAST_VALUE+1)
 	Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
 	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFileName, SessDateTimeTicks) 
-	
-	
-	
-	'Dim TopOffsetTickArr(NumSamples) As Int
-	'Dim BottomOffsetTickArr(NumSamples) As Int
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
