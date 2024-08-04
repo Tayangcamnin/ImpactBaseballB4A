@@ -33,18 +33,18 @@ Sub Class_Globals
 	
 	
 	''''''''''''''' Developer mode stuff below here
-	Private Const VIEW_SESSION_MENU_TEST_FRONT_AVATAR As String = "Test Front Avatar"
-	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW As String = "Set Front Avatar Very Low"
-	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_LOW As String = "Set Front Avatar Low"
-	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_MED As String = "Set Front Avatar Med"
-	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_HIGH As String = "Set Front Avatar High"
-	Private Const VIEW_SESSION_MENU_FRONT_AVATAR_NONE As String = "Clear Front Avatar"
+	Private Const VIEW_SESSION_MENU_TEST_AVATARS As String = "Test Avatars"
+	Private Const VIEW_SESSION_MENU_AVATARS_VERY_LOW As String = "Set Avatars Very Low"
+	Private Const VIEW_SESSION_MENU_AVATARS_LOW As String = "Set Avatars Low"
+	Private Const VIEW_SESSION_MENU_AVATARS_MED As String = "Set Avatars Med"
+	Private Const VIEW_SESSION_MENU_AVATARS_HIGH As String = "Set Avatars High"
+	Private Const VIEW_SESSION_MENU_AVATARS_NONE As String = "Clear Avatars"
 	
 	
-	Private Const VIEW_SESIONS_DEV_MENU_OPTIONS() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_FRONT_AVATAR, _
-	                                                                           VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW, VIEW_SESSION_MENU_FRONT_AVATAR_LOW, _
-																			   VIEW_SESSION_MENU_FRONT_AVATAR_MED, VIEW_SESSION_MENU_FRONT_AVATAR_HIGH, _
-																			   VIEW_SESSION_MENU_FRONT_AVATAR_NONE)
+	Private Const VIEW_SESIONS_DEV_MENU_OPTIONS() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
+	                                                                           VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
+																			   VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
+																			   VIEW_SESSION_MENU_AVATARS_NONE)
 	''''''''''''' End developer mode stuff
 	'Private Const FontAwesomeHeart As String = ""
 	Private ViewSessionHeartRateLabel As Label 'ignore
@@ -211,18 +211,25 @@ End Sub
 ' the developer items that only apply to this page are handled here.
 Sub b4xpage_MenuClick(Tag As String)
 	If (Not(MenuHelper.HandleClick(Tag))) Then
-		If (Tag == VIEW_SESSION_MENU_TEST_FRONT_AVATAR) Then
+		If (Tag == VIEW_SESSION_MENU_TEST_AVATARS) Then
 			Wait for (TestFrontAvatar) Complete(Unused As String)
-		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW) Then
-			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_VERY_LOW, True) 
-		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_LOW) Then
+			Wait for (TestBackAvatar) Complete(Unused As String)
+			
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_VERY_LOW) Then
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_VERY_LOW, True)
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_VERY_LOW, True)
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_LOW) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True)
-		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_MED) Then
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True)
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_MED) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_MED, True)
-		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_HIGH) Then
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_MED, True)
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_HIGH) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_HIGH, True)
-		Else if (Tag == VIEW_SESSION_MENU_FRONT_AVATAR_NONE) Then
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_HIGH, True)
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_NONE) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 		End If
 	End If
 End Sub
@@ -257,16 +264,46 @@ Sub TestFrontAvatar As ResumableSub
 End Sub
 
 
+
+' Tests all the muscle levels for all the muscles by cycling through them all
+' it sleeps between changing muscles on avatar so it is resumeable and 
+' the caller can wait for it to complete by doing wait for complete
+' if the video is playing we'll stop it before the avatar test and
+' restart it after the avatar test completes.
+Sub TestBackAvatar As ResumableSub
+	ForceStopVideoPlayer
+	
+	Dim MuscleId As Int
+	Dim MuscleLevel As Int
+	For MuscleLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
+		For MuscleId = BackAvatarHelper.BK_FIRST To BackAvatarHelper.BK_LAST
+			SessBackAvatar.SetMuscleLevel(MuscleId, MuscleLevel, True)
+			Sleep(30)		
+		Next
+	Next
+	
+	For MuscleLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
+		SessBackAvatar.SetAllMuscleLevels(MuscleLevel, True)
+		Sleep(300)
+		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+		Sleep(300)
+	Next
+	
+	RestartVideoPlayer
+	Return ""
+End Sub
+
+
 ' Called whenever the page appears.  Will restart the video player from the beginning for
 ' the video in the session to view.  Also sets a developer menu up to test the avatar.
 Private Sub B4XPage_Appear
 	If (AppVars.DeveloperMode) Then
-		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_FRONT_AVATAR
-		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_VERY_LOW
-		Dim FrontAvatarLowMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_LOW
-		Dim FrontAvatarMedMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_MED
-		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_HIGH
-		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_FRONT_AVATAR_NONE
+		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_AVATARS
+		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_VERY_LOW
+		Dim FrontAvatarLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_LOW
+		Dim FrontAvatarMedMenuItem As String = VIEW_SESSION_MENU_AVATARS_MED
+		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_AVATARS_HIGH
+		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_AVATARS_NONE
 		
 		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
 		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
