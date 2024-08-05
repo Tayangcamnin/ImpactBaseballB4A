@@ -11,20 +11,28 @@ Sub Class_Globals
 	Private MultiSelectionMode As Boolean
 	
 	Private MenuHelper As PageMenuHelper
+	Private SelectedSessionList As List
 	
+	Private SessionSelectionSubmitButton As Button 'ignore
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
 	MultiSelectionMode = False
+	SelectedSessionList.Initialize
+	
 	Return Me
 End Sub
 
 Public Sub SetMultiSelect(MultiOn As Boolean) As Boolean
 	'xui.MsgboxAsync("Setting Multi-Select", "Impact Baseball")
 	MultiSelectionMode = MultiOn
+	If (SessionSelectionSubmitButton.IsInitialized) Then
+		SessionSelectionSubmitButton.Visible = MultiSelectionMode
+	End If
 	Return MultiSelectionMode
 End Sub
+
 
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
@@ -34,6 +42,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Set the page background color
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
+	
+	
+	SessionSelectionSubmitButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
+	SessionSelectionSubmitButton.Top = 100%y - SessionSelectionSubmitButton.Height - AppConsts.DEFAULT_CONTROL_SPACING * 2
+	SessionSelectionCustomListView.GetBase.Height = 100%y - SessionSelectionSubmitButton.Height - (AppConsts.DEFAULT_CONTROL_SPACING * 5)
+	
+	' setup save button
+	Dim ButDraw As ColorDrawable
+	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	SessionSelectionSubmitButton.Background = ButDraw
+	UiHelper.HorizCenterInParent(SessionSelectionSubmitButton)
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -50,15 +69,20 @@ Private Sub B4XPage_Appear
 	CurAth.Initialize
 	Utilities.AthleteCurrentCopyTo(CurAth)
 	
-	B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE & " for " & CurAth.GetDisplayText)
-
+	If (MultiSelectionMode) Then 
+		B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE & "s for " & CurAth.GetDisplayText)
+	Else
+		B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE & " for " & CurAth.GetDisplayText)
+	End If
 
 	Dim SessList As List = Utilities.SessionListGet
 	SessionSelectionCustomListView.Clear
 
+	SelectedSessionList.Clear
+
 
 	If (SessList.Size <= 0) Then
-		ToastMessageShow("No Sessions recorded for currently selected athlete", True)
+		ToastMessageShow("No Sessions recorded for currently selected athlete.", True)
 	Else
 		For Each Sess As Session In SessList
 			'Dim Name As String = Sess.GetName
@@ -83,11 +107,10 @@ Private Sub B4XPage_Appear
 									  Append("   -   Duration: " & Sess.GetSessionDurationDisplayText).PopAll
 									  
 			SessionSelectionCustomListView.AddTextItem(csb, Sess)
-			
-			
 		Next
+		
 	End If
-
+	SessionSelectionSubmitButton.Visible = MultiSelectionMode
 End Sub
 
 
@@ -96,22 +119,39 @@ End Sub
 Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Object)
 	Dim SelectedPanel As Panel = SessionSelectionCustomListView.GetPanel(Index)
 	
-	' give some Feedback while this method works
-	SelectedPanel.Color = AppConsts.List_ITEM_SELECTED_ARGB
-	SelectedPanel.Invalidate
-	Sleep(0)
-	
 	If (MultiSelectionMode) Then
-		' Show the Metrics page
-		B4XPages.ShowPage(PageConsts.METRICS_PAGE_ID)
+		' keep track of items selected and update list UI to match
+		Dim IndexOfSession As Int = SelectedSessionList.IndexOf(Value)
+		If (IndexOfSession == -1) Then
+			' not in list yet, check if room for it and if so then put it in list and change panel color
+			If (SelectedSessionList.Size < AppConsts.MAX_METRICS_SESSIONS) Then
+				SelectedPanel.Color = AppConsts.List_ITEM_SELECTED_ARGB
+				SelectedPanel.Invalidate
+				SelectedSessionList.Add(Value)
+			Else
+				ToastMessageShow("Session limit reached.  Unselect a session to try again.", False)				
+			End If
+		Else
+			' in list already so remove it
+			SelectedSessionList.RemoveAt(IndexOfSession)
+			SelectedPanel.Color = SessionSelectionCustomListView.DefaultTextBackgroundColor 'AppConsts.List_ITEM_SELECTED_ARGB
+			SelectedPanel.Invalidate
+		End If
 	Else
+		' give some Feedback while this method works
+		SelectedPanel.Color = AppConsts.List_ITEM_SELECTED_ARGB
+		SelectedPanel.Invalidate
+		Sleep(0)
+		
 		' Show the view session page
 		Dim ViewSess As ViewSessionPage = B4XPages.GetPage(PageConsts.VIEW_SESSION_PAGE_ID)
 		ViewSess.SessionToViewAssignFrom(Value.As(Session))
 		B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
+		
+		SelectedPanel.Color = AppConsts.List_ITEM_UNSELECTED_ARGB
 	End If
 	
-	SelectedPanel.Color = AppConsts.List_ITEM_UNSELECTED_ARGB
+	
 End Sub
 
 
@@ -119,3 +159,11 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+
+Private Sub SessionSelectionSubmitButton_Click
+	If (SelectedSessionList.Size < 1) Then
+		ToastMessageShow("Select at least one session", False)
+	Else
+		B4XPages.ShowPage(PageConsts.METRICS_PAGE_ID)
+	End If
+End Sub
