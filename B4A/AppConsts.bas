@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "95"
+	Public Const APP_BUILD_NUMBER As String = "96"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -123,4 +123,7 @@ Sub Process_Globals
 	Public Const SENSOR_LOW_THRESHOLD As Int      = 60 ' 60 to 74 are LOW
 	Public Const SENSOR_VERY_LOW_THRESHOLD As Int = 1  '1 to 59 are VERY_LOW
 
+
+	' Maximum number of sessions that can be selected for Metrics
+	Public Const MAX_METRICS_SESSIONS As Int = 3
 End Sub
