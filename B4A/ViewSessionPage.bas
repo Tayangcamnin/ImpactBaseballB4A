@@ -26,8 +26,6 @@ Sub Class_Globals
 	Private SessFrontAvatar As FrontAvatar
 	Private SessBackAvatar As BackAvatar
 	
-	' Set to True to sync avatar with video or False to show max values
-	Private SyncFrontAvatarWithVideo As Boolean = True
 	Private ShowAvatarMaxValues As Boolean = False
 	
 	
@@ -150,7 +148,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SessBackAvatar.DrawWholeAvatar(True)
 	
 	UpdateSeekbarTimer.Initialize("UpdateSeekbar", 50)
-	SyncFrontAvatarWithVideo = True
 	ShowAvatarMaxValues = False
 
 	SetupItemsInStatusPanel
@@ -453,8 +450,7 @@ Sub UpdateSeekbar_Tick
 			NewValue = 100
 		End If
 		ViewSessionVideoB4XSeekBar.Value = NewValue
-		
-		If (SyncFrontAvatarWithVideo) Then
+		If (Not(ShowAvatarMaxValues)) Then
 			UpdateAvatars(VidPlayer.Position / VidPlayer.Duration)
 			UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
 		End If
@@ -521,10 +517,8 @@ End Sub
 Private Sub ViewSessionVideoB4XSeekBar_ValueChanged (Value As Int)
 	Dim NewVidPos As Long = (Value / 100) * VidPlayer.Duration
 	VidPlayer.Position = NewVidPos
-	If (SyncFrontAvatarWithVideo) Then
-		UpdateAvatars(VidPlayer.Position / VidPlayer.Duration)
-		UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
-	End If
+	UpdateAvatars(VidPlayer.Position / VidPlayer.Duration)
+	UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
 End Sub
 
 ' Called when the Play/Pause button (label) is tapped
@@ -541,6 +535,7 @@ Private Sub ViewSessionPlayPauseLabel_Click
 			' Already at the end so reset to beginning before playing
 			ResetVideoPlayer
 		End If
+		ShowAvatarMaxValues = False
 		VidPlayer.Play
 		ViewSessionPlayPauseLabel.Text = "" 'Pause Icon from FontAwesome
 	End If
@@ -553,32 +548,46 @@ Private Sub ViewSessionVideoB4XSeekBar_TouchStateChanged (Pressed As Boolean)
 End Sub
 
 Private Sub ViewSessionAvitarPanel_Click
-	ImpLog.LogInfo("Avatar panel clicked")
+	
 End Sub
 
 Private Sub ViewSessionCameraPanel_Click
 End Sub
 
 
-
 Private Sub ViewSessionFrontAvatarPanel_Click
-	ImpLog.LogInfo("Front Avatar panel clicked")
-	SyncFrontAvatarWithVideo = Not(SyncFrontAvatarWithVideo)
-	If (SyncFrontAvatarWithVideo) Then
-		ShowAvatarMaxValues = False
-		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
-	End If
-	
+	DoAvatarClick
 End Sub
 
 Private Sub ViewSessionFrontAvatarPanel_LongClick
+	DoAvatarLongClick
+End Sub
+
+Private Sub ViewSessionBackAvatarPanel_Click
+	DoAvatarClick
+End Sub
+
+Private Sub ViewSessionBackAvatarPanel_LongClick
+	DoAvatarLongClick
+End Sub
+
+Private Sub DoAvatarClick
+	If (ShowAvatarMaxValues) Then
+		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+	End If
+	ShowAvatarMaxValues = False
+End Sub
+
+Private Sub DoAvatarLongClick
 	ShowAvatarMaxValues = Not(ShowAvatarMaxValues)
+
 	If (ShowAvatarMaxValues) Then
 		ToastMessageShow("Showing max values for session.  Click again to exit mode", True)
-		SyncFrontAvatarWithVideo = False
 		SetAvatarAndStatusToMaxSensorValues
 	Else
 		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 	End If
-
+	
 End Sub
