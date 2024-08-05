@@ -5,6 +5,7 @@ Type=Class
 Version=12.8
 @EndOfDesignText@
 Sub Class_Globals
+	
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
 	Private MetricsScrollView As B4XView 'ignore
@@ -14,6 +15,12 @@ Sub Class_Globals
 	Private MetricsBigPanel As Panel 'ignore
 	
 	Private MenuHelper As PageMenuHelper
+	
+	Private MetricsMusclesB4XComboBox As B4XComboBox 'ignore
+	
+	' pointer to passed in list.
+	Private SessionList As List 
+	Private MetricsForHitting As Boolean
 	
 End Sub
 
@@ -48,7 +55,20 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MuscleActiviationPanel.Width = MetricsBigPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	MetricsHeartRatePanel.Width = MuscleActiviationPanel.Width
 	MetricsRespitoryRatePanel.Width = MuscleActiviationPanel.Width
+
+	' set up the combobox for muscles
+	If (MetricsForHitting) Then
+		MetricsMusclesB4XComboBox.SetItems(SessionHelper.CreateMuscleNameHittingList)
+	Else
+		MetricsMusclesB4XComboBox.SetItems(SessionHelper.CreateMuscleNamePitchingList)
+	End If
 	
+	
+	' setup save button
+	Dim ComboDraw As ColorDrawable
+	ComboDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
+	MetricsMusclesB4XComboBox.cmbBox.Background = ComboDraw
+
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -62,3 +82,39 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+Sub B4XPage_Appear
+	SetupMuscleCombo
+End Sub
+
+
+Public Sub SetSessionList(NewList As List) As Boolean
+	If ( (NewList == Null) Or (Not(NewList.IsInitialized)) Or (NewList.Size < 1) ) Then
+		Return False
+	End If
+	SessionList = NewList
+	MetricsForHitting = SessionList.Get(0).As(Session).IsMotionHitting
+	SetupMuscleCombo
+	Return True
+End Sub
+
+Private Sub SetupMuscleCombo
+	If ( (SessionList == Null) Or (Not(SessionList.IsInitialized)) Or (SessionList.Size <1)) Then
+		Return
+	End If
+	
+	If (MetricsMusclesB4XComboBox.IsInitialized) Then
+		Dim ComboList As List 
+		If (MetricsForHitting) Then
+			ComboList = SessionHelper.CreateMuscleNameHittingList
+		Else
+			ComboList = SessionHelper.CreateMuscleNamePitchingList
+		End If
+		ComboList.InsertAt(0, "All")
+		MetricsMusclesB4XComboBox.SetItems(ComboList)
+	End If
+
+End Sub
+
+Private Sub MetricsMusclesB4XComboBox_SelectedIndexChanged (Index As Int)
+	
+End Sub

@@ -121,6 +121,19 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 	
 	If (MultiSelectionMode) Then
 		' keep track of items selected and update list UI to match
+		Dim SelSess As Session = Value
+		If (SelectedSessionList.Size > 0) Then
+			' Make sure selected session is of same type as those in the list
+			Dim ListIsHitting As Boolean
+			ListIsHitting = SelectedSessionList.Get(0).As(Session).IsMotionHitting
+			If (ListIsHitting <> SelSess.IsMotionHitting) Then
+				' selected session doesn't match with the rest of the selected sessions
+				ToastMessageShow("Select all hitting or all pitching sessions", False)
+				Return
+			End If
+			
+		End If
+		
 		Dim IndexOfSession As Int = SelectedSessionList.IndexOf(Value)
 		If (IndexOfSession == -1) Then
 			' not in list yet, check if room for it and if so then put it in list and change panel color
@@ -164,6 +177,8 @@ Private Sub SessionSelectionSubmitButton_Click
 	If (SelectedSessionList.Size < 1) Then
 		ToastMessageShow("Select at least one session", False)
 	Else
+		Dim MetPg As MetricsPage = B4XPages.GetPage(PageConsts.METRICS_PAGE_ID)
+		MetPg.SetSessionList(SelectedSessionList)
 		B4XPages.ShowPage(PageConsts.METRICS_PAGE_ID)
 	End If
 End Sub
