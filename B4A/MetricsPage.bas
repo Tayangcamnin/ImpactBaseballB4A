@@ -21,7 +21,12 @@ Sub Class_Globals
 	' pointer to passed in list.
 	Private SessionList As List 
 	Private MetricsForHitting As Boolean
-	
+
+	Private HeartRateChart As SessionMetricChart
+
+	Private MetricsMuscleActivationLabel As Label 'ignore
+	Private MetricsHeartRateLabel As Label 'ignore
+	Private MetricsRespitoryRateLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -69,6 +74,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ComboDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
 	MetricsMusclesB4XComboBox.cmbBox.Background = ComboDraw
 
+	HeartRateChart.Initialize(MetricsHeartRatePanel)
+	HeartRateChart.SetTopPad(MetricsHeartRateLabel.Top + MetricsHeartRateLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
+	HeartRateChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	HeartRateChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	HeartRateChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -84,9 +94,15 @@ End Sub
 
 Sub B4XPage_Appear
 	SetupMuscleCombo
+	
+	HeartRateChart.DrawChart(True)
 End Sub
 
-
+' This should be called before the page is opened.
+' NewList is a pointer to a list of sessions that the page will hold on to but won't modify other than
+' possibly forcing Analyze on some of the sessions in the list.
+' there is an assumption that all sessions in the list are of the same type
+' either hitting or pitching but not both types of sessions in the list.
 Public Sub SetSessionList(NewList As List) As Boolean
 	If ( (NewList == Null) Or (Not(NewList.IsInitialized)) Or (NewList.Size < 1) ) Then
 		Return False
@@ -97,6 +113,8 @@ Public Sub SetSessionList(NewList As List) As Boolean
 	Return True
 End Sub
 
+' Initializes the Muscles combobox if it has been initialized already.
+' if it hasn't been initialized then does nothing
 Private Sub SetupMuscleCombo
 	If ( (SessionList == Null) Or (Not(SessionList.IsInitialized)) Or (SessionList.Size <1)) Then
 		Return
