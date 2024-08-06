@@ -86,7 +86,11 @@ Sub B4XPage_Appear
 	SetupMuscleCombo
 End Sub
 
-
+' This should be called before the page is opened.
+' NewList is a pointer to a list of sessions that the page will hold on to but won't modify other than
+' possibly forcing Analyze on some of the sessions in the list.
+' there is an assumption that all sessions in the list are of the same type
+' either hitting or pitching but not both types of sessions in the list.
 Public Sub SetSessionList(NewList As List) As Boolean
 	If ( (NewList == Null) Or (Not(NewList.IsInitialized)) Or (NewList.Size < 1) ) Then
 		Return False
@@ -97,6 +101,8 @@ Public Sub SetSessionList(NewList As List) As Boolean
 	Return True
 End Sub
 
+' Initializes the Muscles combobox if it has been initialized already.
+' if it hasn't been initialized then does nothing
 Private Sub SetupMuscleCombo
 	If ( (SessionList == Null) Or (Not(SessionList.IsInitialized)) Or (SessionList.Size <1)) Then
 		Return
