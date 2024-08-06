@@ -21,7 +21,12 @@ Sub Class_Globals
 	' pointer to passed in list.
 	Private SessionList As List 
 	Private MetricsForHitting As Boolean
-	
+
+	Private HeartRateChart As SessionMetricChart
+
+	Private MetricsMuscleActivationLabel As Label 'ignore
+	Private MetricsHeartRateLabel As Label 'ignore
+	Private MetricsRespitoryRateLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -69,6 +74,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ComboDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
 	MetricsMusclesB4XComboBox.cmbBox.Background = ComboDraw
 
+	HeartRateChart.Initialize(MetricsHeartRatePanel)
+	HeartRateChart.SetTopPad(MetricsHeartRateLabel.Top + MetricsHeartRateLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
+	HeartRateChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	HeartRateChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	HeartRateChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -84,6 +94,8 @@ End Sub
 
 Sub B4XPage_Appear
 	SetupMuscleCombo
+	
+	HeartRateChart.DrawChart(True)
 End Sub
 
 ' This should be called before the page is opened.
