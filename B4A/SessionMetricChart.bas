@@ -18,13 +18,28 @@ Sub Class_Globals
 	Private GridRect As B4XRect
 
 	Private Const MAX_NUM_SESSIONS As Int = 5
-	Private GridNumCols = MAX_NUM_SESSIONS + 1 ' plus one for the labels on the left
+	Private GridNumCols As Int = MAX_NUM_SESSIONS + 1 ' plus one for the labels on the left
 	Private MinAxisY As Float = 0.0     ' min value for Y axis
 	Private MaxAxisY As Float = 100.0   ' max value for y axis
 	Private GridNumRows As Int = 6  ' 0 to 100 by 20 with one row for labels at the bottom
 	Private GridRowHeight As Float
 	Private GridColWidth As Float 
 	Private Const CHART_STROKE_WIDTH As Float = 2.0
+	Private Const DEFAULT_CELL_TEXT_SIZE As Float = 22
+	Private CellFont As B4XFont
+	Private CellFontSize As Float
+	
+	Private CELL_VERT_ALIGN_CENTER As Int = 0
+	Private CELL_VERT_ALIGN_TOP As Int = 1
+	Private CELL_VERT_ALIGN_BOTTOM As Int = 2
+	
+	Private CELL_HORZ_ALIGN_CENTER As Int = 0
+	Private CELL_HORZ_ALIGN_LEFT As Int = 1
+	Private CELL_HORZ_ALIGN_RIGHT As Int = 2
+	
+	Private DEFAULT_CELL_TEXT_PAD As Float = 6.0
+	
+
 	
 End Sub
 
@@ -33,7 +48,8 @@ Public Sub Initialize(InOwningPanel As Panel)
 	ChartCanvas.Initialize(InOwningPanel)
 	ChartRect.Initialize(ChartCanvas.TargetRect.Left, ChartCanvas.TargetRect.Top, ChartCanvas.TargetRect.Right, ChartCanvas.TargetRect.Bottom)
 	GridRect.Initialize(ChartCanvas.TargetRect.Left, ChartCanvas.TargetRect.Top, ChartCanvas.TargetRect.Right, ChartCanvas.TargetRect.Bottom)
-
+	CellFontSize = DEFAULT_CELL_TEXT_SIZE
+	CellFont = xui.CreateDefaultFont(CellFontSize)
 End Sub
 
 Private Sub CalcResize
@@ -57,16 +73,17 @@ End Sub
 
 Public Sub DrawChart(DoInvalidate As Boolean)
 	' NPS DEBUG draw a rectangle over the entire canvas 
-	ChartCanvas.DrawRect(ChartCanvas.TargetRect, Colors.LightGray, True, 1.0)
+	'ChartCanvas.DrawRect(ChartCanvas.TargetRect, Colors.LightGray, True, 1.0)
 	
 	' NPS DEBUG draw a rectangle over the Chart Rect part of the canvas
-	ChartCanvas.DrawRect(ChartRect, Colors.RGB(180, 180, 230), True, 1.0)
+	'ChartCanvas.DrawRect(ChartRect, Colors.RGB(180, 180, 230), True, 1.0)
 
 	' NPS DEUB draw circles in upper left and bottom right of the chart rect
 	'ChartCanvas.DrawCircle(ChartRect.Left+50, ChartRect.Top+50, 50, Colors.Red, True, 1.0)
 	'ChartCanvas.DrawCircle(ChartRect.Right-50, ChartRect.Bottom-50, 50, Colors.Green, True, 1.0)
 	
 	DrawGrid(False)
+	DrawHeaders(False)
 	
 	If (DoInvalidate) Then
 		InvalidateChart
@@ -90,7 +107,68 @@ Private Sub DrawGrid(DoInvalidate As Boolean)
 		HorzLineY = HorzLineY + GridRowHeight
 	Next
 
+	If (DoInvalidate) Then
+		InvalidateChart
+	End If
+End Sub
 
+Private Sub DrawHeaders(DoInvalidate As Boolean)
+	Dim SpanY As Int = Round(MaxAxisY - MinAxisY)
+	Dim StepY As Int = SpanY/(GridNumRows - 1)
+	Dim CellValNum As Int = Round(MaxAxisY)
+	
+
+	Dim CurRow As Int
+	For CurRow = 0 To (GridNumRows - 1 - 1)
+		DrawTextInCell(CurRow, 0, CellValNum, CELL_VERT_ALIGN_CENTER, CELL_HORZ_ALIGN_CENTER, False)
+		CellValNum = CellValNum - StepY
+	Next
+
+	If (DoInvalidate) Then
+		InvalidateChart
+	End If
+End Sub
+
+
+' the top left cell is row 0 and col 0
+Private Sub GetCellRect(Row As Int, Col As Int) As B4XRect 
+	Dim CellRect As B4XRect
+	Dim Top As Float
+	Dim Left As Float
+	Top = GridRect.Top + (Row * GridRowHeight)
+	Left = GridRect.Left + (Col * GridColWidth)
+	CellRect.Initialize(Left, Top, Left + GridColWidth, Top + GridRowHeight)
+	Return CellRect
+End Sub
+
+Private Sub DrawTextInCell(Row As Int, Col As Int, Text As String, VertAlign As Int, HorzAlign As Int, DoInvalidate As Boolean)
+	Dim PosX As Float
+	Dim PosY As Float
+	Dim TextRect As B4XRect = ChartCanvas.MeasureText(Text, CellFont)
+	Dim TextPadToUse As Float = DEFAULT_CELL_TEXT_PAD
+	Dim CellRect As B4XRect = GetCellRect(Row, Col)
+	If (HorzAlign == CELL_HORZ_ALIGN_LEFT) Then
+		PosX = CellRect.Left + TextPadToUse
+	Else If (HorzAlign == CELL_HORZ_ALIGN_RIGHT) Then
+		PosX = CellRect.Right - TextRect.Width - TextPadToUse
+	Else ' Center
+		PosX = CellRect.CenterX - (TextRect.Width/2)
+	End If
+	
+	If (VertAlign == CELL_VERT_ALIGN_TOP) Then
+		' Top align
+		PosY = CellRect.Top + TextRect.Height + TextPadToUse
+	Else If (VertAlign == CELL_VERT_ALIGN_BOTTOM) Then
+		' Bottom Align
+		PosY = CellRect.Bottom - TextPadToUse
+	Else ' Center align
+		PosY = CellRect.CenterY + (TextRect.Height/2)
+	End If
+	
+	
+	
+	' PosY is the bottom of the text we are drawing
+	ChartCanvas.DrawText(Text, PosX, PosY, CellFont, Colors.Black, "LEFT")
 	If (DoInvalidate) Then
 		InvalidateChart
 	End If
