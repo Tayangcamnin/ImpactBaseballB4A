@@ -39,7 +39,9 @@ Sub Class_Globals
 	
 	Private DEFAULT_CELL_TEXT_PAD As Float = 6.0
 	
-
+	Private MARKER_MIN_COLOR As Int = Colors.ARGB(255, 102, 110, 36)
+	Private MARKER_MAX_COLOR As Int = Colors.ARGB(255, 204, 220, 72)
+	Private MARKER_AVG_COLOR As Int = Colors.ARGB(255, 153, 165, 54)
 	
 End Sub
 
@@ -84,6 +86,7 @@ Public Sub DrawChart(DoInvalidate As Boolean)
 	
 	DrawGrid(False)
 	DrawHeaders(False)
+	DrawMarkers(False)
 	
 	If (DoInvalidate) Then
 		InvalidateChart
@@ -120,7 +123,7 @@ Private Sub DrawHeaders(DoInvalidate As Boolean)
 
 	Dim CurRow As Int
 	For CurRow = 0 To (GridNumRows - 1 - 1)
-		DrawTextInCell(CurRow, 0, CellValNum, CELL_VERT_ALIGN_CENTER, CELL_HORZ_ALIGN_CENTER, False)
+		DrawTextInCell(CurRow, 0, CellValNum, CELL_VERT_ALIGN_TOP, CELL_HORZ_ALIGN_CENTER, False)
 		CellValNum = CellValNum - StepY
 	Next
 
@@ -129,6 +132,18 @@ Private Sub DrawHeaders(DoInvalidate As Boolean)
 	End If
 End Sub
 
+
+' Get the rect for the whole column of the grid.
+' the top left cell is row 0 and col 0
+Private Sub GetColRect(Col As Int) As B4XRect
+	Dim CellRect As B4XRect
+	'Dim Top As Float
+	Dim Left As Float
+	'Top = GridRect.Top 
+	Left = GridRect.Left + (Col * GridColWidth)
+	CellRect.Initialize(Left, GridRect.Top, Left + GridColWidth, GridRect.Bottom)
+	Return CellRect
+End Sub
 
 ' the top left cell is row 0 and col 0
 Private Sub GetCellRect(Row As Int, Col As Int) As B4XRect 
@@ -165,14 +180,75 @@ Private Sub DrawTextInCell(Row As Int, Col As Int, Text As String, VertAlign As 
 		PosY = CellRect.CenterY + (TextRect.Height/2)
 	End If
 	
-	
-	
 	' PosY is the bottom of the text we are drawing
 	ChartCanvas.DrawText(Text, PosX, PosY, CellFont, Colors.Black, "LEFT")
 	If (DoInvalidate) Then
 		InvalidateChart
 	End If
 End Sub
+
+
+Private Sub DrawMarkers(DoInvalidate As Boolean)
+	DrawMarkerInCell(1, 1, MARKER_MAX_COLOR, DoInvalidate)
+	DrawMarkerInCell(2, 1, MARKER_AVG_COLOR, DoInvalidate)
+	DrawMarkerInCell(3, 1, MARKER_MIN_COLOR, DoInvalidate)
+	
+	DrawMarkerInCol(2, 40, MARKER_AVG_COLOR, DoInvalidate)
+	DrawMarkerInCol(2, 50, MARKER_MAX_COLOR, DoInvalidate)
+	DrawMarkerInCol(2, 35, MARKER_MIN_COLOR, DoInvalidate)
+	
+	DrawMarkerInCol(3, 50, MARKER_AVG_COLOR, DoInvalidate)
+	DrawMarkerInCol(3, 55, MARKER_MAX_COLOR, DoInvalidate)
+	DrawMarkerInCol(3, 43, MARKER_MIN_COLOR, DoInvalidate)
+End Sub
+
+
+Private Sub DrawMarkerInCell(Row As Int, Col As Int, MarkerColor As Int, DoInvalidate As Boolean)
+	Dim CellRect As B4XRect = GetCellRect(Row, Col)
+	Dim MarkerHeight As Float = Max(CellRect.Height / 10, 5)
+	ImpLog.LogInfo("Marker Height: " & MarkerHeight)
+	Dim MarkerRect As B4XRect
+	MarkerRect.Initialize(CellRect.Left + 10,  CellRect.CenterY - (MarkerHeight/2), CellRect.Right - 10, CellRect.CenterY + ((MarkerHeight/2)))
+	ChartCanvas.DrawRect(MarkerRect, MarkerColor, True, 1.0)
+
+	If (DoInvalidate) Then
+		InvalidateChart
+	End If
+End Sub
+
+Private Sub DrawMarkerInCol(Col As Int, ValueY As Float, MarkerColor As Int, DoInvalidate As Boolean)
+	Dim ColRect As B4XRect = GetColRect(Col)
+	ColRect.Bottom = ColRect.Bottom - GridRowHeight
+	Dim SpanY As Float = MaxAxisY - MinAxisY
+	
+	' percent ValueY is compared to the span
+	Dim ValYToSpan As Float = (ValueY - MinAxisY)/SpanY
+	
+	' number of pixels from bottom of rect to center of markerY
+	Dim MarkerCenterYFromBottom As Float =  ValYToSpan * ColRect.Height ' ColRect.Height - MarkerCenterYToRectY
+	Dim MarkerCenterY As Float = ColRect.Bottom - MarkerCenterYFromBottom
+	
+	Dim MarkerHeight As Float = Max(GridRowHeight / 10, 5)
+	ImpLog.LogInfo("Marker Height: " & MarkerHeight)
+	Dim MarkerRect As B4XRect
+	
+	MarkerRect.Initialize(ColRect.Left + 10,  MarkerCenterY - (MarkerHeight/2), ColRect.Right - 10, MarkerCenterY + ((MarkerHeight/2)))
+	If (MarkerRect.Bottom > ColRect.Bottom) Then
+		MarkerRect.Bottom = ColRect.Bottom 
+		MarkerRect.Top = MarkerRect.Bottom - MarkerHeight
+	End If
+	If (MarkerRect.Top < ColRect.Top) Then
+		MarkerRect.Top = ColRect.Top
+		MarkerRect.Bottom = MarkerRect.Top + MarkerHeight
+	End If
+	ChartCanvas.DrawRect(MarkerRect, MarkerColor, True, 1.0)
+
+	If (DoInvalidate) Then
+		InvalidateChart
+	End If
+End Sub
+
+
 
 Public Sub SetLeftPad(Val As Float, Redraw As Boolean)
 	LeftPad = Val
