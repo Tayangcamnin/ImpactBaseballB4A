@@ -284,18 +284,48 @@ Private Sub DrawTextInCell(Row As Int, Col As Int, Text As String, VertAlign As 
 End Sub
 
 
+' Draw the markers for all sessions
 Private Sub DrawMarkers(DoInvalidate As Boolean)
-	DrawMarkerInCol(1, 70, MARKER_MAX_COLOR, DoInvalidate)
-	DrawMarkerInCol(1, 59, MARKER_AVG_COLOR, DoInvalidate)
-	DrawMarkerInCol(1, 55, MARKER_MIN_COLOR, DoInvalidate)
+
+	Dim Col As Int = 1
+	Dim TopMaxSensorSample As SensorSampleData
+	Dim BotMaxSensorSample As SensorSampleData
+
+	Dim TopMinSensorSample As SensorSampleData
+	Dim BotMinSensorSample As SensorSampleData
+
 	
-	DrawMarkerInCol(2, 40, MARKER_AVG_COLOR, DoInvalidate)
-	DrawMarkerInCol(2, 50, MARKER_MAX_COLOR, DoInvalidate)
-	DrawMarkerInCol(2, 35, MARKER_MIN_COLOR, DoInvalidate)
+	For Each OneSess As Session In SessionList
+		BotMaxSensorSample = OneSess.GetCopyOfBottomMaxSensorSampleData
+		TopMaxSensorSample = OneSess.GetCopyOfTopMaxSensorSampleData
+
+		BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
+		TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
+		
+		If (ChartMode == CHART_MODE_HEART_RATE) Then
+			
+			' Max HR
+			Dim MaxHeartRate As Int = BotMaxSensorSample.HeartRate
+			If (TopMaxSensorSample.HeartRate > MaxHeartRate) Then
+				MaxHeartRate = TopMaxSensorSample.HeartRate
+			End If
+			DrawMarkerInCol(Col, MaxHeartRate, MARKER_MAX_COLOR, False)
+			
+			' Min HR
+			Dim MinHeartRate As Int = BotMinSensorSample.HeartRate
+			If (TopMinSensorSample.HeartRate > MaxHeartRate) Then
+				MaxHeartRate = TopMinSensorSample.HeartRate
+			End If
+			DrawMarkerInCol(Col, MinHeartRate, MARKER_MIN_COLOR, False)
+			
+		End If
+		
+		Col = Col + 1
+	Next
 	
-	DrawMarkerInCol(3, 50, MARKER_AVG_COLOR, DoInvalidate)
-	DrawMarkerInCol(3, 55, MARKER_MAX_COLOR, DoInvalidate)
-	DrawMarkerInCol(3, 43, MARKER_MIN_COLOR, DoInvalidate)
+	If (DoInvalidate) Then
+		InvalidateChart
+	End If
 End Sub
 
 
