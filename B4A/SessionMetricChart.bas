@@ -294,6 +294,9 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 	Dim TopMinSensorSample As SensorSampleData
 	Dim BotMinSensorSample As SensorSampleData
 
+	Dim TopAvgSensorSample As SensorSampleData
+	Dim BotAvgSensorSample As SensorSampleData
+
 	
 	For Each OneSess As Session In SessionList
 		BotMaxSensorSample = OneSess.GetCopyOfBottomMaxSensorSampleData
@@ -301,6 +304,9 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 
 		BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
 		TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
+		
+		TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
+		BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
 		
 		If (ChartMode == CHART_MODE_HEART_RATE) Then
 			
@@ -317,6 +323,10 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 				MaxHeartRate = TopMinSensorSample.HeartRate
 			End If
 			DrawMarkerInCol(Col, MinHeartRate, MARKER_MIN_COLOR, False)
+			
+			' Avg HR
+			Dim AvgHeartRate As Int = Round((BotAvgSensorSample.HeartRate + TopAvgSensorSample.HeartRate) / 2)
+			DrawMarkerInCol(Col, AvgHeartRate, MARKER_AVG_COLOR, False)
 			
 		End If
 		
