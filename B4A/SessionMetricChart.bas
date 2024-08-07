@@ -16,6 +16,9 @@ Sub Class_Globals
 	' This is a rectangle inside the targetrect for the canvas in which the whole chart will be drawn
 	Private ChartRect As B4XRect
 	Private GridRect As B4XRect
+	Private LegendRect As B4XRect
+
+	Private SessionList As List
 
 	Private Const MAX_NUM_SESSIONS As Int = 5
 	Private GridNumCols As Int = MAX_NUM_SESSIONS + 1 ' plus one for the labels on the left
@@ -29,19 +32,28 @@ Sub Class_Globals
 	Private CellFont As B4XFont
 	Private CellFontSize As Float
 	
-	Private CELL_VERT_ALIGN_CENTER As Int = 0
-	Private CELL_VERT_ALIGN_TOP As Int = 1
-	Private CELL_VERT_ALIGN_BOTTOM As Int = 2
+	Private Const DEFAULT_LEGEND_HEIGHT As Float = 100.0
 	
-	Private CELL_HORZ_ALIGN_CENTER As Int = 0
-	Private CELL_HORZ_ALIGN_LEFT As Int = 1
-	Private CELL_HORZ_ALIGN_RIGHT As Int = 2
+	Private Const CELL_VERT_ALIGN_CENTER As Int = 0  'ignore
+	Private Const CELL_VERT_ALIGN_TOP As Int = 1	 'ignore
+	Private Const CELL_VERT_ALIGN_BOTTOM As Int = 2  'ignore
 	
-	Private DEFAULT_CELL_TEXT_PAD As Float = 6.0
+	Private Const CELL_HORZ_ALIGN_CENTER As Int = 0
+	Private Const CELL_HORZ_ALIGN_LEFT As Int = 1
+	Private Const CELL_HORZ_ALIGN_RIGHT As Int = 2
 	
-	Private MARKER_MIN_COLOR As Int = Colors.ARGB(255, 102, 110, 36)
-	Private MARKER_MAX_COLOR As Int = Colors.ARGB(255, 204, 220, 72)
-	Private MARKER_AVG_COLOR As Int = Colors.ARGB(255, 153, 165, 54)
+	Private Const DEFAULT_CELL_TEXT_PAD As Float = 6.0
+	
+	Private Const MARKER_MIN_COLOR As Int = Colors.ARGB(255, 102, 110, 36)
+	Private Const MARKER_MAX_COLOR As Int = Colors.ARGB(255, 204, 220, 72)
+	Private Const MARKER_AVG_COLOR As Int = Colors.ARGB(255, 153, 165, 54)
+	
+	Private Const CHART_MODE_NOT_CONFIGURED As Int = -1
+	Private Const CHART_MODE_MUSCLE_ACTIVATION As Int = 0
+	Private Const CHART_MODE_HEART_RATE As Int = 1
+	Private Const CHART_MODE_RESPITORY_RATE As Int = 2
+	
+	Private ChartMode As Int
 	
 End Sub
 
@@ -49,24 +61,43 @@ End Sub
 Public Sub Initialize(InOwningPanel As Panel)
 	ChartCanvas.Initialize(InOwningPanel)
 	ChartRect.Initialize(ChartCanvas.TargetRect.Left, ChartCanvas.TargetRect.Top, ChartCanvas.TargetRect.Right, ChartCanvas.TargetRect.Bottom)
-	GridRect.Initialize(ChartCanvas.TargetRect.Left, ChartCanvas.TargetRect.Top, ChartCanvas.TargetRect.Right, ChartCanvas.TargetRect.Bottom)
+	GridRect.Initialize(ChartCanvas.TargetRect.Left, ChartCanvas.TargetRect.Top, ChartCanvas.TargetRect.Right, ChartCanvas.TargetRect.Bottom - DEFAULT_LEGEND_HEIGHT)
+	LegendRect.Initialize(GridRect.Left, GridRect.Bottom, GridRect.Right, ChartCanvas.TargetRect.Bottom)
+
 	CellFontSize = DEFAULT_CELL_TEXT_SIZE
 	CellFont = xui.CreateDefaultFont(CellFontSize)
+	ChartMode = CHART_MODE_NOT_CONFIGURED
 End Sub
 
+
+' Caclulates the grid rect and chart rect and legend rect based on the padding settings
+' and panal size.
 Private Sub CalcResize
+	
+	' Chart Rect is the entire canvas minus some padding on all sides
 	ChartRect.Left = LeftPad
 	ChartRect.Right = ChartCanvas.TargetRect.Width - RightPad
 	ChartRect.Top = TopPad
 	ChartRect.Bottom = ChartCanvas.TargetRect.Height - BottomPad
 	
+	' Grid Rect is the area for the grid be displayed which
+	' is the ChartRect minus some room on the bottom that is 
+	' saved for the legend
 	GridRect.Left = ChartRect.Left
 	GridRect.Right = ChartRect.Right
-	GridRect.Bottom = ChartRect.Bottom - 100
+	GridRect.Bottom = ChartRect.Bottom - DEFAULT_LEGEND_HEIGHT
 	GridRect.Top = ChartRect.Top
 	
+	' Size of each Cell
 	GridColWidth = (GridRect.Width) / GridNumCols
 	GridRowHeight = GridRect.Height / GridNumRows
+	
+	' Legend area is right below the grid
+	LegendRect.Left = GridRect.Left
+	LegendRect.Top = GridRect.Bottom
+	LegendRect.Bottom = LegendRect.Top + DEFAULT_LEGEND_HEIGHT
+	LegendRect.Right = GridRect.Right
+	
 End Sub
 
 Public Sub InvalidateChart
@@ -84,8 +115,16 @@ Public Sub DrawChart(DoInvalidate As Boolean)
 	'ChartCanvas.DrawCircle(ChartRect.Left+50, ChartRect.Top+50, 50, Colors.Red, True, 1.0)
 	'ChartCanvas.DrawCircle(ChartRect.Right-50, ChartRect.Bottom-50, 50, Colors.Green, True, 1.0)
 	
+	If (ChartMode == CHART_MODE_NOT_CONFIGURED) Then
+		ImpLog.LogError("SessionMetricChart, DrawChart called before mode configured")
+		Return
+	End If
+	
+	' Clear everything then redraw
+	ChartCanvas.DrawRect(GridRect, Colors.White, True, 1.0)
 	DrawGrid(False)
-	DrawHeaders(False)
+	DrawHeadersY(False)
+	DrawHeadersX(False)
 	DrawMarkers(False)
 	
 	If (DoInvalidate) Then
@@ -93,6 +132,8 @@ Public Sub DrawChart(DoInvalidate As Boolean)
 	End If
 End Sub
 
+' Draw the horizontal and veritcal lines for the chart
+' Pass DoInvalidate true if you want the chart to redraw
 Private Sub DrawGrid(DoInvalidate As Boolean)
 	' Draw vertical lines	
 	Dim VertLineX As Float = GridRect.Left + GridColWidth
@@ -115,15 +156,60 @@ Private Sub DrawGrid(DoInvalidate As Boolean)
 	End If
 End Sub
 
-Private Sub DrawHeaders(DoInvalidate As Boolean)
+
+' Draw the headers along the X axis.  For each column along the bottom X a string identifying 
+' session will be rendered.
+' Pass DoInvalidate true if you want to force redraw
+Private Sub DrawHeadersX(DoInvalidate As Boolean)
+
+	If ((SessionList == Null) Or (Not(SessionList.IsInitialized)) Or (SessionList.Size<1)) Then
+		ToastMessageShow("No Sessions Selected.", False)
+		ImpLog.LogError("SessionMetricChart has no sessions")
+		Return
+	End If
+
+	Dim SaveDateFormat As String = DateTime.DateFormat
+	Dim SaveTimeFormat As String = DateTime.TimeFormat
+	DateTime.DateFormat = "MM/dd/yyyy"
+	DateTime.TimeFormat = "hh:mm a"
+
+	Dim NumSessions As Int = Min(SessionList.size, MAX_NUM_SESSIONS)
+	Dim SessIndex As Int
+	For SessIndex = 0 To NumSessions - 1
+		Dim OneSess As Session = SessionList.Get(SessIndex)
+		Dim SessTickTime As Long = OneSess.GetDateTimeTicks
+		Dim HeaderLabel1 As String = DateTime.Date(SessTickTime)
+		Dim HeaderLabel2 As String = DateTime.Time(SessTickTime)
+		DrawTextInCell(GridNumRows - 1, SessIndex+1, HeaderLabel1, CELL_VERT_ALIGN_TOP, CELL_HORZ_ALIGN_CENTER, True, False)
+		DrawTextInCell(GridNumRows - 1, SessIndex+1, HeaderLabel2, CELL_VERT_ALIGN_BOTTOM, CELL_HORZ_ALIGN_CENTER, True, False)
+	Next
+
+	DateTime.DateFormat = SaveDateFormat
+	DateTime.TimeFormat = SaveTimeFormat
+
+	If (DoInvalidate) Then
+		InvalidateChart
+	End If
+End Sub
+
+' Draw the headers along the left side of the chart in column 0
+' numbers will be displayed in every row of that column to 
+' evenly divide the possible values for each column
+Private Sub DrawHeadersY(DoInvalidate As Boolean)
+	
+	' The span of values along the Y axis.  0 to 100 or 
+	' possibly differnt depending in the mode of the chart
 	Dim SpanY As Int = Round(MaxAxisY - MinAxisY)
+	
+	' The number of values for each step on the Y axis
 	Dim StepY As Int = SpanY/(GridNumRows - 1)
+	
+	' Starting at the top row the CellValue is the max value
 	Dim CellValNum As Int = Round(MaxAxisY)
 	
-
 	Dim CurRow As Int
 	For CurRow = 0 To (GridNumRows - 1 - 1)
-		DrawTextInCell(CurRow, 0, CellValNum, CELL_VERT_ALIGN_TOP, CELL_HORZ_ALIGN_CENTER, False)
+		DrawTextInCell(CurRow, 0, CellValNum, CELL_VERT_ALIGN_TOP, CELL_HORZ_ALIGN_CENTER, False, False)
 		CellValNum = CellValNum - StepY
 	Next
 
@@ -156,12 +242,22 @@ Private Sub GetCellRect(Row As Int, Col As Int) As B4XRect
 	Return CellRect
 End Sub
 
-Private Sub DrawTextInCell(Row As Int, Col As Int, Text As String, VertAlign As Int, HorzAlign As Int, DoInvalidate As Boolean)
+Private Sub DrawTextInCell(Row As Int, Col As Int, Text As String, VertAlign As Int, HorzAlign As Int, ResizeToFit As Boolean, DoInvalidate As Boolean)
 	Dim PosX As Float
 	Dim PosY As Float
-	Dim TextRect As B4XRect = ChartCanvas.MeasureText(Text, CellFont)
+	Dim FontToUse As B4XFont = CellFont
+	Dim TextRect As B4XRect = ChartCanvas.MeasureText(Text, FontToUse)
 	Dim TextPadToUse As Float = DEFAULT_CELL_TEXT_PAD
 	Dim CellRect As B4XRect = GetCellRect(Row, Col)
+	Dim FontSizeToUse As Float = CellFontSize
+	If ResizeToFit Then
+		Do While ((TextRect.Width > (CellRect.Width - (2*TextPadToUse))) And (FontSizeToUse > 4))
+			FontSizeToUse = FontSizeToUse - 0.5
+			FontToUse = xui.CreateDefaultFont(FontSizeToUse)
+			TextRect = ChartCanvas.MeasureText(Text, FontToUse)
+		Loop
+	End If
+	
 	If (HorzAlign == CELL_HORZ_ALIGN_LEFT) Then
 		PosX = CellRect.Left + TextPadToUse
 	Else If (HorzAlign == CELL_HORZ_ALIGN_RIGHT) Then
@@ -181,7 +277,7 @@ Private Sub DrawTextInCell(Row As Int, Col As Int, Text As String, VertAlign As 
 	End If
 	
 	' PosY is the bottom of the text we are drawing
-	ChartCanvas.DrawText(Text, PosX, PosY, CellFont, Colors.Black, "LEFT")
+	ChartCanvas.DrawText(Text, PosX, PosY, FontToUse, Colors.Black, "LEFT")
 	If (DoInvalidate) Then
 		InvalidateChart
 	End If
@@ -189,9 +285,9 @@ End Sub
 
 
 Private Sub DrawMarkers(DoInvalidate As Boolean)
-	DrawMarkerInCell(1, 1, MARKER_MAX_COLOR, DoInvalidate)
-	DrawMarkerInCell(2, 1, MARKER_AVG_COLOR, DoInvalidate)
-	DrawMarkerInCell(3, 1, MARKER_MIN_COLOR, DoInvalidate)
+	DrawMarkerInCol(1, 70, MARKER_MAX_COLOR, DoInvalidate)
+	DrawMarkerInCol(1, 59, MARKER_AVG_COLOR, DoInvalidate)
+	DrawMarkerInCol(1, 55, MARKER_MIN_COLOR, DoInvalidate)
 	
 	DrawMarkerInCol(2, 40, MARKER_AVG_COLOR, DoInvalidate)
 	DrawMarkerInCol(2, 50, MARKER_MAX_COLOR, DoInvalidate)
@@ -203,7 +299,9 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 End Sub
 
 
-Private Sub DrawMarkerInCell(Row As Int, Col As Int, MarkerColor As Int, DoInvalidate As Boolean)
+' Draw a marker in the center of a specified cell.  The DrawMarkerInCol is probably 
+' a better function to call.
+Private Sub DrawMarkerInCell(Row As Int, Col As Int, MarkerColor As Int, DoInvalidate As Boolean) 'ignore
 	Dim CellRect As B4XRect = GetCellRect(Row, Col)
 	Dim MarkerHeight As Float = Max(CellRect.Height / 10, 5)
 	ImpLog.LogInfo("Marker Height: " & MarkerHeight)
@@ -216,6 +314,12 @@ Private Sub DrawMarkerInCell(Row As Int, Col As Int, MarkerColor As Int, DoInval
 	End If
 End Sub
 
+
+' Draw a marker within a column.  the Y location of the marker will be proportionate to ValueY's value
+' Col is the column to draw in
+' ValueY is the value for the marker and must be within MinAxisY and MaxAxisY
+' MarkerColor can be any color ARGB value but should probably be one of MARKER_XXX_COLOR values  
+' Pass True to DoInvalidate if you want to froce invalidation.
 Private Sub DrawMarkerInCol(Col As Int, ValueY As Float, MarkerColor As Int, DoInvalidate As Boolean)
 	Dim ColRect As B4XRect = GetColRect(Col)
 	ColRect.Bottom = ColRect.Bottom - GridRowHeight
@@ -283,3 +387,38 @@ Public Sub SetBottomPad(Val As Float, Redraw As Boolean)
 End Sub
 
 
+'''''' These subroutines below must be called prior to calling DrawChart.
+
+
+' Set a pointer to the session list to use.
+' The sssion list will not be modified or sessions changed other than 
+' possibly forcing Analyze to run on them
+' This must be called prior to calling DrawChart
+Public Sub SetSessionList(NewSessList As List)
+	SessionList = NewSessList
+End Sub
+
+
+' Configure the chart for HeartRate Values
+' One of the ConfigureForXxxx subroutines must be called before DrawChart is called
+Public Sub ConfigureForHeartRate
+	ChartMode = CHART_MODE_HEART_RATE
+	MinAxisY = 30.0
+	MaxAxisY = 130.0
+End Sub
+
+' Configure the chart for Respitory Rate Values
+' One of the ConfigureForXxxx subroutines must be called before DrawChart is called
+Public Sub ConfigureForRespitoryRate
+	ChartMode = CHART_MODE_RESPITORY_RATE
+	MinAxisY = 10.0
+	MaxAxisY = 60.0
+End Sub
+
+' Configure the chart for Muscle Activation Values
+' One of the ConfigureForXxxx subroutines must be called before DrawChart is called
+Public Sub ConfigureForMuscleActivation
+	ChartMode = CHART_MODE_MUSCLE_ACTIVATION
+	MinAxisY = 0.0
+	MaxAxisY = 100.0
+End Sub

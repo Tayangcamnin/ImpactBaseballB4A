@@ -79,6 +79,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	HeartRateChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	HeartRateChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	HeartRateChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	HeartRateChart.ConfigureForHeartRate
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -94,7 +95,8 @@ End Sub
 
 Sub B4XPage_Appear
 	SetupMuscleCombo
-	
+
+	HeartRateChart.SetSessionList(SessionList)
 	HeartRateChart.DrawChart(True)
 End Sub
 
