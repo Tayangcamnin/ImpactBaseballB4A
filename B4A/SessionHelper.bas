@@ -467,12 +467,12 @@ Public Sub SensorSampleDataCreateRandom2(NumSensors As Int, PeakValueList As Lis
 	End If
 	
 	' Min and max values for HR, random number between these numbers will be selected
-	Dim Const HEART_RATE_MIN As Int = 55
-	Dim Const HEART_RATE_MAX As Int = 70
+	Dim Const HEART_RATE_MIN As Int = 60 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
+	Dim Const HEART_RATE_MAX As Int = 68 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	
 	' Min and max values for RR, random number between these numbers will be selected
-	Dim Const RESP_RATE_MIN As Int = 10
-	Dim Const RESP_RATE_MAX As Int = 30
+	Dim Const RESP_RATE_MIN As Int = 18 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
+	Dim Const RESP_RATE_MAX As Int = 25 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	
 	Dim SensorSamp As SensorSampleData = SensorSampleDataCreateAndInitialize
 	SensorSamp.HeartRate = Rnd(HEART_RATE_MIN, HEART_RATE_MAX+1)
