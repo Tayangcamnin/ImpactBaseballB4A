@@ -179,8 +179,8 @@ End Sub
 
 Private Sub ClearMinSensorSamples
 	TopMinSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
-	TopMinSensorSample.HeartRate = 0
-	TopMinSensorSample.RespitoryRate = 0
+	TopMinSensorSample.HeartRate = 9999
+	TopMinSensorSample.RespitoryRate = 9999
 	TopMinSensorSample.SampleDateTimeTick = 0
 	Dim SensorIndex As Int
 	For SensorIndex = 0 To SessionHelper.SESSION_TOP_NUM_SENSORS - 1

@@ -121,7 +121,8 @@ Public Sub DrawChart(DoInvalidate As Boolean)
 	End If
 	
 	' Clear everything then redraw
-	ChartCanvas.DrawRect(GridRect, Colors.White, True, 1.0)
+	ChartCanvas.DrawRect(GridRect, Colors.White, True, 1.0) ' clear grid
+	ChartCanvas.DrawRect(LegendRect, Colors.White, True, 1.0) ' clear ledend
 	DrawGrid(False)
 	DrawHeadersY(False)
 	DrawHeadersX(False)
@@ -208,7 +209,7 @@ Private Sub DrawHeadersY(DoInvalidate As Boolean)
 	Dim CellValNum As Int = Round(MaxAxisY)
 	
 	Dim CurRow As Int
-	For CurRow = 0 To (GridNumRows - 1 - 1)
+	For CurRow = 0 To (GridNumRows - 1)
 		DrawTextInCell(CurRow, 0, CellValNum, CELL_VERT_ALIGN_TOP, CELL_HORZ_ALIGN_CENTER, False, False)
 		CellValNum = CellValNum - StepY
 	Next
@@ -319,8 +320,8 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 			
 			' Min HR
 			Dim MinHeartRate As Int = BotMinSensorSample.HeartRate
-			If (TopMinSensorSample.HeartRate > MaxHeartRate) Then
-				MaxHeartRate = TopMinSensorSample.HeartRate
+			If (TopMinSensorSample.HeartRate < MinHeartRate) Then
+				MinHeartRate = TopMinSensorSample.HeartRate
 			End If
 			DrawMarkerInCol(Col, MinHeartRate, MARKER_MIN_COLOR, False)
 			
@@ -328,7 +329,28 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 			Dim AvgHeartRate As Int = Round((BotAvgSensorSample.HeartRate + TopAvgSensorSample.HeartRate) / 2)
 			DrawMarkerInCol(Col, AvgHeartRate, MARKER_AVG_COLOR, False)
 			
+		Else If (ChartMode == CHART_MODE_RESPITORY_RATE) Then
+			
+			' Max RR
+			Dim MaxRespRate As Int = BotMaxSensorSample.RespitoryRate
+			If (TopMaxSensorSample.RespitoryRate > MaxRespRate) Then
+				MaxRespRate = TopMaxSensorSample.RespitoryRate
+			End If
+			DrawMarkerInCol(Col, MaxRespRate, MARKER_MAX_COLOR, False)
+			
+			' Min RR
+			Dim MinRespRate As Int = BotMinSensorSample.RespitoryRate
+			If (TopMinSensorSample.RespitoryRate < MinRespRate) Then
+				MinRespRate = TopMinSensorSample.RespitoryRate
+			End If
+			DrawMarkerInCol(Col, MinRespRate, MARKER_MIN_COLOR, False)
+			
+			' Avg RR
+			Dim AvgRespRate As Int = Round((BotAvgSensorSample.RespitoryRate + TopAvgSensorSample.RespitoryRate) / 2)
+			DrawMarkerInCol(Col, AvgRespRate, MARKER_AVG_COLOR, False)
+			
 		End If
+		
 		
 		Col = Col + 1
 	Next

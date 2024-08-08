@@ -23,6 +23,9 @@ Sub Class_Globals
 	Private MetricsForHitting As Boolean
 
 	Private HeartRateChart As SessionMetricChart
+	Private RespitoryRateChart As SessionMetricChart
+	Private MuscleChart As SessionMetricChart
+
 
 	Private MetricsMuscleActivationLabel As Label 'ignore
 	Private MetricsHeartRateLabel As Label 'ignore
@@ -73,13 +76,32 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Dim ComboDraw As ColorDrawable
 	ComboDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
 	MetricsMusclesB4XComboBox.cmbBox.Background = ComboDraw
-
+	
+	' Heart Rate Chart
 	HeartRateChart.Initialize(MetricsHeartRatePanel)
 	HeartRateChart.SetTopPad(MetricsHeartRateLabel.Top + MetricsHeartRateLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
 	HeartRateChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	HeartRateChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	HeartRateChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	HeartRateChart.ConfigureForHeartRate
+	
+	' Respitory Rate Chart
+	RespitoryRateChart.Initialize(MetricsRespitoryRatePanel)
+	RespitoryRateChart.SetTopPad(MetricsRespitoryRateLabel.Top + MetricsRespitoryRateLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
+	RespitoryRateChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	RespitoryRateChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	RespitoryRateChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	RespitoryRateChart.ConfigureForRespitoryRate
+	
+	' Muscle Activation Chart
+	MuscleChart.Initialize(MuscleActiviationPanel)
+	MuscleChart.SetTopPad(MetricsMusclesB4XComboBox.mBase.Top + MetricsMusclesB4XComboBox.mBase.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
+	MuscleChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	MuscleChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	MuscleChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	MuscleChart.ConfigureForMuscleActivation
+	
+	
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -98,6 +120,12 @@ Sub B4XPage_Appear
 
 	HeartRateChart.SetSessionList(SessionList)
 	HeartRateChart.DrawChart(True)
+	
+	RespitoryRateChart.SetSessionList(SessionList)
+	RespitoryRateChart.DrawChart(True)
+	
+	MuscleChart.SetSessionList(SessionList)
+	MuscleChart.DrawChart(True)
 End Sub
 
 ' This should be called before the page is opened.
