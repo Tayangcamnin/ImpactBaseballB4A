@@ -54,6 +54,7 @@ Sub Class_Globals
 	Private Const CHART_MODE_RESPITORY_RATE As Int = 2
 	
 	Private ChartMode As Int
+	Private UniversalMuscleIdsList As List		'List of universal muscle IDs to chart, only applicable to CHART_MODE_MUSCLE_ACTIVATION
 	
 End Sub
 
@@ -67,6 +68,8 @@ Public Sub Initialize(InOwningPanel As Panel)
 	CellFontSize = DEFAULT_CELL_TEXT_SIZE
 	CellFont = xui.CreateDefaultFont(CellFontSize)
 	ChartMode = CHART_MODE_NOT_CONFIGURED
+	
+	UniversalMuscleIdsList.Initialize
 End Sub
 
 
@@ -348,6 +351,8 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 			' Avg RR
 			Dim AvgRespRate As Int = Round((BotAvgSensorSample.RespitoryRate + TopAvgSensorSample.RespitoryRate) / 2)
 			DrawMarkerInCol(Col, AvgRespRate, MARKER_AVG_COLOR, False)
+		Else if (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
+			DrawMuscleMarkers(Col, OneSess)
 			
 		End If
 		
@@ -360,6 +365,28 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 	End If
 End Sub
 
+
+Private Sub DrawMuscleMarkers(Col As Int, OneSess As Session)
+	Dim TopMaxSensorSample As SensorSampleData
+	Dim BotMaxSensorSample As SensorSampleData
+
+	Dim TopMinSensorSample As SensorSampleData
+	Dim BotMinSensorSample As SensorSampleData
+
+	Dim TopAvgSensorSample As SensorSampleData
+	Dim BotAvgSensorSample As SensorSampleData
+	
+	
+	BotMaxSensorSample = OneSess.GetCopyOfBottomMaxSensorSampleData
+	TopMaxSensorSample = OneSess.GetCopyOfTopMaxSensorSampleData
+
+	BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
+	TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
+		
+	TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
+	BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
+	
+End Sub
 
 ' Draw a marker in the center of a specified cell.  The DrawMarkerInCol is probably 
 ' a better function to call.
@@ -395,7 +422,6 @@ Private Sub DrawMarkerInCol(Col As Int, ValueY As Float, MarkerColor As Int, DoI
 	Dim MarkerCenterY As Float = ColRect.Bottom - MarkerCenterYFromBottom
 	
 	Dim MarkerHeight As Float = Max(GridRowHeight / 10, 5)
-	ImpLog.LogInfo("Marker Height: " & MarkerHeight)
 	Dim MarkerRect As B4XRect
 	
 	MarkerRect.Initialize(ColRect.Left + 10,  MarkerCenterY - (MarkerHeight/2), ColRect.Right - 10, MarkerCenterY + ((MarkerHeight/2)))
@@ -479,8 +505,15 @@ End Sub
 
 ' Configure the chart for Muscle Activation Values
 ' One of the ConfigureForXxxx subroutines must be called before DrawChart is called
-Public Sub ConfigureForMuscleActivation
+' NewUniversalMuscleIdList is a list of Ints, where each int is a UniversalMuscleId
+' That should be considered when drawing the marks for the activation of the session.
+Public Sub ConfigureForMuscleActivation(NewUniversalMuscleIdList As List)
 	ChartMode = CHART_MODE_MUSCLE_ACTIVATION
 	MinAxisY = 0.0
 	MaxAxisY = 100.0
+	UniversalMuscleIdsList.Clear
+	For Each OneUnivId As Int In NewUniversalMuscleIdList
+		Dim NewVal As Int = OneUnivId
+		UniversalMuscleIdsList.Add(NewVal)
+	Next
 End Sub

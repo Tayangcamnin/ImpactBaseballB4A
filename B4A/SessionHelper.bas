@@ -266,6 +266,64 @@ Public Sub CreateMuscleNameHittingList As List
 End Sub
 
 
+' Will return a universal muscle id for the specified muscle name.
+' Universal muscle IDs can identify a top or bottom muscle
+' MuscleName must be a string returned from CreateMuscleNameHittingList
+' IsHitting should be passed True for a hitting muscle or False for a pitching muscle
+' The caller will need to pass the result of this subroutine to 
+' UniversalMuscleIdIsTop or UniversialMuscleIdIsBottom to determine
+' if its a top or bottom muscle
+Public Sub UniversalMuscleGetIdForName(MuscleName As String, IsHitting As Boolean) As Int
+	
+	Dim UniversalId As Int = -1
+	If (IsHitting) Then
+		UniversalId = MuscleNameToIdHittingMap.Get(MuscleName)
+	Else
+		UniversalId = MuscleNameToIdPitchingMap.Get(MuscleName)		
+	End If
+	
+	Return UniversalId
+End Sub
+
+' Determines if a muscle returned is from the top or bottom Core
+Public Sub UniversalMuscleIdIsTop(UniversalMuscleId As Int) As Boolean
+	If (UniversalMuscleId < SESSION_TOP_NUM_SENSORS) Then
+		Return True
+	End If
+	Return False
+End Sub
+
+
+' Determines if a muscle returned is from the top or bottom Core
+Public Sub UniversalMuscleIdIsBottom(UniversalMuscleId As Int) As Boolean
+	If (UniversalMuscleId >= SESSION_TOP_NUM_SENSORS) Then
+		Return True
+	End If
+	Return False
+End Sub
+
+' Returns the bottom muscle id for the universal muscle ID
+' if the universal muscle id is not a bottom muscle id then returns BOT_SEN_INVALID
+Public Sub UniversalMuscleIdToBottomMuscleId(UniversalMuscleId As Int) As Int
+	If (Not(UniversalMuscleIdIsBottom(UniversalMuscleId))) Then
+		Return BOT_SEN_INVALID
+	End If
+	
+	Return UniversalMuscleId - SESSION_TOP_NUM_SENSORS
+End Sub
+
+
+' Returns the bottom muscle id for the universal muscle ID
+' if the universal muscle id is not a bottom muscle id then returns BOT_SEN_INVALID
+Public Sub UniversalMuscleIdToTopMuscleId(UniversalMuscleId As Int) As Int
+	If (Not(UniversalMuscleIdIsTop(UniversalMuscleId))) Then
+		Return TOP_SEN_INVALID
+	End If
+	
+	' for top sensor the universal muscle ID and the top muscle ID are the same
+	Return UniversalMuscleId
+End Sub
+
 ' creates a new list of muscle names for pitching motion and returns it
 Public Sub CreateMuscleNamePitchingList As List
 	Dim RetList As List
