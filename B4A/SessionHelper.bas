@@ -266,6 +266,64 @@ Public Sub CreateMuscleNameHittingList As List
 End Sub
 
 
+' Will return a universal muscle id for the specified muscle name.
+' Universal muscle IDs can identify a top or bottom muscle
+' MuscleName must be a string returned from CreateMuscleNameHittingList
+' IsHitting should be passed True for a hitting muscle or False for a pitching muscle
+' The caller will need to pass the result of this subroutine to 
+' UniversalMuscleIdIsTop or UniversialMuscleIdIsBottom to determine
+' if its a top or bottom muscle
+Public Sub UniversalMuscleGetIdForName(MuscleName As String, IsHitting As Boolean) As Int
+	
+	Dim UniversalId As Int = -1
+	If (IsHitting) Then
+		UniversalId = MuscleNameToIdHittingMap.Get(MuscleName)
+	Else
+		UniversalId = MuscleNameToIdPitchingMap.Get(MuscleName)		
+	End If
+	
+	Return UniversalId
+End Sub
+
+' Determines if a muscle returned is from the top or bottom Core
+Public Sub UniversalMuscleIdIsTop(UniversalMuscleId As Int) As Boolean
+	If (UniversalMuscleId < SESSION_TOP_NUM_SENSORS) Then
+		Return True
+	End If
+	Return False
+End Sub
+
+
+' Determines if a muscle returned is from the top or bottom Core
+Public Sub UniversalMuscleIdIsBottom(UniversalMuscleId As Int) As Boolean
+	If (UniversalMuscleId >= SESSION_TOP_NUM_SENSORS) Then
+		Return True
+	End If
+	Return False
+End Sub
+
+' Returns the bottom muscle id for the universal muscle ID
+' if the universal muscle id is not a bottom muscle id then returns BOT_SEN_INVALID
+Public Sub UniversalMuscleIdToBottomMuscleId(UniversalMuscleId As Int) As Int
+	If (Not(UniversalMuscleIdIsBottom(UniversalMuscleId))) Then
+		Return BOT_SEN_INVALID
+	End If
+	
+	Return UniversalMuscleId - SESSION_TOP_NUM_SENSORS
+End Sub
+
+
+' Returns the bottom muscle id for the universal muscle ID
+' if the universal muscle id is not a bottom muscle id then returns BOT_SEN_INVALID
+Public Sub UniversalMuscleIdToTopMuscleId(UniversalMuscleId As Int) As Int
+	If (Not(UniversalMuscleIdIsTop(UniversalMuscleId))) Then
+		Return TOP_SEN_INVALID
+	End If
+	
+	' for top sensor the universal muscle ID and the top muscle ID are the same
+	Return UniversalMuscleId
+End Sub
+
 ' creates a new list of muscle names for pitching motion and returns it
 Public Sub CreateMuscleNamePitchingList As List
 	Dim RetList As List
@@ -467,10 +525,12 @@ Public Sub SensorSampleDataCreateRandom2(NumSensors As Int, PeakValueList As Lis
 	End If
 	
 	' Min and max values for HR, random number between these numbers will be selected
+	' The DateTime stuff at the end will make it plus or minus 6 depending on the current time
 	Dim Const HEART_RATE_MIN As Int = 60 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	Dim Const HEART_RATE_MAX As Int = 68 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	
 	' Min and max values for RR, random number between these numbers will be selected
+	' The DateTime stuff at the end will make it plus or minus 6 depending on the current time
 	Dim Const RESP_RATE_MIN As Int = 18 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	Dim Const RESP_RATE_MAX As Int = 25 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	
@@ -485,6 +545,12 @@ Public Sub SensorSampleDataCreateRandom2(NumSensors As Int, PeakValueList As Lis
 		Dim OneVal As Int = Round(PercentToPeak * Peak)
 		If (PercentToPeak > 1.0) Then
 			OneVal = Max(0, Round(Peak - ((PercentToPeak - 1.0) * Peak)))
+		End If
+
+		' To prevent the min muscle value from being 0 every session we'll pick a number between 20 and 30
+		' and add or subtract -12 to +12 from it depending on the current minute
+		If (OneVal < 20.0) Then
+			OneVal = Rnd(20, 31) + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 5
 		End If
 		SensorSamp.SensorValList.Add(OneVal)
 	Next

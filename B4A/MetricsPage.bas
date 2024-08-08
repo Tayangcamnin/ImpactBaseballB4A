@@ -30,6 +30,9 @@ Sub Class_Globals
 	Private MetricsMuscleActivationLabel As Label 'ignore
 	Private MetricsHeartRateLabel As Label 'ignore
 	Private MetricsRespitoryRateLabel As Label 'ignore
+
+	Private UniversalMuscleIdsForChartList As List
+	
 End Sub
 
 'You can add more parameters here.
@@ -71,11 +74,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 		MetricsMusclesB4XComboBox.SetItems(SessionHelper.CreateMuscleNamePitchingList)
 	End If
 	
-	
 	' setup save button
 	Dim ComboDraw As ColorDrawable
 	ComboDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
 	MetricsMusclesB4XComboBox.cmbBox.Background = ComboDraw
+
+	UniversalMuscleIdsForChartList.Initialize
+	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForName(MetricsMusclesB4XComboBox.SelectedItem, MetricsForHitting)
+	UniversalMuscleIdsForChartList.Add(UniversalMuscleId)
 	
 	' Heart Rate Chart
 	HeartRateChart.Initialize(MetricsHeartRatePanel)
@@ -99,7 +105,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MuscleChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	MuscleChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	MuscleChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
-	MuscleChart.ConfigureForMuscleActivation
+	MuscleChart.ConfigureForMuscleActivation(UniversalMuscleIdsForChartList)
 	
 	
 	
@@ -117,6 +123,7 @@ End Sub
 
 Sub B4XPage_Appear
 	SetupMuscleCombo
+	
 
 	HeartRateChart.SetSessionList(SessionList)
 	HeartRateChart.DrawChart(True)
@@ -157,12 +164,18 @@ Private Sub SetupMuscleCombo
 		Else
 			ComboList = SessionHelper.CreateMuscleNamePitchingList
 		End If
-		ComboList.InsertAt(0, "All")
+		'ComboList.InsertAt(0, "All")
 		MetricsMusclesB4XComboBox.SetItems(ComboList)
 	End If
 
 End Sub
 
 Private Sub MetricsMusclesB4XComboBox_SelectedIndexChanged (Index As Int)
+	ImpLog.LogInfo("ComboBox changed****")
+	UniversalMuscleIdsForChartList.Clear
+	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForName(MetricsMusclesB4XComboBox.SelectedItem, MetricsForHitting)
+	UniversalMuscleIdsForChartList.Add(UniversalMuscleId)
 	
+	MuscleChart.ConfigureForMuscleActivation(UniversalMuscleIdsForChartList)
+	MuscleChart.DrawChart(True)
 End Sub
