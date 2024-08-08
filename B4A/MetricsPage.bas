@@ -175,4 +175,7 @@ Private Sub MetricsMusclesB4XComboBox_SelectedIndexChanged (Index As Int)
 	UniversalMuscleIdsForChartList.Clear
 	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForName(MetricsMusclesB4XComboBox.SelectedItem, MetricsForHitting)
 	UniversalMuscleIdsForChartList.Add(UniversalMuscleId)
+	
+	MuscleChart.ConfigureForMuscleActivation(UniversalMuscleIdsForChartList)
+	MuscleChart.DrawChart(True)
 End Sub

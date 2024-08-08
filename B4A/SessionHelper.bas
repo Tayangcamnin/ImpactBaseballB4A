@@ -525,10 +525,12 @@ Public Sub SensorSampleDataCreateRandom2(NumSensors As Int, PeakValueList As Lis
 	End If
 	
 	' Min and max values for HR, random number between these numbers will be selected
+	' The DateTime stuff at the end will make it plus or minus 6 depending on the current time
 	Dim Const HEART_RATE_MIN As Int = 60 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	Dim Const HEART_RATE_MAX As Int = 68 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	
 	' Min and max values for RR, random number between these numbers will be selected
+	' The DateTime stuff at the end will make it plus or minus 6 depending on the current time
 	Dim Const RESP_RATE_MIN As Int = 18 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	Dim Const RESP_RATE_MAX As Int = 25 + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 10
 	
@@ -543,6 +545,12 @@ Public Sub SensorSampleDataCreateRandom2(NumSensors As Int, PeakValueList As Lis
 		Dim OneVal As Int = Round(PercentToPeak * Peak)
 		If (PercentToPeak > 1.0) Then
 			OneVal = Max(0, Round(Peak - ((PercentToPeak - 1.0) * Peak)))
+		End If
+
+		' To prevent the min muscle value from being 0 every session we'll pick a number between 20 and 30
+		' and add or subtract -12 to +12 from it depending on the current minute
+		If (OneVal < 20.0) Then
+			OneVal = Rnd(20, 31) + ((DateTime.GetMinute(DateTime.Now) - 30) * 2) / 5
 		End If
 		SensorSamp.SensorValList.Add(OneVal)
 	Next

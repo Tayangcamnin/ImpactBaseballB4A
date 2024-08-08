@@ -367,6 +367,11 @@ End Sub
 
 
 Private Sub DrawMuscleMarkers(Col As Int, OneSess As Session)
+	
+	If (UniversalMuscleIdsList.Size <= 0) Then
+		Return
+	End If
+	
 	Dim TopMaxSensorSample As SensorSampleData
 	Dim BotMaxSensorSample As SensorSampleData
 
@@ -385,6 +390,53 @@ Private Sub DrawMuscleMarkers(Col As Int, OneSess As Session)
 		
 	TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
 	BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
+	
+	Dim MaxMuscleAct As Int = -1
+	Dim MinMuscleAct As Int = 9999
+	Dim AvgMuscleAct As Int = 0
+	For Each UnivId As Int In UniversalMuscleIdsList
+		
+		If (SessionHelper.UniversalMuscleIdIsBottom(UnivId)) Then
+			' Its a bottom sensor
+			Dim BotSensorId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivId)
+			
+			' Max
+			If (BotMaxSensorSample.SensorValList.Get(BotSensorId) > MaxMuscleAct) Then
+				MaxMuscleAct = BotMaxSensorSample.SensorValList.Get(BotSensorId)
+			End If
+			
+			' Min
+			If (BotMinSensorSample.SensorValList.Get(BotSensorId) < MinMuscleAct) Then
+				MinMuscleAct = BotMinSensorSample.SensorValList.Get(BotSensorId)
+			End If
+			
+			'Avg
+			AvgMuscleAct = AvgMuscleAct + BotAvgSensorSample.SensorValList.Get(BotSensorId)
+		Else
+			' must be top sensor
+			Dim TopSensorId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivId)
+
+			' Max
+			If (TopMaxSensorSample.SensorValList.Get(TopSensorId) > MaxMuscleAct) Then
+				MaxMuscleAct = TopMaxSensorSample.SensorValList.Get(TopSensorId)
+			End If
+			
+			' Min
+			If (TopMinSensorSample.SensorValList.Get(TopSensorId) < MinMuscleAct) Then
+				MinMuscleAct = TopMinSensorSample.SensorValList.Get(TopSensorId)
+			End If
+			
+			'Avg
+			AvgMuscleAct = AvgMuscleAct + TopAvgSensorSample.SensorValList.Get(TopSensorId)
+			
+		End If
+	Next
+	' Avg from the sum in the loop
+	AvgMuscleAct = AvgMuscleAct / UniversalMuscleIdsList.Size
+	
+	DrawMarkerInCol(Col, MaxMuscleAct, MARKER_MAX_COLOR, False)
+	DrawMarkerInCol(Col, MinMuscleAct, MARKER_MIN_COLOR, False)
+	DrawMarkerInCol(Col, AvgMuscleAct, MARKER_AVG_COLOR, False)
 	
 End Sub
 
