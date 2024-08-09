@@ -11,16 +11,23 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 
 	Private CoachProfileBigPanel As Panel 'ignore
-	Private CoachProfileFirstNameEditText As EditText 'ignore
-	Private CoachProfileLastNameEditText As EditText 'ignore
-	Private CoachProfileNickname As EditText 'ignore
-	Private CoachProfileEmailAddrEditText As EditText 'ignore
-	Private CoachProfilePhoneEditText As EditText 'ignore
+	'Private CoachProfileFirstNameEditText As EditText 'ignore
+	'Private CoachProfileLastNameEditText As EditText 'ignore
+	'Private CoachProfileNickname As EditText 'ignore
+	'Private CoachProfileEmailAddrEditText As EditText 'ignore
+	'Private CoachProfilePhoneEditText As EditText 'ignore
+	'Private CoachProfileOrgIdEditText As EditText 'ignore
+	
 	Private CoachProfileSaveButton As Button 'ignore
-	Private CoachProfileOrgIdEditText As EditText 'ignore
 	Private CoachProfileRefreshLabel As Label 'ignore
 	Private CoachProfileSaveLabel As Label 'ignore
-
+	
+	Private CoachProfileFirstNameFloatText As B4XFloatTextField 'ignore
+	Private CoachProfileLastNameFloatText As B4XFloatTextField 'ignore
+	Private CoachProfileNicknameFloatText As B4XFloatTextField 'ignore
+	Private CoachProfileEmailAddrFloatText As B4XFloatTextField 'ignore
+	Private CoachProfilePhoneNumberFloatText As B4XFloatTextField 'ignore
+	Private CoachProfileOrgIdFloatText As B4XFloatTextField 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -52,20 +59,16 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	CoachProfileSaveButton.Width = MaxWidth * 0.75
 	CoachProfileSaveButton.Left = (CoachProfileBigPanel.Width / 2.0) - (CoachProfileSaveButton.Width/2.0)
 
-
 	' Set all edit boxes to big panel width less 2*default spacing  (left and right)
-	Dim NumViews As Int = CoachProfileBigPanel.NumberOfViews
-	For Index = 0 To (NumViews -1)
-		Dim OneView As View = CoachProfileBigPanel.GetView(Index)
-		If (OneView.Width > MaxWidth) Then
-			OneView.Width = MaxWidth
-		End If
-	Next
+	UiHelper.LimitAllChildViewWidths(CoachProfileBigPanel, MaxWidth)
 	
 	Dim TempCoach As Coach
 	TempCoach.Initialize
 	Utilities.CoachCurrentCopyTo(TempCoach)
 	CoachToPage(TempCoach)
+	
+	CoachProfileOrgIdFloatText.TextField.Enabled = False
+	CoachProfileOrgIdFloatText.lblClear.Visible = False
 	
 	SetupRefreshLabel
 	SetupSaveLabel
@@ -100,22 +103,22 @@ End Sub
 
 ' copy source coach instance to the fields on this page
 Private Sub CoachToPage(SrcCoach As Coach)
-	CoachProfileFirstNameEditText.Text = SrcCoach.GetFirstName()
-	CoachProfileLastNameEditText.Text = SrcCoach.GetLastName()
-	CoachProfileNickname.Text = SrcCoach.GetNickName()	
-	CoachProfileEmailAddrEditText.Text = SrcCoach.GetEmailAddress()
-	CoachProfilePhoneEditText.Text = SrcCoach.GetPhoneNumber()
-	CoachProfileOrgIdEditText.Text = SrcCoach.GetOrgId()
+	CoachProfileFirstNameFloatText.Text = SrcCoach.GetFirstName()
+	CoachProfileLastNameFloatText.Text = SrcCoach.GetLastName()
+	CoachProfileNicknameFloatText.Text = SrcCoach.GetNickName()
+	CoachProfileEmailAddrFloatText.Text = SrcCoach.GetEmailAddress()
+	CoachProfilePhoneNumberFloatText.Text = SrcCoach.GetPhoneNumber()
+	CoachProfileOrgIdFloatText.Text = SrcCoach.GetOrgId()
 End Sub
 
 ' Copy contents of the page to the destination coach object
 Private Sub PageToCoach(DestCoach As Coach)
-	DestCoach.SetFirstName(CoachProfileFirstNameEditText.Text)
-	DestCoach.SetLastName(CoachProfileLastNameEditText.Text)
-	DestCoach.SetNickName(CoachProfileNickname.Text)
-	DestCoach.SetEmailAddress(CoachProfileEmailAddrEditText.Text)
-	DestCoach.SetPhoneNumber(CoachProfilePhoneEditText.Text)
-	DestCoach.SetOrgId(CoachProfileOrgIdEditText.Text)
+	DestCoach.SetFirstName(CoachProfileFirstNameFloatText.Text)
+	DestCoach.SetLastName(CoachProfileLastNameFloatText.Text)
+	DestCoach.SetNickName(CoachProfileNicknameFloatText.Text)
+	DestCoach.SetEmailAddress(CoachProfileEmailAddrFloatText.Text)
+	DestCoach.SetPhoneNumber(CoachProfilePhoneNumberFloatText.Text)
+	DestCoach.SetOrgId(CoachProfileOrgIdFloatText.Text)
 End Sub
 
 ' Save button clicked, save to persistent storage
