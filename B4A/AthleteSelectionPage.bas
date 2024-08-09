@@ -16,11 +16,11 @@ Sub Class_Globals
 	
 	
 
-	Public PAGE_MODE_SELECT As Int = 1
-	Public PAGE_MODE_SELECT_FOR_EDIT As Int = 2
-	Private PAGE_MODE_FIRST As Int = PAGE_MODE_SELECT
-	Private PAGE_MODE_LAST As Int = PAGE_MODE_SELECT_FOR_EDIT
-	Private PAGE_MODE_NOT_SET As Int = PAGE_MODE_FIRST - 1
+	Public Const PAGE_MODE_SELECT As Int = 1
+	Public Const PAGE_MODE_SELECT_FOR_EDIT As Int = 2
+	Private Const PAGE_MODE_FIRST As Int = PAGE_MODE_SELECT
+	Private Const PAGE_MODE_LAST As Int = PAGE_MODE_SELECT_FOR_EDIT
+	Private Const PAGE_MODE_NOT_SET As Int = PAGE_MODE_FIRST - 1
 	
 	
 	Private CurPageMode As Int = PAGE_MODE_NOT_SET
