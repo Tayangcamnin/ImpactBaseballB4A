@@ -39,3 +39,15 @@ Public Sub VertCenterViewInParent(ViewToCenter As B4XView)
 	Dim ParHeight As Int = ViewToCenter.Parent.Height
 	ViewToCenter.Top = (ParHeight - ViewToCenter.Height)/2
 End Sub
+
+' Set the width of all child views of Parent to MaxWidth if its current width
+' is greater than MaxWidth
+Public Sub LimitAllChildViewWidths(Parent As B4XView, MaxWidth As Int)
+	Dim NumViews As Int = Parent.NumberOfViews
+	For Index = 0 To (NumViews -1)
+		Dim OneView As View = Parent.GetView(Index)
+		If (OneView.Width > MaxWidth) Then
+			OneView.Width = MaxWidth
+		End If
+	Next
+End Sub
