@@ -27,10 +27,10 @@ Sub Class_Globals
 	
 	Private CurPageMode As Int = PAGE_MODE_NOT_SET
 	
-	Private AthleteEditOrgIdEditText As EditText 'ignore
-	Private AthleteEditFirstNameEditText As EditText 'ignore
-	Private AthleteEditLastNameEditText As EditText 'ignore
-	Private AthleteEditNicknameEditText As EditText 'ignore
+	'Private AthleteEditOrgIdEditText As EditText 'ignore
+	' Private AthleteEditFirstNameEditText As EditText 'ignore
+	'Private AthleteEditLastNameEditText As EditText 'ignore
+	'Private AthleteEditNicknameEditText As EditText 'ignore
 	Private AthleteEditLefthandedB4XRadioButton As B4XRadioButton 'ignore
 	Private AthleteEditRighthandedB4XRadioButton As B4XRadioButton 'ignore
 	Private EditAthletePitchingB4XRadioButton As B4XRadioButton 'ignore
@@ -40,6 +40,11 @@ Sub Class_Globals
 	Private AthleteEditSaveLabel As Label 'ignore
 
 	Private AthleteEditNumSessionsLabel As Label 'ignore
+	
+	Private AthleteEditOrgIdFloatText As B4XFloatTextField 'ignore
+	Private AthleteEditFirstNameFloatText As B4XFloatTextField 'ignore
+	Private AthleteEditLastNameFloatText As B4XFloatTextField 'ignore
+	Private AthleteEditNicknameFloatText As B4XFloatTextField 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -75,6 +80,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	AthleteEditHandednessPanel.Width = AthleteEditStandardProfilePanel.Width
 	EditAthletePositionPanel.Width = AthleteEditStandardProfilePanel.Width
 	
+	UiHelper.LimitAllChildViewWidths(AthleteEditStandardProfilePanel, (AthleteEditStandardProfilePanel.Width - (2.0*AppConsts.DEFAULT_CONTROL_SPACING)))
+	
 	' Center the image view and set its bitmap
 	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
 	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
@@ -100,6 +107,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
+	' Disable the Org ID field its just for display
+	AthleteEditOrgIdFloatText.TextField.Enabled = False
+	AthleteEditOrgIdFloatText.lblClear.Visible = False
 	
 	SetupDeleteLabel
 	SetupRefreshLabel
@@ -176,10 +187,10 @@ End Sub
 
 ' copy source object instance to the fields on this page
 Private Sub AthleteToPage(Src As Athlete)
-	AthleteEditOrgIdEditText.Text = Src.GetOrgId
-	AthleteEditFirstNameEditText.Text = Src.GetFirstName
-	AthleteEditLastNameEditText.Text = Src.GetLastName
-	AthleteEditNicknameEditText.Text = Src.GetNickName
+	AthleteEditOrgIdFloatText.Text = Src.GetOrgId
+	AthleteEditFirstNameFloatText.Text = Src.GetFirstName
+	AthleteEditLastNameFloatText.Text = Src.GetLastName
+	AthleteEditNicknameFloatText.Text = Src.GetNickName
 	
 	AthleteEditLefthandedB4XRadioButton.Checked = Src.IsLeftHanded
 	AthleteEditRighthandedB4XRadioButton.Checked = Src.IsRightHanded
@@ -190,9 +201,9 @@ End Sub
 
 ' Copy contents of the page to the destination object
 Private Sub PageToAthlete(Dest As Athlete)
-	Dest.SetFirstName(AthleteEditFirstNameEditText.Text)
-	Dest.SetLastName(AthleteEditLastNameEditText.Text)
-	Dest.SetNickName(AthleteEditNicknameEditText.Text)
+	Dest.SetFirstName(AthleteEditFirstNameFloatText.Text)
+	Dest.SetLastName(AthleteEditLastNameFloatText.Text)
+	Dest.SetNickName(AthleteEditNicknameFloatText.Text)
 	
 	If (AthleteEditLefthandedB4XRadioButton.Checked) Then
 		Dest.SetLeftHanded()
@@ -210,10 +221,10 @@ End Sub
 
 
 Private Sub ClearAllFields()
-	AthleteEditOrgIdEditText.Text = ""
-	AthleteEditFirstNameEditText.Text = ""
-	AthleteEditLastNameEditText.Text = ""
-	AthleteEditNicknameEditText.Text = ""
+	AthleteEditOrgIdFloatText.Text = ""
+	AthleteEditFirstNameFloatText.Text = ""
+	AthleteEditLastNameFloatText.Text = ""
+	AthleteEditNicknameFloatText.Text = ""
 	
 	AthleteEditLefthandedB4XRadioButton.Checked = False
 	AthleteEditRighthandedB4XRadioButton.Checked = False
