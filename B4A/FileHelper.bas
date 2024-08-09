@@ -10,7 +10,7 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 	Private TEMP_DIR_NAME As String = "Temp"
-	Private TEMP_DIR_PARENT_PATH As String = File.DirInternal
+	Private TEMP_DIR_PARENT_PATH As String = "" 'File.DirInternal
 
 End Sub
 
@@ -18,6 +18,8 @@ End Sub
 ' Call once in application before calling any other subroutines
 ' in this module.
 Public Sub InitFileHelper
+	TEMP_DIR_PARENT_PATH = File.DirInternal
+	
 	If (File.Exists(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME)) Then
 		DeleteDir(File.Combine(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME))
 	End If

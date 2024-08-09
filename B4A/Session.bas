@@ -26,15 +26,15 @@ Sub Class_Globals
 	
 	Type SensorSampleData (SampleDateTimeTick As Long, HeartRate As Int, RespitoryRate As Int, SensorValList As List)
 	
-	Public Const SESSION_MOTION_PITCHING As Int = AppConsts.MOTION_PITCHING
-	Public Const SESSION_MOTION_HITTING As Int = AppConsts.MOTION_HITTING
-	Public Const SESSION_MOTION_NOT_SET As Int = AppConsts.MOTION_UNKNOWN
+	Private SESSION_MOTION_PITCHING As Int' = AppConsts.MOTION_PITCHING
+	Private SESSION_MOTION_HITTING As Int' = AppConsts.MOTION_HITTING
+	Private SESSION_MOTION_NOT_SET As Int' = AppConsts.MOTION_UNKNOWN
 
-	Public Const SESSION_RIGHT_HANDED As Int = AppConsts.HANDED_RIGHT
-	Public Const SESSION_LEFT_HANDED As Int = AppConsts.HANDED_LEFT
-	Public Const SESSION_HANDED_NOT_SET As Int = AppConsts.HANDED_UNKNOWN
+	Private SESSION_RIGHT_HANDED As Int' = AppConsts.HANDED_RIGHT
+	Private SESSION_LEFT_HANDED As Int' = AppConsts.HANDED_LEFT
+	Private SESSION_HANDED_NOT_SET As Int '= AppConsts.HANDED_UNKNOWN
 	
-	Public Const SESSION_DATE_TIME_TICKS_NOT_SET As Long = -1
+	Private Const SESSION_DATE_TIME_TICKS_NOT_SET As Long = -1
 
 	
 	'''''''  These items are calculated During Analysis
@@ -62,6 +62,13 @@ End Sub
 
 'Initializes the object.
 Public Sub Initialize
+	SESSION_MOTION_PITCHING = AppConsts.MOTION_PITCHING
+	SESSION_MOTION_HITTING = AppConsts.MOTION_HITTING
+	SESSION_MOTION_NOT_SET  = AppConsts.MOTION_UNKNOWN
+
+	SESSION_RIGHT_HANDED = AppConsts.HANDED_RIGHT
+	SESSION_LEFT_HANDED = AppConsts.HANDED_LEFT
+	SESSION_HANDED_NOT_SET = AppConsts.HANDED_UNKNOWN
 
 	Data.Initialize
 	Data.SessionDataVer = AppConsts.SESSION_DATA_VERSION
