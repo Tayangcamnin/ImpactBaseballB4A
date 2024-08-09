@@ -11,12 +11,6 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 
 	Private CoachProfileBigPanel As Panel 'ignore
-	'Private CoachProfileFirstNameEditText As EditText 'ignore
-	'Private CoachProfileLastNameEditText As EditText 'ignore
-	'Private CoachProfileNickname As EditText 'ignore
-	'Private CoachProfileEmailAddrEditText As EditText 'ignore
-	'Private CoachProfilePhoneEditText As EditText 'ignore
-	'Private CoachProfileOrgIdEditText As EditText 'ignore
 	
 	Private CoachProfileSaveButton As Button 'ignore
 	Private CoachProfileRefreshLabel As Label 'ignore
@@ -42,7 +36,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	Root.LoadLayout(PageConsts.COACH_PROFILE_LAYOUT_NAME)
 	
-	
 	' Set the page background color
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	
@@ -67,8 +60,19 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Utilities.CoachCurrentCopyTo(TempCoach)
 	CoachToPage(TempCoach)
 	
+	' Disable the Org ID field its just for display
 	CoachProfileOrgIdFloatText.TextField.Enabled = False
 	CoachProfileOrgIdFloatText.lblClear.Visible = False
+	
+	CoachProfileFirstNameFloatText.SmallLabelTextSize = 10
+	
+	' set the hint colors for all the float edit fields
+	'CoachProfileFirstNameFloatText.NonFocusedHintColor = AppConsts.CORE_IMPACT_GREEN_RGB
+	'CoachProfileLastNameFloatText.HintColor = AppConsts.CORE_IMPACT_GREEN_RGB
+	'CoachProfileNicknameFloatText.HintColor = AppConsts.CORE_IMPACT_GREEN_RGB
+	'CoachProfileEmailAddrFloatText.HintColor = AppConsts.CORE_IMPACT_GREEN_RGB
+	'CoachProfilePhoneNumberFloatText.HintColor = AppConsts.CORE_IMPACT_GREEN_RGB
+	'CoachProfileOrgIdFloatText.HintColor = AppConsts.CORE_IMPACT_GREEN_RGB
 	
 	SetupRefreshLabel
 	SetupSaveLabel
