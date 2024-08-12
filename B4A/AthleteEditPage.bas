@@ -27,10 +27,13 @@ Sub Class_Globals
 	
 	Private CurPageMode As Int = PAGE_MODE_NOT_SET
 	
-	'Private AthleteEditOrgIdEditText As EditText 'ignore
-	' Private AthleteEditFirstNameEditText As EditText 'ignore
-	'Private AthleteEditLastNameEditText As EditText 'ignore
-	'Private AthleteEditNicknameEditText As EditText 'ignore
+	Private Const FIRST_NAME_MAX_LEN As Int = 30
+	Private Const LAST_NAME_MAX_LEN As Int = 30
+	Private Const NICKNAME_MAX_LEN As Int = 30
+	
+	' Names can be alpha numeric and have spaces
+	Private NAME_REG_EX As String = "^[\w\s]*$"
+	
 	Private AthleteEditLefthandedB4XRadioButton As B4XRadioButton 'ignore
 	Private AthleteEditRighthandedB4XRadioButton As B4XRadioButton 'ignore
 	Private EditAthletePitchingB4XRadioButton As B4XRadioButton 'ignore
@@ -55,7 +58,7 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	
+		
 	'load the layout to Root
 	Root.LoadLayout(PageConsts.ATHLETE_EDIT_LAYOUT_NAME)
 	
@@ -187,10 +190,10 @@ End Sub
 
 ' copy source object instance to the fields on this page
 Private Sub AthleteToPage(Src As Athlete)
-	AthleteEditOrgIdFloatText.Text = Src.GetOrgId
-	AthleteEditFirstNameFloatText.Text = Src.GetFirstName
-	AthleteEditLastNameFloatText.Text = Src.GetLastName
-	AthleteEditNicknameFloatText.Text = Src.GetNickName
+	AthleteEditOrgIdFloatText.Text = Src.GetOrgId.Trim
+	AthleteEditFirstNameFloatText.Text = Src.GetFirstName.Trim
+	AthleteEditLastNameFloatText.Text = Src.GetLastName.Trim
+	AthleteEditNicknameFloatText.Text = Src.GetNickName.Trim
 	
 	AthleteEditLefthandedB4XRadioButton.Checked = Src.IsLeftHanded
 	AthleteEditRighthandedB4XRadioButton.Checked = Src.IsRightHanded
@@ -201,9 +204,9 @@ End Sub
 
 ' Copy contents of the page to the destination object
 Private Sub PageToAthlete(Dest As Athlete)
-	Dest.SetFirstName(AthleteEditFirstNameFloatText.Text)
-	Dest.SetLastName(AthleteEditLastNameFloatText.Text)
-	Dest.SetNickName(AthleteEditNicknameFloatText.Text)
+	Dest.SetFirstName(AthleteEditFirstNameFloatText.Text.Trim)
+	Dest.SetLastName(AthleteEditLastNameFloatText.Text.Trim)
+	Dest.SetNickName(AthleteEditNicknameFloatText.Text.Trim)
 	
 	If (AthleteEditLefthandedB4XRadioButton.Checked) Then
 		Dest.SetLeftHanded()
@@ -222,9 +225,9 @@ End Sub
 
 Private Sub ClearAllFields()
 	AthleteEditOrgIdFloatText.Text = ""
-	AthleteEditFirstNameFloatText.Text = ""
-	AthleteEditLastNameFloatText.Text = ""
-	AthleteEditNicknameFloatText.Text = ""
+	AthleteEditFirstNameFloatText.Text = "First"
+	AthleteEditLastNameFloatText.Text = "Last"
+	AthleteEditNicknameFloatText.Text = "Nick"
 	
 	AthleteEditLefthandedB4XRadioButton.Checked = False
 	AthleteEditRighthandedB4XRadioButton.Checked = False
@@ -265,7 +268,38 @@ Private Sub AthleteEditSaveButton_Click
 	DoSave
 End Sub
 
-Private Sub DoSave
+' Verify all the required fields are entered so that the 
+' athlete can be saved.  This does not verify the contents of the 
+' fields just that they are not empty if required.
+' Returns true if required fields are entered, or false if one
+' is missing.  If a required field is missing a toast message will 
+' pop up to let the user know what is missing.
+Private Sub CheckRequiredFieldsForSave As Boolean
+	If (AthleteEditFirstNameFloatText.Text.Length < 1) Then
+		ToastMessageShow("First Name is required.", False)
+		Return False
+	End If
+	If (AthleteEditLastNameFloatText.Text.Length < 1) Then
+		ToastMessageShow("Last Name is required.", False)
+		Return False
+	End If
+	If ((Not(AthleteEditLefthandedB4XRadioButton.Checked)) And (Not(AthleteEditRighthandedB4XRadioButton.Checked))) Then
+		ToastMessageShow("Must select right or left handed", False)
+		Return False
+	End If
+	If ((Not(EditAthleteHittingB4XRadioButton.Checked)) And (Not(EditAthletePitchingB4XRadioButton.Checked))) Then
+		ToastMessageShow("Must select Hitting or Pitching motion", False)
+		Return False
+	End If
+
+	Return True
+End Sub
+
+Private Sub DoSave As Boolean
+	If (Not(CheckRequiredFieldsForSave)) Then
+		Return False
+	End If
+	
 	PageToAthlete(AthleteToEdit)
 	Utilities.AthleteCurrentAssignFrom(AthleteToEdit)
 	
@@ -280,6 +314,7 @@ Private Sub DoSave
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 
 	ClearAllFields
+	Return True
 End Sub
 
 
@@ -301,4 +336,19 @@ End Sub
 
 Private Sub AthleteEditSaveLabel_Click
 	DoSave
+End Sub
+
+Private Sub AthleteEditFirstNameFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(AthleteEditFirstNameFloatText, Old, New, 0, _
+	                                FIRST_NAME_MAX_LEN, NAME_REG_EX)
+End Sub
+
+Private Sub AthleteEditLastNameFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(AthleteEditLastNameFloatText, Old, New, 0, _
+	                                LAST_NAME_MAX_LEN, NAME_REG_EX)
+End Sub
+
+Private Sub AthleteEditNicknameFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(AthleteEditFirstNameFloatText, Old, New, 0, _
+	                                NICKNAME_MAX_LEN, NAME_REG_EX)
 End Sub

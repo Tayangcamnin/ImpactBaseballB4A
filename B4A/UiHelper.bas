@@ -51,3 +51,43 @@ Public Sub LimitAllChildViewWidths(Parent As B4XView, MaxWidth As Int)
 		End If
 	Next
 End Sub
+
+' Validates a FloatTextField against a regular expression and a min and max length. 
+' This is intended to be called from the TextChanged Event.  In the case that 
+' the New value is not valid, the Field is set back to the Old value
+' Field is the B4XFloatTextField 
+' Old is the old text value for the field.  Its assumed this is valid for min/max/regex
+' New is the new text value for the field which it is being changed to 
+' MinLen is the min number of chars for the field. Pass 0 if there is no min
+' MaxLen is the max number of chars for the field.
+' FieldRegEx is the regular expression that the new text must match
+' Return True if New is ok, or False if it was not an ok value
+Public Sub ValidateFloatTextField(Field As B4XFloatTextField, Old As String, New As String, _
+	                              MinLen As Int, MaxLen As Int, FieldRegEx As String) As Boolean
+
+	Dim NewLen As Int = New.Trim.Length
+	If (NewLen > MaxLen) Then
+		'ImpLog.LogInfo("Name too long")
+		Field.Text = Old
+		Field.TextField.SetSelection(Old.Length, 0)
+		Return False
+	End If
+	
+	If (NewLen < MinLen) Then
+		'ImpLog.LogInfo("Name too short")
+		Field.Text = Old
+		Field.TextField.SetSelection(Old.Length, 0)		
+		Return False
+	End If
+	
+	Dim NameMatcher As Matcher
+	NameMatcher = Regex.Matcher(FieldRegEx, New.Trim)
+	If (Not(NameMatcher.Find)) Then
+		'ImpLog.LogInfo("name no good reg ex: " & New)
+		Field.Text = Old
+		Field.TextField.SetSelection(Old.Length, 0)
+		Return False
+	End If
+	Return True
+End Sub
+
