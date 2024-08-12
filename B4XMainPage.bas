@@ -36,6 +36,9 @@ Sub Class_Globals
 	
 	Private CheckFirstSetupTimer As Timer
 	
+	Private MyRuntimePerm As RuntimePermissions
+	Private permPassed As Boolean = False
+	
 End Sub
 
 Public Sub Initialize
@@ -236,6 +239,30 @@ Private Sub MainDashboardGreetingLabel_Click
 		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 	End If
 	
+End Sub
+
+Public Sub CheckPermissions As ResumableSub
+
+	Dim Permissions As List
+	Dim phone As Phone
+	Permissions.Initialize
+	If phone.SdkVersion >= 31 Then
+		Permissions = Array("android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT", MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+	Else
+		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+	End If
 	
-	
+	For Each per As String In Permissions
+		MyRuntimePerm.CheckAndRequest(per)
+		Wait For B4XPage_PermissionResult(Permission As String, Result As Boolean)
+		permPassed = Result
+	Next
+
+	If (permPassed = True) Then
+		ToastMessageShow("Passed", False)
+	Else
+		ToastMessageShow("Failed", False)
+	End If
+
+	Return permPassed
 End Sub

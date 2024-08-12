@@ -11,6 +11,9 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	
 	
+	Private PairingLayoutMainPanel As Panel 'ignore
+	Private PairingInstructionsLabel As Label 'ignore
+	Private PairingDeviceCustomListView As CustomListView 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -28,6 +31,18 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, PageConsts.PAIRING_PAGE_TITLE)
 	
+	PairingLayoutMainPanel.Width = 100%x
+	PairingLayoutMainPanel.Height = 100%y
+	
+	UiHelper.LimitAllChildViewWidths(PairingLayoutMainPanel, PairingLayoutMainPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING*2))
+	UiHelper.HorizCenterAndSetWidthInParent(PairingInstructionsLabel, -1)
+	UiHelper.HorizCenterAndSetWidthInParent(PairingDeviceCustomListView.AsView, PairingLayoutMainPanel.Width * 0.75)
+	UiHelper.HorizCenterInParent(PairingStartTestButton)
+	
+	PairingStartTestButton.Top = PairingLayoutMainPanel.Height - _
+	                             PairingStartTestButton.Height - AppConsts.DEFAULT_CONTROL_SPACING
+								 
+		
 	' Setup the start test buttons
 	Dim ButDraw As ColorDrawable
 	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
