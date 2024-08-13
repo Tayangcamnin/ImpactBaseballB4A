@@ -38,11 +38,12 @@ Sub Class_Globals
 	
 	Private MyRuntimePerm As RuntimePermissions
 	Private permPassed As Boolean = False
+	'Private CheckDevicesTimer As Timer
 	
 End Sub
 
 Public Sub Initialize
-	B4XPages.GetManager.LogEvents = True
+	'B4XPages.GetManager.LogEvents = True
 End Sub
 
 'This event will be called once, before the page becomes visible.
@@ -88,6 +89,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	CheckFirstSetupTimer.Initialize("CheckFirstSetup", 1000)
 	CheckFirstSetupTimer.Enabled = True
+	
+	CI_CoreInterface.devInit
+	'CheckDevicesTimer.Initialize("CheckDevicesTimer", 1000)
 	
 End Sub
 
@@ -152,6 +156,9 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("B4XMainPage B4XPage_Appear")
+	
+	'CI_CoreInterface.devPair1
+	'CheckDevicesTimer.Enabled = True
 	
 	Dim TempCoach As Coach
 	TempCoach.Initialize
@@ -266,3 +273,100 @@ Public Sub CheckPermissions As ResumableSub
 
 	Return permPassed
 End Sub
+
+
+Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
+	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+	PairPg.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	'CI_CoreInterface.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
+End Sub
+
+Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
+	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+	PairPg.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	'CI_CoreInterface.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
+End Sub
+
+Sub Manager1_Connected (services As List)
+	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+	PairPg.Manager1_Connected(services)
+	
+'	CI_CoreInterface.Manager1_Connected(services)
+'	CI_CoreInterface.devPair2
+'	'btnMeasure.Enabled = True
+End Sub
+
+Sub Manager2_Connected (services As List)
+	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+	PairPg.Manager2_Connected(services)
+	
+'	CI_CoreInterface.Manager2_Connected(services)
+'	'btnMeasure.Enabled = True
+End Sub
+
+Sub Manager1_Disconnected
+	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+	PairPg.Manager1_Disconnected
+	
+'	CI_CoreInterface.Manager1_Disconnected
+'	If CI_CoreInterface.connected2 = False Then
+'		'btnMeasure.Enabled = False
+'	End If
+End Sub
+
+Sub Manager2_Disconnected
+	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+	PairPg.Manager2_Disconnected
+	
+'	CI_CoreInterface.Manager2_Disconnected
+'	If CI_CoreInterface.connected1 = False Then
+'		'btnMeasure.Enabled = False
+'	End If
+End Sub
+
+Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
+	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+	ImpLog.LogCatInfo("Manager1 - data available", ImpLog.LOG_CAT_BLE)
+	'logBodyData
+End Sub
+
+Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
+	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+	ImpLog.LogCatInfo("Manager2 - data available", ImpLog.LOG_CAT_BLE)
+	'logBodyData
+End Sub
+
+Public Sub logBodyData
+	For i = 0 To 14
+		If  CI_CoreInterface.muscleData1(i) > 0 Then ImpLog.LogCatInfo("muscleData1-" & i & " = " & CI_CoreInterface.muscleData1(i), ImpLog.LOG_CAT_BLE)
+	Next
+	For i = 0 To 14
+		If  CI_CoreInterface.muscleData2(i) > 0 Then ImpLog.LogCatInfo("muscleData2-" & i & " = " & CI_CoreInterface.muscleData2(i), ImpLog.LOG_CAT_BLE)
+	Next
+	ImpLog.LogCatInfo("HR1 = " & CI_CoreInterface.hr1, ImpLog.LOG_CAT_BLE)
+	ImpLog.LogCatInfo("BR1 = " & CI_CoreInterface.br1, ImpLog.LOG_CAT_BLE)
+	ImpLog.LogCatInfo("HR2 = " & CI_CoreInterface.hr2, ImpLog.LOG_CAT_BLE)
+	ImpLog.LogCatInfo("BR2 = " & CI_CoreInterface.br2, ImpLog.LOG_CAT_BLE)
+End Sub
+
+
+'Sub CheckDevicesTimer_Tick
+'	ImpLog.LogInfo("CheckDevicesTimer tick")
+'	If (Not(CI_CoreInterface.connected1)) Then
+'		ImpLog.LogInfo("connected1 is false")
+'		'CI_CoreInterface.devPair1
+'		'B4XPages.MainPage.PairDev1
+'		'PairingDeviceCustomListView.Clear
+'		Dim Index As Int
+'		For Index = 0 To CI_CoreInterface.bleScanList.Size -1
+'			Dim Id As String
+'			Dim Name As String
+'			Dim Arr() As String = CI_CoreInterface.bleScanList.Get(Index)
+'			Name = Arr(0)
+'			Id = Arr(1)
+'			'ImpLog.LogInfo("Device Name: " & Name & " Device ID: " & Id)
+'			'PairingDeviceCustomListView.AddTextItem(Name, Id)
+'		Next
+'	End If
+'End Sub
+

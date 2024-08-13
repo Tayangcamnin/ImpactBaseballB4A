@@ -157,6 +157,14 @@ Sub Process_Globals
 	
 End Sub
 
+Private Sub LogBleInfo(Msg As String)
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE)
+End Sub
+
+Private Sub LogBleError(Msg As String)
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE)
+End Sub
+
 Sub devInit 
 	hr1 = 0 'Initialize values for device data such as connection state, hr, br, and emg data
 	hr2 = 0
@@ -321,17 +329,17 @@ Sub stmProcess(inData() As Byte, devNum As Byte)
 		If inData(2) = STM_CMD_DFU_STATE Then
 			If inData.Length = 7 Then
 				If inData(5) = DFUSTA_APP Then
-					Log("Device Already in DFUSTA_APP")
+					LogBleInfo("Device Already in DFUSTA_APP")
 					'CallSubDelayed2(B4XPages.MainPage, "GetDevInfo", devNum)
 					GetDevInfo(devNum)
 				Else
-					Log("Setting BOOT2APP")
+					LogBleInfo("Setting BOOT2APP")
 					'CallSubDelayed2(B4XPages.MainPage, "SetDfuAppState", devNum)
 					SetDfuAppState(devNum)
 				End If
 			End If
 		Else
-			Log("Setting BOOT2APP")
+			LogBleInfo("Setting BOOT2APP")
 			'CallSubDelayed2(B4XPages.MainPage, "SetDfuAppState", devNum)
 			SetDfuAppState(devNum)
 		End If
@@ -348,13 +356,13 @@ Sub cmdProcess(inData() As Byte, devNum As Byte)
 		If inData.Length > 4 Then
 			Dim payloadLen As Short = Bit.And(0xFF, inData(3))
 			If payloadLen = 0xFF Then
-				Log("Error Cmd Recv")
+				LogBleError("Error Cmd Recv")
 			Else
 				Dim cmdB(2) As Byte
 				cmdB(0) = inData(2)
 				cmdB(1) = inData(1)
 				cmd = bc.ShortsFromBytes(cmdB)(0)
-				Log("Cmd: " & cmd)
+				LogBleInfo("Cmd: " & cmd)
 				If cmd = BLE_CMD_TIME Then
 					If payloadLen = 8 Then
 						Dim epoch As Int
@@ -371,7 +379,7 @@ Sub cmdProcess(inData() As Byte, devNum As Byte)
 						msB(2) = inData(9)
 						msB(3) = inData(8)
 						ms = bc.IntsFromBytes(msB)(0)
-						Log(epoch)
+						LogBleInfo(epoch)
 					End If
 				Else If cmd = BLE_CMD_SW_VN Then   
 					If payloadLen = 2 Then
@@ -403,7 +411,7 @@ Sub cmdProcess(inData() As Byte, devNum As Byte)
 							snB(i) = inData(i + 4)
 						Next
 						devSN = bc.StringFromBytes(snB, "UTF8")
-						Log("Serial #: " & devSN)
+						LogBleInfo("Serial #: " & devSN)
 						UpdateSerial(devSN, devNum)
 						Dim majorStr As String = devSN.SubString2(0,1)
 						Dim minorStr As String = devSN.SubString2(1,4)
@@ -421,23 +429,23 @@ Sub cmdProcess(inData() As Byte, devNum As Byte)
 		If inData.Length > 4 Then
 			Dim payloadLen As Short = Bit.And(0xFF, inData(3))
 			If payloadLen = 0xFF Then
-				Log("Error Cmd Recv")
+				LogBleError("Error Cmd Recv")
 			Else
 				Dim cmdB(2) As Byte
 				cmdB(0) = inData(2)
 				cmdB(1) = inData(1)
 				cmd = bc.ShortsFromBytes(cmdB)(0)
-				Log("Cmd: " & cmd)
+				LogBleInfo("Cmd: " & cmd)
 				If cmd = BLE_CMD_PASS_CHK Then
-					Log("CMD SN Validate Check")
+					LogBleInfo("CMD SN Validate Check")
 					Dim state = inData(4)
-					Log("State: " & state)
+					LogBleInfo("State: " & state)
 					If state = 0 Then
 						'CallSubDelayed2(B4XPages.MainPage, "SetDeviceTime", devNum)
 						SetDeviceTime(devNum)
 					End If
 				Else If cmd = BLE_CMD_TIME Then
-					Log("Time Set")
+					LogBleInfo("Time Set")
 					If inData(4) = 0 Then
 						'CallSubDelayed2(B4XPages.MainPage, "GetDeviceTime", devNum)
 						GetDeviceTime(devNum)
@@ -469,34 +477,34 @@ Sub dataProcess(inData() As Byte, devNum As Byte)
 		Else If devNum = 2 Then
 			nextBodyData2 = False
 		End If
-		'Log("Body Data Frame Data")
+		'LogBleInfo("Body Data Frame Data")
 		Dim rtB(4) As Byte
 		rtB(0) = 0
 		rtB(1) = 0
 		rtB(2) = inData(2)
 		rtB(3) = inData(1)
 		Dim rt As Int = bc.IntsFromBytes(rtB)(0)
-		'Log(rt)
+		'LogBleInfo(rt)
 		UpdateDevRTS(rt, devNum)
 		rw = Bit.And(0xFF, inData(0))
 		If rw = 1 Then
-			Log("ECG Monitor")
+			LogBleInfo("ECG Monitor")
 			
 		Else If rw = 2 Then
-			Log("Heart Rate")
-			Log(inData(3))
+			LogBleInfo("Heart Rate")
+			LogBleInfo(inData(3))
 			UpdateDevHr(inData(3), devNum)
 		Else If rw = 3 Then
-			Log("RR Intervals")
+			LogBleInfo("RR Intervals")
 		Else If rw = 4 Then
-			Log("HRV Ratio")
+			LogBleInfo("HRV Ratio")
 		Else If rw = 5 Then
-			Log("Breathing Rate")
+			LogBleInfo("Breathing Rate")
 			UpdateDevBr(inData(3), devNum)
 		Else If rw = 6 Then
-			Log("Breathing Strength")
+			LogBleInfo("Breathing Strength")
 		Else If rw = 7 Then
-			Log("Muscle Monitor Upper")
+			LogBleInfo("Muscle Monitor Upper")
 			Dim data(15) As Byte
 '			Dim str As String
 			For i = 0 To 14
@@ -504,9 +512,9 @@ Sub dataProcess(inData() As Byte, devNum As Byte)
 				data(i) = inData(i + 3)
 			Next
 			UpdateDevDataValues(data, devNum)
-'			Log(str)
+'			LogBleInfo(str)
 		Else If rw = 8 Then
-			Log("Muscle Monitor Lower")
+			LogBleInfo("Muscle Monitor Lower")
 			Dim data(12) As Byte
 '			Dim str As String
 			For i = 0 To 11
@@ -515,25 +523,25 @@ Sub dataProcess(inData() As Byte, devNum As Byte)
 			Next
 			UpdateDevDataValues(data, devNum)
 		Else If rw = 9 Then
-			Log("Muscle Imbalance Upper")
+			LogBleInfo("Muscle Imbalance Upper")
 		Else If rw = 10 Then
-			Log("Muscle Imbalance Lower")
+			LogBleInfo("Muscle Imbalance Lower")
 		Else If rw = 11 Then
-			Log("Step Counter")
+			LogBleInfo("Step Counter")
 		Else If rw = 12 Then
-			Log("Calories")
+			LogBleInfo("Calories")
 		Else If rw = 13 Then
-			Log("State")
+			LogBleInfo("State")
 		Else If rw = 14 Then
-			Log("GPS")
+			LogBleInfo("GPS")
 		Else If rw = 15 Then
-			Log("Speed")
+			LogBleInfo("Speed")
 		Else If rw = 16 Then
-			Log("Altitude")
+			LogBleInfo("Altitude")
 		Else If rw = 17 Then
-			Log("Muscle Calib Upper")
+			LogBleInfo("Muscle Calib Upper")
 		Else If rw = 18 Then
-			Log("Muscle Calib Lower")
+			LogBleInfo("Muscle Calib Lower")
 			
 		End If
 	Else
@@ -548,11 +556,11 @@ Sub dataProcess(inData() As Byte, devNum As Byte)
 					epochB(2) = inData(3)
 					epochB(3) = inData(2)
 					epoch = bc.IntsFromBytes(epochB)(0)
-					Log("Timestamp:")
-					Log(epoch)
+					LogBleInfo("Timestamp:")
+					LogBleInfo(epoch)
 					sendTsFrameResp(devNum)
 				Else
-					Log("Timestamp Frame Error")
+					LogBleInfo("Timestamp Frame Error")
 				End If
 			Else If rw = 0xEE Then ' State Frame
 				If payloadLen = 20 Then
@@ -563,9 +571,9 @@ Sub dataProcess(inData() As Byte, devNum As Byte)
 						exp(i) = inData(i + 4)
 					Next
 					Dim str As String = bc.StringFromBytes(exp, "UTF8")
-					Log("State Num: " & stNum)
-					Log("State: " & state)
-					Log("SN Code: " & str)
+					LogBleInfo("State Num: " & stNum)
+					LogBleInfo("State: " & state)
+					LogBleInfo("SN Code: " & str)
 					If stNum = 1 Then
 						If state = 0 Then
 							UpdateState("Charging", devNum)
@@ -581,10 +589,10 @@ Sub dataProcess(inData() As Byte, devNum As Byte)
 					End If
 					sendStateFrameResp(devNum)
 				Else
-					Log("State Frame Error")
+					LogBleInfo("State Frame Error")
 				End If
 			Else If rw = 0xDF Then ' Body Data Frame
-				'Log("Body Data Frame Header")
+				'LogBleInfo("Body Data Frame Header")
 				Dim bl(4) As Byte
 				bl(0) = inData(5)
 				bl(1) = inData(4)
@@ -772,7 +780,7 @@ Sub Manager2_StateChanged (State As Int)
 End Sub
 
 Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	Log("Found: " & Name & ", " & Id & ", RSSI = " & RSSI & ", " & AdvertisingData) 'ignore
+	LogBleInfo("Found: " & Name & ", " & Id & ", RSSI = " & RSSI & ", " & AdvertisingData) 'ignore
 	Dim devName As String
 	Dim rssiStr As String
 	
@@ -786,7 +794,7 @@ Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, 
 End Sub
 
 Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	Log("Found: " & Name & ", " & Id & ", RSSI = " & RSSI & ", " & AdvertisingData) 'ignore
+	LogBleInfo("Found: " & Name & ", " & Id & ", RSSI = " & RSSI & ", " & AdvertisingData) 'ignore
 	Dim devName As String
 	Dim rssiStr As String
 	
@@ -802,40 +810,40 @@ End Sub
 Public Sub StartScan
 	If ActiveDevIdx = 1 Then
 		If manager1.State <> manager1.STATE_POWERED_ON Then
-			Log("Not powered on.")
+			LogBleInfo("Not powered on.")
 		Else
 			bleScanList.Clear()
 			manager1.Scan2(Null, False)
-			Log("startscan...Device1")
+			LogBleInfo("startscan...Device1")
 		End If
 	Else If ActiveDevIdx = 2 Then
 		If manager2.State <> manager2.STATE_POWERED_ON Then
-			Log("Not powered on.")
+			LogBleInfo("Not powered on.")
 		Else
 			bleScanList.Clear()
 			manager2.Scan2(Null, False)
-			Log("startscan...Device2")
+			LogBleInfo("startscan...Device2")
 		End If
 	End If
 End Sub
 
 Sub BLE_Process_Data(ServiceId As String, Characteristics As Map, devNum As Int)
 	For Each id As String In Characteristics.Keys
-		'Log("    " & id)
+		'LogBleInfo("    " & id)
 		Dim data() As Byte
 		'Dim sData As String
 		data = Characteristics.Get(id)
 		'sData = BytesToString(data, 0, data.Length, "UTF8")
-		'Log(sData)
+		'LogBleInfo(sData)
 		If id.ToLowerCase() = BATTERY_CHAR_UUID And ServiceId.ToLowerCase() = BATTERY_SERVICE_UUID Then
 			If devNum = 1 Then
 				If foundBattery1 = False Then
-					Log("Found Battery UUID")
+					LogBleInfo("Found Battery UUID")
 					foundBattery1 = True
 				End If
 			Else If devNum = 2 Then
 				If foundBattery2 = False Then
-					Log("Found Battery UUID")
+					LogBleInfo("Found Battery UUID")
 					foundBattery2 = True
 				End If
 			End If
@@ -848,29 +856,29 @@ Sub BLE_Process_Data(ServiceId As String, Characteristics As Map, devNum As Int)
 		Else If id.ToLowerCase() = CMD_READ_CHAR And ServiceId.ToLowerCase() = CMD_SERVICE_UUID Then
 			If devNum = 1 Then
 				If foundCmd1 = False Then
-					Log("Found Cmd UUID")
+					LogBleInfo("Found Cmd UUID")
 					foundCmd1 = True
 				End If
 			Else If devNum = 2 Then
 				If foundCmd2 = False Then
-					Log("Found Cmd UUID")
+					LogBleInfo("Found Cmd UUID")
 					foundCmd2 = True
 				End If
 			End If
 			If data.Length > 0 Then
 				cmdProcess(data, devNum)
 			Else
-				Log("No Data")
+				LogBleInfo("No Data")
 			End If
 		Else If id.ToLowerCase() = DATA_READ_CHAR And ServiceId.ToLowerCase() = DATA_SERVICE_UUID Then
 			If devNum = 1 Then
 				If foundData1 = False Then
-					Log("Found Data UUID")
+					LogBleInfo("Found Data UUID")
 					foundData1 = True
 				End If
 			Else If devNum = 2 Then
 				If foundData2 = False Then
-					Log("Found Data UUID")
+					LogBleInfo("Found Data UUID")
 					foundData2 = True
 				End If
 			End If
@@ -880,23 +888,23 @@ Sub BLE_Process_Data(ServiceId As String, Characteristics As Map, devNum As Int)
 		Else If id.ToLowerCase() = CMD_LOG_READ_CHAR And ServiceId.ToLowerCase() = CMD_SERVICE_UUID Then
 			Dim sData As String
 			sData = BytesToString(data, 0, data.Length, "UTF8")
-			Log(sData)
+			LogBleInfo(sData)
 		Else If id.ToLowerCase() = STM_READ_CHAR And ServiceId.ToLowerCase() = STM_SERVICE_UUID Then
 			If devNum = 1 Then
 				If foundStm1 = False Then
-					Log("Found STM UUID")
+					LogBleInfo("Found STM UUID")
 					foundStm1 = True
 				End If
 			Else If devNum = 2 Then
 				If foundStm2 = False Then
-					Log("Found STM UUID")
+					LogBleInfo("Found STM UUID")
 					foundStm2 = True
 				End If
 			End If
 			If data.Length > 0 Then
 '				For i = 0 To data.Length - 1
 '					Dim tmp As Short = Bit.And(0xFF, data(i))
-'					Log(tmp)
+'					LogBleInfo(tmp)
 '				Next
 				stmProcess(data, devNum)
 			End If
@@ -905,7 +913,7 @@ Sub BLE_Process_Data(ServiceId As String, Characteristics As Map, devNum As Int)
 				Dim major As Short = data(1)
 				Dim minor As Short = data(0)
 				Dim txt As String = major & "." & minor
-				Log(txt)
+				LogBleInfo(txt)
 				If devNum = 1 Then
 					btVer1 = "BT Ver: " & txt
 				else if devNum = 2 Then
@@ -946,7 +954,7 @@ End Sub
 
 Sub Manager1_Disconnected
 	devComStatus = "Dev 1 Disconnected"
-	Log(devComStatus)
+	LogBleInfo(devComStatus)
 	connected1 = False
 	ClearDevInfo1
 	StateChanged
@@ -954,7 +962,7 @@ End Sub
 
 Sub Manager2_Disconnected
 	devComStatus = "Dev 2 Disconnected"
-	Log(devComStatus)
+	LogBleInfo(devComStatus)
 	connected2 = False
 	ClearDevInfo2
 	StateChanged
@@ -963,10 +971,10 @@ End Sub
 Sub Manager1_Connected (services As List)
 	connected1 = True
 	devComStatus = "Dev 1 Connected"
-	Log(devComStatus)
+	LogBleInfo(devComStatus)
 	ConnectedServices1 = services
 	For Each s As String In ConnectedServices1
-		Log(s)
+		LogBleInfo(s)
 		manager1.ReadData(s)
 	Next
 	StateChanged
@@ -975,10 +983,10 @@ End Sub
 Sub Manager2_Connected (services As List)
 	connected2 = True
 	devComStatus = "Dev 2 Connected"
-	Log(devComStatus)
+	LogBleInfo(devComStatus)
 	ConnectedServices2 = services
 	For Each s As String In ConnectedServices2
-		Log(s)
+		LogBleInfo(s)
 		manager2.ReadData(s)
 	Next
 	StateChanged
@@ -991,12 +999,12 @@ Public Sub bleScanViewSelect(Position As Int, Value As Object)
 		manager1.StopScan()
 		manager1.Connect2(Value, False)
 		txtMacAddr1 = Value.As(String)
-		Log("connected to:" & txtMacAddr1)
+		LogBleInfo("connected to:" & txtMacAddr1)
 	Else If ActiveDevIdx = 2 Then
 		manager2.StopScan()
 		manager2.Connect2(Value, False)
 		txtMacAddr2 = Value.As(String)
-		Log("connected to:" & txtMacAddr2)
+		LogBleInfo("connected to:" & txtMacAddr2)
 	End If
 End Sub
 
@@ -1152,7 +1160,7 @@ Public Sub EnableDataStreams(devNum As Int)
 	End If
 
 	devComStatus = "Data Streams Enabled"
-	Log(devComStatus)
+	LogBleInfo(devComStatus)
 End Sub
 
 public Sub DisableDataStreams(devNum As Int)
@@ -1181,7 +1189,7 @@ public Sub DisableDataStreams(devNum As Int)
 		manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, out)
 	End If
 	devComStatus = "Data Streams Disabled"
-	Log(devComStatus)
+	LogBleInfo(devComStatus)
 End Sub
 
 Public Sub SetDeviceTime(devNum As Int)
@@ -1220,7 +1228,7 @@ End Sub
 
 public Sub sendTsFrameResp(devNum As Int)
 	Dim out(4) As Byte
-	Log("Sending TS Response")
+	LogBleInfo("Sending TS Response")
 	out(0) = 0xD0
 	out(1) = 0xEF
 	out(2)  = 0
@@ -1234,7 +1242,7 @@ End Sub
 
 public Sub sendStateFrameResp(devNum As Int)
 	Dim out(4) As Byte
-	Log("Sending State Response")
+	LogBleInfo("Sending State Response")
 	out(0) = 0xD0
 	out(1) = 0xEE
 	out(2)  = 0

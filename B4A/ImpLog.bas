@@ -22,14 +22,43 @@ Sub Process_Globals
 	' are >=  than the current logging level
 	Private CurLogLevel As Int = LOG_LEVEL_INFO
 
+	' Logging categories that can be enabled or disabled individually
+	Public Const LOG_CAT_FIRST As Int = LOG_CAT_GENERAL
+	Public Const LOG_CAT_GENERAL As Int = 0
+	Public Const LOG_CAT_DEBUG As Int = 1
+	Public Const LOG_CAT_BLE As Int = 2
+	Public Const LOG_CAT_LAST As Int = LOG_CAT_BLE
+	
+	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE")
+	
+	Private CurCatLogMap As Map
 
 End Sub
 
 ' Call once in app before calling any other methods
 Public Sub InitImpLog
 	' any initialization can be done here 
-	
+	CurCatLogMap.Initialize
+	Dim LogCat As Int
+	For LogCat = LOG_CAT_FIRST To LOG_CAT_LAST
+		CurCatLogMap.Put(LogCat, True)
+	Next
 	LogInfo("ImpLog module initialized")
+End Sub
+
+Public Sub EnableCategory(CatToEnable As Int)
+	CurCatLogMap.Put(CatToEnable, True)
+End Sub
+
+Public Sub DisableCategory(CatToDisable As Int)
+	CurCatLogMap.Put(CatToDisable, False)
+End Sub
+
+Private Sub CategoryIsEnabled(CatToCheck As Int) As Boolean
+	If (Not(CurCatLogMap.ContainsKey(CatToCheck))) Then
+		Return False		
+	End If
+	Return CurCatLogMap.Get(CatToCheck).As(Boolean)
 End Sub
 
 ' Set the global logging level for the app
@@ -49,9 +78,13 @@ End Sub
 ' Log a message depending on its log level
 ' Msg can be any string to log
 ' Level should be one of the LOG_LEVEL_XXX consts
-Public Sub LogMsg (Msg As String, Level As Int)
+Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	If (Level < CurLogLevel) Then
 		' the passed level is to low so don't log this
+		Return
+	End If
+	
+	If (Not(CategoryIsEnabled(Cat))) Then
 		Return
 	End If
 	
@@ -60,13 +93,13 @@ Public Sub LogMsg (Msg As String, Level As Int)
 	
 	' Prepend a log level to the message
 	If (Level == LOG_LEVEL_FATAL) Then
-		MsgToLog.Append("FATAL ERROR - ")
+		MsgToLog.Append("FATAL ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
 	Else If (Level == LOG_LEVEL_ERROR) Then
-		MsgToLog.Append("ERROR - ")
+		MsgToLog.Append("ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
 	Else If (Level == LOG_LEVEL_WARN) Then
-		MsgToLog.Append("WARNING - ")
+		MsgToLog.Append("WARNING - " & LOG_CAT_NAMES(Cat) & " - ")
 	Else If (Level == LOG_LEVEL_INFO) Then
-		MsgToLog.Append("INFO - ")
+		MsgToLog.Append("INFO - " & LOG_CAT_NAMES(Cat) & " - ")
 	End If
 	
 	' append the actual message
@@ -81,20 +114,35 @@ End Sub
 ' Convenience Subs below here
 
 Public Sub LogFatal(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_FATAL)
+	LogMsg(Msg, LOG_LEVEL_FATAL, LOG_CAT_GENERAL)
 End Sub
 
 
 Public Sub LogError(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_ERROR)
+	LogMsg(Msg, LOG_LEVEL_ERROR, LOG_CAT_GENERAL)
 End Sub
 
 Public Sub LogWarn(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_WARN)
+	LogMsg(Msg, LOG_LEVEL_WARN, LOG_CAT_GENERAL)
 End Sub
 
 Public Sub LogInfo(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_INFO)
+	LogMsg(Msg, LOG_LEVEL_INFO, LOG_CAT_GENERAL)
+End Sub
+
+Public Sub LogDebug(Msg As String)
+	LogMsg(Msg, LOG_LEVEL_INFO, LOG_CAT_DEBUG)
 End Sub
 
 
+Public Sub LogCatError(Msg As String, Cat As Int)
+	LogMsg(Msg, LOG_LEVEL_ERROR, Cat)
+End Sub
+
+Public Sub LogCatWarn(Msg As String, Cat As Int)
+	LogMsg(Msg, LOG_LEVEL_WARN, Cat)
+End Sub
+
+Public Sub LogCatInfo(Msg As String, Cat As Int)
+	LogMsg(Msg, LOG_LEVEL_INFO, Cat)
+End Sub
