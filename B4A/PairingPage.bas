@@ -12,6 +12,7 @@ Sub Class_Globals
 	
 	
 	Private PairingLayoutMainPanel As Panel 'ignore
+	Private PairingPagePersistentInstructionsLabel As Label 'ignore
 	Private PairingInstructionsLabel As Label 'ignore
 	Private PairingDeviceCustomListView As CustomListView 'ignore
 	
@@ -33,9 +34,20 @@ Sub Class_Globals
 	
 	Private CurPairState As Int = PAIR_STATE_NONE
 	Private Const PAIR_STATE_NAME_ARR() As String = Array As String("None","Scanning for devices", "Scanning for devices", _
-	    "Connecting to device 1", "Connecting to device 2", "Connected to device 1", "Connected to device 2", _
-		"Showing devices 1", "Showing devices 2")
-	
+	    "Connecting to first Core device", "Connecting to second Core device", "Connected to first Core device", "Connected to second Core device", _
+		"Showing Core devices for first pairing", "Showing Core devices for second pairing")
+	Private Const PAIR_STATE_INSTRUCTIONS_ARR() As String = Array As String( _
+	    "Wait while scanning for Core devices", _
+		"Wait for Core devices to display below, then select the first device to pair with.", _
+		"Wait for Core devices to display below, then select the second device to pair with.", _
+		"Wait while connecting to your first Core device.", _
+		"Wait while connecting to your second Core device.", _
+		"Successfully paired with first Core device.  Select the second Core device when visible below.", _
+		"Successfully paired with both Core devices." & CRLF & "Touch 'Start Device Test' to test your devices.", _
+		"Select first Core device for pairing", _
+		"Select second Core device for pairing" _
+		)
+
 
 End Sub
 
@@ -61,6 +73,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	UiHelper.LimitAllChildViewWidths(PairingLayoutMainPanel, PairingLayoutMainPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING*2))
 	UiHelper.HorizCenterAndSetWidthInParent(PairingInstructionsLabel, -1)
+	UiHelper.HorizCenterAndSetWidthInParent(PairingPagePersistentInstructionsLabel, -1)
 	UiHelper.HorizCenterAndSetWidthInParent(PairingDeviceCustomListView.AsView, ListWidth)
 	UiHelper.HorizCenterAndSetWidthInParent(PairingPageStatusLabel, ListWidth)
 	UiHelper.HorizCenterAndSetWidthInParent(PairingPageStatusEditText, ListWidth)
@@ -97,6 +110,9 @@ Private Sub UpdateStatus(NewPairState As Int)
 	PairingPageStatusEditText.Text = PairingPageStatusEditText.Text & _
 	                                 CRLF & PAIR_STATE_NAME_ARR(CurPairState)
 	PairingPageStatusEditText.SetSelection(PairingPageStatusEditText.Text.Length, 0)
+	PairingPageStatusLabel.Text = PAIR_STATE_NAME_ARR(CurPairState)
+	PairingInstructionsLabel.Text = PAIR_STATE_INSTRUCTIONS_ARR(CurPairState)
+
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -292,4 +308,8 @@ Private Sub PairingDeviceCustomListView_ItemClick (Index As Int, Value As Object
 		Return
 	End If
 		
+End Sub
+
+Private Sub PairingPageStatusLabel_Click
+	PairingPageStatusEditText.Visible = Not(PairingPageStatusEditText.Visible)
 End Sub
