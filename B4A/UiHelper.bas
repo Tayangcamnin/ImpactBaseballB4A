@@ -16,7 +16,17 @@ End Sub
 Public Sub HorizCenterInParent(ViewToCenter As B4XView)
 	Dim ParWidth As Int = ViewToCenter.Parent.Width
 	ViewToCenter.Left = (ParWidth / 2) - (ViewToCenter.Width/2)
-	
+End Sub
+
+' if NewWidth is -1 then will set to a width that almost spans the entire 
+' parent's width but leaves some room on both sides
+Public Sub HorizCenterAndSetWidthInParent(ViewToMove As B4XView, NewWidth As Int)
+    Dim WidthToSet As Int = NewWidth
+	If (WidthToSet == -1) Then
+		WidthToSet = ViewToMove.Parent.Width - (2 * AppConsts.DEFAULT_CONTROL_SPACING)
+	End If
+	ViewToMove.Width = WidthToSet
+	HorizCenterInParent(ViewToMove)
 End Sub
 
 ' Centers the ViewToCenter with reference to the RefView.
