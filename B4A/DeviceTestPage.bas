@@ -10,6 +10,9 @@ Sub Class_Globals
 	Private DevTestPageRecordButton As Button 'ignore
 	Private MenuHelper As PageMenuHelper
 	
+	Private DevTestPageInstructionsLabel As Label 'ignore
+	Private DevTestBackAvatarPanel As Panel 'ignore
+	Private DevTestFrontAvatarPanel As Panel 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -32,6 +35,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	DevTestPageRecordButton.Background = ButDraw
 	DevTestPageRecordButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
+
+	DevTestFrontAvatarPanel.Top = DevTestPageInstructionsLabel.Top + DevTestPageInstructionsLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	DevTestFrontAvatarPanel.Width = 100%x / 2 - AppConsts.DEFAULT_CONTROL_SPACING
+	DevTestFrontAvatarPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
+
+	DevTestBackAvatarPanel.Top = DevTestFrontAvatarPanel.Top
+	DevTestBackAvatarPanel.Width = 100%x / 2 - AppConsts.DEFAULT_CONTROL_SPACING
+	DevTestBackAvatarPanel.Left = DevTestFrontAvatarPanel.Left + DevTestFrontAvatarPanel.Width
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
