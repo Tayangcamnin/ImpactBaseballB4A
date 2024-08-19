@@ -401,7 +401,7 @@ Version=12.8
 '#BridgeLogger: True
 
 Sub Process_Globals
-	Public ActionBarHomeClicked As Boolean
+	'Public ActionBarHomeClicked As Boolean
 	
 
 End Sub

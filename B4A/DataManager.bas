@@ -202,7 +202,7 @@ End Sub
 
 
 ' Creates a Coach ID string from a number
-Private Sub CoachMakeId(Num As Int) As String
+Private Sub CoachMakeId(Num As Int) As String 'ignore
 	Return COACH_ID_PREFIX & Num.As(String)
 End Sub
 

@@ -199,6 +199,34 @@ Public Sub AthleteCurrentCopyTo(Dest As Athlete) As Boolean
 	Return True
 End Sub
 
+' Determine if the current athlete is hitter
+' return true if current athlete is hitter
+' return False if current athlete not hitter or not set
+Public Sub AthleteCurrentIsHitting As Boolean
+	If (CurAthlete == Null) Then
+		Return False
+	End If
+	
+	Return CurAthlete.IsMotionHitting
+End Sub
+
+
+' Determine if the current athlete is pitcher
+' return true if current athlete is pitcher
+' return False if current athlete not pitcher or not set
+Public Sub AthleteCurrentIsPitching As Boolean
+	If (CurAthlete == Null) Then
+		Return False
+	End If
+	
+	Return CurAthlete.IsMotionPitching
+End Sub
+
+' Determine if there is a current athlete and it has been initialized
+' Return true if curathlete not null and is initialized, or false if not.
+Public Sub AthleteCurrentIsSet As Boolean
+	Return (Not(CurAthlete == Null)) And CurAthlete.IsInitialized
+End Sub
 
 ' Copy the passed Source athlete to the current athlete
 ' return false if either source or current athlete are Null

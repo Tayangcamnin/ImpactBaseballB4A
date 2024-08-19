@@ -41,9 +41,9 @@ End Sub
 #Region Delegates
 
 Sub Activity_ActionBarHomeClick
-	ActionBarHomeClicked = True
+	'ActionBarHomeClicked = True
 	B4XPages.Delegate.Activity_ActionBarHomeClick
-	ActionBarHomeClicked = False
+	'ActionBarHomeClicked = False
 End Sub
 
 Sub Activity_KeyPress (KeyCode As Int) As Boolean

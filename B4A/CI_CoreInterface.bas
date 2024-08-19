@@ -165,6 +165,22 @@ Private Sub LogBleError(Msg As String)
 	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE)
 End Sub
 
+Public Sub IsDev1Pants As Boolean
+	Return (devConnType1 == "Pants")
+End Sub
+
+Public Sub IsDev2Pants As Boolean
+	Return (devConnType2 == "Pants")
+End Sub
+
+Public Sub IsDev1Shirt As Boolean
+	Return (devConnType1 == "Shirt")
+End Sub
+
+Public Sub IsDev2Shirt As Boolean
+	Return (devConnType2 == "Shirt")
+End Sub
+
 Sub devInit 
 	hr1 = 0 'Initialize values for device data such as connection state, hr, br, and emg data
 	hr2 = 0
@@ -266,6 +282,9 @@ Sub CmdDataWrite(Cmd As Short) As Byte()
 	out(2) = cmdBytes(0)	' Cmd High Byte
 	out(3) = 0x00			' No Params
 	out(4) = CI_CRC8.CRC8_Calc(out, 4)	' CRC8
+	
+	' NPS added return  
+	Return out
 End Sub
 
 Sub CmdDataWriteParam(Cmd As Short, Param() As Byte) As Byte()
@@ -319,8 +338,8 @@ Sub btData() As Byte()
 End Sub
 
 Sub stmProcess(inData() As Byte, devNum As Byte)
-	Dim cmd As Short = 0
-	Dim bc As ByteConverter
+	'Dim cmd As Short = 0
+	'Dim bc As ByteConverter
 	Dim rw1, rw2 As Short
 	
 	rw1 = Bit.And(0xFF, inData(0))
@@ -438,7 +457,7 @@ Sub cmdProcess(inData() As Byte, devNum As Byte)
 				LogBleInfo("Cmd: " & cmd)
 				If cmd = BLE_CMD_PASS_CHK Then
 					LogBleInfo("CMD SN Validate Check")
-					Dim state = inData(4)
+					Dim state As String = inData(4)
 					LogBleInfo("State: " & state)
 					If state = 0 Then
 						'CallSubDelayed2(B4XPages.MainPage, "SetDeviceTime", devNum)
@@ -504,7 +523,7 @@ Sub dataProcess(inData() As Byte, devNum As Byte)
 		Else If rw = 6 Then
 			LogBleInfo("Breathing Strength")
 		Else If rw = 7 Then
-			LogBleInfo("Muscle Monitor Upper")
+			'LogBleInfo("Muscle Monitor Upper")
 			Dim data(15) As Byte
 '			Dim str As String
 			For i = 0 To 14
@@ -514,7 +533,7 @@ Sub dataProcess(inData() As Byte, devNum As Byte)
 			UpdateDevDataValues(data, devNum)
 '			LogBleInfo(str)
 		Else If rw = 8 Then
-			LogBleInfo("Muscle Monitor Lower")
+			'LogBleInfo("Muscle Monitor Lower")
 			Dim data(12) As Byte
 '			Dim str As String
 			For i = 0 To 11
@@ -780,7 +799,7 @@ Sub Manager2_StateChanged (State As Int)
 End Sub
 
 Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	LogBleInfo("Found: " & Name & ", " & Id & ", RSSI = " & RSSI & ", " & AdvertisingData) 'ignore
+	'LogBleInfo("Found: " & Name & ", " & Id & ", RSSI = " & RSSI & ", " & AdvertisingData) 'ignore
 	Dim devName As String
 	Dim rssiStr As String
 	
@@ -794,7 +813,7 @@ Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, 
 End Sub
 
 Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	LogBleInfo("Found: " & Name & ", " & Id & ", RSSI = " & RSSI & ", " & AdvertisingData) 'ignore
+	'LogBleInfo("Found: " & Name & ", " & Id & ", RSSI = " & RSSI & ", " & AdvertisingData) 'ignore
 	Dim devName As String
 	Dim rssiStr As String
 	
@@ -1134,7 +1153,7 @@ End Sub
 Public Sub EnableDataStreams(devNum As Int)
 	Dim param(1) As Byte
 	Dim out() As Byte
-	
+	LogBleInfo("Enabling data streams for device: " & devNum)
 	devComStatus = "Enabling Data Streams"
 	Sleep(500)
 	
@@ -1160,7 +1179,7 @@ Public Sub EnableDataStreams(devNum As Int)
 	End If
 
 	devComStatus = "Data Streams Enabled"
-	LogBleInfo(devComStatus)
+	LogBleInfo(devComStatus & " dev " & devNum)
 End Sub
 
 public Sub DisableDataStreams(devNum As Int)

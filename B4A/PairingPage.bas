@@ -107,12 +107,16 @@ End Sub
 
 Private Sub UpdateStatus(NewPairState As Int)
 	CurPairState = NewPairState
-	PairingPageStatusEditText.Text = PairingPageStatusEditText.Text & _
-	                                 CRLF & PAIR_STATE_NAME_ARR(CurPairState)
-	PairingPageStatusEditText.SetSelection(PairingPageStatusEditText.Text.Length, 0)
+	AddToStatusContent(PAIR_STATE_NAME_ARR(CurPairState))
 	PairingPageStatusLabel.Text = PAIR_STATE_NAME_ARR(CurPairState)
 	PairingInstructionsLabel.Text = PAIR_STATE_INSTRUCTIONS_ARR(CurPairState)
 
+End Sub
+
+Private Sub AddToStatusContent(TextToAdd As String)
+	PairingPageStatusEditText.Text = PairingPageStatusEditText.Text & _
+	                                 CRLF & TextToAdd
+	PairingPageStatusEditText.SetSelection(PairingPageStatusEditText.Text.Length, 0)
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -138,12 +142,18 @@ End Sub
 
 Private Sub StartStateConnectedDev1(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_1)
-	CI_CoreInterface.Manager1_Connected(ServicesList)
+	If (Not(ServicesList == Null)) Then
+		CI_CoreInterface.Manager1_Connected(ServicesList)
+	End If
+	'AddToStatusContent("Dev 1 is : " & CI_CoreInterface.devConnType1)
 End Sub
 
 Private Sub StartStateConnectedDev2(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_2)
-	CI_CoreInterface.Manager2_Connected(ServicesList)
+	If (Not(ServicesList == Null)) Then
+		CI_CoreInterface.Manager2_Connected(ServicesList)
+	End If
+	'AddToStatusContent("Dev 2 is : " & CI_CoreInterface.devConnType2)
 End Sub
 
 Private Sub StartStateConnectingDev1(DevId As String)
@@ -173,20 +183,28 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("Pairing Page Appear")
-	StartStateScanDev1
-	PairingDeviceCustomListView.Clear
+	
+	If (CI_CoreInterface.connected1 And CI_CoreInterface.connected2) Then
+		StartStateConnectedDev2(Null)
+	Else If (CI_CoreInterface.connected1 And Not(CI_CoreInterface.connected2)) Then
+		PairingDeviceCustomListView.Clear
+		StartStateScanDev2
+	Else
+		PairingDeviceCustomListView.Clear
+		StartStateScanDev1
+	End If
 
-	ImpLog.LogInfo("Current Number of devices found: " & CI_CoreInterface.bleScanList.Size)
-	Dim Index As Int
-	For Index = 0 To CI_CoreInterface.bleScanList.Size -1
-		Dim Id As String
-		Dim Name As String
-		Dim Arr() As String = CI_CoreInterface.bleScanList.Get(Index)
-		Name = Arr(0)
-		Id = Arr(1)
-		PairingDeviceCustomListView.AddTextItem(Name, Id)
-		ImpLog.LogInfo("Device Name: " & Name & " Device ID: " & Id)
-	Next
+'	ImpLog.LogInfo("Current Number of devices found: " & CI_CoreInterface.bleScanList.Size)
+'	Dim Index As Int
+'	For Index = 0 To CI_CoreInterface.bleScanList.Size -1
+'		Dim Id As String
+'		Dim Name As String
+'		Dim Arr() As String = CI_CoreInterface.bleScanList.Get(Index)
+'		Name = Arr(0)
+'		Id = Arr(1)
+'		PairingDeviceCustomListView.AddTextItem(Name, Id)
+'		ImpLog.LogInfo("Device Name: " & Name & " Device ID: " & Id)
+'	Next
 	
 	CheckDevicesTimer.Enabled = True
 End Sub
@@ -222,10 +240,10 @@ Sub CheckDevicesTimer_Tick
 		Id = Arr(1)
 		If (CurPairState == PAIR_STATE_SHOWING_DEVICES_2) Then
 			If (ImpStr.StrNullOrEmpty(IdDev1) Or (Not(IdDev1 == Id))) Then
-				PairingDeviceCustomListView.AddTextItem(Name, Id)
+				PairingDeviceCustomListView.AddTextItem(Name & "  " & Id, Id)
 			End If
 		Else
-			PairingDeviceCustomListView.AddTextItem(Name, Id)
+			PairingDeviceCustomListView.AddTextItem(Name & "  " & Id, Id)
 		End If
 	Next
 End Sub
@@ -258,17 +276,19 @@ Sub Manager2_Connected (services As List)
 End Sub
 
 Sub Manager1_Disconnected
+	ImpLog.LogInfo("Pairing Page manager 1 disconnected")
 	CI_CoreInterface.Manager1_Disconnected
-	If CI_CoreInterface.connected2 = False Then
-		'btnMeasure.Enabled = False
-	End If
+	AddToStatusContent("Device 1 Disconnected")
+	PairingDeviceCustomListView.Clear
+	StartStateScanDev1
 End Sub
 
 Sub Manager2_Disconnected
+	ImpLog.LogInfo("Pairing Page manager 2 disconnected")
 	CI_CoreInterface.Manager2_Disconnected
-	If CI_CoreInterface.connected1 = False Then
-		'btnMeasure.Enabled = False
-	End If
+	AddToStatusContent("Device 2 Disconnected")
+	PairingDeviceCustomListView.Clear
+	StartStateScanDev2
 End Sub
 '
 'Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
