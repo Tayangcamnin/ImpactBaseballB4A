@@ -288,6 +288,7 @@ Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, 
 End Sub
 
 Sub Manager1_Connected (services As List)
+	ImpLog.LogInfo("B4XMainPage Manager 1 - connected")
 	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 	PairPg.Manager1_Connected(services)
 	
@@ -297,6 +298,7 @@ Sub Manager1_Connected (services As List)
 End Sub
 
 Sub Manager2_Connected (services As List)
+	ImpLog.LogInfo("B4XMainPage Manager 2 - connected")
 	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 	PairPg.Manager2_Connected(services)
 	
@@ -305,9 +307,16 @@ Sub Manager2_Connected (services As List)
 End Sub
 
 Sub Manager1_Disconnected
-	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
-	PairPg.Manager1_Disconnected
+	ImpLog.LogInfo("B4XMainPage Manager 1 - disconnected")
 	
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager1_Disconnected
+	Else
+		CI_CoreInterface.Manager1_Disconnected
+	End If
+
 '	CI_CoreInterface.Manager1_Disconnected
 '	If CI_CoreInterface.connected2 = False Then
 '		'btnMeasure.Enabled = False
@@ -315,8 +324,15 @@ Sub Manager1_Disconnected
 End Sub
 
 Sub Manager2_Disconnected
-	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
-	PairPg.Manager2_Disconnected
+	ImpLog.LogInfo("B4XMainPage Manager 2 - disconnected")
+
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager2_Disconnected
+	Else
+		CI_CoreInterface.Manager2_Disconnected
+	End If
 	
 '	CI_CoreInterface.Manager2_Disconnected
 '	If CI_CoreInterface.connected1 = False Then
@@ -325,14 +341,38 @@ Sub Manager2_Disconnected
 End Sub
 
 Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
-	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
-	ImpLog.LogCatInfo("Manager1 - data available", ImpLog.LOG_CAT_BLE)
-	'logBodyData
+	'ImpLog.LogInfo("B4XMainPage Manager 1 - data available")
+	Try
+		Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+			Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+			DevTestPage.Manager1_DataAvailable(ServiceId, Characteristics)
+		Else
+			CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+		End If
+	Catch
+		ImpLog.LogError("B4XMainPage, Manager1_DataAvailable Exception caught" & LastException.Message)
+	End Try		
+		'logBodyData
+'	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+'	ImpLog.LogCatInfo("Manager1 - data available", ImpLog.LOG_CAT_BLE)
+'	'logBodyData
 End Sub
 
 Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
-	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
-	ImpLog.LogCatInfo("Manager2 - data available", ImpLog.LOG_CAT_BLE)
+	'ImpLog.LogInfo("B4XMainPage Manager 2 - data available")
+	Try
+		Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+			Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+			DevTestPage.Manager2_DataAvailable(ServiceId, Characteristics)
+		Else
+			CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+		End If
+	Catch
+		ImpLog.LogError("B4XMainPage, Manager2_DataAvailable Exception caught" & LastException.Message)
+	End Try	
+	'CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 	'logBodyData
 End Sub
 
