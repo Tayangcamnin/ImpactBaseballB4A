@@ -342,15 +342,18 @@ End Sub
 
 Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	'ImpLog.LogInfo("B4XMainPage Manager 1 - data available")
-	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
-	If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
-		Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
-		DevTestPage.Manager1_DataAvailable(ServiceId, Characteristics)
-	Else
-		CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+	Try
+		Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+			Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+			DevTestPage.Manager1_DataAvailable(ServiceId, Characteristics)
+		Else
+			CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+		End If
+	Catch
+		ImpLog.LogError("B4XMainPage, Manager1_DataAvailable Exception caught" & LastException.Message)
+	End Try		
 		'logBodyData
-	End If
-	
 '	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
 '	ImpLog.LogCatInfo("Manager1 - data available", ImpLog.LOG_CAT_BLE)
 '	'logBodyData
@@ -358,13 +361,17 @@ End Sub
 
 Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	'ImpLog.LogInfo("B4XMainPage Manager 2 - data available")
-	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
-	If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
-		Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
-		DevTestPage.Manager2_DataAvailable(ServiceId, Characteristics)
-	Else
-		CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
-	End If
+	Try
+		Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+			Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+			DevTestPage.Manager2_DataAvailable(ServiceId, Characteristics)
+		Else
+			CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+		End If
+	Catch
+		ImpLog.LogError("B4XMainPage, Manager2_DataAvailable Exception caught" & LastException.Message)
+	End Try	
 	'CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 	'logBodyData
 End Sub

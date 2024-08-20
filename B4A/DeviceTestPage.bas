@@ -228,7 +228,10 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
+	
 	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+	
+	
 	'ImpLog.LogInfo("Dev Test Page, Manager2 - data available")
 	'logBodyData
 	SaveMaxValues(CI_CoreInterface.muscleData2, Dev2MaxValues, "Device 2")

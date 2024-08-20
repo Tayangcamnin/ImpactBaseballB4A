@@ -48,7 +48,9 @@ Sub Class_Globals
 		"Select second Core device for pairing" _
 		)
 
-
+	' number of ticks that have gone by with an empty device list
+	Private NoDeviceCount As Int 
+	Dim Const MAX_TICKS_WITH_NO_DEVICES As Int = 3	'Max number of ticks with no devices found before we go back to beginning
 End Sub
 
 'You can add more parameters here.
@@ -183,16 +185,22 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("Pairing Page Appear")
-	
-	If (CI_CoreInterface.connected1 And CI_CoreInterface.connected2) Then
-		StartStateConnectedDev2(Null)
-	Else If (CI_CoreInterface.connected1 And Not(CI_CoreInterface.connected2)) Then
-		PairingDeviceCustomListView.Clear
-		StartStateScanDev2
-	Else
+	NoDeviceCount = 0
+'	If (CI_CoreInterface.connected1 And CI_CoreInterface.connected2) Then
+'		StartStateConnectedDev2(Null)
+'	Else If (CI_CoreInterface.connected1 And Not(CI_CoreInterface.connected2)) Then
+'		PairingDeviceCustomListView.Clear
+'		StartStateScanDev2
+'	Else
+'		PairingDeviceCustomListView.Clear
+'		StartStateScanDev1
+
+'	Else
+		CI_CoreInterface.manager1.Disconnect
+		CI_CoreInterface.manager2.Disconnect
 		PairingDeviceCustomListView.Clear
 		StartStateScanDev1
-	End If
+'	End If
 
 '	ImpLog.LogInfo("Current Number of devices found: " & CI_CoreInterface.bleScanList.Size)
 '	Dim Index As Int
@@ -215,9 +223,20 @@ Private Sub B4XPage_Disappear
 End Sub
 
 Sub CheckDevicesTimer_Tick
-    If (CI_CoreInterface.bleScanList.Size <= 0) Then 
+	
+    If (CI_CoreInterface.bleScanList.Size <= 0) Then
+		NoDeviceCount = NoDeviceCount + 1
+		If (NoDeviceCount > MAX_TICKS_WITH_NO_DEVICES) Then
+			ImpLog.LogError("Pairing Page, CheckDevicesTimer_Tick: No devices in list, restarting scan from beginning")
+			CI_CoreInterface.manager1.Disconnect
+			CI_CoreInterface.manager2.Disconnect
+			PairingDeviceCustomListView.Clear
+			StartStateScanDev1
+		End If
 		Return
 	End If
+	
+	NoDeviceCount = 0
 	
 	If (CurPairState == PAIR_STATE_SCANNING_DEV_1) Then
 		StartStateShowingDevices1
@@ -240,12 +259,27 @@ Sub CheckDevicesTimer_Tick
 		Id = Arr(1)
 		If (CurPairState == PAIR_STATE_SHOWING_DEVICES_2) Then
 			If (ImpStr.StrNullOrEmpty(IdDev1) Or (Not(IdDev1 == Id))) Then
-				PairingDeviceCustomListView.AddTextItem(Name & "  " & Id, Id)
+				AddToUniqueDeviceToList(Name & "  " & Id, Id)
 			End If
 		Else
-			PairingDeviceCustomListView.AddTextItem(Name & "  " & Id, Id)
+			AddToUniqueDeviceToList(Name & "  " & Id, Id)
 		End If
 	Next
+End Sub
+
+' Adds a new line to the device list if there is not already a line in the list for
+' the device Id passed.  
+' Returns true if the line was added
+' Returns False if it was not added.
+Private Sub AddToUniqueDeviceToList(ItemText As String, DevId As String) As Boolean
+	Dim Index As Int
+	For Index = 0 To PairingDeviceCustomListView.Size - 1
+		If (DevId == PairingDeviceCustomListView.GetRawListItem(Index).Value) Then
+			Return False
+		End If
+	Next
+	PairingDeviceCustomListView.AddTextItem(ItemText, DevId)
+	Return True
 End Sub
 
 
@@ -288,7 +322,7 @@ Sub Manager2_Disconnected
 	CI_CoreInterface.Manager2_Disconnected
 	AddToStatusContent("Device 2 Disconnected")
 	PairingDeviceCustomListView.Clear
-	StartStateScanDev2
+	StartStateScanDev1
 End Sub
 '
 'Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
