@@ -160,8 +160,8 @@ Private Sub UpdateAvatarTimer_Tick
 			' Top Hitting
 			UpdateHittingAvatarsForDevice(Dev1MaxValues, False)
 		Else
-			' Top Pitching 
-			
+			' Top Pitching
+			UpdatePitchingAvatarsForDevice(Dev1MaxValues, False)
 		End If
 	Else If (Dev1IsBottom) Then
 		' Bottom 
@@ -170,6 +170,7 @@ Private Sub UpdateAvatarTimer_Tick
 			UpdateHittingAvatarsForDevice(Dev1MaxValues, True)
 		Else
 			' Bottom Pitching
+			UpdatePitchingAvatarsForDevice(Dev1MaxValues, True)
 		End If
 		
 	Else
@@ -184,7 +185,7 @@ Private Sub UpdateAvatarTimer_Tick
 			UpdateHittingAvatarsForDevice(Dev2MaxValues, False)
 		Else
 			' Top Pitching
-			
+			UpdatePitchingAvatarsForDevice(Dev2MaxValues, False)
 		End If
 	Else If (Dev2IsBottom) Then
 		' Bottom
@@ -193,8 +194,8 @@ Private Sub UpdateAvatarTimer_Tick
 			UpdateHittingAvatarsForDevice(Dev2MaxValues, True)
 		Else
 			' Bottom Pitching
+			UpdatePitchingAvatarsForDevice(Dev2MaxValues, True)
 		End If
-		
 	Else
 		' not top or bottom, probably in charger
 	End If
@@ -312,6 +313,48 @@ Private Sub UpdateHittingAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom 
 				Else
 					' must be muscle for back avatar
 					Dim BackAvatarMuscleId As Int = SessionHelper.MapHitterTopSensorIdToBackAvatarMuscleId(SensorIndex)
+					SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+				End If
+			End If
+		Next
+		
+	End If
+		
+End Sub
+
+Private Sub UpdatePitchingAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom As Boolean)
+	If (IsBottom) Then
+		' Bottom core
+		Dim SensorIndex As Int
+		For SensorIndex = 0 To DeviceSensorValArr.Length-1
+			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
+			If (DeviceSensorValArr(SensorIndex) >= MUSCLE_TEST_MIN_PASS) Then
+				'ImpLog.LogInfo("Device Test Page Dev 2 (Bottom) Found active muscle at index: " & SensorIndex)
+				Dim FrontAvatarMuscleId As Int = SessionHelper.MapPitcherBottomSensorIdToFrontAvatarMuscleId(SensorIndex)
+				If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
+					' muscle for front avatar
+					SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+				Else
+					' muscle for back avatar
+					Dim BackAvatarMuscleId As Int = SessionHelper.MapPitcherBottomSensorIdToBackAvatarMuscleId(SensorIndex)
+					SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+				End If
+			End If
+		Next
+	Else 
+		' top core
+		Dim SensorIndex As Int
+		For SensorIndex = 0 To DeviceSensorValArr.Length-1
+			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
+			If (DeviceSensorValArr(SensorIndex) >= MUSCLE_TEST_MIN_PASS) Then
+				'ImpLog.LogInfo("Device Test Page Dev 2 (top) Found active muscle at index: " & SensorIndex)
+				Dim FrontAvatarMuscleId As Int = SessionHelper.MapPitcherTopSensorIdToFrontAvatarMuscleId(SensorIndex)
+				If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
+					'must be muscle for front avatar
+					SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+				Else
+					' must be muscle for back avatar
+					Dim BackAvatarMuscleId As Int = SessionHelper.MapPitcherTopSensorIdToBackAvatarMuscleId(SensorIndex)
 					SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
 				End If
 			End If
