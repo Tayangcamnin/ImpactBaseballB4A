@@ -12,9 +12,12 @@ Sub Class_Globals
 	Private RecordSessionAvitarPanel As Panel 'ignore
 	Private RecordSessionStatusPanel As Panel 'ignore
 	Private RecordSessionCameraPanel As Panel 'ignore
+	Private RecordSessionFrontAvatarPanel As Panel 'ignore
+	Private RecordSessionBackAvatarpanel As Panel 'ignore
+	Private RecordSessionObscureCameraPanel As Panel 'ignore
+	Private RecordSessionStartStopLabel As Label 'ignore
 	
 	Private MenuHelper As PageMenuHelper
-
 	
 	' for camera2
 	Private TheTaskIndex As Int
@@ -28,8 +31,14 @@ Sub Class_Globals
 	Private RecordingStartTicks As Long
 	Private RecordingEndTicks As Long
 	
-	Private RecordSessionObscureCameraPanel As Panel 'ignore
-	Private RecordSessionStartStopLabel As Label 'ignore
+	Private SessFrontAvatar As FrontAvatar
+	Private SessBackAvatar As BackAvatar
+	Private IsHittingSession As Boolean = True
+	Private Dev1IsTop As Boolean
+	Private Dev2IsTop As Boolean
+	Private Dev1IsBottom As Boolean
+	Private Dev2IsBottom As Boolean
+	
 End Sub
 
 'You can add more parameters here.
@@ -113,6 +122,26 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	Cam.Initialize(RecordSessionCameraPanel)
 	ImpLog.LogInfo("Camera supported HW Level: " & Cam.SupportedHardwareLevel)
+	
+	
+	RecordSessionFrontAvatarPanel.Top = 0
+	RecordSessionFrontAvatarPanel.Width = RecordSessionAvitarPanel.Width / 2 ' - AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionFrontAvatarPanel.Left = 0' AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionFrontAvatarPanel.Height = RecordSessionAvitarPanel.Height
+
+	RecordSessionBackAvatarpanel.Top = 0 'DevTestFrontAvatarPanel.Top
+	RecordSessionBackAvatarpanel.Width = RecordSessionAvitarPanel.Width / 2 ' - AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionBackAvatarpanel.Left = RecordSessionFrontAvatarPanel.Left + RecordSessionFrontAvatarPanel.Width
+	RecordSessionBackAvatarpanel.Height = RecordSessionAvitarPanel.Height
+
+	SessFrontAvatar.Initialize(RecordSessionFrontAvatarPanel)
+	SessFrontAvatar.LoadBitmapsAutoScale
+	SessFrontAvatar.DrawWholeAvatar(True)
+	
+	SessBackAvatar.Initialize(RecordSessionBackAvatarpanel)
+	SessBackAvatar.LoadBitmapsAutoScale
+	SessBackAvatar.DrawWholeAvatar(True)
+
 
 End Sub
 
@@ -224,6 +253,26 @@ Sub B4XPage_Appear
 	RecordSessionObscureCameraPanel.BringToFront
 	OpenCamera(False)
 	RecordSessionObscureCameraPanel.BringToFront
+	
+	Dev1IsTop = CI_CoreInterface.IsDev1Shirt
+	Dev2IsTop = CI_CoreInterface.IsDev2Shirt
+	Dev1IsBottom = CI_CoreInterface.IsDev1Pants
+	Dev2IsBottom = CI_CoreInterface.IsDev2Pants
+	
+	If (IsHittingSession) Then
+		SessFrontAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+		SessBackAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+	Else
+		' must be pitching session
+		SessFrontAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+		SessBackAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+	End If
+	
+	If (Dev1IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Top")
+	If (Dev1IsBottom) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Bottom")
+	If (Dev2IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 2 is in Top")
+	If (Dev2IsBottom) Then ImpLog.LogInfo("Record Session Page, Dev 2 is in Bottom")
+	
 End Sub
 
 Sub B4XPage_Disappear
