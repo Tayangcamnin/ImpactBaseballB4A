@@ -98,8 +98,7 @@ Private Sub B4XPage_Appear
 	For ArrIndex = 0 To Dev2MaxValues.Length-1
 		Dev2MaxValues(ArrIndex) = 0
 	Next
-	SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
-	SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+
 	
 	
 	If (Not(Utilities.AthleteCurrentIsSet)) Then
@@ -113,6 +112,16 @@ Private Sub B4XPage_Appear
 	Dev2IsTop = CI_CoreInterface.IsDev2Shirt
 	Dev1IsBottom = CI_CoreInterface.IsDev1Pants
 	Dev2IsBottom = CI_CoreInterface.IsDev2Pants
+
+	If (IsHittingSession) Then
+		SessFrontAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+		SessBackAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+	Else
+		' must be pitching session
+		SessFrontAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+		SessBackAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+	End If
+
 
 	If ((Not(Dev1IsTop)) And (Not(Dev1IsBottom))) Then
 		ImpLog.LogError("Device Test page, Dev 1 isn't in a top or bottom its: " & CI_CoreInterface.devConnType1)
