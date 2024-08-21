@@ -208,66 +208,6 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
-Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
-	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
-	'ImpLog.LogInfo("Dev Test Page, Manager1 - data available")
-	'logBodyData
-	SaveMaxValues(CI_CoreInterface.muscleData1, Dev1MaxValues, "Device 1")
-	
-'	If (Dev1IsTop) Then
-'		' top 
-'		If (IsHittingSession) Then
-'			' top hitting
-'			UpdateHittingAvatarsForDevice(CI_CoreInterface.muscleData1, False)
-'		Else
-'			' top pitching
-'		End If
-'	Else If Dev1IsBottom Then
-'		' bottom
-'		If (IsHittingSession) Then
-'			' bottom hitting
-'			UpdateHittingAvatarsForDevice(CI_CoreInterface.muscleData1, True)
-'		Else
-'			' Bottom pitching
-'		End If
-'	Else 
-'		' Dev 1 not top or bottom maybe its charging
-'	End If
-'	Sleep(0)
-	
-End Sub
-
-Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
-	
-	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
-	
-	
-	'ImpLog.LogInfo("Dev Test Page, Manager2 - data available")
-	'logBodyData
-	SaveMaxValues(CI_CoreInterface.muscleData2, Dev2MaxValues, "Device 2")
-	
-'	If (Dev2IsTop) Then
-'		' top
-'		If (IsHittingSession) Then
-'			UpdateHittingAvatarsForDevice(CI_CoreInterface.muscleData2, False)
-'		Else
-'			' top pitching
-'		End If
-'	Else If Dev2IsBottom Then
-'		' bottom
-'		If (IsHittingSession) Then
-'			' bottom hitting
-'			UpdateHittingAvatarsForDevice(CI_CoreInterface.muscleData2, True)
-'		Else
-'			' Bottom pitching
-'		End If
-'	Else
-'		' dev 2 not top or bottom, maybe its charging
-'	End If
-'
-'	Sleep(0)
-
-End Sub
 
 Private Sub SaveMaxValues(DeviceSensorValArr() As Int, MaxSensorValArr() As Int, LogTag As String)
 	Dim SensorIndex As Int
@@ -377,4 +317,28 @@ Public Sub logBodyData
 	ImpLog.LogCatInfo("BR1 = " & CI_CoreInterface.br1, ImpLog.LOG_CAT_BLE)
 	ImpLog.LogCatInfo("HR2 = " & CI_CoreInterface.hr2, ImpLog.LOG_CAT_BLE)
 	ImpLog.LogCatInfo("BR2 = " & CI_CoreInterface.br2, ImpLog.LOG_CAT_BLE)
+End Sub
+
+''''''''''''''''''''' Subroutines for BLE comm with core device below here ''''''''''''''''''''''''''''''
+
+
+Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
+	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+	SaveMaxValues(CI_CoreInterface.muscleData1, Dev1MaxValues, "Device 1")
+End Sub
+
+Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
+	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+	SaveMaxValues(CI_CoreInterface.muscleData2, Dev2MaxValues, "Device 2")
+End Sub
+
+Public Sub Manager1_Disconnected
+	ImpLog.LogInfo("DeviceTestPage, Manager1_Disconnected")
+	' NPS TODO: handle a disconnection while testing
+End Sub
+
+
+Public Sub Manager2_Disconnected
+	ImpLog.LogInfo("DeviceTestPage, Manager2_Disconnected")
+	' NPS TODO: handle a disconnection while testing
 End Sub

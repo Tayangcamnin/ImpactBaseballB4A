@@ -276,51 +276,74 @@ End Sub
 
 
 Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
-	PairPg.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
-	'CI_CoreInterface.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	ImpLog.LogInfo("B4XMainPage Manager1 Device Found")
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	Else
+		ImpLog.LogError("B4XMainPage Manager1_DeviceFound was called while PairingPage not on top")
+		CI_CoreInterface.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	End If
 End Sub
 
 Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
-	PairPg.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
-	'CI_CoreInterface.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	ImpLog.LogInfo("B4XMainPage Manager2 Device Found")
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	Else
+		ImpLog.LogError("B4XMainPage Manager2_DeviceFound was called while PairingPage not on top")
+		CI_CoreInterface.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	End If
 End Sub
 
 Sub Manager1_Connected (services As List)
 	ImpLog.LogInfo("B4XMainPage Manager 1 - connected")
-	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
-	PairPg.Manager1_Connected(services)
-	
-'	CI_CoreInterface.Manager1_Connected(services)
-'	CI_CoreInterface.devPair2
-'	'btnMeasure.Enabled = True
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager1_Connected(services)
+	Else
+		ImpLog.LogError("B4XMainPage Manager1_Connected Called while PairingPage not on top")
+		CI_CoreInterface.Manager1_Connected(services)
+		CI_CoreInterface.devPair2
+	End If
 End Sub
 
 Sub Manager2_Connected (services As List)
 	ImpLog.LogInfo("B4XMainPage Manager 2 - connected")
-	Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
-	PairPg.Manager2_Connected(services)
-	
-'	CI_CoreInterface.Manager2_Connected(services)
-'	'btnMeasure.Enabled = True
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager2_Connected(services)
+	Else
+		ImpLog.LogError("B4XMainPage Manager2_Connected Called while PairingPage not on top")
+		CI_CoreInterface.Manager2_Connected(services)
+	End If
 End Sub
+
 
 Sub Manager1_Disconnected
 	ImpLog.LogInfo("B4XMainPage Manager 1 - disconnected")
 	
 	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		'Pairing page on top
 		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 		PairPg.Manager1_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+		' Device test page on top
+		Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+		DevTestPage.Manager1_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
+		' Record Session page on top
+		Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
+		RecPage.Manager1_Disconnected
 	Else
 		CI_CoreInterface.Manager1_Disconnected
 	End If
-
-'	CI_CoreInterface.Manager1_Disconnected
-'	If CI_CoreInterface.connected2 = False Then
-'		'btnMeasure.Enabled = False
-'	End If
 End Sub
 
 Sub Manager2_Disconnected
@@ -328,17 +351,22 @@ Sub Manager2_Disconnected
 
 	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		' Pairing page on top
 		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 		PairPg.Manager2_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+		' Device test page on top
+		Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+		DevTestPage.Manager2_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
+		' RecordSession page on top
+		Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
+		RecPage.Manager2_Disconnected
 	Else
 		CI_CoreInterface.Manager2_Disconnected
 	End If
-	
-'	CI_CoreInterface.Manager2_Disconnected
-'	If CI_CoreInterface.connected1 = False Then
-'		'btnMeasure.Enabled = False
-'	End If
 End Sub
+
 
 Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	'ImpLog.LogInfo("B4XMainPage Manager 1 - data available")
@@ -347,17 +375,17 @@ Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
 			Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
 			DevTestPage.Manager1_DataAvailable(ServiceId, Characteristics)
+		Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
+			Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
+			RecPage.Manager1_DataAvailable(ServiceId, Characteristics)
 		Else
 			CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
 		End If
 	Catch
 		ImpLog.LogError("B4XMainPage, Manager1_DataAvailable Exception caught" & LastException.Message)
 	End Try		
-		'logBodyData
-'	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
-'	ImpLog.LogCatInfo("Manager1 - data available", ImpLog.LOG_CAT_BLE)
-'	'logBodyData
 End Sub
+
 
 Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	'ImpLog.LogInfo("B4XMainPage Manager 2 - data available")
@@ -366,15 +394,17 @@ Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
 			Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
 			DevTestPage.Manager2_DataAvailable(ServiceId, Characteristics)
+		Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
+			Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
+			RecPage.Manager2_DataAvailable(ServiceId, Characteristics)
 		Else
 			CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 		End If
 	Catch
 		ImpLog.LogError("B4XMainPage, Manager2_DataAvailable Exception caught" & LastException.Message)
 	End Try	
-	'CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
-	'logBodyData
 End Sub
+
 
 Public Sub logBodyData
 	For i = 0 To 14
@@ -388,25 +418,4 @@ Public Sub logBodyData
 	ImpLog.LogCatInfo("HR2 = " & CI_CoreInterface.hr2, ImpLog.LOG_CAT_BLE)
 	ImpLog.LogCatInfo("BR2 = " & CI_CoreInterface.br2, ImpLog.LOG_CAT_BLE)
 End Sub
-
-
-'Sub CheckDevicesTimer_Tick
-'	ImpLog.LogInfo("CheckDevicesTimer tick")
-'	If (Not(CI_CoreInterface.connected1)) Then
-'		ImpLog.LogInfo("connected1 is false")
-'		'CI_CoreInterface.devPair1
-'		'B4XPages.MainPage.PairDev1
-'		'PairingDeviceCustomListView.Clear
-'		Dim Index As Int
-'		For Index = 0 To CI_CoreInterface.bleScanList.Size -1
-'			Dim Id As String
-'			Dim Name As String
-'			Dim Arr() As String = CI_CoreInterface.bleScanList.Get(Index)
-'			Name = Arr(0)
-'			Id = Arr(1)
-'			'ImpLog.LogInfo("Device Name: " & Name & " Device ID: " & Id)
-'			'PairingDeviceCustomListView.AddTextItem(Name, Id)
-'		Next
-'	End If
-'End Sub
 

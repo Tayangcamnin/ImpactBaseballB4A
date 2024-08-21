@@ -12,9 +12,12 @@ Sub Class_Globals
 	Private RecordSessionAvitarPanel As Panel 'ignore
 	Private RecordSessionStatusPanel As Panel 'ignore
 	Private RecordSessionCameraPanel As Panel 'ignore
+	Private RecordSessionFrontAvatarPanel As Panel 'ignore
+	Private RecordSessionBackAvatarpanel As Panel 'ignore
+	Private RecordSessionObscureCameraPanel As Panel 'ignore
+	Private RecordSessionStartStopLabel As Label 'ignore
 	
 	Private MenuHelper As PageMenuHelper
-
 	
 	' for camera2
 	Private TheTaskIndex As Int
@@ -28,8 +31,16 @@ Sub Class_Globals
 	Private RecordingStartTicks As Long
 	Private RecordingEndTicks As Long
 	
-	Private RecordSessionObscureCameraPanel As Panel 'ignore
-	Private RecordSessionStartStopLabel As Label 'ignore
+	Private SessFrontAvatar As FrontAvatar
+	Private SessBackAvatar As BackAvatar
+	Private IsHittingSession As Boolean = True
+	Private Dev1IsTop As Boolean
+	Private Dev2IsTop As Boolean
+	Private Dev1IsBottom As Boolean
+	Private Dev2IsBottom As Boolean
+	Private Dev1Filename As String
+	Private Dev2Filename As String
+	
 End Sub
 
 'You can add more parameters here.
@@ -113,6 +124,26 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	Cam.Initialize(RecordSessionCameraPanel)
 	ImpLog.LogInfo("Camera supported HW Level: " & Cam.SupportedHardwareLevel)
+	
+	
+	RecordSessionFrontAvatarPanel.Top = 0
+	RecordSessionFrontAvatarPanel.Width = RecordSessionAvitarPanel.Width / 2 
+	RecordSessionFrontAvatarPanel.Left = 0
+	RecordSessionFrontAvatarPanel.Height = RecordSessionAvitarPanel.Height
+
+	RecordSessionBackAvatarpanel.Top = 0 
+	RecordSessionBackAvatarpanel.Width = RecordSessionAvitarPanel.Width / 2 
+	RecordSessionBackAvatarpanel.Left = RecordSessionFrontAvatarPanel.Left + RecordSessionFrontAvatarPanel.Width
+	RecordSessionBackAvatarpanel.Height = RecordSessionAvitarPanel.Height
+
+	SessFrontAvatar.Initialize(RecordSessionFrontAvatarPanel)
+	SessFrontAvatar.LoadBitmapsAutoScale
+	SessFrontAvatar.DrawWholeAvatar(True)
+	
+	SessBackAvatar.Initialize(RecordSessionBackAvatarpanel)
+	SessBackAvatar.LoadBitmapsAutoScale
+	SessBackAvatar.DrawWholeAvatar(True)
+
 
 End Sub
 
@@ -123,7 +154,7 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 
-Sub CaptureVideo
+Sub CaptureVideoToggle
 	Try
 		If Cam.RecordingVideo = False Then
 			Cam.StartVideoRecording (TheTaskIndex)
@@ -224,11 +255,51 @@ Sub B4XPage_Appear
 	RecordSessionObscureCameraPanel.BringToFront
 	OpenCamera(False)
 	RecordSessionObscureCameraPanel.BringToFront
+	
+	Dev1IsTop = CI_CoreInterface.IsDev1Shirt
+	Dev2IsTop = CI_CoreInterface.IsDev2Shirt
+	Dev1IsBottom = CI_CoreInterface.IsDev1Pants
+	Dev2IsBottom = CI_CoreInterface.IsDev2Pants
+	
+	If (Dev1IsTop) Then
+		Dev1Filename = "Top.csv"
+	Else if (Dev1IsBottom) Then
+		Dev1Filename = "Bottom.csv"
+	Else 
+		Dev1Filename = "UnknownDev1.csv"
+	End If
+	
+	If (Dev2IsTop) Then
+		Dev2Filename = "Top.csv"
+	Else if (Dev2IsBottom) Then
+		Dev2Filename = "Bottom.csv"
+	Else
+		Dev2Filename = "UnknownDev2.csv"
+	End If
+	
+	If (IsHittingSession) Then
+		SessFrontAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+		SessBackAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+	Else
+		' must be pitching session
+		SessFrontAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+		SessBackAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+	End If
+	
+	If (Dev1IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Top")
+	If (Dev1IsBottom) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Bottom")
+	If (Dev2IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 2 is in Top")
+	If (Dev2IsBottom) Then ImpLog.LogInfo("Record Session Page, Dev 2 is in Bottom")
+	
+	CI_CoreInterface.DisableDataStreams(1)
+	CI_CoreInterface.DisableDataStreams(2)
 End Sub
 
 Sub B4XPage_Disappear
 	Cam.Stop
 	IsRecordingNow = False
+	CI_CoreInterface.DisableDataStreams(1)
+	CI_CoreInterface.DisableDataStreams(2)
 End Sub
 
 
@@ -240,8 +311,13 @@ Private Sub RecordSessionStartStopLabel_Click
 	' CaptureVideo will start or stop the recording to temp file
 	' We can check IsRecordingNow to know which state we are in.
 	
-	CaptureVideo
+	' This sets the IsRecordingNow Appropriately
+	CaptureVideoToggle
+	
 	If (IsRecordingNow) Then
+		CI_CoreInterface.EnableDataStreams(1)
+		CI_CoreInterface.EnableDataStreams(2)
+		CI_CoreInterface.StartRecordingToFilesInDirs(FileHelper.GetTempDirPath, Dev1Filename, FileHelper.GetTempDirPath, Dev2Filename)
 		RecordingStartTicks = DateTime.Now
 		ToastMessageShow("Recording now", False)
 		'RecordSessionStartStopLabel.Text = "" ' Start recording Icon
@@ -249,6 +325,9 @@ Private Sub RecordSessionStartStopLabel_Click
 	Else
 		' Done Recording Create a random session for the video for now.
 		RecordingEndTicks = DateTime.Now
+		CI_CoreInterface.StopRecordingToFilesInDirs
+		CI_CoreInterface.DisableDataStreams(1)
+		CI_CoreInterface.DisableDataStreams(2)
 		Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
 		
 		RecordSessionStartStopLabel.Text = "" ' Start recording Icon
@@ -333,3 +412,28 @@ Private Sub RecordSessionStartStopLabel_Click
 	End If
 	
 End Sub
+
+
+''''''''''''''''''''' Subroutines for BLE comm with core device below here ''''''''''''''''''''''''''''''
+
+Public Sub Manager1_Disconnected
+	ImpLog.LogInfo("RecordingSessionPage, Manager1_Disconnected")
+	' NPS TODO: handle a disconnection while recording
+End Sub
+
+
+Public Sub Manager2_Disconnected
+	ImpLog.LogInfo("RecordingSessionPage, Manager2_Disconnected")
+	' NPS TODO: handle a disconnection while recording
+End Sub
+
+Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
+	ImpLog.LogInfo("RecordingSessionPage, Manager1_DataAvailable")
+	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+End Sub
+
+Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
+	ImpLog.LogInfo("RecordingSessionPage, Manager2_DataAvailable")
+	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+End Sub
+
