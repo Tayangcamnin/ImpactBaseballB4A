@@ -147,8 +147,6 @@ Sub Process_Globals
 	Public devConnType2 As String
 	Public br1 As Int
 	Public br2 As Int
-	Public fileOutPath1 As String
-	Public fileOutPath2 As String
 	Public txtFilePrefix As String
 	Public btVer1 As String
 	Public btVer2 As String
@@ -1353,39 +1351,29 @@ End Sub
 '	End If
 'End Sub
 
-Public Sub recordToFile
+Public Sub StartRecordingToFilesInDirs(Dev1DirPath As String, Dev1Filename As String, Dev2DirPath As String, Dev2Filename As String)
 	If Not(isRecording) Then
-		Dim OrigFormat As String=DateTime.DateFormat
-		DateTime.DateFormat="MM-dd-yyyy HH-mm-ss"
-		Dim MyDate As String=DateTime.Date(DateTime.Now)
-		DateTime.DateFormat=OrigFormat
-		MyDate = MyDate.Replace(" ", "_")
-		
 		If connected1 Then
 			If devConnType1 = "Shirt" Or devConnType1 = "Pants" Then
-				Dim outFilename1 As String = txtFilePrefix & "_"
-				outFilename1 = outFilename1 & txtSerialNum1 & "_"
-				outFilename1 = outFilename1 & MyDate & "_" & devConnType1 & ".csv"
-				fileOutPath1 = "Documents/" & outFilename1
-				Writer1.Initialize(File.OpenOutput(File.DirRootExternal, "Documents/" & outFilename1, False))
+				Dim outFilename1 As String
+				outFilename1 = Dev1Filename
+				Writer1.Initialize(File.OpenOutput(Dev1DirPath, outFilename1, False))
 				Writer1.WriteLine("ts,rts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
 				isWriting1 = True
 			Else
-				MsgboxAsync("Device 1 needs to be connected to a garment", "Warning")
+				'MsgboxAsync("Device 1 needs to be connected to a garment", "Warning")
 				'Wait For Msgbox_Result (Result As Int) 'This line awaits for an event. This cannot be handled in a code module. This is left as reference
 			End If
 		End If
 		If connected2 Then
 			If devConnType2 = "Shirt" Or devConnType2 = "Pants" Then
-				Dim outFilename2 As String = txtFilePrefix & "_"
-				outFilename2 = outFilename2 & txtSerialNum2 & "_"
-				outFilename2 = outFilename2 & MyDate & "_" & devConnType2 & ".csv"
-				fileOutPath2 = "Documents/" & outFilename2
-				Writer2.Initialize(File.OpenOutput(File.DirRootExternal, "Documents/" & outFilename2, False))
+				Dim outFilename2 As String
+				outFilename2 = Dev2Filename
+				Writer2.Initialize(File.OpenOutput(Dev2DirPath, outFilename2, False))
 				Writer2.WriteLine("ts,rts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
 				isWriting2 = True
 			Else
-				MsgboxAsync("Device 2 needs to be connected to a garment", "Warning")
+				'MsgboxAsync("Device 2 needs to be connected to a garment", "Warning")
 				'Wait For Msgbox_Result (Result As Int) 'This line awaits for an event. This cannot be handled in a code module. This is left as reference
 			End If
 		End If
@@ -1393,7 +1381,11 @@ Public Sub recordToFile
 		If isWriting1 Or isWriting2 Then
 			isRecording = True
 		End If
-	Else
+	End If
+End Sub
+
+Public Sub StopRecordingToFilesInDirs
+	If (isRecording) Then
 		If isWriting1 Then
 			Writer1.Close
 			isWriting1 = False
@@ -1402,10 +1394,65 @@ Public Sub recordToFile
 			Writer2.Close
 			isWriting2 = False
 		End If
-
-		fileOutPath1 = ""
-		fileOutPath2 = ""
 		isRecording = False
 	End If
 End Sub
+
+'Original record to file subroutine
+'Public Sub recordToFile
+'	If Not(isRecording) Then
+'		Dim OrigFormat As String=DateTime.DateFormat
+'		DateTime.DateFormat="MM-dd-yyyy HH-mm-ss"
+'		Dim MyDate As String=DateTime.Date(DateTime.Now)
+'		DateTime.DateFormat=OrigFormat
+'		MyDate = MyDate.Replace(" ", "_")
+'		
+'		If connected1 Then
+'			If devConnType1 = "Shirt" Or devConnType1 = "Pants" Then
+'				Dim outFilename1 As String = txtFilePrefix & "_"
+'				outFilename1 = outFilename1 & txtSerialNum1 & "_"
+'				outFilename1 = outFilename1 & MyDate & "_" & devConnType1 & ".csv"
+'				fileOutPath1 = "Documents/" & outFilename1
+'				Writer1.Initialize(File.OpenOutput(File.DirRootExternal, "Documents/" & outFilename1, False))
+'				Writer1.WriteLine("ts,rts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
+'				isWriting1 = True
+'			Else
+'				MsgboxAsync("Device 1 needs to be connected to a garment", "Warning")
+'				'Wait For Msgbox_Result (Result As Int) 'This line awaits for an event. This cannot be handled in a code module. This is left as reference
+'			End If
+'		End If
+'		If connected2 Then
+'			If devConnType2 = "Shirt" Or devConnType2 = "Pants" Then
+'				Dim outFilename2 As String = txtFilePrefix & "_"
+'				outFilename2 = outFilename2 & txtSerialNum2 & "_"
+'				outFilename2 = outFilename2 & MyDate & "_" & devConnType2 & ".csv"
+'				fileOutPath2 = "Documents/" & outFilename2
+'				Writer2.Initialize(File.OpenOutput(File.DirRootExternal, "Documents/" & outFilename2, False))
+'				Writer2.WriteLine("ts,rts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
+'				isWriting2 = True
+'			Else
+'				MsgboxAsync("Device 2 needs to be connected to a garment", "Warning")
+'				'Wait For Msgbox_Result (Result As Int) 'This line awaits for an event. This cannot be handled in a code module. This is left as reference
+'			End If
+'		End If
+'		
+'		If isWriting1 Or isWriting2 Then
+'			isRecording = True
+'		End If
+'	Else
+'		If isWriting1 Then
+'			Writer1.Close
+'			isWriting1 = False
+'		End If
+'		If isWriting2 Then
+'			Writer2.Close
+'			isWriting2 = False
+'		End If
+'
+'		fileOutPath1 = ""
+'		fileOutPath2 = ""
+'		isRecording = False
+'	End If
+'End Sub
+
 
