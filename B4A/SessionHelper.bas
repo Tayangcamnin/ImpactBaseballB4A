@@ -229,6 +229,7 @@ Public Sub InitSessionHelper
 		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_DELT,    "Left Delt")
 		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_BICEPT,  "Left Bicept")
 		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_UP_AB,   "Left Ab")
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_FOREARM, "Left Forearm")
 		
 		' For the bottom muscles add number of top sensors to the key for the bottom sensors
 		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_THIGH, "Right Front Thigh")
@@ -237,7 +238,7 @@ Public Sub InitSessionHelper
 		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_CALF, "Right Calf")
 		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_BACK_THIGH, "Right Back Thigh")
 		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_GLUTE, "Left Glute")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_GLUTE, "Right Glute")
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_GLUTE, "Right Glute")
 		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_TIB, "Left Tib")
 		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_THIGH, "Left Front Thigh")
 		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_CALF, "Left Calf")
@@ -790,3 +791,92 @@ Public Sub SensorValueToMuscleLevel(SensorValue As Int) As Int
 
 
 End Sub
+
+' Gets a list of universal muscle Ids for all hitting muscles
+Public Sub UniversalMuscleIdGetAllHitting As List
+	Dim RetList As List 
+	RetList.Initialize
+	
+	'MuscleIdToNameHittingMap
+	For Each OneId As Int In MuscleIdToNameHittingMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		RetList.Add(UniversalMuscleId)
+	Next
+	Return RetList
+End Sub
+
+
+' Gets a list of universal muscle Ids for all Pitiching muscles
+Public Sub UniversalMuscleIdGetAllPitching As List
+	Dim RetList As List 
+	RetList.Initialize
+	
+	'MuscleIdToNameHittingMap
+	For Each OneId As Int In MuscleIdToNamePitchingMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		RetList.Add(UniversalMuscleId)
+	Next
+	Return RetList
+End Sub
+
+
+' Gets a list of Top sensor Ids for all hitting muscle sensors
+Public Sub TopSensorIdGetAllHitting As List
+	Dim RetList As List 
+	RetList.Initialize
+	
+	For Each OneId As Int In MuscleIdToNameHittingMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		If (UniversalMuscleIdIsTop(UniversalMuscleId)) Then
+			RetList.Add(UniversalMuscleIdToTopMuscleId(UniversalMuscleId))
+		End If
+	Next
+	Return RetList
+End Sub
+
+
+' Gets a list of bottom sensor Ids for all Hitting muscle sensors
+Public Sub BottomSensorIdGetAllHitting As List
+	Dim RetList As List 
+	RetList.Initialize
+	
+	For Each OneId As Int In MuscleIdToNameHittingMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		If (UniversalMuscleIdIsBottom(UniversalMuscleId)) Then
+			RetList.Add(UniversalMuscleIdToBottomMuscleId(UniversalMuscleId))
+		End If
+	Next
+	Return RetList
+End Sub
+
+' Gets a list of Top sensor Ids for all pitching muscle sensors
+Public Sub TopSensorIdGetAllPitching As List
+	Dim RetList As List 
+	RetList.Initialize
+	
+	For Each OneId As Int In MuscleIdToNamePitchingMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		If (UniversalMuscleIdIsTop(UniversalMuscleId)) Then
+			RetList.Add(UniversalMuscleIdToTopMuscleId(UniversalMuscleId))
+		End If
+	Next
+	Return RetList
+End Sub
+
+
+' Gets a list of bottom sensor Ids for all Hitting muscle sensors
+Public Sub BottomSensorIdGetAllPitching As List
+	Dim RetList As List 
+	RetList.Initialize
+	
+	For Each OneId As Int In MuscleIdToNamePitchingMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		If (UniversalMuscleIdIsBottom(UniversalMuscleId)) Then
+			RetList.Add(UniversalMuscleIdToBottomMuscleId(UniversalMuscleId))
+		End If
+	Next
+	Return RetList
+End Sub
+
+
+

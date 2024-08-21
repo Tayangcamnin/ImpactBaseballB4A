@@ -303,3 +303,63 @@ Private Sub MakeBitmapRect(TheBitmap As B4XBitmap, Left As Float, Top As Float) 
 	RetRect.Initialize(Left, Top, Left + BmWidth, Top + BmHeight)
 	Return RetRect
 End Sub
+
+
+' Sets all the hitting muscles for the avatar to a specific value
+' NewMuscleLevel is the level to set the muscles to (AppConsts.MUSCLE_LEVEL_XXX)
+' ClearNonHitting can be set to true to set non hitting muscles to AppConsts.MUSCLE_LEVEL_NONE
+' DoInvalidate should be true to invalidate the avatar or false not to
+Public Sub SetAllHittingMuscleLevels(NewMuscleLevel As Int, ClearNonHitting As Boolean, DoInvalidate As Boolean)
+	Dim TopHittingSensorIdList As List = SessionHelper.TopSensorIdGetAllHitting
+	Dim BotHittingSensorIdList As List = SessionHelper.BottomSensorIdGetAllHitting
+	If (ClearNonHitting) Then
+		SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, False)
+	End If
+
+	For Each TopSensorId As Int In TopHittingSensorIdList
+		Dim BackAvatarMuscleId As Int
+		BackAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToBackAvatarMuscleId(TopSensorId)
+		SetMuscleLevel(BackAvatarMuscleId, NewMuscleLevel, False)
+	Next
+	
+	For Each BotSensorId As Int In BotHittingSensorIdList
+		Dim BackAvatarMuscleId As Int
+		BackAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToBackAvatarMuscleId(BotSensorId)
+		SetMuscleLevel(BackAvatarMuscleId, NewMuscleLevel, False)
+	Next
+
+	If (DoInvalidate) Then
+		InvalidateAvatar
+	End If
+End Sub
+
+
+' Sets all the pitching muscles for the  avatar to a specific value
+' NewMuscleLevel is the level to set the muscles to (AppConsts.MUSCLE_LEVEL_XXX)
+' ClearNonPitching can be set to true to set non pitching muscles to AppConsts.MUSCLE_LEVEL_NONE
+' DoInvalidate should be true to invalidate the avatar or false not to
+Public Sub SetAllPitchingMuscleLevels(NewMuscleLevel As Int, ClearNonPitching As Boolean, DoInvalidate As Boolean)
+	Dim TopPitchingSensorIdList As List = SessionHelper.TopSensorIdGetAllPitching
+	Dim BotPitchingSensorIdList As List = SessionHelper.BottomSensorIdGetAllPitching
+	If (ClearNonPitching) Then
+		SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, False)
+	End If
+
+	For Each TopSensorId As Int In TopPitchingSensorIdList
+		Dim BackAvatarMuscleId As Int
+		BackAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToBackAvatarMuscleId(TopSensorId)
+		SetMuscleLevel(BackAvatarMuscleId, NewMuscleLevel, False)
+	Next
+	
+	For Each BotSensorId As Int In BotPitchingSensorIdList
+		Dim BackAvatarMuscleId As Int
+		BackAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToBackAvatarMuscleId(BotSensorId)
+		SetMuscleLevel(BackAvatarMuscleId, NewMuscleLevel, False)
+	Next
+
+	If (DoInvalidate) Then
+		InvalidateAvatar
+	End If
+End Sub
+
+

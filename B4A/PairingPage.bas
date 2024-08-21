@@ -38,8 +38,8 @@ Sub Class_Globals
 		"Showing Core devices for first pairing", "Showing Core devices for second pairing")
 	Private Const PAIR_STATE_INSTRUCTIONS_ARR() As String = Array As String( _
 	    "Wait while scanning for Core devices", _
-		"Wait for Core devices to display below, then select the first device to pair with.", _
-		"Wait for Core devices to display below, then select the second device to pair with.", _
+		"Wait while scanning for first Core device.", _
+		"Wait while scanning for second Core device.", _
 		"Wait while connecting to your first Core device.", _
 		"Wait while connecting to your second Core device.", _
 		"Successfully paired with first Core device.  Select the second Core device when visible below.", _
