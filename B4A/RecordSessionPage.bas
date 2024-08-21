@@ -125,12 +125,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	
 	RecordSessionFrontAvatarPanel.Top = 0
-	RecordSessionFrontAvatarPanel.Width = RecordSessionAvitarPanel.Width / 2 ' - AppConsts.DEFAULT_CONTROL_SPACING
-	RecordSessionFrontAvatarPanel.Left = 0' AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionFrontAvatarPanel.Width = RecordSessionAvitarPanel.Width / 2 
+	RecordSessionFrontAvatarPanel.Left = 0
 	RecordSessionFrontAvatarPanel.Height = RecordSessionAvitarPanel.Height
 
-	RecordSessionBackAvatarpanel.Top = 0 'DevTestFrontAvatarPanel.Top
-	RecordSessionBackAvatarpanel.Width = RecordSessionAvitarPanel.Width / 2 ' - AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionBackAvatarpanel.Top = 0 
+	RecordSessionBackAvatarpanel.Width = RecordSessionAvitarPanel.Width / 2 
 	RecordSessionBackAvatarpanel.Left = RecordSessionFrontAvatarPanel.Left + RecordSessionFrontAvatarPanel.Width
 	RecordSessionBackAvatarpanel.Height = RecordSessionAvitarPanel.Height
 
@@ -260,12 +260,12 @@ Sub B4XPage_Appear
 	Dev2IsBottom = CI_CoreInterface.IsDev2Pants
 	
 	If (IsHittingSession) Then
-		SessFrontAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
-		SessBackAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+		SessFrontAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+		SessBackAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
 	Else
 		' must be pitching session
-		SessFrontAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
-		SessBackAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
+		SessFrontAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+		SessBackAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
 	End If
 	
 	If (Dev1IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Top")
