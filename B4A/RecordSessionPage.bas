@@ -440,6 +440,16 @@ Private Sub RecordSessionStartStopLabel_Click
 		Dim SessVideoFilenameToUse As String = "SessionVideo_" & Sess.GetSessionId & ".mp4"
 		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessNameToUse, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFilenameToUse, RecordingStartTicks)
 		
+		' set top to an empty list in case no device was in a top
+		Dim EmptyListTop As List
+		EmptyListTop.Initialize
+		Sess.SetTopSensorSampleList(EmptyListTop)
+		
+		' set bottom to an empty list in case no device was in a bottom
+		Dim EmptyListBot As List
+		EmptyListBot.Initialize
+		Sess.SetBottomSensorSampleList(EmptyListBot)
+
 		If (Dev1IsTop) Then
 			Sess.SetTopSensorSampleList(Dev1SampList)
 		Else if (Dev1IsBottom) Then
@@ -447,13 +457,6 @@ Private Sub RecordSessionStartStopLabel_Click
 		Else
 			' Dev1 not in a garment so add the list to which ever dev 2 isn't 
 			ImpLog.LogError("RecordSessionPage, Dev1 not in top or bottom")
-			If (Dev2IsTop) Then
-				' Dev2 is top so put the empty list in bottom
-				Sess.SetBottomSensorSampleList(Dev1SampList)
-			Else
-				' Assume Dev2 is bottom or also not in a garment
-				Sess.SetTopSensorSampleList(Dev1SampList)
-			End If
 		End If
 
 		If (Dev2IsTop) Then
@@ -461,18 +464,7 @@ Private Sub RecordSessionStartStopLabel_Click
 		Else if (Dev2IsBottom) Then
 			Sess.SetBottomSensorSampleList(Dev2SampList)
 		Else
-			' Dev2 not in a garment put it in opposite of dev 1
 			ImpLog.LogError("RecordSessionPage, Dev2 not in top or bottom")
-			If (Dev1IsTop) Then
-				' Dev1 is top so put the empty list in bottom
-				Sess.SetBottomSensorSampleList(Dev2SampList)
-			Else If (Dev1IsBottom) Then
-				' Dev1 is bottom 
-				Sess.SetTopSensorSampleList(Dev2SampList)
-			Else 
-				' Dev1 also not in a garment
-				Sess.SetBottomSensorSampleList(Dev2SampList)
-			End If
 		End If
 		
 		Utilities.SessionAddSessionForCurAthlete(Sess)
