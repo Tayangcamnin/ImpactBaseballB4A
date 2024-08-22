@@ -38,13 +38,18 @@ Sub Class_Globals
 	Private Dev2IsTop As Boolean
 	Private Dev1IsBottom As Boolean
 	Private Dev2IsBottom As Boolean
-	Private Dev1Filename As String
-	Private Dev2Filename As String
+	'Private Dev1Filename As String
+	'Private Dev2Filename As String
+	
+	Private Dev1SampList As List
+	Private Dev2SampList As List
 	
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
+	Dev1SampList = Null
+	Dev2SampList = Null
 	Return Me
 End Sub
 
@@ -261,21 +266,40 @@ Sub B4XPage_Appear
 	Dev1IsBottom = CI_CoreInterface.IsDev1Pants
 	Dev2IsBottom = CI_CoreInterface.IsDev2Pants
 	
-	If (Dev1IsTop) Then
-		Dev1Filename = "Top.csv"
-	Else if (Dev1IsBottom) Then
-		Dev1Filename = "Bottom.csv"
-	Else 
-		Dev1Filename = "UnknownDev1.csv"
+	If (Dev1SampList == Null) Then 
+		Dim NewList1 As List
+		Dev1SampList = NewList1
 	End If
 	
-	If (Dev2IsTop) Then
-		Dev2Filename = "Top.csv"
-	Else if (Dev2IsBottom) Then
-		Dev2Filename = "Bottom.csv"
-	Else
-		Dev2Filename = "UnknownDev2.csv"
+	If (Dev2SampList == Null) Then
+		Dim NewList2 As List
+		Dev2SampList = NewList2
 	End If
+	
+	If (Not(Dev1SampList.IsInitialized)) Then
+		Dev1SampList.Initialize
+	End If
+	
+	If (Not(Dev2SampList.IsInitialized)) Then
+		Dev2SampList.Initialize
+	End If
+	
+	
+'	If (Dev1IsTop) Then
+'		Dev1Filename = "Top.csv"
+'	Else if (Dev1IsBottom) Then
+'		Dev1Filename = "Bottom.csv"
+'	Else 
+'		Dev1Filename = "UnknownDev1.csv"
+'	End If
+'	
+'	If (Dev2IsTop) Then
+'		Dev2Filename = "Top.csv"
+'	Else if (Dev2IsBottom) Then
+'		Dev2Filename = "Bottom.csv"
+'	Else
+'		Dev2Filename = "UnknownDev2.csv"
+'	End If
 	
 	If (IsHittingSession) Then
 		SessFrontAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
@@ -317,7 +341,8 @@ Private Sub RecordSessionStartStopLabel_Click
 	If (IsRecordingNow) Then
 		CI_CoreInterface.EnableDataStreams(1)
 		CI_CoreInterface.EnableDataStreams(2)
-		CI_CoreInterface.StartRecordingToFilesInDirs(FileHelper.GetTempDirPath, Dev1Filename, FileHelper.GetTempDirPath, Dev2Filename)
+		CI_CoreInterface.StartRecordingSensorSampleData(Dev1SampList, Dev2SampList)
+		'CI_CoreInterface.StartRecordingToFilesInDirs(FileHelper.GetTempDirPath, Dev1Filename, FileHelper.GetTempDirPath, Dev2Filename)
 		RecordingStartTicks = DateTime.Now
 		ToastMessageShow("Recording now", False)
 		'RecordSessionStartStopLabel.Text = "" ' Start recording Icon
@@ -325,7 +350,7 @@ Private Sub RecordSessionStartStopLabel_Click
 	Else
 		' Done Recording Create a random session for the video for now.
 		RecordingEndTicks = DateTime.Now
-		CI_CoreInterface.StopRecordingToFilesInDirs
+		CI_CoreInterface.StopRecordingSensorSampleData
 		CI_CoreInterface.DisableDataStreams(1)
 		CI_CoreInterface.DisableDataStreams(2)
 		Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
@@ -396,14 +421,60 @@ Private Sub RecordSessionStartStopLabel_Click
 		Dim Ath As Athlete
 		Ath.Initialize
 		Utilities.AthleteCurrentCopyTo(Ath)
-	
-		Dim SessDurTicks As Long = RecordingEndTicks - RecordingStartTicks
-		Dim SessDurSecs As Int = SessDurTicks / DateTime.TicksPerSecond
-		Dim SessSampPerSec As Int = 20
-		Dim NumSamples As Int = SessSampPerSec * SessDurSecs
-		Dim Sess As Session = SessionHelper.SessionCreateRandom2(Ath, NumSamples, 20)
-		Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
-		Sess.SetName(SessNameToUse)
+		
+		Dim Sess As Session
+		Sess.Initialize
+		Dim SessMotion As Int
+		If (Ath.IsMotionPitching) Then
+			SessMotion = AppConsts.MOTION_PITCHING
+		Else
+			SessMotion = AppConsts.MOTION_HITTING
+		End If
+		
+		Dim SessHanded As Int
+		If (Ath.IsLeftHanded) Then
+			SessHanded = AppConsts.HANDED_LEFT
+		Else
+			SessHanded = AppConsts.HANDED_RIGHT
+		End If
+		Dim SessVideoFilenameToUse As String = "SessionVideo_" & Sess.GetSessionId & ".mp4"
+		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessNameToUse, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFilenameToUse, RecordingStartTicks)
+		
+		If (Dev1IsTop) Then
+			Sess.SetTopSensorSampleList(Dev1SampList)
+		Else if (Dev1IsBottom) Then
+			Sess.SetBottomSensorSampleList(Dev1SampList)
+		Else
+			' Dev1 not in a garment so add the list to which ever dev 2 isn't 
+			ImpLog.LogError("RecordSessionPage, Dev1 not in top or bottom")
+			If (Dev2IsTop) Then
+				' Dev2 is top so put the empty list in bottom
+				Sess.SetBottomSensorSampleList(Dev1SampList)
+			Else
+				' Assume Dev2 is bottom or also not in a garment
+				Sess.SetTopSensorSampleList(Dev1SampList)
+			End If
+		End If
+
+		If (Dev2IsTop) Then
+			Sess.SetTopSensorSampleList(Dev2SampList)
+		Else if (Dev2IsBottom) Then
+			Sess.SetBottomSensorSampleList(Dev2SampList)
+		Else
+			' Dev2 not in a garment put it in opposite of dev 1
+			ImpLog.LogError("RecordSessionPage, Dev2 not in top or bottom")
+			If (Dev1IsTop) Then
+				' Dev1 is top so put the empty list in bottom
+				Sess.SetBottomSensorSampleList(Dev2SampList)
+			Else If (Dev1IsBottom) Then
+				' Dev1 is bottom 
+				Sess.SetTopSensorSampleList(Dev2SampList)
+			Else 
+				' Dev1 also not in a garment
+				Sess.SetBottomSensorSampleList(Dev2SampList)
+			End If
+		End If
+		
 		Utilities.SessionAddSessionForCurAthlete(Sess)
 		Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
