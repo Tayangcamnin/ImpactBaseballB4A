@@ -153,6 +153,12 @@ Sub Process_Globals
 	Public devData1 As String
 	Public devData2 As String
 	
+	' Sensor sample list pointers that are only valid after calling
+	' StartRecordingSensorSampleData
+	Private Device1SensorSampleDataList As List = Null
+	Private Device2SensorSampleDataList As List = Null
+	Private IsRecordingSensorSampleData As Boolean = False
+	
 End Sub
 
 Private Sub LogBleInfo(Msg As String)
@@ -197,6 +203,7 @@ Public Sub devInit
 	bleScanList.initialize 	'Initialize the list used to store Cores found when pairing
 	manager1.Initialize("manager1") 'Initialize each core manager
 	manager2.Initialize("manager2")
+	IsRecordingSensorSampleData = False
 	StateChanged
 End Sub
 
@@ -705,6 +712,50 @@ Private Sub UpdateDevDataValues(data() As Byte, devNum As Int)
 			Writer2.WriteLine(muscleData2(14))
 		End If
 	End If
+	
+	If (IsRecordingSensorSampleData) Then
+		Dim SampleTickTimeStamp As Long = DateTime.Now
+		If (devNum == 1) Then
+			' Device 1
+			
+			' create a sensor sample data struct for the sample
+			Dim SenSampData As SensorSampleData = SessionHelper.SensorSampleDataCreateAndInitialize
+			SenSampData.SampleDateTimeTick = SampleTickTimeStamp
+			SenSampData.HeartRate = hr1
+			SenSampData.RespitoryRate = br1
+			Dim SensorIndex As Int
+			For SensorIndex = 0 To muscleData1.Length - 1
+				SenSampData.SensorValList.Add(muscleData1(SensorIndex))
+			Next
+			' NPS Adding an empty sensor value to match the assumption of 16 sensors per Core
+			' NPS TODO: change the SessionHelper.SESSION_BOTTOM_NUM_SENSORS and SESSION_TOP_NUM_SENSORS 
+			'           to match muscleData1.Length and muscleData2.Length so we can remove the extra value here
+			SenSampData.SensorValList.Add(0)
+			Device1SensorSampleDataList.Add(SenSampData)
+			
+		Else If (devNum == 2) Then
+			' Device 2
+			
+			' create a sensor sample data struct for the sample
+			Dim SenSampData As SensorSampleData = SessionHelper.SensorSampleDataCreateAndInitialize
+			SenSampData.SampleDateTimeTick = SampleTickTimeStamp
+			SenSampData.HeartRate = hr2
+			SenSampData.RespitoryRate = br2
+			Dim SensorIndex As Int
+			For SensorIndex = 0 To muscleData2.Length - 1
+				SenSampData.SensorValList.Add(muscleData2(SensorIndex))
+			Next
+			' NPS Adding an empty sensor value to match the assumption of 16 sensors per Core in the
+			'     SessionHelper.SESSION_BOTTOM_NUM_SENSORS and SessionHelper.SESSION_TOP_NUM_SENSORS consts
+			' NPS TODO: change the SessionHelper.SESSION_BOTTOM_NUM_SENSORS and SESSION_TOP_NUM_SENSORS
+			'           to match muscleData1.Length and muscleData2.Length so we can remove the extra value here
+			SenSampData.SensorValList.Add(0)
+			Device2SensorSampleDataList.Add(SenSampData)
+		Else
+			' should not get here, we only have 2 devices
+			LogBleError("CI_CoreInterface, UpdateDevDataValues: Invalid device number encountered " & devNum)
+		End If
+	End If
 End Sub
 
 Private Sub UpdateDevHr(hr As Byte, devNum As Int)
@@ -969,6 +1020,7 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 End Sub
 
 Public Sub Manager1_Disconnected
+	IsRecordingSensorSampleData = False
 	devComStatus = "Dev 1 Disconnected"
 	LogBleInfo(devComStatus)
 	connected1 = False
@@ -977,6 +1029,7 @@ Public Sub Manager1_Disconnected
 End Sub
 
 Public Sub Manager2_Disconnected
+	IsRecordingSensorSampleData = False
 	devComStatus = "Dev 2 Disconnected"
 	LogBleInfo(devComStatus)
 	connected2 = False
@@ -1397,6 +1450,33 @@ Public Sub StopRecordingToFilesInDirs
 		isRecording = False
 	End If
 End Sub
+
+Public Sub StartRecordingSensorSampleData(Dev1SampList As List, Dev2SampList As List) As Boolean
+	If ((Dev1SampList == Null) Or (Not(Dev1SampList.IsInitialized))) Then
+		Device1SensorSampleDataList = Null
+		Device2SensorSampleDataList = Null
+		IsRecordingSensorSampleData = False
+		Return False
+	End If
+	If ((Dev2SampList == Null) Or (Not(Dev2SampList.IsInitialized))) Then
+		Device1SensorSampleDataList = Null
+		Device2SensorSampleDataList = Null
+		IsRecordingSensorSampleData = False
+		Return False
+	End If
+	
+	Device1SensorSampleDataList = Dev1SampList
+	Device2SensorSampleDataList = Dev2SampList
+	IsRecordingSensorSampleData = True
+	Return True
+End Sub
+
+
+Public Sub StopRecordingSensorSampleData
+	IsRecordingSensorSampleData = False
+End Sub
+
+
 
 'Original record to file subroutine
 'Public Sub recordToFile

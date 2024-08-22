@@ -327,9 +327,10 @@ Private Sub UpdateAvatarToTopSensor(UpdateSpot As Float)
 	' at SessToView.GetTopSensorSampleList.Size-1
 	TopSampleWanted = Min(TopSampleWanted, 	SessToView.GetTopSensorSampleList.Size-1)
 	
-	Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
-	SetAvatarsToTopSample(TheTopSample)
-	
+	If (TopSampleWanted >= 0) Then
+		Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
+		SetAvatarsToTopSample(TheTopSample)
+	End If	
 End Sub
 
 Private Sub UpdateAvatarToBottomSensor(UpdateSpot As Float)
@@ -340,8 +341,10 @@ Private Sub UpdateAvatarToBottomSensor(UpdateSpot As Float)
 	' at SessToView.GetBottomSensorSampleList.Size-1
 	BotSampleWanted = Min(BotSampleWanted, 	SessToView.GetBottomSensorSampleList.Size-1)
 	
-	Dim TheBotSample As SensorSampleData = SessToView.GetBottomSensorSampleList.Get(BotSampleWanted)
-	SetAvatarsToBottomSample(TheBotSample)
+	If (BotSampleWanted >= 0) Then
+		Dim TheBotSample As SensorSampleData = SessToView.GetBottomSensorSampleList.Get(BotSampleWanted)
+		SetAvatarsToBottomSample(TheBotSample)
+	End If
 End Sub
 
 
@@ -352,11 +355,12 @@ Private Sub UpdateStatusPanel(UpdateSpot As Float)
 	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
 	' at SessToView.GetTopSensorSampleList.Size-1
 	TopSampleWanted = Min(TopSampleWanted, 	SessToView.GetTopSensorSampleList.Size-1)
-	
-	Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
-	ViewSessionHeartRateLabel.Text = TheTopSample.HeartRate
-	ViewSessionRespitoryRateLabel.Text = TheTopSample.RespitoryRate
-	
+	If (TopSampleWanted >= 0) Then
+		' NPS TODO: we could try to use the bottom core samples here
+		Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
+		ViewSessionHeartRateLabel.Text = TheTopSample.HeartRate
+		ViewSessionRespitoryRateLabel.Text = TheTopSample.RespitoryRate
+	End If
 End Sub
 
 
