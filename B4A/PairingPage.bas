@@ -293,20 +293,16 @@ Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, 
 End Sub
 
 Sub Manager1_Connected (services As List)
-	'CI_CoreInterface.Manager1_Connected(services)
+	ImpLog.LogInfo("Device 1 connected")
+	ImpLog.LogInfo("device 1 ID: " & CI_CoreInterface.txtMacAddr1)
 	StartStateConnectedDev1(services)
-	ImpLog.LogDebug("Device 1 connected")
-	ImpLog.LogDebug("Services are: " & services)
-	ImpLog.LogDebug("device 1 ID may be: " & CI_CoreInterface.txtMacAddr1)
-    ' NPS After device 1 is connected we can start pairing device 2
 	StartStateScanDev2
-	'btnMeasure.Enabled = True
 End Sub
 
 Sub Manager2_Connected (services As List)
+	ImpLog.LogInfo("Device 2 connected")
+	ImpLog.LogInfo("device 2 ID: " & CI_CoreInterface.txtMacAddr2)
 	StartStateConnectedDev2(services)
-	'CI_CoreInterface.Manager2_Connected(services)
-	'btnMeasure.Enabled = True
 End Sub
 
 Sub Manager1_Disconnected

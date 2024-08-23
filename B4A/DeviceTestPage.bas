@@ -23,6 +23,8 @@ Sub Class_Globals
 	Private Dev1IsBottom As Boolean
 	Private Dev2IsBottom As Boolean
 	
+	' NPS TODO should use SessionHelper.SESSION_BOTTOM_NUM_SENSORS Or SESSION_TOP_NUM_SENSORS here
+	' rather than hardcoding 15, or maybe use a list
 	Private Dev1MaxValues(15) As Int
 	Private Dev2MaxValues(15) As Int
 	Private UpdateAvatarTimer As Timer
