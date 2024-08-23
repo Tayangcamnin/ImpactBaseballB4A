@@ -11,12 +11,15 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 
-	' Logging levels and a current log level.
-	Public const LOG_LEVEL_NONE As Int = 5
-	Public Const LOG_LEVEL_FATAL As Int = 4
-	Public const LOG_LEVEL_ERROR As Int = 3
-	Public const LOG_LEVEL_WARN As Int = 2
-	Public const LOG_LEVEL_INFO As Int = 1
+	' Logging levels and a current log level.  The lower the number the more stuff gets logged
+	Public Const LOG_LEVEL_HIGHEST As Int = 6					' If we set to LOG_LEVEL_ALWAYS it may not get set prior to Starter.Service_Create
+	Public Const LOG_LEVEL_ALWAYS As Int = 6 					' No way to turn off this level of logging. It should only be used for debugging really
+	Public const LOG_LEVEL_NONE As Int = 5						' Log nothing (except the ALWAYS loggin)
+	Public Const LOG_LEVEL_FATAL As Int = 4						' Log only Fatal errors
+	Public const LOG_LEVEL_ERROR As Int = 3						' Log all errors
+	Public const LOG_LEVEL_WARN As Int = 2						' Log all warnings
+	Public const LOG_LEVEL_INFO As Int = 1						' Log all info messages
+	Public Const LOG_LEVEL_LOWEST As Int = 1					' If we set to LOG_LEVEL_INFO it may not get set prior to Starter.Service_Create
 	
 	' the current logging level for the app.  We only log messages that
 	' are >=  than the current logging level
@@ -64,10 +67,10 @@ End Sub
 ' Set the global logging level for the app
 ' NewLevel should be one of the LOG_LEVEL_xxx constants
 Public Sub SetLogLevel(NewLevel As Int)
-	If (NewLevel > LOG_LEVEL_NONE) Then
+	If (NewLevel > LOG_LEVEL_HIGHEST) Then
 		Log("WARN - Invalid Log Level passed, too high")
 		CurLogLevel = LOG_LEVEL_NONE
-	Else If (NewLevel < LOG_LEVEL_INFO) Then
+	Else If (NewLevel < LOG_LEVEL_LOWEST) Then
 		Log("WARN - Invalid Log Level passed, too low")
 		CurLogLevel = LOG_LEVEL_INFO
 	Else
@@ -92,7 +95,9 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	MsgToLog.Initialize
 	
 	' Prepend a log level to the message
-	If (Level == LOG_LEVEL_FATAL) Then
+	If (Level == LOG_LEVEL_ALWAYS) Then
+		MsgToLog.Append("ALWAYS - " & LOG_CAT_NAMES(Cat) & " - ")
+	Else If (Level == LOG_LEVEL_FATAL) Then
 		MsgToLog.Append("FATAL ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
 	Else If (Level == LOG_LEVEL_ERROR) Then
 		MsgToLog.Append("ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
@@ -131,7 +136,7 @@ Public Sub LogInfo(Msg As String)
 End Sub
 
 Public Sub LogDebug(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_INFO, LOG_CAT_DEBUG)
+	LogMsg(Msg, LOG_LEVEL_ALWAYS, LOG_CAT_DEBUG)
 End Sub
 
 
