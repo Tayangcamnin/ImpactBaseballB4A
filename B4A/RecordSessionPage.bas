@@ -38,8 +38,6 @@ Sub Class_Globals
 	Private Dev2IsTop As Boolean
 	Private Dev1IsBottom As Boolean
 	Private Dev2IsBottom As Boolean
-	'Private Dev1Filename As String
-	'Private Dev2Filename As String
 	
 	Private Dev1SampList As List
 	Private Dev2SampList As List
@@ -48,7 +46,6 @@ Sub Class_Globals
 	Private Dev1LastValues(15) As Int
 	Private Dev2LastValues(15) As Int
 	
-	Private MUSCLE_MIN_FOR_DISPLAY As Int = 2
 End Sub
 
 'You can add more parameters here.
@@ -271,6 +268,7 @@ Sub OpenCamera (front As Boolean)
 End Sub
 
 
+' Called whenever this page appears for the user.
 Sub B4XPage_Appear
 	RecordSessionObscureCameraPanel.BringToFront
 	OpenCamera(False)
@@ -299,28 +297,15 @@ Sub B4XPage_Appear
 		Dev2SampList.Initialize
 	End If
 	
-	
-'	If (Dev1IsTop) Then
-'		Dev1Filename = "Top.csv"
-'	Else if (Dev1IsBottom) Then
-'		Dev1Filename = "Bottom.csv"
-'	Else 
-'		Dev1Filename = "UnknownDev1.csv"
-'	End If
-'	
-'	If (Dev2IsTop) Then
-'		Dev2Filename = "Top.csv"
-'	Else if (Dev2IsBottom) Then
-'		Dev2Filename = "Bottom.csv"
-'	Else
-'		Dev2Filename = "UnknownDev2.csv"
-'	End If
+	IsHittingSession = Utilities.AthleteCurrentIsHitting
 	
 	If (IsHittingSession) Then
+		SessionHelper.SetDefaultMapsToHitting
 		SessFrontAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
 		SessBackAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
 	Else
 		' must be pitching session
+		SessionHelper.SetDefaultMapsToPitching
 		SessFrontAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
 		SessBackAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
 	End If
@@ -343,6 +328,8 @@ Sub B4XPage_Appear
 	CI_CoreInterface.DisableDataStreams(2)
 End Sub
 
+
+' Called when ever the page goes away for the user for another page or other app etc.
 Sub B4XPage_Disappear
 	Cam.Stop
 	IsRecordingNow = False
@@ -353,10 +340,8 @@ Sub B4XPage_Disappear
 End Sub
 
 
-Private Sub RecordSessionCameraPanel_Click
-	ImpLog.LogInfo("camera panel clicked")
-End Sub
-
+' Called when the start/stop recording "button" is clicked.  This 
+' routine will toggle from recording to not recording and not recording to recording.
 Private Sub RecordSessionStartStopLabel_Click
 	' CaptureVideo will start or stop the recording to temp file
 	' We can check IsRecordingNow to know which state we are in.
@@ -504,7 +489,10 @@ Private Sub RecordSessionStartStopLabel_Click
 	
 End Sub
 
-
+' Save the last sensor values.
+' DeviceSensorVallArr should be the sensor values as reported by the core device
+' SaveToSensorValArr is an array that must be the same size as DeviceSensorValArr 
+' which will get all its elements set to match the the values from DeviceSensorValArr.
 Private Sub SaveLastSensorValues(DeviceSensorValArr() As Int, SaveToSensorValArr() As Int, LogTag As String) 'ignore
 	'ImpLog.LogInfo("Saving Sensor values " & LogTag)
 	Dim SensorIndex As Int
@@ -514,21 +502,26 @@ Private Sub SaveLastSensorValues(DeviceSensorValArr() As Int, SaveToSensorValArr
 End Sub
 
 
-Private Sub UpdateHittingAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom As Boolean)
+' Updates the avatars for the device sensor values using the default motion (pitching or hitting) as set in
+' SessionHelper.  
+' DeviceSensorValArr is an array of sensor values used to determine the color of each muscle
+' IsBottom should be True if the sensor values are for the bottom core (pants) or
+'   it can be True if the sensor values are for a top core device.
+Private Sub UpdateDefaultAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom As Boolean)
 	If (IsBottom) Then
 		' Bottom core
 		Dim SensorIndex As Int
 		For SensorIndex = 0 To DeviceSensorValArr.Length-1
 			Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(DeviceSensorValArr(SensorIndex))
 			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
-			Dim FrontAvatarMuscleId As Int = SessionHelper.MapHitterBottomSensorIdToFrontAvatarMuscleId(SensorIndex)
+			Dim FrontAvatarMuscleId As Int = SessionHelper.MapDefaultBottomSensorIdToFrontAvatarMuscleId(SensorIndex)
 			If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
 				' muscle for front avatar
 				SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, True)
 			Else
 				' muscle for back avatar
-				Dim BackAvatarMuscleId As Int = SessionHelper.MapHitterBottomSensorIdToBackAvatarMuscleId(SensorIndex)
-				SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+				Dim BackAvatarMuscleId As Int = SessionHelper.MapDefaultBottomSensorIdToBackAvatarMuscleId(SensorIndex)
+				SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, True)
 			End If
 		Next
 	Else
@@ -537,86 +530,31 @@ Private Sub UpdateHittingAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom 
 		For SensorIndex = 0 To DeviceSensorValArr.Length-1
 			Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(DeviceSensorValArr(SensorIndex))
 			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
-			Dim FrontAvatarMuscleId As Int = SessionHelper.MapHitterTopSensorIdToFrontAvatarMuscleId(SensorIndex)
+			Dim FrontAvatarMuscleId As Int = SessionHelper.MapDefaultTopSensorIdToFrontAvatarMuscleId(SensorIndex)
 			If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
 				'must be muscle for front avatar
 				SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, True)
 			Else
 				' must be muscle for back avatar
-				Dim BackAvatarMuscleId As Int = SessionHelper.MapHitterTopSensorIdToBackAvatarMuscleId(SensorIndex)
+				Dim BackAvatarMuscleId As Int = SessionHelper.MapDefaultTopSensorIdToBackAvatarMuscleId(SensorIndex)
 				SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, True)
 			End If
 		Next
-		
 	End If
-		
-End Sub
-
-Private Sub UpdatePitchingAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom As Boolean)
-	If (IsBottom) Then
-		' Bottom core
-		Dim SensorIndex As Int
-		For SensorIndex = 0 To DeviceSensorValArr.Length-1
-			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
-			Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(DeviceSensorValArr(SensorIndex))
-			'ImpLog.LogInfo("Device Test Page Dev 2 (Bottom) Found active muscle at index: " & SensorIndex)
-			Dim FrontAvatarMuscleId As Int = SessionHelper.MapPitcherBottomSensorIdToFrontAvatarMuscleId(SensorIndex)
-			If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
-				' muscle for front avatar
-				SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, True)
-			Else
-				' muscle for back avatar
-				Dim BackAvatarMuscleId As Int = SessionHelper.MapPitcherBottomSensorIdToBackAvatarMuscleId(SensorIndex)
-				SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, True)
-			End If
-		Next
-	Else
-		' top core
-		Dim SensorIndex As Int
-		For SensorIndex = 0 To DeviceSensorValArr.Length-1
-			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
-			Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(DeviceSensorValArr(SensorIndex))
-
-			'ImpLog.LogInfo("Device Test Page Dev 2 (top) Found active muscle at index: " & SensorIndex)
-			Dim FrontAvatarMuscleId As Int = SessionHelper.MapPitcherTopSensorIdToFrontAvatarMuscleId(SensorIndex)
-			If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
-				'must be muscle for front avatar
-				SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, True)
-			Else
-				' must be muscle for back avatar
-				Dim BackAvatarMuscleId As Int = SessionHelper.MapPitcherTopSensorIdToBackAvatarMuscleId(SensorIndex)
-				SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, True)
-			End If
-		Next
-		
-	End If
-		
 End Sub
 
 
+' Called periodically via the UpdateAvatarTimer this subroutine updates the avatar muscles 
+' match the last values reported from the sensors.
 Private Sub UpdateAvatarTimer_Tick
-	ImpLog.LogInfo("UpdateAvatarTimer_tick")
-	'ImpLog.LogDebug("RecordSessionPage tick")
+	ImpLog.LogInfo("RecordSessionPage UpdateAvatarTimer_tick")
 	
 	If (Dev1IsTop) Then
 		' Top
-		If (IsHittingSession) Then
-			' Top Hitting
-			UpdateHittingAvatarsForDevice(Dev1LastValues, False)
-		Else
-			' Top Pitching
-			UpdatePitchingAvatarsForDevice(Dev1LastValues, False)
-		End If
+		UpdateDefaultAvatarsForDevice(Dev1LastValues, False)
 	Else If (Dev1IsBottom) Then
 		' Bottom
-		If (IsHittingSession) Then
-			' Bottom hitting
-			UpdateHittingAvatarsForDevice(Dev1LastValues, True)
-		Else
-			' Bottom Pitching
-			UpdatePitchingAvatarsForDevice(Dev1LastValues, True)
-		End If
-		
+		UpdateDefaultAvatarsForDevice(Dev1LastValues, True)
 	Else
 		' not top or bottom, probably in charger
 	End If
@@ -624,22 +562,10 @@ Private Sub UpdateAvatarTimer_Tick
 
 	If (Dev2IsTop) Then
 		' Top
-		If (IsHittingSession) Then
-			' Top Hitting
-			UpdateHittingAvatarsForDevice(Dev2LastValues, False)
-		Else
-			' Top Pitching
-			UpdatePitchingAvatarsForDevice(Dev2LastValues, False)
-		End If
+		UpdateDefaultAvatarsForDevice(Dev2LastValues, False)
 	Else If (Dev2IsBottom) Then
 		' Bottom
-		If (IsHittingSession) Then
-			' Bottom hitting
-			UpdateHittingAvatarsForDevice(Dev2LastValues, True)
-		Else
-			' Bottom Pitching
-			UpdatePitchingAvatarsForDevice(Dev2LastValues, True)
-		End If
+		UpdateDefaultAvatarsForDevice(Dev2LastValues, True)
 	Else
 		' not top or bottom, probably in charger
 	End If
