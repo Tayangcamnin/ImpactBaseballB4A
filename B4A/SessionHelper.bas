@@ -81,18 +81,25 @@ Sub Process_Globals
 	
 	Private TopSensorToFrontAvatarHittingMap As Map
 	Private TopSensorToFrontAvatarPitchingMap As Map
+	Private TopSensorToFrontAvatarDefaultMap As Map
+	
 	Private TopSensorToBackAvatarHittingMap As Map
-	Private TopSensorToBackAvatarPitchingMap As Map
+	Private TopSensorToBackAvatarPitchingMap As Map	
+	Private TopSensorToBackAvatarDefaultMap As Map
 
 	Private BottomSensorToFrontAvatarHittingMap As Map
 	Private BottomSensorToFrontAvatarPitchingMap As Map
+	Private BottomSensorToFrontAvatarDefaultMap As Map
+
 	Private BottomSensorToBackAvatarHittingMap As Map
 	Private BottomSensorToBackAvatarPitchingMap As Map
+	Private BottomSensorToBackAvatarDefaultMap As Map
 	
 	Private MuscleIdToNameHittingMap As Map
 	Private MuscleIdToNamePitchingMap As Map
 	Private MuscleNameToIdHittingMap As Map
 	Private MuscleNameToIdPitchingMap As Map
+	Private MuscleNameToIdDefaultMap As Map
 	
 	Type MuscleIdNamePair (MuscleId As Int, MuscleName As String)
 	
@@ -255,6 +262,31 @@ Public Sub InitSessionHelper
 
 End Sub
 
+' Set the default maps to Pitching so that the caller 
+' doesn't need to continually make a decision on which functions to call
+' After calling this all the default mapping function will use pitching maps 
+' until SetDefaultMapsToHitting is called.
+Public Sub SetDefaultMapsToPitching
+	TopSensorToBackAvatarDefaultMap = TopSensorToBackAvatarPitchingMap
+	BottomSensorToBackAvatarDefaultMap = BottomSensorToBackAvatarPitchingMap
+	MuscleNameToIdDefaultMap = MuscleNameToIdPitchingMap
+	BottomSensorToFrontAvatarDefaultMap = BottomSensorToFrontAvatarPitchingMap
+	TopSensorToFrontAvatarDefaultMap = TopSensorToFrontAvatarPitchingMap
+
+
+End Sub
+
+' Set the default maps to Hitting so that the caller 
+' doesn't need to continually make a decision on which functions to call
+' After calling this all the default mapping function will use hitting maps 
+' until SetDefaultMapsToPitching is called.
+Public Sub SetDefaultMapsToHitting
+	TopSensorToBackAvatarDefaultMap = TopSensorToBackAvatarHittingMap
+	BottomSensorToBackAvatarDefaultMap = BottomSensorToBackAvatarHittingMap
+	MuscleNameToIdDefaultMap = MuscleNameToIdHittingMap
+	BottomSensorToFrontAvatarDefaultMap = BottomSensorToFrontAvatarHittingMap
+	TopSensorToFrontAvatarDefaultMap = TopSensorToFrontAvatarHittingMap
+End Sub
 
 ' creates a new list of muscle names for pitching motion and returns it
 Public Sub CreateMuscleNameHittingList As List
@@ -361,6 +393,7 @@ Public Sub MapHitterTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As Int
 	Return TopSensorToFrontAvatarHittingMap.Get(TopSensorId)
 End Sub
 
+
 ' Translates the Top Sensor Id to a front avatar muscle Id if possible.
 ' if there is no corresponding front avatar muscle Id then FT_INVALID
 ' is returned
@@ -370,6 +403,19 @@ Public Sub MapPitcherTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As In
 	End If
 	Return TopSensorToFrontAvatarPitchingMap.Get(TopSensorId)
 End Sub
+
+
+' Translates the Top Sensor Id to a front avatar muscle Id if possible.
+' if there is no corresponding front avatar muscle Id then FT_INVALID
+' is returned.  The default map will be used rather than a hitter or pitcher
+' specific map
+Public Sub MapDefaultTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As Int
+	If (Not(TopSensorToFrontAvatarDefaultMap.ContainsKey(TopSensorId))) Then
+		Return FrontAvatarHelper.FT_INVALID
+	End If
+	Return TopSensorToFrontAvatarDefaultMap.Get(TopSensorId)
+End Sub
+
 
 ' Translates the Bottom Sensor Id to a front avatar muscle Id if possible.
 ' if there is no corresponding front avatar muscle Id then FT_INVALID
@@ -392,6 +438,17 @@ Public Sub MapPitcherBottomSensorIdToFrontAvatarMuscleId (BottomSensorId As Int)
 End Sub
 
 
+' Translates the Bottom Sensor Id to a front avatar muscle Id if possible.
+' if there is no corresponding front avatar muscle Id then FT_INVALID
+' is returned. The default map will be used rather than a hitter or pitcher
+' specific map
+Public Sub MapDefaultBottomSensorIdToFrontAvatarMuscleId (BottomSensorId As Int) As Int
+	If (Not(BottomSensorToFrontAvatarDefaultMap.ContainsKey(BottomSensorId))) Then
+		Return FrontAvatarHelper.FT_INVALID
+	End If
+	Return BottomSensorToFrontAvatarDefaultMap.Get(BottomSensorId)
+End Sub
+
 
 ' Translates the Top Sensor Id to a Back avatar muscle Id if possible.
 ' if there is no corresponding avatar muscle Id then FT_INVALID
@@ -413,6 +470,19 @@ Public Sub MapPitcherTopSensorIdToBackAvatarMuscleId (TopSensorId As Int) As Int
 	Return TopSensorToBackAvatarPitchingMap.Get(TopSensorId)
 End Sub
 
+
+' Translates the Top Sensor Id to a back avatar muscle Id if possible.
+' if there is no corresponding avatar muscle Id then FT_INVALID
+' is returned. The default map will be used rather than a hitter or pitcher
+' specific map 
+Public Sub MapDefaultTopSensorIdToBackAvatarMuscleId (TopSensorId As Int) As Int
+	If (Not(TopSensorToBackAvatarDefaultMap.ContainsKey(TopSensorId))) Then
+		Return BackAvatarHelper.BK_INVALID
+	End If
+	Return TopSensorToBackAvatarDefaultMap.Get(TopSensorId)
+End Sub
+
+
 ' Translates the Bottom Sensor Id to a back avatar muscle Id if possible.
 ' if there is no corresponding avatar muscle Id then FT_INVALID
 ' is returned
@@ -433,6 +503,17 @@ Public Sub MapPitcherBottomSensorIdToBackAvatarMuscleId (BottomSensorId As Int) 
 	Return BottomSensorToBackAvatarPitchingMap.Get(BottomSensorId)
 End Sub
 
+
+' Translates the Top Sensor Id to a front avatar muscle Id if possible.
+' if there is no corresponding avatar muscle Id then FT_INVALID
+' is returned. The default map will be used rather than a hitter or pitcher
+' specific map 
+Public Sub MapDefaultBottomSensorIdToBackAvatarMuscleId (BottomSensorId As Int) As Int
+	If (Not(BottomSensorToBackAvatarDefaultMap.ContainsKey(BottomSensorId))) Then
+		Return BackAvatarHelper.BK_INVALID
+	End If
+	Return BottomSensorToBackAvatarDefaultMap.Get(BottomSensorId)
+End Sub
 
 'Creates a new instance of SensorSampleData with values cloned from InSensorSampleData
 'and returns that new object
