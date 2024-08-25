@@ -159,6 +159,35 @@ Public Sub SetAllPitchingMuscleLevels(NewMuscleLevel As Int, ClearNonPitching As
 End Sub
 
 
+' Sets all the default motion (pitching or hitting) muscles for the front avatar to a specific value
+' NewMuscleLevel is the level to set the muscles to (AppConsts.MUSCLE_LEVEL_XXX)
+' ClearNonDefault can be set to true to set non default muscles to AppConsts.MUSCLE_LEVEL_NONE
+' DoInvalidate should be true to invalidate the avatar or false not to
+Public Sub SetAllDefaultMuscleLevels(NewMuscleLevel As Int, ClearNonDefault As Boolean, DoInvalidate As Boolean)
+	Dim TopDefaultSensorIdList As List = SessionHelper.TopSensorIdGetAllDefault
+	Dim BotDefaultSensorIdList As List = SessionHelper.BottomSensorIdGetAllDefault
+	If (ClearNonDefault) Then
+		SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, False)
+	End If
+
+	For Each TopSensorId As Int In TopDefaultSensorIdList
+		Dim FrontAvatarMuscleId As Int
+		FrontAvatarMuscleId = SessionHelper.MapDefaultTopSensorIdToFrontAvatarMuscleId(TopSensorId)
+		SetMuscleLevel(FrontAvatarMuscleId, NewMuscleLevel, False)
+	Next
+	
+	For Each BotSensorId As Int In BotDefaultSensorIdList
+		Dim FrontAvatarMuscleId As Int
+		FrontAvatarMuscleId = SessionHelper.MapDefaultBottomSensorIdToFrontAvatarMuscleId(BotSensorId)
+		SetMuscleLevel(FrontAvatarMuscleId, NewMuscleLevel, False)
+	Next
+
+	If (DoInvalidate) Then
+		InvalidateAvatar
+	End If
+End Sub
+
+
 
 Public Sub LoadBitmapsAutoScale
 	' This is the native resolution of the complete front avatar from which all muscles bitmaps were sliced
