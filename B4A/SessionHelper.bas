@@ -81,27 +81,29 @@ Sub Process_Globals
 	
 	Private TopSensorToFrontAvatarHittingMap As Map
 	Private TopSensorToFrontAvatarPitchingMap As Map
-	Private TopSensorToFrontAvatarDefaultMap As Map
+	Private TopSensorToFrontAvatarDefaultMap As Map = Null
 	
 	Private TopSensorToBackAvatarHittingMap As Map
 	Private TopSensorToBackAvatarPitchingMap As Map	
-	Private TopSensorToBackAvatarDefaultMap As Map
+	Private TopSensorToBackAvatarDefaultMap As Map = Null
 
 	Private BottomSensorToFrontAvatarHittingMap As Map
 	Private BottomSensorToFrontAvatarPitchingMap As Map
-	Private BottomSensorToFrontAvatarDefaultMap As Map
+	Private BottomSensorToFrontAvatarDefaultMap As Map = Null
 
 	Private BottomSensorToBackAvatarHittingMap As Map
 	Private BottomSensorToBackAvatarPitchingMap As Map
-	Private BottomSensorToBackAvatarDefaultMap As Map
+	Private BottomSensorToBackAvatarDefaultMap As Map = Null
 	
 	Private MuscleIdToNameHittingMap As Map
 	Private MuscleIdToNamePitchingMap As Map
+	Private MuscleIdToNameDefaultMap As Map = Null
+	
 	Private MuscleNameToIdHittingMap As Map
 	Private MuscleNameToIdPitchingMap As Map
-	Private MuscleNameToIdDefaultMap As Map
+	Private MuscleNameToIdDefaultMap As Map = Null
 	
-	Type MuscleIdNamePair (MuscleId As Int, MuscleName As String)
+	'Type MuscleIdNamePair (MuscleId As Int, MuscleName As String)
 	
 End Sub
 
@@ -272,6 +274,8 @@ Public Sub SetDefaultMapsToPitching
 	MuscleNameToIdDefaultMap = MuscleNameToIdPitchingMap
 	BottomSensorToFrontAvatarDefaultMap = BottomSensorToFrontAvatarPitchingMap
 	TopSensorToFrontAvatarDefaultMap = TopSensorToFrontAvatarPitchingMap
+	MuscleIdToNameDefaultMap = MuscleIdToNamePitchingMap
+	MuscleNameToIdDefaultMap = MuscleNameToIdPitchingMap
 
 
 End Sub
@@ -286,6 +290,8 @@ Public Sub SetDefaultMapsToHitting
 	MuscleNameToIdDefaultMap = MuscleNameToIdHittingMap
 	BottomSensorToFrontAvatarDefaultMap = BottomSensorToFrontAvatarHittingMap
 	TopSensorToFrontAvatarDefaultMap = TopSensorToFrontAvatarHittingMap
+	MuscleIdToNameDefaultMap = MuscleIdToNameHittingMap
+	MuscleNameToIdDefaultMap = MuscleNameToIdHittingMap
 End Sub
 
 ' creates a new list of muscle names for pitching motion and returns it
@@ -293,6 +299,29 @@ Public Sub CreateMuscleNameHittingList As List
 	Dim RetList As List
 	RetList.Initialize
 	For Each MuscleName As String In MuscleNameToIdHittingMap.Keys
+		RetList.Add(MuscleName)
+	Next
+	Return RetList
+End Sub
+
+' creates a new list of muscle names for pitching motion and returns it
+Public Sub CreateMuscleNamePitchingList As List
+	Dim RetList As List
+	RetList.Initialize
+	For Each MuscleName As String In MuscleNameToIdPitchingMap.Keys
+		RetList.Add(MuscleName)
+	Next
+	Return RetList
+End Sub
+
+
+' creates a new list of muscle names for default motion (hitting or pitchin) and returns it
+' The default motion maps must be set prior to calling this routine via
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
+Public Sub CreateMuscleNameDefaultList As List
+	Dim RetList As List
+	RetList.Initialize
+	For Each MuscleName As String In MuscleNameToIdDefaultMap.Keys
 		RetList.Add(MuscleName)
 	Next
 	Return RetList
@@ -317,6 +346,21 @@ Public Sub UniversalMuscleGetIdForName(MuscleName As String, IsHitting As Boolea
 	
 	Return UniversalId
 End Sub
+
+
+' Will return a universal muscle id for the specified muscle name.
+' Universal muscle IDs can identify a top or bottom muscle
+' MuscleName must be a string returned from CreateMuscleNameDefaultList
+' The caller will need to pass the result of this subroutine to 
+' UniversalMuscleIdIsTop or UniversialMuscleIdIsBottom to determine
+' if its a top or bottom muscle.
+' The default motion maps must be set prior to calling this routine via
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
+' Returns null if the MuscleName is invalid
+Public Sub UniversalMuscleGetIdForNameDefault(MuscleName As String) As Int
+	Return MuscleNameToIdDefaultMap.Get(MuscleName)
+End Sub
+
 
 ' Determines if a muscle returned is from the top or bottom Core
 Public Sub UniversalMuscleIdIsTop(UniversalMuscleId As Int) As Boolean
@@ -357,31 +401,22 @@ Public Sub UniversalMuscleIdToTopMuscleId(UniversalMuscleId As Int) As Int
 	Return UniversalMuscleId
 End Sub
 
-' creates a new list of muscle names for pitching motion and returns it
-Public Sub CreateMuscleNamePitchingList As List
-	Dim RetList As List
-	RetList.Initialize
-	For Each MuscleName As String In MuscleNameToIdPitchingMap.Keys
-		RetList.Add(MuscleName)
-	Next
-	Return RetList
-End Sub
 
 ' Get a list of key value pairs for hitting muscle id and name
-Public Sub CreateHittingMuscleIdNamePairList As List
-	Dim RetList As List
-	RetList.Initialize
-	
-	For Each MuscleId As Int In MuscleIdToNameHittingMap.Keys
-		Dim OnePair As MuscleIdNamePair
-		OnePair.Initialize
-		OnePair.MuscleId = MuscleId
-		OnePair.MuscleName = MuscleIdToNameHittingMap.Get(MuscleId)
-		RetList.Add(OnePair)
-	Next
-	
-	Return RetList
-End Sub
+'Public Sub CreateHittingMuscleIdNamePairList As List
+'	Dim RetList As List
+'	RetList.Initialize
+'	
+'	For Each MuscleId As Int In MuscleIdToNameHittingMap.Keys
+'		Dim OnePair As MuscleIdNamePair
+'		OnePair.Initialize
+'		OnePair.MuscleId = MuscleId
+'		OnePair.MuscleName = MuscleIdToNameHittingMap.Get(MuscleId)
+'		RetList.Add(OnePair)
+'	Next
+'	
+'	Return RetList
+'End Sub
 
 ' Translates the Top Sensor Id to a front avatar muscle Id if possible.
 ' if there is no corresponding front avatar muscle Id then FT_INVALID
@@ -408,7 +443,9 @@ End Sub
 ' Translates the Top Sensor Id to a front avatar muscle Id if possible.
 ' if there is no corresponding front avatar muscle Id then FT_INVALID
 ' is returned.  The default map will be used rather than a hitter or pitcher
-' specific map
+' specific map. 
+' The default motion maps must be set prior to calling this routine via
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
 Public Sub MapDefaultTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As Int
 	If (Not(TopSensorToFrontAvatarDefaultMap.ContainsKey(TopSensorId))) Then
 		Return FrontAvatarHelper.FT_INVALID
@@ -441,7 +478,9 @@ End Sub
 ' Translates the Bottom Sensor Id to a front avatar muscle Id if possible.
 ' if there is no corresponding front avatar muscle Id then FT_INVALID
 ' is returned. The default map will be used rather than a hitter or pitcher
-' specific map
+' specific map.
+' The default motion maps must be set prior to calling this routine via
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
 Public Sub MapDefaultBottomSensorIdToFrontAvatarMuscleId (BottomSensorId As Int) As Int
 	If (Not(BottomSensorToFrontAvatarDefaultMap.ContainsKey(BottomSensorId))) Then
 		Return FrontAvatarHelper.FT_INVALID
@@ -474,7 +513,9 @@ End Sub
 ' Translates the Top Sensor Id to a back avatar muscle Id if possible.
 ' if there is no corresponding avatar muscle Id then FT_INVALID
 ' is returned. The default map will be used rather than a hitter or pitcher
-' specific map 
+' specific map.
+' The default motion maps must be set prior to calling this routine via
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
 Public Sub MapDefaultTopSensorIdToBackAvatarMuscleId (TopSensorId As Int) As Int
 	If (Not(TopSensorToBackAvatarDefaultMap.ContainsKey(TopSensorId))) Then
 		Return BackAvatarHelper.BK_INVALID
@@ -507,13 +548,16 @@ End Sub
 ' Translates the Top Sensor Id to a front avatar muscle Id if possible.
 ' if there is no corresponding avatar muscle Id then FT_INVALID
 ' is returned. The default map will be used rather than a hitter or pitcher
-' specific map 
+' specific map.
+' The default motion maps must be set prior to calling this routine via
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
 Public Sub MapDefaultBottomSensorIdToBackAvatarMuscleId (BottomSensorId As Int) As Int
 	If (Not(BottomSensorToBackAvatarDefaultMap.ContainsKey(BottomSensorId))) Then
 		Return BackAvatarHelper.BK_INVALID
 	End If
 	Return BottomSensorToBackAvatarDefaultMap.Get(BottomSensorId)
 End Sub
+
 
 'Creates a new instance of SensorSampleData with values cloned from InSensorSampleData
 'and returns that new object
@@ -874,11 +918,10 @@ Public Sub SensorValueToMuscleLevel(SensorValue As Int) As Int
 End Sub
 
 ' Gets a list of universal muscle Ids for all hitting muscles
-Public Sub UniversalMuscleIdGetAllHitting As List
+Public Sub UniversalMuscleIdGetAllHitting As List 
 	Dim RetList As List 
 	RetList.Initialize
 	
-	'MuscleIdToNameHittingMap
 	For Each OneId As Int In MuscleIdToNameHittingMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		RetList.Add(UniversalMuscleId)
@@ -888,7 +931,7 @@ End Sub
 
 
 ' Gets a list of universal muscle Ids for all Pitiching muscles
-Public Sub UniversalMuscleIdGetAllPitching As List
+Public Sub UniversalMuscleIdGetAllPitching As List 
 	Dim RetList As List 
 	RetList.Initialize
 	
@@ -900,6 +943,19 @@ Public Sub UniversalMuscleIdGetAllPitching As List
 	Return RetList
 End Sub
 
+' Get a list of universal muscleIds for the default motion (Hitting or pitching)
+' The default motion maps must be set prior to calling this routine via
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
+Public Sub UniversalMuscleIdGetAllDefault As List
+	Dim RetList As List 
+	RetList.Initialize
+	
+	For Each OneId As Int In MuscleIdToNameDefaultMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		RetList.Add(UniversalMuscleId)
+	Next
+	Return RetList
+End Sub
 
 ' Gets a list of Top sensor Ids for all hitting muscle sensors
 Public Sub TopSensorIdGetAllHitting As List
@@ -916,6 +972,39 @@ Public Sub TopSensorIdGetAllHitting As List
 End Sub
 
 
+' Gets a list of Top sensor Ids for all pitching muscle sensors
+Public Sub TopSensorIdGetAllPitching As List
+	Dim RetList As List
+	RetList.Initialize
+	
+	For Each OneId As Int In MuscleIdToNamePitchingMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		If (UniversalMuscleIdIsTop(UniversalMuscleId)) Then
+			RetList.Add(UniversalMuscleIdToTopMuscleId(UniversalMuscleId))
+		End If
+	Next
+	Return RetList
+End Sub
+
+
+' Gets a list of Top sensor Ids for all the default motion (hitting/Pitching) muscle sensors
+' The default motion maps must be set prior to calling this routine via
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
+Public Sub TopSensorIdGetAllDefault As List
+	Dim RetList As List 
+	RetList.Initialize
+	
+	For Each OneId As Int In MuscleIdToNameDefaultMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		If (UniversalMuscleIdIsTop(UniversalMuscleId)) Then
+			RetList.Add(UniversalMuscleIdToTopMuscleId(UniversalMuscleId))
+		End If
+	Next
+	Return RetList
+End Sub
+
+
+
 ' Gets a list of bottom sensor Ids for all Hitting muscle sensors
 Public Sub BottomSensorIdGetAllHitting As List
 	Dim RetList As List 
@@ -930,23 +1019,9 @@ Public Sub BottomSensorIdGetAllHitting As List
 	Return RetList
 End Sub
 
-' Gets a list of Top sensor Ids for all pitching muscle sensors
-Public Sub TopSensorIdGetAllPitching As List
-	Dim RetList As List 
-	RetList.Initialize
-	
-	For Each OneId As Int In MuscleIdToNamePitchingMap.Keys
-		Dim UniversalMuscleId As Int = OneId
-		If (UniversalMuscleIdIsTop(UniversalMuscleId)) Then
-			RetList.Add(UniversalMuscleIdToTopMuscleId(UniversalMuscleId))
-		End If
-	Next
-	Return RetList
-End Sub
-
 
 ' Gets a list of bottom sensor Ids for all Hitting muscle sensors
-Public Sub BottomSensorIdGetAllPitching As List
+public Sub BottomSensorIdGetAllPitching As List
 	Dim RetList As List 
 	RetList.Initialize
 	
@@ -960,4 +1035,19 @@ Public Sub BottomSensorIdGetAllPitching As List
 End Sub
 
 
+' Gets a list of bottom sensor Ids for all muscle sensors for default motion (hitting or pitching)
+' The default motion maps must be set prior to calling this routine via
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
+Public Sub BottomSensorIdGetAllDefault As List
+	Dim RetList As List 
+	RetList.Initialize
+	
+	For Each OneId As Int In MuscleIdToNameDefaultMap.Keys
+		Dim UniversalMuscleId As Int = OneId
+		If (UniversalMuscleIdIsBottom(UniversalMuscleId)) Then
+			RetList.Add(UniversalMuscleIdToBottomMuscleId(UniversalMuscleId))
+		End If
+	Next
+	Return RetList
+End Sub
 

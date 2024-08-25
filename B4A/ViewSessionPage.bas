@@ -307,6 +307,11 @@ Private Sub B4XPage_Appear
 	
 		MenuHelper.ChangeItems(Root, NewMenuOptions)
 	End If
+	If (SessToView.IsMotionHitting) Then
+		SessionHelper.SetDefaultMapsToHitting
+	Else
+		SessionHelper.SetDefaultMapsToPitching
+	End If
 	RestartVideoPlayer
 End Sub
 
@@ -373,17 +378,17 @@ Private Sub SetAvatarsToBottomSample(TheSample As SensorSampleData)
 		Dim BackAvatarMuscleId As Int
 		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(SensorVal)
 		
-		' NPS TODO. this can be more efficient if we have the map here instead of calling a method
-		' to access the map and do the conversion.  If we set a pointer to the map above the loop start
-		' then no comparison in the loop.
-		If (SessToView.IsMotionHitting) Then
-			FrontAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
-			BackAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
-		Else
-			' its pitching
-			FrontAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
-			BackAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
-		End If
+'		If (SessToView.IsMotionHitting) Then
+'			FrontAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
+'			BackAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
+'		Else
+'			' its pitching
+'			FrontAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
+'			BackAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
+'		End If
+		FrontAvatarMuscleId = SessionHelper.MapDefaultBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
+		BackAvatarMuscleId = SessionHelper.MapDefaultBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
+
 		
 		SensorValIndex = SensorValIndex + 1
 		
@@ -400,17 +405,18 @@ Private Sub SetAvatarsToTopSample(TheSample As SensorSampleData)
 		Dim FrontAvatarMuscleId As Int
 		Dim BackAvatarMuscleId As Int
 		
-		' NPS TODO. this can be more efficient if we have the map here instead of calling a method
-		' to access the map and do the conversion.  If we set a pointer to the map above the loop start
-		' then no comparison in the loop.
-		If (SessToView.IsMotionHitting) Then
-			FrontAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
-			BackAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToBackAvatarMuscleId(SensorValIndex)
-		Else
-			' Its pitching
-			FrontAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
-			BackAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToBackAvatarMuscleId(SensorValIndex)
-		End If
+'		If (SessToView.IsMotionHitting) Then
+'			FrontAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
+'			BackAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToBackAvatarMuscleId(SensorValIndex)
+'		Else
+'			' Its pitching
+'			FrontAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
+'			BackAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToBackAvatarMuscleId(SensorValIndex)
+'		End If
+		FrontAvatarMuscleId = SessionHelper.MapDefaultTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
+		BackAvatarMuscleId = SessionHelper.MapDefaultTopSensorIdToBackAvatarMuscleId(SensorValIndex)
+
+
 		
 		SensorValIndex = SensorValIndex + 1
 		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(Val)
