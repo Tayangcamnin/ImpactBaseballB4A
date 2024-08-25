@@ -918,7 +918,7 @@ Public Sub SensorValueToMuscleLevel(SensorValue As Int) As Int
 End Sub
 
 ' Gets a list of universal muscle Ids for all hitting muscles
-Public Sub UniversalMuscleIdGetAllHitting As List
+Public Sub UniversalMuscleIdGetAllHitting As List 
 	Dim RetList As List 
 	RetList.Initialize
 	
@@ -931,7 +931,7 @@ End Sub
 
 
 ' Gets a list of universal muscle Ids for all Pitiching muscles
-Public Sub UniversalMuscleIdGetAllPitching As List
+Public Sub UniversalMuscleIdGetAllPitching As List 
 	Dim RetList As List 
 	RetList.Initialize
 	
