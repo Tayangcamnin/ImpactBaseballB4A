@@ -301,14 +301,14 @@ Sub B4XPage_Appear
 	
 	If (IsHittingSession) Then
 		SessionHelper.SetDefaultMapsToHitting
-		SessFrontAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
-		SessBackAvatar.SetAllHittingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
 	Else
 		' must be pitching session
 		SessionHelper.SetDefaultMapsToPitching
-		SessFrontAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
-		SessBackAvatar.SetAllPitchingMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
 	End If
+
+	SessFrontAvatar.SetAllDefaultMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+	SessBackAvatar.SetAllDefaultMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+
 	
 	If (Dev1IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Top")
 	If (Dev1IsBottom) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Bottom")
