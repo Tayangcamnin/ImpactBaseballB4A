@@ -12,7 +12,7 @@ Sub Class_Globals
 	' Menu text and tags  These string will appear in the menu for any page that specifies them in SetItems
 	' These are sent as a Tag to the menu click event handler
 	' When SetItems is called build an array of these values or use one of the prebuild arrays below
-	' 
+	
 	Public MENU_EDIT_COACH_PROFILE As String = "Edit Coach's Profile"
 	Public MENU_ATHLETE_NEW As String        = "New Athlete"
 	Public MENU_ATHLETE_EDIT As String       = "Edit Athlete"

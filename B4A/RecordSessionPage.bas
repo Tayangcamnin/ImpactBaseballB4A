@@ -388,7 +388,6 @@ Private Sub RecordSessionStartStopLabel_Click
 		Dim InputTemplate As B4XInputTemplate
 		InputTemplate.Initialize
 		
-		
 		' make the input dialog wider to accomodate a longer session name
 		InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
 		InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
