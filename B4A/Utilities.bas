@@ -551,6 +551,39 @@ Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 	Return RetVal
 End Sub
 
+Public Sub SessionUpdateInCurList(SessToUpdate As Session) As Boolean
+'	Dim SessList As List
+'	SessList.Initialize 
+'	If (DataFactory.GetDataManager.SessionGetAllForAthlete(CurAthlete, SessList) == False) Then
+'		Return False
+'	End If
+	Dim FoundInList As Boolean = False
+	For Each OneSess As Session In CurSessList
+		If ((OneSess.GetSessionId == SessToUpdate.GetSessionId) And (OneSess.GetSessionAthleteId == SessToUpdate.GetSessionAthleteId)) Then
+			FoundInList = True
+			Exit
+		End If
+	Next
+	If (Not(FoundInList)) Then
+		' not in cur session list
+		Return False
+	End If
+	
+	Dim ExistingSess As Session
+	ExistingSess = DataFactory.GetDataManager.SessionGetForAthleteAndSessionId(SessToUpdate.GetSessionId, SessToUpdate.GetSessionAthleteId)
+	If (ExistingSess == Null) Then 
+		Return False
+	End If
+
+	If (Not(DataFactory.GetDataManager.SessionCreate(SessToUpdate, True, False))) Then 
+		Return False
+	End If
+
+	OneSess.AssignFrom(SessToUpdate)
+	Return True
+	
+End Sub
+
 
 Public Sub SessionGetVideoDirFullPath(Sess As Session) As String
 	Dim VidFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)

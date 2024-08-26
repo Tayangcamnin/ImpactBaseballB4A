@@ -37,12 +37,17 @@ Sub Class_Globals
 	Private Const VIEW_SESSION_MENU_AVATARS_MED As String = "Set Avatars Med"
 	Private Const VIEW_SESSION_MENU_AVATARS_HIGH As String = "Set Avatars High"
 	Private Const VIEW_SESSION_MENU_AVATARS_NONE As String = "Clear Avatars"
+	Private Const VIEW_SESSION_MENU_RENAME_SESSION As String = "Rename Session"
+	Private Const VIEW_SESSION_MENU_DELETE_SESSION As String = "Delete Session"
 	
 	
-	Private Const VIEW_SESIONS_DEV_MENU_OPTIONS() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
-	                                                                           VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
-																			   VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
-																			   VIEW_SESSION_MENU_AVATARS_NONE)
+	Private VIEW_SESIONS_DEV_MENU_OPTIONS() As String' = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
+	                                                                           'VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
+																			   'VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
+																			   'VIEW_SESSION_MENU_AVATARS_NONE)
+	Private VIEW_SESIONS_REGULAR_MENU_OPTIONS() As String' = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
+	
+	
 	''''''''''''' End developer mode stuff
 	'Private Const FontAwesomeHeart As String = ""
 	Private ViewSessionHeartRateLabel As Label 'ignore
@@ -60,7 +65,7 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	
+
 	'load the layout to Root
 	Root.LoadLayout(PageConsts.VIEW_SESSION_LAYOUT_NAME)
 	
@@ -103,10 +108,16 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
+	VIEW_SESIONS_DEV_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
+	                                                                           VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
+																			   VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
+																			   VIEW_SESSION_MENU_AVATARS_NONE)
+	VIEW_SESIONS_REGULAR_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
+
 	If (AppVars.DeveloperMode) Then
 		MenuHelper.SetItems(VIEW_SESIONS_DEV_MENU_OPTIONS)
 	Else
-		MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+		MenuHelper.SetItems(VIEW_SESIONS_REGULAR_MENU_OPTIONS)
 	End If
 	
 	ViewSessionSimpleExoPlayerView.Width = 100%x
@@ -208,7 +219,13 @@ End Sub
 ' the developer items that only apply to this page are handled here.
 Sub b4xpage_MenuClick(Tag As String)
 	If (Not(MenuHelper.HandleClick(Tag))) Then
-		If (Tag == VIEW_SESSION_MENU_TEST_AVATARS) Then
+		If (Tag == VIEW_SESSION_MENU_RENAME_SESSION) Then
+			DoRenameSession
+			'ToastMessageShow("Rename session", False)
+		Else If (Tag = VIEW_SESSION_MENU_DELETE_SESSION) Then
+			ToastMessageShow("Delete session", False)
+			
+		Else If (Tag == VIEW_SESSION_MENU_TEST_AVATARS) Then
 			Wait for (TestFrontAvatar) Complete(Unused As String)
 			Wait for (TestBackAvatar) Complete(Unused As String)
 			
@@ -231,6 +248,71 @@ Sub b4xpage_MenuClick(Tag As String)
 	End If
 End Sub
 
+
+Private Sub DoRenameSession 
+	Dim OldSessName As String = SessToView.GetName
+	
+	Wait For (GetSessionName(OldSessName)) Complete (Result As String)
+	Dim NewSessName As String = Result
+	If (ImpStr.StrNullOrEmpty(NewSessName)) Then
+		ImpLog.LogInfo("ViewSession, DoRenameSession: User canceled renaming session")
+		Return
+	End If
+
+	ImpLog.LogInfo("ViewSession, DoRenameSession: New Session Name is: " & NewSessName)
+	SessToView.SetName(NewSessName)
+	If (Utilities.SessionUpdateInCurList(SessToView)) Then
+		ToastMessageShow("Session Renamed", False)
+	Else
+		ToastMessageShow("Error Renaming Session", False)
+	End If
+		
+End Sub
+
+
+Private Sub GetSessionName(DefaultSessionName As String) As ResumableSub
+	Dim SaveNameDialog As B4XDialog
+	SaveNameDialog.Initialize(Root)
+		
+	Dim InputTemplate As B4XInputTemplate
+	InputTemplate.Initialize
+		
+	' make the input dialog wider to accomodate a longer session name
+	InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
+	InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
+	InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
+		
+	' Find the edittext child view and expand it to be 94% of dialog width and
+	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
+	For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
+		If (ChildView Is EditText) Then
+			ChildView.Width = 0.94 * InputTemplate.mBase.Width
+			ChildView.Left = 0.03 * InputTemplate.mBase.Width
+		End If
+	Next
+
+	InputTemplate.lblTitle.Text = "Enter Session Name"
+		
+	' Setup a default session name with the date and time
+	Dim SessNameToUse As String = DefaultSessionName   
+	InputTemplate.Text = SessNameToUse
+		
+	Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Cancel")) Complete (Result As Int)
+	SaveNameDialog.Close(Result)
+	If (Result == xui.DialogResponse_Positive) Then
+		InputTemplate.Text = InputTemplate.Text.Trim
+		If (Not(ImpStr.StrNullOrEmpty(InputTemplate.Text.Trim))) Then
+			SessNameToUse = InputTemplate.Text.Trim
+		End If
+		ImpLog.LogInfo("ViewSessionPage, New Session Name is: " & SessNameToUse)
+
+	Else
+		ImpLog.LogInfo("User canceled renaming session.")
+		Return Null
+	End If
+	Return SessNameToUse
+	
+End Sub
 
 ' Tests all the muscle levels for all the muscles by cycling through them all
 ' it sleeps between changing muscles on avatar so it is resumeable and 
@@ -302,7 +384,8 @@ Private Sub B4XPage_Appear
 		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_AVATARS_HIGH
 		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_AVATARS_NONE
 		
-		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
+		                                                 TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
 		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
 	
 		MenuHelper.ChangeItems(Root, NewMenuOptions)
@@ -378,18 +461,9 @@ Private Sub SetAvatarsToBottomSample(TheSample As SensorSampleData)
 		Dim BackAvatarMuscleId As Int
 		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(SensorVal)
 		
-'		If (SessToView.IsMotionHitting) Then
-'			FrontAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
-'			BackAvatarMuscleId = SessionHelper.MapHitterBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
-'		Else
-'			' its pitching
-'			FrontAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
-'			BackAvatarMuscleId = SessionHelper.MapPitcherBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
-'		End If
 		FrontAvatarMuscleId = SessionHelper.MapDefaultBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
 		BackAvatarMuscleId = SessionHelper.MapDefaultBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
-
-		
+	
 		SensorValIndex = SensorValIndex + 1
 		
 		' we are counting on the SetMuscleLevel Sub to ignore invalid muscleIds
@@ -404,20 +478,10 @@ Private Sub SetAvatarsToTopSample(TheSample As SensorSampleData)
 	For Each Val As Int In TheSample.SensorValList
 		Dim FrontAvatarMuscleId As Int
 		Dim BackAvatarMuscleId As Int
-		
-'		If (SessToView.IsMotionHitting) Then
-'			FrontAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
-'			BackAvatarMuscleId = SessionHelper.MapHitterTopSensorIdToBackAvatarMuscleId(SensorValIndex)
-'		Else
-'			' Its pitching
-'			FrontAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
-'			BackAvatarMuscleId = SessionHelper.MapPitcherTopSensorIdToBackAvatarMuscleId(SensorValIndex)
-'		End If
+
 		FrontAvatarMuscleId = SessionHelper.MapDefaultTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
 		BackAvatarMuscleId = SessionHelper.MapDefaultTopSensorIdToBackAvatarMuscleId(SensorValIndex)
 
-
-		
 		SensorValIndex = SensorValIndex + 1
 		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(Val)
 
