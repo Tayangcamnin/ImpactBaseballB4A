@@ -37,6 +37,7 @@ Sub Class_Globals
 	Private Const VIEW_SESSION_MENU_AVATARS_MED As String = "Set Avatars Med"
 	Private Const VIEW_SESSION_MENU_AVATARS_HIGH As String = "Set Avatars High"
 	Private Const VIEW_SESSION_MENU_AVATARS_NONE As String = "Clear Avatars"
+	Private Const VIEW_SESSION_MENU_EXPORT_SESSION As String = "Export Session"
 	Private Const VIEW_SESSION_MENU_RENAME_SESSION As String = "Rename Session"
 	Private Const VIEW_SESSION_MENU_DELETE_SESSION As String = "Delete Session"
 	
@@ -108,11 +109,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
-	VIEW_SESIONS_DEV_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
+	VIEW_SESIONS_DEV_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, _
+	                                                                          MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
 	                                                                           VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
 																			   VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
 																			   VIEW_SESSION_MENU_AVATARS_NONE)
-	VIEW_SESIONS_REGULAR_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
+	VIEW_SESIONS_REGULAR_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, _
+	                                                    VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
 
 	If (AppVars.DeveloperMode) Then
 		MenuHelper.SetItems(VIEW_SESIONS_DEV_MENU_OPTIONS)
@@ -223,7 +226,10 @@ Sub b4xpage_MenuClick(Tag As String)
 			DoRenameSession
 			'ToastMessageShow("Rename session", False)
 		Else If (Tag = VIEW_SESSION_MENU_DELETE_SESSION) Then
-			ToastMessageShow("Delete session", False)
+			DoDeleteSession
+			
+		Else If (Tag = VIEW_SESSION_MENU_EXPORT_SESSION) Then
+			ToastMessageShow("Export session", False)
 			
 		Else If (Tag == VIEW_SESSION_MENU_TEST_AVATARS) Then
 			Wait for (TestFrontAvatar) Complete(Unused As String)
@@ -248,7 +254,45 @@ Sub b4xpage_MenuClick(Tag As String)
 	End If
 End Sub
 
+' Call like this: 
+'    Wait For (ConfirmWithUser(Title, ConfirmMsg)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ConfirmWithUser(ConfirmMsg As String, Title As String) As ResumableSub
 
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(ConfirmMsg, Title, "Yes", "", "No", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+		Return False
+	End If
+	Return True
+
+End Sub
+
+
+' Handle the Delete Session menu item.
+' Confirm with user and then delete the sssion from the current session list and also the database
+Private Sub DoDeleteSession
+	Dim ConfirmMsg As String = "Are you sure you want to permanently delete the session"
+	Dim Title As String = "Confirm Deletion"
+	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
+
+	If (Not(Result)) Then
+		ToastMessageShow("Deletion canceled", False)
+		ImpLog.LogInfo("ViewSessionPage, Session Deletion canceled")
+		Return
+	End If
+
+	Utilities.SessionListDeleteSession(SessToView)
+	ToastMessageShow("Session deleted", False)
+	ImpLog.LogInfo("ViewSessionPage, deleted session " & SessToView.GetSessionId & " for Athlete: " & SessToView.GetSessionAthleteId)
+
+	B4XPages.GetManager.ClosePage(Me)
+
+End Sub
+
+' Handle the Rename Session menu item.
+' Rename the session we are viewing in the cur session list and also in the persistent storage.
 Private Sub DoRenameSession 
 	Dim OldSessName As String = SessToView.GetName
 	
@@ -261,7 +305,7 @@ Private Sub DoRenameSession
 
 	ImpLog.LogInfo("ViewSession, DoRenameSession: New Session Name is: " & NewSessName)
 	SessToView.SetName(NewSessName)
-	If (Utilities.SessionUpdateInCurList(SessToView)) Then
+	If (Utilities.SessionListUpdateSession(SessToView)) Then
 		ToastMessageShow("Session Renamed", False)
 	Else
 		ToastMessageShow("Error Renaming Session", False)
@@ -384,7 +428,7 @@ Private Sub B4XPage_Appear
 		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_AVATARS_HIGH
 		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_AVATARS_NONE
 		
-		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
 		                                                 TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
 		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
 	

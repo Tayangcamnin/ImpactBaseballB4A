@@ -1162,3 +1162,21 @@ Public Sub SessionExistsForId(SessId As String, AthId As String) As Boolean
 	Return True
 End Sub
 
+
+' Deletes the persistent Session with the SessId for the Athlete with AthId
+' Returns true if the session was deleted, and/or if the session never existed
+' Returns Falste if there was an error while trying to delete it
+Public Sub SessionDeleteForId(SessId As String, AthId As String) As Boolean
+	Dim RetVal As Boolean = False
+	
+	If (SessionDirExistsForId(SessId, AthId)) Then
+		Dim SessFullPath As String = SessionGetDirFullPathForId(SessId, AthId)
+		If (Not(ImpStr.StrNullOrEmpty(SessFullPath))) Then
+			RetVal = FileHelper.DeleteDir(SessFullPath)
+		End If
+	Else
+		RetVal = True
+	End If
+	
+	Return RetVal
+End Sub
