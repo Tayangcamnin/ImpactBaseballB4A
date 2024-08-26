@@ -551,12 +551,7 @@ Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 	Return RetVal
 End Sub
 
-Public Sub SessionUpdateInCurList(SessToUpdate As Session) As Boolean
-'	Dim SessList As List
-'	SessList.Initialize 
-'	If (DataFactory.GetDataManager.SessionGetAllForAthlete(CurAthlete, SessList) == False) Then
-'		Return False
-'	End If
+Public Sub SessionListUpdateSession(SessToUpdate As Session) As Boolean
 	Dim FoundInList As Boolean = False
 	For Each OneSess As Session In CurSessList
 		If ((OneSess.GetSessionId == SessToUpdate.GetSessionId) And (OneSess.GetSessionAthleteId == SessToUpdate.GetSessionAthleteId)) Then
@@ -583,6 +578,33 @@ Public Sub SessionUpdateInCurList(SessToUpdate As Session) As Boolean
 	Return True
 	
 End Sub
+
+' Delete a Session from the list of current sessions and also delete it from the persistent storage
+
+Public Sub SessionListDeleteSession(SessToDelete As Session) As Boolean
+	Dim FoundInList As Boolean = False
+	Dim SessIndex As Int = 0
+	For SessIndex = 0 To CurSessList.Size-1
+		Dim OneSess As Session = CurSessList.Get(SessIndex)
+		If ((OneSess.GetSessionId == SessToDelete.GetSessionId) And (OneSess.GetSessionAthleteId == SessToDelete.GetSessionAthleteId)) Then
+			FoundInList = True
+			Exit
+		End If
+	Next
+	If (Not(FoundInList)) Then
+		' not in cur session list
+		Return False
+	End If
+	
+	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessToDelete.GetSessionId, SessToDelete.GetSessionAthleteId))) Then
+		Return False
+	End If
+
+	CurSessList.RemoveAt(SessIndex)
+	Return True
+	
+End Sub
+
 
 
 Public Sub SessionGetVideoDirFullPath(Sess As Session) As String
