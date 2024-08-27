@@ -386,6 +386,10 @@ Private Sub GetSessionName(DefaultSessionName As String) As ResumableSub
 	InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
 	InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
 	InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
+
+	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
+	' space, colon, dash, or period
+	InputTemplate.RegexPattern = AppConsts.SESSION_NAME_REGEX   '"^[\w :\-,\.]{1,40}$"
 		
 	' Find the edittext child view and expand it to be 94% of dialog width and
 	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
