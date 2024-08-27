@@ -147,3 +147,26 @@ Sub MoveFile(SrcDirPath As String, SrcFileName As String, DestDirPath As String,
 	DestJavaFile.InitializeNewInstance("java.io.File", Array(DestDirPath, DestFileName))
 	Return SrcJavaFile.RunMethod("renameTo", Array(DestJavaFile))
 End Sub
+
+
+' Cleanses a string so that it can be safely used as a filename
+' FileNameToCleanse is the dirty file name that might have chars that are not filesystem friendly
+' Returns a cleansed version of the FileNameToCleanse that has replaced 
+' the dirty chars with a safe char
+Public Sub CleanseFileName(FileNameToCleanse As String) As String
+	Dim NameMatcher As Matcher
+	Dim FixedFileName As StringBuilder
+	FixedFileName.Initialize
+	
+	Dim StrIndex As Int
+	For StrIndex = 0 To FileNameToCleanse.Length - 1
+		Dim OneCharStr As String = FileNameToCleanse.SubString2(StrIndex, StrIndex+1)
+		NameMatcher = Regex.Matcher("[\w\.]", OneCharStr)
+		If (Not(NameMatcher.Find)) Then
+			FixedFileName.Append("_")
+		Else
+			FixedFileName.Append(FileNameToCleanse.SubString2(StrIndex, StrIndex+1))
+		End If
+	Next
+	Return FixedFileName.ToString
+End Sub

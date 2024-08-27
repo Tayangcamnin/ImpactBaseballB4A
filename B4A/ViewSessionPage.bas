@@ -282,6 +282,7 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 
 End Sub
 
+
 ' Export the Session to 2 .csv files for the top and bottom sensor
 ' The files will be placed in the Documents directory and will be named
 ' With the Athlete's display text, then underscore and then the session name
@@ -301,16 +302,17 @@ Private Sub DoExportSession
 	Dim ExportTopFileName As String =  AthName & "_" &SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_top.csv"
 	Dim ExportBotFileName As String =  AthName & "_" &SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_bottom.csv"
 	
+	ExportTopFileName = FileHelper.CleanseFileName(ExportTopFileName)
+	ExportBotFileName = FileHelper.CleanseFileName(ExportBotFileName)
+	
 	ImpLog.LogInfo("ViewSessionPage, Exporting session top sensor to file: " & ExportTopFileName)
 	ImpLog.LogInfo("ViewSessionPage, Exporting session bottom sensor to file: " & ExportBotFileName)
 
 	CreateSessionCsv(File.DirRootExternal, "Documents/" & ExportTopFileName, SessToView.GetTopSensorSampleList)
 	CreateSessionCsv(File.DirRootExternal, "Documents/" & ExportBotFileName, SessToView.GetBottomSensorSampleList)
 
-
 	ToastMessageShow("Exported to: " & ExportTopFileName & " & " & ExportBotFileName, True)
 
-	
 End Sub
 
 ' Call like this: 
