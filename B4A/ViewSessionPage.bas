@@ -282,6 +282,7 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 
 End Sub
 
+
 ' Export the Session to 2 .csv files for the top and bottom sensor
 ' The files will be placed in the Documents directory and will be named
 ' With the Athlete's display text, then underscore and then the session name
@@ -301,16 +302,17 @@ Private Sub DoExportSession
 	Dim ExportTopFileName As String =  AthName & "_" &SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_top.csv"
 	Dim ExportBotFileName As String =  AthName & "_" &SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_bottom.csv"
 	
+	ExportTopFileName = FileHelper.CleanseFileName(ExportTopFileName)
+	ExportBotFileName = FileHelper.CleanseFileName(ExportBotFileName)
+	
 	ImpLog.LogInfo("ViewSessionPage, Exporting session top sensor to file: " & ExportTopFileName)
 	ImpLog.LogInfo("ViewSessionPage, Exporting session bottom sensor to file: " & ExportBotFileName)
 
 	CreateSessionCsv(File.DirRootExternal, "Documents/" & ExportTopFileName, SessToView.GetTopSensorSampleList)
 	CreateSessionCsv(File.DirRootExternal, "Documents/" & ExportBotFileName, SessToView.GetBottomSensorSampleList)
 
-
 	ToastMessageShow("Exported to: " & ExportTopFileName & " & " & ExportBotFileName, True)
 
-	
 End Sub
 
 ' Call like this: 
@@ -384,6 +386,10 @@ Private Sub GetSessionName(DefaultSessionName As String) As ResumableSub
 	InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
 	InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
 	InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
+
+	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
+	' space, colon, dash, or period
+	InputTemplate.RegexPattern = AppConsts.SESSION_NAME_REGEX   '"^[\w :\-,\.]{1,40}$"
 		
 	' Find the edittext child view and expand it to be 94% of dialog width and
 	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
