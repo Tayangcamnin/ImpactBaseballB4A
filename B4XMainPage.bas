@@ -151,7 +151,8 @@ End Sub
 
 ' Last Recorded session button clicked
 Private Sub LastRecordedSessionButton_Click
-	B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
+	'B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
+	ToastMessageShow("Function not yet implemented", False)
 End Sub
 
 Private Sub B4XPage_Appear
