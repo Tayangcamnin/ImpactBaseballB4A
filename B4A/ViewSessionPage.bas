@@ -224,12 +224,12 @@ Sub b4xpage_MenuClick(Tag As String)
 	If (Not(MenuHelper.HandleClick(Tag))) Then
 		If (Tag == VIEW_SESSION_MENU_RENAME_SESSION) Then
 			DoRenameSession
-			'ToastMessageShow("Rename session", False)
+			
 		Else If (Tag = VIEW_SESSION_MENU_DELETE_SESSION) Then
 			DoDeleteSession
 			
 		Else If (Tag = VIEW_SESSION_MENU_EXPORT_SESSION) Then
-			ToastMessageShow("Export session", False)
+			DoExportSession
 			
 		Else If (Tag == VIEW_SESSION_MENU_TEST_AVATARS) Then
 			Wait for (TestFrontAvatar) Complete(Unused As String)
@@ -238,20 +238,79 @@ Sub b4xpage_MenuClick(Tag As String)
 		Else if (Tag == VIEW_SESSION_MENU_AVATARS_VERY_LOW) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_VERY_LOW, True)
 			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_VERY_LOW, True)
+			
 		Else if (Tag == VIEW_SESSION_MENU_AVATARS_LOW) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True)
 			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True)
+			
 		Else if (Tag == VIEW_SESSION_MENU_AVATARS_MED) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_MED, True)
 			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_MED, True)
+			
 		Else if (Tag == VIEW_SESSION_MENU_AVATARS_HIGH) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_HIGH, True)
 			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_HIGH, True)
+			
 		Else if (Tag == VIEW_SESSION_MENU_AVATARS_NONE) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+			
 		End If
 	End If
+End Sub
+
+' Write a csv file to the filesystem for a list of SensorSampleDatas
+' OutDirPath is the path of the directory into which the file will be written
+' OutFileName is the name of the file to create it it should include the ".csv" extension if desired
+' SensorSampleList is the list of SensorSampleData that will be written. 
+Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, SensorSampList As List)
+	Dim WriterTop As TextWriter
+	WriterTop.Initialize(File.OpenOutput(OutDirPath, OutFileName, False))
+	WriterTop.WriteLine("ts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
+	
+	For Each OneSamp As SensorSampleData In SensorSampList
+		WriterTop.Write(OneSamp.SampleDateTimeTick & ", ")		'timestamp
+		WriterTop.Write(OneSamp.HeartRate & ", ")		    	'heart rate
+		WriterTop.Write(OneSamp.RespitoryRate & ", ")			'respitory rate
+		Dim SensorIndex As Int
+		For SensorIndex = 0 To OneSamp.SensorValList.Size - 2
+			WriterTop.Write(OneSamp.SensorValList.Get(SensorIndex) & ", ")	'sensor values
+		Next
+		WriterTop.WriteLine(OneSamp.SensorValList.Get(OneSamp.SensorValList.Size - 1))
+	Next
+	WriterTop.Close
+
+End Sub
+
+' Export the Session to 2 .csv files for the top and bottom sensor
+' The files will be placed in the Documents directory and will be named
+' With the Athlete's display text, then underscore and then the session name
+' and the _top.csv or _bottom.csv.  All spaces and colons in filename will be
+' replaced with underscores.  If there is an existing file with the same 
+' name it will be overwritten    
+Private Sub DoExportSession 
+	
+	ImpLog.LogInfo("ViewSessionPage, Exporting session")
+	
+	Dim Ath As Athlete
+	Ath.Initialize
+	Utilities.AthleteCurrentCopyTo(Ath)
+	
+	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
+
+	Dim ExportTopFileName As String =  AthName & "_" &SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_top.csv"
+	Dim ExportBotFileName As String =  AthName & "_" &SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_bottom.csv"
+	
+	ImpLog.LogInfo("ViewSessionPage, Exporting session top sensor to file: " & ExportTopFileName)
+	ImpLog.LogInfo("ViewSessionPage, Exporting session bottom sensor to file: " & ExportBotFileName)
+
+	CreateSessionCsv(File.DirRootExternal, "Documents/" & ExportTopFileName, SessToView.GetTopSensorSampleList)
+	CreateSessionCsv(File.DirRootExternal, "Documents/" & ExportBotFileName, SessToView.GetBottomSensorSampleList)
+
+
+	ToastMessageShow("Exported to: " & ExportTopFileName & " & " & ExportBotFileName, True)
+
+	
 End Sub
 
 ' Call like this: 
