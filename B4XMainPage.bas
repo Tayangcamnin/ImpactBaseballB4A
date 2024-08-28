@@ -205,6 +205,7 @@ Private Sub B4XPage_Appear
 	End If
 
 	MainDashboardGreetingLabel.Text = AthDisplay
+	CheckPermissions
 	
 End Sub
 
@@ -255,8 +256,10 @@ Public Sub CheckPermissions As ResumableSub
 	Dim phone As Phone
 	Permissions.Initialize
 	If phone.SdkVersion >= 31 Then
+		ImpLog.LogInfo("B4XMainPage CheckPermissions for SDK ver >= 31")
 		Permissions = Array("android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT", MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
 	Else
+		ImpLog.LogInfo("B4XMainPage CheckPermissions for SDK ver < 31")
 		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
 	End If
 	
@@ -267,9 +270,11 @@ Public Sub CheckPermissions As ResumableSub
 	Next
 
 	If (permPassed = True) Then
-		ToastMessageShow("Passed", False)
+		ImpLog.LogInfo("B4XMainPage permissions check passed")
+		'ToastMessageShow("Passed", False)
 	Else
-		ToastMessageShow("Failed", False)
+		ImpLog.LogError("B4XMainpage permissions check failed")
+		ToastMessageShow("Permissions Check Failed", False)
 	End If
 
 	Return permPassed
