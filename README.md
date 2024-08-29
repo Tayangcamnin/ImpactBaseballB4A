@@ -34,7 +34,20 @@ Follow these instructions to setup a build environment using an emulator or a ph
 7. In Configure paths window set the Additional Library path to point a directory that contains the files from the repository in the ImpactBaseballB4A/additional_b4a_libs directory.  For the ExoPlayer dependencies use the ExoPlayer2 files.
 8. Save the paths just set and close the window.
 9. In B4A select the Project->Choose Icon from the IDE menu and select the file ImpactBaseball\B4A\CoreImpactLogo.png file.
-10. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
+10. In B4A make sure the following libraries are selected (checked) in the Libraries Manager Tab
+  - B4XCollections
+  - B4XPages
+  - BLE2
+  - ByteConverter
+  - Camera2
+  - Core
+  - ExoPlayer
+  - Phone
+  - RandomAccessFile
+  - RuntimePermissions
+  - XUI
+  - XUI Views
+11. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
   - **For BlueStacks App Player Emulator**
     - Download and Install BlueStacks Android Emulator from https://www.bluestacks.com/download.html
     - Start the emulator from windows start menu or otherwise.
