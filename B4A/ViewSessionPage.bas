@@ -485,6 +485,15 @@ End Sub
 ' Called whenever the page appears.  Will restart the video player from the beginning for
 ' the video in the session to view.  Also sets a developer menu up to test the avatar.
 Private Sub B4XPage_Appear
+	Dim MAX_NAME_LEN_FOR_TITLE As Int = 20
+	Dim SessName As String = SessToView.GetName.Trim
+	SessName = SessName.SubString2(0, Min(SessName.Length, MAX_NAME_LEN_FOR_TITLE))
+	If (SessName.Length >= MAX_NAME_LEN_FOR_TITLE) Then
+		SessName = SessName & "..."
+	End If
+	
+	B4XPages.SetTitle(Me, "Viewing: " & SessName)
+	
 	If (AppVars.DeveloperMode) Then
 		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_AVATARS
 		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_VERY_LOW
