@@ -17,6 +17,11 @@ Sub Class_Globals
 	Private RecordSessionObscureCameraPanel As Panel 'ignore
 	Private RecordSessionStartStopLabel As Label 'ignore
 	
+	Private RecordSessionHeartB4XImageView As B4XImageView 'ignore
+	Private RecordSessionHeartRateLabel As Label 'ignore
+	Private RecordSessionLungB4XImageView As B4XImageView 'ignore
+	Private RecordSessionRespitoryRateLabel As Label 'ignore
+	
 	Private MenuHelper As PageMenuHelper
 	
 	' for camera2
@@ -45,7 +50,12 @@ Sub Class_Globals
 	Private UpdateAvatarTimer As Timer
 	Private Dev1LastValues(15) As Int
 	Private Dev2LastValues(15) As Int
+	Private Dev1LastHeartRate As Int
+	Private Dev1LastRespRate As Int
+	Private Dev2LastHeartRate As Int
+	Private Dev2LastRespRate As Int
 	
+
 End Sub
 
 'You can add more parameters here.
@@ -153,16 +163,58 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	UpdateAvatarTimer.Initialize("UpdateAvatarTimer", 100)
 	
+	Dev1LastHeartRate = 0
+	Dev1LastRespRate = 0
 	Dim ArrIndex As Int
 	For ArrIndex = 0 To Dev1LastValues.Length-1
 		Dev1LastValues(ArrIndex) = 0
 	Next
 
+	Dev2LastHeartRate = 0
+	Dev2LastRespRate = 0
 	For ArrIndex = 0 To Dev2LastValues.Length-1
 		Dev2LastValues(ArrIndex) = 0
 	Next
 
+	SetupItemsInStatusPanel
+
 End Sub
+
+
+Private Sub SetupItemsInStatusPanel
+	
+	' Setup heart image
+	Dim StatusHeight As Int = RecordSessionStatusPanel.Height
+	Dim InsideStatusHeight As Int = StatusHeight - AppConsts.DEFAULT_CONTROL_SPACING * 2
+	RecordSessionHeartB4XImageView.mBase.Height = InsideStatusHeight
+	RecordSessionHeartB4XImageView.mBase.Width = RecordSessionHeartB4XImageView.mBase.Height
+	RecordSessionHeartB4XImageView.mBase.Left = (RecordSessionStatusPanel.Width / 4) - (RecordSessionHeartB4XImageView.mBase.Width / 2)
+	UiHelper.VertCenterViewInParent(RecordSessionHeartB4XImageView.mBase)
+	RecordSessionHeartB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "heart_w_bolt.png", InsideStatusHeight, InsideStatusHeight, True)
+	
+	' Setup HeartRate label
+	RecordSessionHeartRateLabel.Left = RecordSessionHeartB4XImageView.mBase.Left + RecordSessionHeartB4XImageView.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionHeartRateLabel.Height = InsideStatusHeight
+	UiHelper.VertCenterViewInParent(RecordSessionHeartRateLabel)
+	RecordSessionHeartRateLabel.Text = "75"
+	
+
+	' Setup Respitory Rate lung image
+	RecordSessionLungB4XImageView.mBase.Height = InsideStatusHeight
+	RecordSessionLungB4XImageView.mBase.Width = RecordSessionLungB4XImageView.mBase.Height
+	RecordSessionLungB4XImageView.mBase.Left = ((RecordSessionStatusPanel.Width / 4)*3) - (RecordSessionLungB4XImageView.mBase.Width / 2)
+	UiHelper.VertCenterViewInParent(RecordSessionLungB4XImageView.mBase)
+	RecordSessionLungB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "lung.png", InsideStatusHeight, InsideStatusHeight, True)
+	
+	' Setup Respitory Rate Label
+	RecordSessionRespitoryRateLabel.Left = RecordSessionLungB4XImageView.mBase.Left + RecordSessionLungB4XImageView.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionRespitoryRateLabel.Height = InsideStatusHeight
+	UiHelper.VertCenterViewInParent(RecordSessionRespitoryRateLabel)
+	RecordSessionRespitoryRateLabel.Text = "15"
+	
+End Sub
+
+
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
@@ -274,6 +326,8 @@ Sub B4XPage_Appear
 	OpenCamera(False)
 	RecordSessionObscureCameraPanel.BringToFront
 	
+	RecordSessionStartStopLabel.Text = "" ' Start recording Icon
+	
 	Dev1IsTop = CI_CoreInterface.IsDev1Shirt
 	Dev2IsTop = CI_CoreInterface.IsDev2Shirt
 	Dev1IsBottom = CI_CoreInterface.IsDev1Pants
@@ -308,6 +362,8 @@ Sub B4XPage_Appear
 
 	SessFrontAvatar.SetAllDefaultMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
 	SessBackAvatar.SetAllDefaultMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+	RecordSessionHeartRateLabel.Text = ""
+	RecordSessionRespitoryRateLabel.Text = ""
 
 	
 	If (Dev1IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Top")
@@ -315,17 +371,22 @@ Sub B4XPage_Appear
 	If (Dev2IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 2 is in Top")
 	If (Dev2IsBottom) Then ImpLog.LogInfo("Record Session Page, Dev 2 is in Bottom")
 	
+	Dev1LastHeartRate = 0
+	Dev1LastRespRate = 0
 	Dim ArrIndex As Int
 	For ArrIndex = 0 To Dev1LastValues.Length-1
 		Dev1LastValues(ArrIndex) = 0
 	Next
 
+	Dev2LastHeartRate = 0
+	Dev2LastRespRate = 0
 	For ArrIndex = 0 To Dev2LastValues.Length-1
 		Dev2LastValues(ArrIndex) = 0
 	Next
 	
 	CI_CoreInterface.DisableDataStreams(1)
 	CI_CoreInterface.DisableDataStreams(2)
+	
 End Sub
 
 
@@ -335,7 +396,7 @@ Sub B4XPage_Disappear
 	IsRecordingNow = False
 	CI_CoreInterface.DisableDataStreams(1)
 	CI_CoreInterface.DisableDataStreams(2)
-	
+	RecordSessionStartStopLabel.Text = "" ' Start recording Icon
 	UpdateAvatarTimer.Enabled = False
 End Sub
 
@@ -369,6 +430,8 @@ Private Sub RecordSessionStartStopLabel_Click
 		Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
 		
 		RecordSessionStartStopLabel.Text = "" ' Start recording Icon
+		RecordSessionHeartRateLabel.Text = ""
+		RecordSessionRespitoryRateLabel.Text = ""
 		'RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
 		
 		' NPS TODO: Figure out why this intermediate move of the video file is required.
@@ -549,6 +612,7 @@ Private Sub UpdateDefaultAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom 
 End Sub
 
 
+
 ' Called periodically via the UpdateAvatarTimer this subroutine updates the avatar muscles 
 ' match the last values reported from the sensors.
 Private Sub UpdateAvatarTimer_Tick
@@ -557,6 +621,9 @@ Private Sub UpdateAvatarTimer_Tick
 	If (Dev1IsTop) Then
 		' Top
 		UpdateDefaultAvatarsForDevice(Dev1LastValues, False)
+		RecordSessionHeartRateLabel.Text = Dev1LastHeartRate
+		RecordSessionRespitoryRateLabel.Text = Dev1LastRespRate
+
 	Else If (Dev1IsBottom) Then
 		' Bottom
 		UpdateDefaultAvatarsForDevice(Dev1LastValues, True)
@@ -568,6 +635,9 @@ Private Sub UpdateAvatarTimer_Tick
 	If (Dev2IsTop) Then
 		' Top
 		UpdateDefaultAvatarsForDevice(Dev2LastValues, False)
+		RecordSessionHeartRateLabel.Text = Dev2LastHeartRate
+		RecordSessionRespitoryRateLabel.Text = Dev2LastRespRate
+		
 	Else If (Dev2IsBottom) Then
 		' Bottom
 		UpdateDefaultAvatarsForDevice(Dev2LastValues, True)
@@ -577,6 +647,7 @@ Private Sub UpdateAvatarTimer_Tick
 
 	SessFrontAvatar.DrawWholeAvatar(True)
 	SessBackAvatar.DrawWholeAvatar(True)
+	
 End Sub
 
 ''''''''''''''''''''' Subroutines for BLE comm with core device below here ''''''''''''''''''''''''''''''
@@ -596,12 +667,15 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	ImpLog.LogInfo("RecordingSessionPage, Manager1_DataAvailable")
 	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
 	SaveLastSensorValues(CI_CoreInterface.muscleData1, Dev1LastValues, "Device 1")
-
+	Dev1LastHeartRate = CI_CoreInterface.hr1
+	Dev1LastRespRate = CI_CoreInterface.br1
 End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	ImpLog.LogInfo("RecordingSessionPage, Manager2_DataAvailable")
 	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 	SaveLastSensorValues(CI_CoreInterface.muscleData2, Dev2LastValues, "Device 2")
+	Dev2LastHeartRate = CI_CoreInterface.hr2
+	Dev2LastRespRate = CI_CoreInterface.br2
 End Sub
 
