@@ -409,14 +409,16 @@ Private Sub RecordSessionStartStopLabel_Click
 		InputTemplate.lblTitle.Text = "Enter Session Name"
 		
 		' Setup a default session name with the date and time
-		Dim SaveFormat As String = DateTime.DateFormat
-		DateTime.DateFormat = "yyyy-MM-dd"
-		Dim SessNameToUse As String = "Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)
+		Dim SessCount As Int = Utilities.AthleteCurrentGetSessionCount
+		If (SessCount >= 0) Then
+			Dim SessNameToUse As String = "Session " & (SessCount + 1)
+		Else
+			Dim SaveFormat As String = DateTime.DateFormat
+			DateTime.DateFormat = "yyyy-MM-dd"
+			Dim SessNameToUse As String = "Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)
+			DateTime.DateFormat = SaveFormat
+		End If
 		InputTemplate.Text = SessNameToUse
-		DateTime.DateFormat = SaveFormat
-		
-		' To use a simple default session name
-		'Dim SessNameToUse As String = "Session Name"
 		
 		Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Discard Session")) Complete (Result As Int)
 		SaveNameDialog.Close(Result)
