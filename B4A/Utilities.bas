@@ -175,6 +175,11 @@ End Sub
 
 ''' Athlete methods 
 
+' Get and return the number of session the current athlete has
+' If any error occurs return -1
+Public Sub AthleteCurrentGetSessionCount As Int
+	Return DataFactory.GetDataManager.SessionGetCountForAthlete(CurAthlete)
+End Sub
 
 ' Find an athlete in the list by ID and return pointer to the Athlete
 ' Return null if none in list matches ID

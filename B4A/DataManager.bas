@@ -1054,6 +1054,34 @@ Private Sub SessionGetNextIdForAthlete(AthId As String) As String
 End Sub
 
 
+' Get and return the number of sessions for an athlete
+' if any error occurs return -1
+Public Sub SessionGetCountForAthlete(Ath As Athlete) As Int
+	Return SessionGetCountForAthleteId(Ath.GetAthleteId)
+End Sub
+
+' Get and return the number of sessions for an athlete's ID
+' if any error occurs return -1
+Public Sub SessionGetCountForAthleteId(AthId As String) As Int
+	Dim SessCount As Int = 0
+	
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		Return -1
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	
+	Dim AllFilesList As List = File.ListFiles(AthDirFullPath)
+	For Each Entry As String In AllFilesList
+		If (Entry.StartsWith(SESSION_ID_PREFIX)) Then
+			If (SessionIdIsWellFormed(Entry)) Then
+				SessCount = SessCount + 1				
+			End If
+		End If
+	Next
+	
+	Return SessCount
+End Sub
 
 
 Public Sub SessionGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
