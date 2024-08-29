@@ -72,7 +72,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Set the page background color
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
-	B4XPages.SetTitle(Me, PageConsts.VIEW_SESSION_PAGE_TITLE)
+	'B4XPages.SetTitle(Me, PageConsts.VIEW_SESSION_PAGE_TITLE)
+	SetTitleForSessToView
 	
 	Dim MainPanelWidth As Int = Root.Width -(ViewSessionCameraPanel.Left*2)
 	ViewSessionCameraPanel.Width = MainPanelWidth
@@ -367,6 +368,7 @@ Private Sub DoRenameSession
 	ImpLog.LogInfo("ViewSession, DoRenameSession: New Session Name is: " & NewSessName)
 	SessToView.SetName(NewSessName)
 	If (Utilities.SessionListUpdateSession(SessToView)) Then
+		SetTitleForSessToView
 		ToastMessageShow("Session Renamed", False)
 	Else
 		ToastMessageShow("Error Renaming Session", False)
@@ -481,10 +483,17 @@ Sub TestBackAvatar As ResumableSub
 	Return ""
 End Sub
 
-
-' Called whenever the page appears.  Will restart the video player from the beginning for
-' the video in the session to view.  Also sets a developer menu up to test the avatar.
-Private Sub B4XPage_Appear
+' Sets the title of the page to include the session to view's name
+' SessToView should have been set prior to calling this subroutine, but if its null 
+' or not initialized then a generic title will be set.
+Private Sub SetTitleForSessToView
+	
+	If ((SessToView == Null) Or (Not(SessToView.IsInitialized))) Then
+		' no sess to view, so just set to generic title
+		B4XPages.SetTitle(Me, PageConsts.VIEW_SESSION_PAGE_TITLE)
+		Return
+	End If
+	
 	Dim MAX_NAME_LEN_FOR_TITLE As Int = 20
 	Dim SessName As String = SessToView.GetName.Trim
 	SessName = SessName.SubString2(0, Min(SessName.Length, MAX_NAME_LEN_FOR_TITLE))
@@ -494,6 +503,15 @@ Private Sub B4XPage_Appear
 	
 	B4XPages.SetTitle(Me, "Viewing: " & SessName)
 	
+
+End Sub
+
+' Called whenever the page appears.  Will restart the video player from the beginning for
+' the video in the session to view.  Also sets a developer menu up to test the avatar.
+Private Sub B4XPage_Appear
+
+	SetTitleForSessToView
+
 	If (AppVars.DeveloperMode) Then
 		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_AVATARS
 		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_VERY_LOW
