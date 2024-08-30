@@ -649,7 +649,7 @@ Public Sub SessionSaveVideoFileForId(SessId As String, AthId As String, SrcDirFu
 End Sub
 
 ' Loads a list of sessions for the current athlete from the data store
-' returns the number of athletes loaded from DB
+' returns the number of sessions loaded from DB
 Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int
 
 	' First Clear all athletes from the list
@@ -684,3 +684,26 @@ Public Sub SessionListGet() As List
 End Sub
 
 
+' copy the most recent session in the current session list to 
+' The destination session (DestSess)
+' If it works return true.  
+' If There are no sessions in the current session list or if an error occurs return False
+Public Sub SessionListCopyMostRecent(DestSess As Session) As Boolean
+	
+	If ((DestSess == Null) Or (Not(DestSess.IsInitialized))) Then
+		Return False
+	End If
+
+	Dim RetVal As Boolean = False
+	Dim MostRecentTicks As Long = 0
+	Dim SessToCopy As Session = Null
+	For Each OneSess As Session In CurSessList
+		If (OneSess.GetDateTimeTicks > MostRecentTicks) Then
+			SessToCopy = OneSess
+		End If
+	Next
+	If (Not(SessToCopy == Null)) Then
+		RetVal = DestSess.AssignFrom(SessToCopy)
+	End If
+	Return RetVal
+End Sub

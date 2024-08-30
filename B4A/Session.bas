@@ -319,8 +319,8 @@ Public Sub AssignSessionDataFrom(SrcSessData As SessionData) As Boolean
 End Sub
 
 ' Copy all values of the passed source session to this instance
-Public Sub AssignFrom(Src As Session)
-	CopySession(Src, Me)
+Public Sub AssignFrom(Src As Session) As Boolean
+	Return CopySession(Src, Me)
 End Sub
 
 
