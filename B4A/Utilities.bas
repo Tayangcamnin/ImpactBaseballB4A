@@ -100,7 +100,7 @@ End Sub
 ' Returns -1 if no such index was found of if any other error occured
 Private Sub AthleteListFindIndexForId(Id As String) As Int
 	Dim Index As Int = 0
-	For Index = 1 To CurAthleteList.Size
+	For Index = 0 To CurAthleteList.Size - 1
 		If (CurAthleteList.Get(Index).As(Athlete).GetAthleteId == Id) Then
 			Return Index
 		End If
@@ -118,7 +118,7 @@ Public Sub AthleteCurrentDeleteFromDb As Boolean
 	If (RetVal) Then
 		Dim Index As Int
 		Index = AthleteListFindIndexForId(CurAthlete.GetAthleteId)
-		If (Index > 0) Then
+		If (Index >= 0) Then
 			CurAthleteList.RemoveAt(Index)
 		End If
 		If (CurAthleteList.Size > 0) Then
