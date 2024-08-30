@@ -95,6 +95,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 End Sub
 
+
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 ' when starting up check if there is a coach profile saved, if not then take user to 
@@ -131,6 +132,7 @@ Private Sub RecordSessionButton_Click
 	B4XPages.ShowPage(PageConsts.PAIRING_PAGE_ID)
 End Sub
 
+
 ' View Sessions button clicked, first step is to select a sesssion to view
 Private Sub ViewSessionsButton_Click
 	ImpLog.LogInfo("B4XMainPage, View Session button clicked")
@@ -144,6 +146,7 @@ Private Sub ViewSessionsButton_Click
 	End If
 End Sub
 
+
 Private Sub MetricsButton_Click
 	ImpLog.LogInfo("B4XMainPage, Metrics button clicked")
 	If (Utilities.AthleteCurrentGetSessionCount <= 0) Then
@@ -156,10 +159,25 @@ Private Sub MetricsButton_Click
 	End If
 End Sub
 
+
+Private Sub SetupSessions
+	Utilities.SessionListLoadForCurrentAthleteFromDb(True)
+	Dim LastSess As Session
+	LastSess.Initialize
+	If (Utilities.SessionListCopyMostRecent(LastSess)) Then
+		Dim DateOfLast As String = DateTime.Date(LastSess.GetDateTimeTicks)
+		LastRecordedSessionButton.Text = "Last Session" & CRLF & DateOfLast
+	Else
+		LastRecordedSessionButton.Text = "Last Session"
+	End If
+End Sub
+
+
 ' Last Recorded session button clicked
 Private Sub LastRecordedSessionButton_Click
 	ImpLog.LogInfo("B4XMainPage, Last Session button clicked")
-	Utilities.SessionListLoadForCurrentAthleteFromDb(True)
+	' Assume that the sessions for the current athlete have been
+	'Utilities.SessionListLoadForCurrentAthleteFromDb(True)
 	Dim LastSess As Session 
 	LastSess.Initialize
 	If (Utilities.SessionListCopyMostRecent(LastSess)) Then
@@ -185,7 +203,7 @@ Private Sub B4XPage_Appear
 	If (Not(ImpStr.StrNullOrEmpty(CoachDisplay))) Then
 		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
 	Else
-		ImpLog.LogError("Current coach was Null")
+		ImpLog.LogError("B4XMainPage, B4XPage_Appear: Current coach was Null")
 		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
 	End If
 
@@ -194,9 +212,10 @@ Private Sub B4XPage_Appear
 	Dim Ath As Athlete
 	Ath.Initialize()
 	If (Utilities.AthleteCurrentCopyTo(Ath) == False) Then
-		ImpLog.LogError("Could not get current Athlete")
+		ImpLog.LogError("B4XMainPage, B4XPage_Appear: Could not get current Athlete")
 	Else
 		AthDisplay = Ath.GetDisplayText()
+		SetupSessions
 		If (Ath.IsMotionPitching) Then
 			' resize the profile image to these dimensions
 			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
@@ -207,7 +226,6 @@ Private Sub B4XPage_Appear
 			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
 			Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
 			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, imgViewWidth, imgViewHeight, True)
-	
 		End If
 		
 	End If

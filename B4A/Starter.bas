@@ -30,7 +30,7 @@ Sub Service_Create
 	' Initialize app logging
 	ImpLog.InitImpLog
 	ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR)
-	'ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_INFO)
+	ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_INFO)
 	ImpLog.DisableCategory(ImpLog.LOG_CAT_BLE)
 
 	'Initialize the string module
