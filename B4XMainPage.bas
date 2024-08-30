@@ -127,32 +127,49 @@ End Sub
 
 ' Record Session button clicked, first step is to pair device, so show that page here
 Private Sub RecordSessionButton_Click
+	ImpLog.LogInfo("B4XMainPage, Record Session button clicked")
 	B4XPages.ShowPage(PageConsts.PAIRING_PAGE_ID)
 End Sub
 
 ' View Sessions button clicked, first step is to select a sesssion to view
 Private Sub ViewSessionsButton_Click
-
-	' make sure the session selection page is set to single selectiong mode
-	Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
-	ssp.SetMultiSelect(False)
-	
-	B4XPages.ShowPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+	ImpLog.LogInfo("B4XMainPage, View Session button clicked")
+	If (Utilities.AthleteCurrentGetSessionCount <= 0) Then
+		ToastMessageShow("No Sessions recorded to view for current athlete", False)
+	Else
+		' make sure the session selection page is set to single selectiong mode
+		Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+		ssp.SetMultiSelect(False)
+		B4XPages.ShowPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+	End If
 End Sub
 
 Private Sub MetricsButton_Click
-	' make sure the session selection page is set to single selectiong mode
-	Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
-	ssp.SetMultiSelect(True)
-	
-	B4XPages.ShowPage(PageConsts.SESSION_SELECTION_PAGE_ID)
-	
+	ImpLog.LogInfo("B4XMainPage, Metrics button clicked")
+	If (Utilities.AthleteCurrentGetSessionCount <= 0) Then
+		ToastMessageShow("No Sessions recorded for metrics for current athlete", False)
+	Else
+		' make sure the session selection page is set to single selectiong mode
+		Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+		ssp.SetMultiSelect(True)
+		B4XPages.ShowPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+	End If
 End Sub
 
 ' Last Recorded session button clicked
 Private Sub LastRecordedSessionButton_Click
-	'B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
-	ToastMessageShow("Function not yet implemented", False)
+	ImpLog.LogInfo("B4XMainPage, Last Session button clicked")
+	Utilities.SessionListLoadForCurrentAthleteFromDb(True)
+	Dim LastSess As Session 
+	LastSess.Initialize
+	If (Utilities.SessionListCopyMostRecent(LastSess)) Then
+		Dim viewSessPg As ViewSessionPage = B4XPages.GetPage(PageConsts.VIEW_SESSION_PAGE_ID)
+		viewSessPg.SessionToViewAssignFrom(LastSess)
+		B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
+	Else
+		ToastMessageShow("No Sessions recorded for current athlete", False)
+	End If
+
 End Sub
 
 Private Sub B4XPage_Appear
