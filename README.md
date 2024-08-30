@@ -94,6 +94,20 @@ After closing down the B4A IDE and the Emulator, to run the app in future sessio
 At this point you should be able to compile and run as many times as needed until disconnected from the emulator.  Do this via: 
 - In B4A select Project->Compile and Run from the menu.  It should install and run on emulator.
 
+## Building a Release
+The following steps should be taken to build the app for a release.
+- In the B4A IDE menu select Project->Choose Icon and select the file ImpactBaseballB4A/B4A/CoreImpactLogo.png
+- In the B4A IDE edit the AppConsts.bas file and modify the following consts to match the type of build you are creating:
+  - APP_MAJOR_VERSION_NUM
+  - APP_MINOR_VERSION_NUM
+  - APP_PATCH_VERSION_NUM
+  - APP_BUILD_TYPE
+  - APP_BUILD_NUMBER (increment this to be unique for the release)
+- In the B4A IDE edit the Starter.bas file and modify the following items in Service_Create subroutine
+  - ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR) should be uncommented
+  - Other ImpLog.SetLogLevel calls should be deleted or commented out
+- In the B4A IDE make sure the build type is set to Release and NOT set to Debug
+- The built app will be here: ImpactBaseballB4A\B4A\Objects\ImpactBaseball.apk
 
 ## Turning on Developer Options on a Physical Android Device
 If running on a physical device without the B4A Bridge app you will need to turn on developer options by following these steps
