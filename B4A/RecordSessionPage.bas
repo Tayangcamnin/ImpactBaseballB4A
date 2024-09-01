@@ -471,11 +471,13 @@ Private Sub RecordSessionStartStopLabel_Click
 
 		InputTemplate.lblTitle.Text = "Enter Session Name"
 		
-		' Setup a default session name with the date and time
-		Dim SessCount As Int = Utilities.AthleteCurrentGetSessionCount
-		If (SessCount >= 0) Then
-			Dim SessNameToUse As String = "Session " & (SessCount + 1)
+		' Setup default session name to use for the new session
+		Dim SessNextId As Int = Utilities.AthleteCurrentGetNextSessionNumber
+		If (SessNextId >= 1) Then
+			' Use "Sesssion " plus the (largest session number +1) as the default name
+			Dim SessNameToUse As String = "Session " & SessNextId
 		Else
+			' If we get a negative number then something went pretty wrong.  use a date instead.
 			Dim SaveFormat As String = DateTime.DateFormat
 			DateTime.DateFormat = "yyyy-MM-dd"
 			Dim SessNameToUse As String = "Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)

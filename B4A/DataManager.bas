@@ -1025,7 +1025,7 @@ End Sub
 ' the "S-" prefix for the IDs is based on SESSION_ID_PREFIX
 ' Returns Null if there is any error 
 ' Returns the Id string to use if works
-Private Sub SessionGetNextIdForAthlete(AthId As String) As String
+Public Sub SessionGetNextIdForAthlete(AthId As String) As String
 	If (Not(AthleteExistsForId(AthId))) Then
 		Return Null
 	End If
@@ -1081,6 +1081,56 @@ Public Sub SessionGetCountForAthleteId(AthId As String) As Int
 	Next
 	
 	Return SessCount
+End Sub
+
+
+' Get and return the number portion of the largest session Id for the athlete
+' if any error occurs return the number portion for the invalid session Id
+Public Sub AthleteGetLargestSessionId(AthId As String) As String
+	Dim LargestSessIdNum As Int = AppConsts.SESSION_INVALID_ID.SubString(SESSION_ID_PREFIX.Length)
+	
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		Return -1
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	
+	Dim AllFilesList As List = File.ListFiles(AthDirFullPath)
+	For Each Entry As String In AllFilesList
+		If (Entry.StartsWith(SESSION_ID_PREFIX)) Then
+			If (SessionIdIsWellFormed(Entry)) Then
+				Dim IdNum As Int
+				Try
+					IdNum = Entry.SubString(SESSION_ID_PREFIX.Length)
+					If (IdNum > LargestSessIdNum) Then
+						LargestSessIdNum = IdNum
+					End If
+				Catch
+					Continue
+				End Try
+			End If
+		End If
+	Next
+	
+	Return SESSION_ID_PREFIX & LargestSessIdNum
+End Sub
+
+
+' Return the number portion of a session ID string
+' If the any error occurs return the number portion for the
+' invalid session
+Public Sub SessionGetSessionIdNumber(SessId As String) As Int
+	If (Not(SessionIdIsWellFormed(SessId))) Then
+		Return AppConsts.SESSION_INVALID_ID.SubString(SESSION_ID_PREFIX.Length)
+	End If
+	
+	Dim IdNum As Int
+	Try
+		IdNum = SessId.SubString(SESSION_ID_PREFIX.Length)
+	Catch
+		IdNum = AppConsts.SESSION_INVALID_ID.SubString(SESSION_ID_PREFIX.Length)
+	End Try
+	Return IdNum
 End Sub
 
 
