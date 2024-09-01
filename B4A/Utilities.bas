@@ -181,6 +181,27 @@ Public Sub AthleteCurrentGetSessionCount As Int
 	Return DataFactory.GetDataManager.SessionGetCountForAthlete(CurAthlete)
 End Sub
 
+' Get and return the number for the largest session id for the current athlete
+' return 0 if there is an error or if there are no sessions for the current athlete
+Public Sub AthleteCurrentGetLargestSessionNumber As Int
+	Dim LargestSessId As String = DataFactory.GetDataManager.AthleteGetLargestSessionId(CurAthlete.GetAthleteId)
+	If (LargestSessId == AppConsts.SESSION_INVALID_ID) Then 
+		Return 0
+	End If
+	Return DataFactory.GetDataManager.SessionGetSessionIdNumber(LargestSessId)
+End Sub
+
+
+' Get and return the number of the next session to create for the current athlete
+' If an error occurs then the invalid session ID's number will be returned. (zero)
+Public Sub AthleteCurrentGetNextSessionNumber As Int
+	Dim SessId As String = DataFactory.GetDataManager.SessionGetNextIdForAthlete(CurAthlete.GetAthleteId)
+	If (SessId == Null) Then 
+		Return DataFactory.GetDataManager.SessionGetSessionIdNumber(AppConsts.SESSION_INVALID_ID)
+	End If
+	Return DataFactory.GetDataManager.SessionGetSessionIdNumber(SessId)
+End Sub
+
 ' Find an athlete in the list by ID and return pointer to the Athlete
 ' Return null if none in list matches ID
 Private Sub AthleteListFindById(SearchId As String) As Athlete
