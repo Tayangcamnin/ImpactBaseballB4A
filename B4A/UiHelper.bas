@@ -77,23 +77,22 @@ Public Sub ValidateFloatTextField(Field As B4XFloatTextField, Old As String, New
 
 	Dim NewLen As Int = New.Trim.Length
 	If (NewLen > MaxLen) Then
-		'ImpLog.LogInfo("Name too long")
+		'ImpLog.LogInfo("Field text too long")
 		Field.Text = Old
 		Field.TextField.SetSelection(Old.Length, 0)
 		Return False
 	End If
 	
 	If (NewLen < MinLen) Then
-		'ImpLog.LogInfo("Name too short")
+		'ImpLog.LogInfo("Field text too short")
 		Field.Text = Old
 		Field.TextField.SetSelection(Old.Length, 0)		
 		Return False
 	End If
 	
-	Dim NameMatcher As Matcher
-	NameMatcher = Regex.Matcher(FieldRegEx, New.Trim)
-	If (Not(NameMatcher.Find)) Then
-		'ImpLog.LogInfo("name no good reg ex: " & New)
+	Dim InputMatcher As Matcher
+	InputMatcher = Regex.Matcher(FieldRegEx, New.Trim)
+	If (Not(InputMatcher.Find)) Then
 		Field.Text = Old
 		Field.TextField.SetSelection(Old.Length, 0)
 		Return False
