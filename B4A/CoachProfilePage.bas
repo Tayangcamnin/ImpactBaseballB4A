@@ -10,6 +10,15 @@ Sub Class_Globals
 
 	Private MenuHelper As PageMenuHelper
 
+	Private NAME_REG_EX As String = "^[\w\s]*$"
+	Private Const FIRST_NAME_MAX_LEN As Int = 30
+	Private Const LAST_NAME_MAX_LEN As Int = 30
+	Private Const NICKNAME_MAX_LEN As Int = 30
+	Private Const PHONE_NUMBER_MAX_LEN As Int = 18   ' long enough for +01 (505) 555-9999
+	Private Const EMAIL_MAX_LEN As Int = 50  ' Official email total length is 254 but that seems unnecessarily long
+	                                         ' Officially the part before the @ has a max of 64
+											 ' Officially the part after the @ has max of 255
+	
 	Private CoachProfileBigPanel As Panel 'ignore
 	
 	Private CoachProfileSaveButton As Button 'ignore
@@ -117,12 +126,12 @@ End Sub
 
 ' Copy contents of the page to the destination coach object
 Private Sub PageToCoach(DestCoach As Coach)
-	DestCoach.SetFirstName(CoachProfileFirstNameFloatText.Text)
-	DestCoach.SetLastName(CoachProfileLastNameFloatText.Text)
-	DestCoach.SetNickName(CoachProfileNicknameFloatText.Text)
-	DestCoach.SetEmailAddress(CoachProfileEmailAddrFloatText.Text)
-	DestCoach.SetPhoneNumber(CoachProfilePhoneNumberFloatText.Text)
-	DestCoach.SetOrgId(CoachProfileOrgIdFloatText.Text)
+	DestCoach.SetFirstName(CoachProfileFirstNameFloatText.Text.Trim)
+	DestCoach.SetLastName(CoachProfileLastNameFloatText.Text.Trim)
+	DestCoach.SetNickName(CoachProfileNicknameFloatText.Text.Trim)
+	DestCoach.SetEmailAddress(CoachProfileEmailAddrFloatText.Text.Trim)
+	DestCoach.SetPhoneNumber(CoachProfilePhoneNumberFloatText.Text.Trim)
+	DestCoach.SetOrgId(CoachProfileOrgIdFloatText.Text.Trim)
 End Sub
 
 ' Save button clicked, save to persistent storage
@@ -131,16 +140,19 @@ Private Sub CoachProfileSaveButton_Click
 End Sub
 
 
-Private Sub DoSave
+Private Sub DoSave As Boolean
+	If (Not(CheckRequiredFieldsForSave)) Then
+		Return False
+	End If
+	
 	Dim TempCoach As Coach
 	TempCoach.Initialize
 	PageToCoach(TempCoach)
-	'PageToCoach(Utilities.GetCurrentCoach)
 	Utilities.CoachCurrentAssignFrom(TempCoach)
 	Utilities.CoachStoreCurrentToDb
-	'xui.MsgboxAsync("Coach Saved.", "Message")
 	ToastMessageShow("Coach Saved", False)
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+	Return True
 End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
@@ -165,4 +177,76 @@ End Sub
 
 Private Sub CoachProfileSaveLabel_Click
 	DoSave
+End Sub
+
+' Verify all the required fields are entered so that the 
+' athlete can be saved.  This does not verify the contents of the 
+' fields just that they are not empty if required.
+' Returns true if required fields are entered, or false if one
+' is missing.  If a required field is missing a toast message will 
+' pop up to let the user know what is missing.
+Private Sub CheckRequiredFieldsForSave As Boolean
+	If (CoachProfileFirstNameFloatText.Text.Length < 1) Then
+		ToastMessageShow("First Name is required.", False)
+		Return False
+	End If
+	If (CoachProfileLastNameFloatText.Text.Length < 1) Then
+		ToastMessageShow("Last Name is required.", False)
+		Return False
+	End If
+
+	' validate phone number
+	Dim PhoneText As String = CoachProfilePhoneNumberFloatText.Text.Trim
+	If (Not(ImpStr.StrNullOrEmpty(PhoneText))) Then
+		Dim PhoneRegEx As String = "^(\+\d{1,2}\s?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$"
+		Dim PhoneMatcher As Matcher
+		PhoneMatcher = Regex.Matcher(PhoneRegEx, PhoneText)
+		If (Not(PhoneMatcher.Find)) Then
+			ToastMessageShow("Invalid phone number format", True)
+			Return False
+		End If
+	End If
+
+	' validate email address
+	Dim EmailText As String = CoachProfileEmailAddrFloatText.Text
+	If (Not(ImpStr.StrNullOrEmpty(EmailText))) Then
+		Dim EmailMatcher As Matcher
+		EmailMatcher = Regex.Matcher("^(?i)[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])$", EmailText)
+		If (Not(EmailMatcher.Find)) Then
+			ToastMessageShow("Invalid Email Address", True)
+			Return False
+		End If
+	End If
+	Return True
+End Sub
+
+Private Sub CoachProfileFirstNameFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(CoachProfileFirstNameFloatText, Old, New, 0, _
+	                                FIRST_NAME_MAX_LEN, NAME_REG_EX)
+End Sub
+
+Private Sub CoachProfileLastNameFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(CoachProfileLastNameFloatText, Old, New, 0, _
+	                                LAST_NAME_MAX_LEN, NAME_REG_EX)
+End Sub
+
+Private Sub CoachProfileNicknameFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(CoachProfileNicknameFloatText, Old, New, 0, _
+	                                NICKNAME_MAX_LEN, NAME_REG_EX)
+End Sub
+
+Private Sub CoachProfileEmailAddrFloatText_TextChanged (Old As String, New As String)
+	If (New.Length > EMAIL_MAX_LEN) Then
+		CoachProfileEmailAddrFloatText.Text = Old
+		CoachProfileEmailAddrFloatText.TextField.SetSelection(Old.Length, 0)
+	End If
+End Sub
+
+Private Sub CoachProfilePhoneNumberFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(CoachProfilePhoneNumberFloatText, Old, New, 0, _
+	                                PHONE_NUMBER_MAX_LEN, "^[\d \-\(\)\.\+]*$")
+End Sub
+
+Private Sub CoachProfileOrgIdFloatText_TextChanged (Old As String, New As String)
+	
 End Sub

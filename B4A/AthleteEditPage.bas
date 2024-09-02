@@ -307,7 +307,6 @@ Private Sub DoSave As Boolean
 		ImpLog.LogError("SaveCurrentAthleteToDb failed")
 		xui.MsgboxAsync("Error while saving.", "Error")
 	Else
-		'xui.MsgboxAsync("Saved.", "Message")
 		ToastMessageShow("Athlete Saved", False)
 	End If
 
