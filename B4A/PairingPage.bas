@@ -50,7 +50,7 @@ Sub Class_Globals
 
 	' number of ticks that have gone by with an empty device list
 	Private NoDeviceCount As Int 
-	Dim Const MAX_TICKS_WITH_NO_DEVICES As Int = 3	'Max number of ticks with no devices found before we go back to beginning
+	Dim Const MAX_TICKS_WITH_NO_DEVICES As Int = 5	'Max number of ticks with no devices found before we go back to beginning
 End Sub
 
 'You can add more parameters here.
@@ -134,6 +134,10 @@ End Sub
 
 Private Sub StartStateScanDev1
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_1)
+	CI_CoreInterface.manager1.Disconnect
+	CI_CoreInterface.manager2.Disconnect
+	CI_CoreInterface.StopAllScanning
+	PairingDeviceCustomListView.Clear
 	CI_CoreInterface.devPair1
 End Sub
 
@@ -196,9 +200,9 @@ Private Sub B4XPage_Appear
 '		StartStateScanDev1
 
 '	Else
-		CI_CoreInterface.manager1.Disconnect
-		CI_CoreInterface.manager2.Disconnect
-		PairingDeviceCustomListView.Clear
+		'CI_CoreInterface.manager1.Disconnect
+		'CI_CoreInterface.manager2.Disconnect
+		'PairingDeviceCustomListView.Clear
 		StartStateScanDev1
 '	End If
 
@@ -226,12 +230,13 @@ Sub CheckDevicesTimer_Tick
 	
     If (CI_CoreInterface.bleScanList.Size <= 0) Then
 		NoDeviceCount = NoDeviceCount + 1
-		If (NoDeviceCount > MAX_TICKS_WITH_NO_DEVICES) Then
+		If (NoDeviceCount == MAX_TICKS_WITH_NO_DEVICES) Then
 			ImpLog.LogError("Pairing Page, CheckDevicesTimer_Tick: No devices in list, restarting scan from beginning")
-			CI_CoreInterface.manager1.Disconnect
-			CI_CoreInterface.manager2.Disconnect
-			PairingDeviceCustomListView.Clear
 			StartStateScanDev1
+		Else If (NoDeviceCount == (MAX_TICKS_WITH_NO_DEVICES * 3)) Then 
+			ImpLog.LogError("Pairing Page, CheckDevicesTimer_Tick: Still no devices in list, restarting scan from beginning again")
+			StartStateScanDev1
+			NoDeviceCount = 0
 		End If
 		Return
 	End If
