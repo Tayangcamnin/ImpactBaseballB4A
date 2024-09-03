@@ -791,11 +791,17 @@ End Sub
 
 
 
-'Sub btScan
-'	manager1.StopScan
-'	manager2.StopScan
+Public Sub StopAllScanning
+	manager1.StopScan
+	manager2.StopScan
 '	StartScan
-'End Sub
+End Sub
+
+Public Sub StartScanning
+	manager1.StopScan
+	manager2.StopScan
+	StartScan
+End Sub
 
 Private Sub ResetState
 	nextBodyData1 = False
