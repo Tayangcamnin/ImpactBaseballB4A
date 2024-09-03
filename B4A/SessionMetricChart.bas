@@ -24,7 +24,7 @@ Sub Class_Globals
 	Private GridNumCols As Int = MAX_NUM_SESSIONS + 1 ' plus one for the labels on the left
 	Private MinAxisY As Float = 0.0     ' min value for Y axis
 	Private MaxAxisY As Float = 100.0   ' max value for y axis
-	Private GridNumRows As Int = 6  ' 0 to 100 by 20 with one row for labels at the bottom
+	Private GridNumRows As Int = 6  ' Rows are 0 at top, and GridNumRows-1 at bottom has header text in it
 	Private GridRowHeight As Float
 	Private GridColWidth As Float 
 	Private Const CHART_STROKE_WIDTH As Float = 2.0
@@ -47,6 +47,7 @@ Sub Class_Globals
 	Private Const MARKER_MIN_COLOR As Int = Colors.ARGB(255, 102, 110, 36)
 	Private Const MARKER_MAX_COLOR As Int = Colors.ARGB(255, 204, 220, 72)
 	Private Const MARKER_AVG_COLOR As Int = Colors.ARGB(255, 153, 165, 54)
+	Private Const MAX_BAR_COLOR As Int =  Colors.ARGB(255, 204, 220, 72)
 	
 	Private Const CHART_MODE_NOT_CONFIGURED As Int = -1
 	Private Const CHART_MODE_MUSCLE_ACTIVATION As Int = 0
@@ -129,8 +130,8 @@ Public Sub DrawChart(DoInvalidate As Boolean)
 	DrawGrid(False)
 	DrawHeadersY(False)
 	DrawHeadersX(False)
-	DrawMarkers(False)
-	
+	'DrawMarkersMinMaxAvg(False)
+	DrawMaxBars(False)
 	If (DoInvalidate) Then
 		InvalidateChart
 	End If
@@ -288,8 +289,143 @@ Private Sub DrawTextInCell(Row As Int, Col As Int, Text As String, VertAlign As 
 End Sub
 
 
-' Draw the markers for all sessions
-Private Sub DrawMarkers(DoInvalidate As Boolean)
+' Draw Text in the specified column
+' Col is the column into which the text should be drawn
+' ValueY is the value that indicate where the text should be drawn, it must be within MinAxisY and MaxAxisY
+' Text is the text to draw, HorzAlign is the horizontal alignment for the text, 
+' ResizeToFit should be set to true if the text size should be reduced to fit in the column
+' DoInvalidate should be true to invalidate the chart.
+Private Sub DrawTextInCol(Col As Int, ValueY As Float, Text As String, HorzAlign As Int, ResizeToFit As Boolean, DoInvalidate As Boolean)
+	Dim PosX As Float
+	Dim PosY As Float
+	Dim FontToUse As B4XFont = CellFont
+	Dim TextRect As B4XRect = ChartCanvas.MeasureText(Text, FontToUse)
+	Dim TextPadToUse As Float = DEFAULT_CELL_TEXT_PAD
+	
+	' This is a rectangle within the column into which we want to fit the text.  If we wanted it to 
+	' fit within a cell, then this would be a cell rect but we aren't limiting it to a cell
+	' start it at the top cell for the column and adjust the top and bottom of it according to 
+	' ValueY
+	Dim RectWithinCol As B4XRect = GetCellRect(0, Col)
+
+	Dim ColRect As B4XRect = GetColRect(Col)
+	ColRect.Bottom = ColRect.Bottom - GridRowHeight
+	Dim SpanY As Float = MaxAxisY - MinAxisY
+	
+	' percent ValueY is compared to the span
+	Dim ValYToSpan As Float = (ValueY - MinAxisY)/SpanY
+	
+	' number of pixels from bottom of rect to center of markerY
+	Dim MarkerCenterYFromBottom As Float =  ValYToSpan * ColRect.Height 
+	
+	' This is the Y position of the top of the rect into which we want to draw the text
+	Dim MarkerCenterY As Float = ColRect.Bottom - MarkerCenterYFromBottom
+
+	RectWithinCol.Top = MarkerCenterY
+	RectWithinCol.Bottom = RectWithinCol.Top + GridRowHeight
+	If ((RectWithinCol.Top > ColRect.Bottom) Or (RectWithinCol.Bottom > ColRect.Bottom)) Then
+		' The top of the text would be below the bottom value column and into the bottom header text
+		' so just draw it on the bottom row above and call it good
+		DrawTextInCell(GridNumRows-2, Col, Text, CELL_VERT_ALIGN_BOTTOM, HorzAlign, ResizeToFit, DoInvalidate)
+		Return
+	End If
+	
+	Dim FontSizeToUse As Float = CellFontSize
+	If ResizeToFit Then
+		Do While ((TextRect.Width > (RectWithinCol.Width - (2*TextPadToUse))) And (FontSizeToUse > 4))
+			FontSizeToUse = FontSizeToUse - 0.5
+			FontToUse = xui.CreateDefaultFont(FontSizeToUse)
+			TextRect = ChartCanvas.MeasureText(Text, FontToUse)
+		Loop
+	End If
+	
+	If (HorzAlign == CELL_HORZ_ALIGN_LEFT) Then
+		PosX = RectWithinCol.Left + TextPadToUse
+	Else If (HorzAlign == CELL_HORZ_ALIGN_RIGHT) Then
+		PosX = RectWithinCol.Right - TextRect.Width - TextPadToUse
+	Else ' Center
+		PosX = RectWithinCol.CenterX - (TextRect.Width/2)
+	End If
+
+	PosY = RectWithinCol.Top + TextRect.Height + TextPadToUse
+	
+	' PosY is the bottom of the text we are drawing
+	ChartCanvas.DrawText(Text, PosX, PosY, FontToUse, Colors.Black, "LEFT")
+	If (DoInvalidate) Then
+		InvalidateChart
+	End If
+End Sub
+
+
+
+' Draw the a bar for the max values
+Private Sub DrawMaxBars(DoInvalidate As Boolean)
+
+	Dim Col As Int = 1
+	Dim TopMaxSensorSample As SensorSampleData
+	Dim BotMaxSensorSample As SensorSampleData
+
+'	Dim TopMinSensorSample As SensorSampleData
+'	Dim BotMinSensorSample As SensorSampleData
+'
+'	Dim TopAvgSensorSample As SensorSampleData
+'	Dim BotAvgSensorSample As SensorSampleData
+
+	
+	For Each OneSess As Session In SessionList
+		BotMaxSensorSample = OneSess.GetCopyOfBottomMaxSensorSampleData
+		TopMaxSensorSample = OneSess.GetCopyOfTopMaxSensorSampleData
+
+'		BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
+'		TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
+'		
+'		TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
+'		BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
+		
+		If (ChartMode == CHART_MODE_HEART_RATE) Then
+			
+			' Max HR
+			Dim MaxHeartRate As Int = BotMaxSensorSample.HeartRate
+			If (TopMaxSensorSample.HeartRate > MaxHeartRate) Then
+				MaxHeartRate = TopMaxSensorSample.HeartRate
+			End If
+			DrawBarInCol(Col, MaxHeartRate, MAX_BAR_COLOR, False)
+			
+			' Avg HR
+			'Dim AvgHeartRate As Int = Round((BotAvgSensorSample.HeartRate + TopAvgSensorSample.HeartRate) / 2)
+			'DrawMarkerInCol(Col, AvgHeartRate, MARKER_AVG_COLOR, False)
+			
+		Else If (ChartMode == CHART_MODE_RESPITORY_RATE) Then
+			
+			' Max RR
+			Dim MaxRespRate As Int = BotMaxSensorSample.RespitoryRate
+			If (TopMaxSensorSample.RespitoryRate > MaxRespRate) Then
+				MaxRespRate = TopMaxSensorSample.RespitoryRate
+			End If
+			DrawBarInCol(Col, MaxRespRate, MAX_BAR_COLOR, False)
+			
+			' Avg RR
+			'Dim AvgRespRate As Int = Round((BotAvgSensorSample.RespitoryRate + TopAvgSensorSample.RespitoryRate) / 2)
+			'DrawMarkerInCol(Col, AvgRespRate, MARKER_AVG_COLOR, False)
+			
+		Else if (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
+			'DrawMuscleMarkersMinMaxAvg(Col, OneSess)
+			DrawMuscleBars(Col, OneSess)
+		End If
+		
+		
+		Col = Col + 1
+	Next
+	
+	If (DoInvalidate) Then
+		InvalidateChart
+	End If
+End Sub
+
+
+
+' Draw the markers for all sessions.  one marker for min, one for max, and one for avg
+Private Sub DrawMarkersMinMaxAvg(DoInvalidate As Boolean) 'ignore
 
 	Dim Col As Int = 1
 	Dim TopMaxSensorSample As SensorSampleData
@@ -352,7 +488,7 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 			Dim AvgRespRate As Int = Round((BotAvgSensorSample.RespitoryRate + TopAvgSensorSample.RespitoryRate) / 2)
 			DrawMarkerInCol(Col, AvgRespRate, MARKER_AVG_COLOR, False)
 		Else if (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
-			DrawMuscleMarkers(Col, OneSess)
+			DrawMuscleMarkersMinMaxAvg(Col, OneSess)
 			
 		End If
 		
@@ -365,8 +501,9 @@ Private Sub DrawMarkers(DoInvalidate As Boolean)
 	End If
 End Sub
 
-
-Private Sub DrawMuscleMarkers(Col As Int, OneSess As Session)
+' Draw the min, max and average muscle markers in a col
+' Col is the column into which the markers should be drawn
+Private Sub DrawMuscleMarkersMinMaxAvg(Col As Int, OneSess As Session)
 	
 	If (UniversalMuscleIdsList.Size <= 0) Then
 		Return
@@ -490,6 +627,129 @@ Private Sub DrawMarkerInCol(Col As Int, ValueY As Float, MarkerColor As Int, DoI
 	If (DoInvalidate) Then
 		InvalidateChart
 	End If
+End Sub
+
+
+' Draw a bar within a column.  the top of the bar will be proportionate to ValueY's value
+' Col is the column to draw in
+' ValueY is the value for the marker and must be within MinAxisY and MaxAxisY
+' BarColor can be any color ARGB value but should probably be one of MAX_BAR_COLOR values  
+' Pass True to DoInvalidate if you want to froce invalidation.
+Private Sub DrawBarInCol(Col As Int, ValueY As Float, MarkerColor As Int, DoInvalidate As Boolean)
+	Dim ColRect As B4XRect = GetColRect(Col)
+	ColRect.Bottom = ColRect.Bottom - GridRowHeight
+	Dim SpanY As Float = MaxAxisY - MinAxisY
+	
+	' percent ValueY is compared to the span
+	Dim ValYToSpan As Float = (ValueY - MinAxisY)/SpanY
+	
+	' number of pixels from bottom of rect to center of markerY
+	Dim MarkerCenterYFromBottom As Float =  ValYToSpan * ColRect.Height ' ColRect.Height - MarkerCenterYToRectY
+	Dim MarkerCenterY As Float = ColRect.Bottom - MarkerCenterYFromBottom
+	
+	'Dim MarkerHeight As Float = Max(GridRowHeight / 10, 5)
+	Dim MarkerRect As B4XRect
+	
+	MarkerRect.Initialize(ColRect.Left + 10,  MarkerCenterY, ColRect.Right - 10, ColRect.Bottom) 'MarkerCenterY + ((MarkerHeight/2)))
+	If (MarkerRect.Bottom > ColRect.Bottom) Then
+		MarkerRect.Bottom = ColRect.Bottom 
+		'MarkerRect.Top = MarkerRect.Bottom - MarkerHeight
+	End If
+	If (MarkerRect.Top < ColRect.Top) Then
+		MarkerRect.Top = ColRect.Top
+		'MarkerRect.Bottom = MarkerRect.Top + MarkerHeight
+	End If
+
+	If (MarkerRect.Top > ColRect.Bottom) Then
+		MarkerRect.Top = ColRect.Bottom
+		'MarkerRect.Bottom = MarkerRect.Top + MarkerHeight
+	End If
+
+	ChartCanvas.DrawRect(MarkerRect, MarkerColor, True, 1.0)
+	'DrawTextInCell(0, Col, ValueY, CELL_VERT_ALIGN_CENTER, CELL_HORZ_ALIGN_CENTER, True, False)
+	DrawTextInCol(Col, ValueY, ValueY, CELL_HORZ_ALIGN_CENTER, True, False)
+
+	If (DoInvalidate) Then
+		InvalidateChart
+	End If
+End Sub
+
+' Draw the max muscle bar in a col.  All the muscles that are in the UniversalMuscleIdsList
+' will be considered and the bar will use the maximum value of all those muscles.
+' Col is the column into which the markers should be drawn
+Private Sub DrawMuscleBars(Col As Int, OneSess As Session)
+	
+	If (UniversalMuscleIdsList.Size <= 0) Then
+		Return
+	End If
+	
+	Dim TopMaxSensorSample As SensorSampleData
+	Dim BotMaxSensorSample As SensorSampleData
+
+	Dim TopMinSensorSample As SensorSampleData
+	Dim BotMinSensorSample As SensorSampleData
+
+	Dim TopAvgSensorSample As SensorSampleData
+	Dim BotAvgSensorSample As SensorSampleData
+	
+	
+	BotMaxSensorSample = OneSess.GetCopyOfBottomMaxSensorSampleData
+	TopMaxSensorSample = OneSess.GetCopyOfTopMaxSensorSampleData
+
+	BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
+	TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
+		
+	TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
+	BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
+	
+	Dim MaxMuscleAct As Int = -1
+	Dim MinMuscleAct As Int = 9999
+	Dim AvgMuscleAct As Int = 0
+	For Each UnivId As Int In UniversalMuscleIdsList
+		
+		If (SessionHelper.UniversalMuscleIdIsBottom(UnivId)) Then
+			' Its a bottom sensor
+			Dim BotSensorId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivId)
+			
+			' Max
+			If (BotMaxSensorSample.SensorValList.Get(BotSensorId) > MaxMuscleAct) Then
+				MaxMuscleAct = BotMaxSensorSample.SensorValList.Get(BotSensorId)
+			End If
+			
+			' Min
+			If (BotMinSensorSample.SensorValList.Get(BotSensorId) < MinMuscleAct) Then
+				MinMuscleAct = BotMinSensorSample.SensorValList.Get(BotSensorId)
+			End If
+			
+			'Avg
+			AvgMuscleAct = AvgMuscleAct + BotAvgSensorSample.SensorValList.Get(BotSensorId)
+		Else
+			' must be top sensor
+			Dim TopSensorId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivId)
+
+			' Max
+			If (TopMaxSensorSample.SensorValList.Get(TopSensorId) > MaxMuscleAct) Then
+				MaxMuscleAct = TopMaxSensorSample.SensorValList.Get(TopSensorId)
+			End If
+			
+			' Min
+			If (TopMinSensorSample.SensorValList.Get(TopSensorId) < MinMuscleAct) Then
+				MinMuscleAct = TopMinSensorSample.SensorValList.Get(TopSensorId)
+			End If
+			
+			'Avg
+			AvgMuscleAct = AvgMuscleAct + TopAvgSensorSample.SensorValList.Get(TopSensorId)
+			
+		End If
+	Next
+	' Avg from the sum in the loop
+	AvgMuscleAct = AvgMuscleAct / UniversalMuscleIdsList.Size
+	
+'	DrawMarkerInCol(Col, MaxMuscleAct, MARKER_MAX_COLOR, False)
+'	DrawMarkerInCol(Col, MinMuscleAct, MARKER_MIN_COLOR, False)
+'	DrawMarkerInCol(Col, AvgMuscleAct, MARKER_AVG_COLOR, False)
+	DrawBarInCol(Col, MaxMuscleAct, MAX_BAR_COLOR, False)
+	
 End Sub
 
 
