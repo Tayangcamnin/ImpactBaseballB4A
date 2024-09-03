@@ -214,7 +214,12 @@ Private Sub DrawHeadersY(DoInvalidate As Boolean)
 	
 	Dim CurRow As Int
 	For CurRow = 0 To (GridNumRows - 1)
-		DrawTextInCell(CurRow, 0, CellValNum, CELL_VERT_ALIGN_TOP, CELL_HORZ_ALIGN_CENTER, False, False)
+		Dim TextToDraw As String = CellValNum
+		If (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
+			TextToDraw = TextToDraw & "%"
+		End If
+
+		DrawTextInCell(CurRow, 0, TextToDraw, CELL_VERT_ALIGN_TOP, CELL_HORZ_ALIGN_CENTER, False, False)
 		CellValNum = CellValNum - StepY
 	Next
 
@@ -667,7 +672,11 @@ Private Sub DrawBarInCol(Col As Int, ValueY As Float, MarkerColor As Int, DoInva
 
 	ChartCanvas.DrawRect(MarkerRect, MarkerColor, True, 1.0)
 	'DrawTextInCell(0, Col, ValueY, CELL_VERT_ALIGN_CENTER, CELL_HORZ_ALIGN_CENTER, True, False)
-	DrawTextInCol(Col, ValueY, ValueY, CELL_HORZ_ALIGN_CENTER, True, False)
+	Dim TextToDraw As String = ValueY
+	If (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
+		TextToDraw = TextToDraw & "%"
+	End If
+	DrawTextInCol(Col, ValueY, TextToDraw, CELL_HORZ_ALIGN_CENTER, True, False)
 
 	If (DoInvalidate) Then
 		InvalidateChart
