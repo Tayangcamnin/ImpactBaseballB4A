@@ -134,29 +134,39 @@ End Sub
 
 Private Sub StartStateScanDev1
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_1)
-	CI_CoreInterface.manager1.Disconnect
-	CI_CoreInterface.manager2.Disconnect
-	CI_CoreInterface.StopAllScanning
-	PairingDeviceCustomListView.Clear
-	CI_CoreInterface.devPair1
+	'CI_CoreInterface.manager1.Disconnect
+	'CI_CoreInterface.manager2.Disconnect
+	'CI_CoreInterface.StopAllScanning
+	If (Not(CI_CoreInterface.connected1)) Then
+		PairingDeviceCustomListView.Clear
+		CI_CoreInterface.devPair1
+	Else 
+		' already connected to dev 1 change status
+		UpdateStatus(PAIR_STATE_CONNECTED_DEV_1)
+		StartStateScanDev2
+	End If
 End Sub
 
 Private Sub StartStateScanDev2
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_2)
-	CI_CoreInterface.devPair2
+	If (Not(CI_CoreInterface.connected2)) Then
+		CI_CoreInterface.devPair2
+	Else
+		StartStateConnectedDev2(Null)		
+	End If
 End Sub
 
 Private Sub StartStateConnectedDev1(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_1)
-	If (Not(ServicesList == Null)) Then
-		CI_CoreInterface.Manager1_Connected(ServicesList)
+    If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
+			CI_CoreInterface.Manager1_Connected(ServicesList)
 	End If
 	'AddToStatusContent("Dev 1 is : " & CI_CoreInterface.devConnType1)
 End Sub
 
 Private Sub StartStateConnectedDev2(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_2)
-	If (Not(ServicesList == Null)) Then
+	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager2_Connected(ServicesList)
 	End If
 	'AddToStatusContent("Dev 2 is : " & CI_CoreInterface.devConnType2)
