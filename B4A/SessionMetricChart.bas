@@ -335,6 +335,14 @@ Private Sub DrawTextInCol(Col As Int, ValueY As Float, Text As String, HorzAlign
 		Return
 	End If
 	
+	If ((RectWithinCol.Top < ColRect.Top) Or (RectWithinCol.Bottom < ColRect.Top)) Then
+		' The top of the text would be below the bottom value column and into the bottom header text
+		' so just draw it on the bottom row above and call it good
+		DrawTextInCell(0, Col, Text, CELL_VERT_ALIGN_TOP, HorzAlign, ResizeToFit, DoInvalidate)
+		Return
+	End If
+	
+	
 	Dim FontSizeToUse As Float = CellFontSize
 	If ResizeToFit Then
 		Do While ((TextRect.Width > (RectWithinCol.Width - (2*TextPadToUse))) And (FontSizeToUse > 4))
