@@ -318,14 +318,45 @@ End Sub
 
 
 
+' Call like this: 
+'    Wait For (ConfirmWithUser(Title, ConfirmMsg)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ConfirmWithUser(ConfirmMsg As String, Title As String) As ResumableSub
+
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(ConfirmMsg, Title, "Yes", "", "No", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+		Return False
+	End If
+	Return True
+
+End Sub
+
+' The delete icon was clicked.  If we are editing an athlete then we should 
+' verify with user and then delete from persistent storage as well as memory 
+' and then go back to dashboard.  If we are creating a new athlete then we can 
+' just set the page to the athlete to edit and return 
 Private Sub AthleteEditDeleteLabel_Click
 	If (CurPageMode == PAGE_MODE_NEW) Then
 		AthleteToPage(AthleteToEdit)
 		Return
 	End If
+	
+	Dim ConfirmMsg As String = "Are you sure you want to permanently delete this athlete"
+	Dim Title As String = "Confirm Deletion"
+	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
+
+	If (Not(Result)) Then
+		'ToastMessageShow("Athlete deletion canceled", False)
+		ImpLog.LogInfo("AthleteEditPage, Athlete deletion canceled")
+		Return
+	End If
+	
 	Utilities.AthleteCurrentDeleteFromDb
 	ToastMessageShow("Athlete deleted", False)
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+	
 End Sub
 
 Private Sub AthleteEditRefreshLabel_Click

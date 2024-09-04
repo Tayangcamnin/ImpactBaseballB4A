@@ -78,8 +78,135 @@ End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
+' Call like this: 
+'    Wait For (ConfirmWithUser(Title, ConfirmMsg)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ConfirmWithUser(ConfirmMsg As String, Title As String) As ResumableSub
+
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(ConfirmMsg, Title, "Yes", "", "No", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+		Return False
+	End If
+	Return True
+
+End Sub
+
+
+' Load the Demo database.  Confirm with user first though.
+Private Sub DoLoadDemoDb
+	Dim ConfirmMsg As String = "Loading the demo DB will overwrite the current DB.  Continue? "
+	Dim Title As String = "Confirm Overwriting DB"
+	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
+	If (Not(Result)) Then
+		ImpLog.LogInfo("About Page, Load Demo DB Canceled")
+		Return
+	End If
+
+	If (Utilities.LoadDemoDb) Then
+		ToastMessageShow("Demo Database loaded.", False)
+	Else
+		ImpLog.LogError("About Page, Database could not be loaded.")
+		ToastMessageShow("Database could not be loaded.", False)
+	End If
+End Sub
+
+' Save a copy of the current DB that can be restored later
+Private Sub DoSaveDb
+	Dim ConfirmMsg As String = "If there was a DB previously saved it will be overwriten.  Continue?"
+	Dim Title As String = "Confirm Saving DB"
+	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
+	If (Not(Result)) Then
+		ImpLog.LogInfo("About Page, Save DB Canceled")
+		Return
+	End If
+
+	If (Utilities.SaveCopyOfDb) Then
+		ToastMessageShow("Database saved.", False)
+	Else
+		ImpLog.LogError("About Page, Database could not be saved.")
+		ToastMessageShow("Database could not be saved.", False)
+	End If
+End Sub
+
+
+' restore database to previously saved database.  Confirm with user first though.
+Private Sub DoRestoreDb
+	Dim ConfirmMsg As String = "Restoring the DB to the saved copy will overwrite the current DB.  Continue? "
+	Dim Title As String = "Confirm Restoring DB"
+	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
+	If (Not(Result)) Then
+		ImpLog.LogInfo("About Page, Restore DB Canceled")
+		Return
+	End If
+
+	If (Utilities.RestoreFromCopyOfDb) Then
+		ToastMessageShow("Database restored.", False)
+	Else
+		ImpLog.LogError("About Page, Could not restore the database.  Database is in unknown state.")
+		ToastMessageShow("Database could not be restored.", False)
+	End If
+End Sub
+
+' clear/wipe the database.  Confirm with user first though.
+Private Sub DoClearDb
+	Dim ConfirmMsg As String = "Clearing the DB will delete all athletes and sessions in current DB.  Continue? "
+	Dim Title As String = "Confirm Clearing DB"
+	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
+	If (Not(Result)) Then
+		ImpLog.LogInfo("About Page, Clear DB Canceled")
+		Return
+	End If
+
+	If (Utilities.WipeDb) Then
+		ToastMessageShow("Database cleared.", False)
+	Else
+		ImpLog.LogError("About Page, Could not clear database.")
+		ToastMessageShow("Could not clear database", False)
+	End If
+End Sub
+
+' Load the Demo database.  Confirm with user first though.
+Private Sub DoDeleteAllAthletes
+	Dim ConfirmMsg As String = "Are you sure you want to delete all athletes? "
+	Dim Title As String = "Confirm Delete All Athletes"
+	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
+	If (Not(Result)) Then
+		ImpLog.LogInfo("About Page, Delete All Athletes Canceled")
+		Return
+	End If
+
+	If (Utilities.AthleteListDeleteAllFromDb()) Then
+		ToastMessageShow("All athletes deleted.", False)
+	Else
+		ImpLog.LogError("About Page, Could not delete all athletes.")
+		ToastMessageShow("Could not delete all athletes.", False)
+	End If
+End Sub
+
+
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (MenuHelper.HandleClick(Tag)) Then
+		Return
+	End If
+	
+	If (Tag == MenuHelper.MENU_DEV_LOAD_DEMO_DB) Then
+		DoLoadDemoDb
+
+	Else If (Tag == MenuHelper.MENU_DEV_SAVE_DB) Then
+		DoSaveDb			
+
+	Else If (Tag == MenuHelper.MENU_DEV_RESTORE_DB) Then
+		DoRestoreDb
+			
+	Else If (Tag == MenuHelper.MENU_DEV_CLEAR_DB) Then
+		DoClearDb
+			
+	Else If (Tag == MenuHelper.MENU_DEV_DELETE_ALL_ATHLETES) Then
+		DoDeleteAllAthletes
+		
+	End If	
 End Sub
 
 
