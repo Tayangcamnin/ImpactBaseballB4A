@@ -156,7 +156,12 @@ Public Sub RestoreDataStoreFromSnapshot(SnapshotName As String) As Boolean
 	End If
 	
 	Dim RetVal As Boolean
-	RetVal = FileHelper.CopyDir(File.Combine(APP_BASE_DIR_FULL_PATH, SnapshotName), DM_BASE_DIR_FULL_PATH, True)
+	If (Not(File.Exists(APP_BASE_DIR_FULL_PATH, SnapshotName))) Then
+		RetVal = False
+	Else
+		RetVal = FileHelper.CopyDir(File.Combine(APP_BASE_DIR_FULL_PATH, SnapshotName), DM_BASE_DIR_FULL_PATH, True)
+	End If
+	
 	Return RetVal
 End Sub
 
