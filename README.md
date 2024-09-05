@@ -106,6 +106,10 @@ The following steps should be taken to build the app for a release.
 - In the B4A IDE edit the Starter.bas file and modify the following items in Service_Create subroutine
   - ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR) should be uncommented
   - Other ImpLog.SetLogLevel calls should be deleted or commented out
+- In B4A, make sure the following attributes are set in the Project Attributes region of the ImpactBaseball.B4A project file (The Main tab in the IDE):
+  -	#ApplicationLabel: This can be any string to show up with the icon in the OS, probably shoule be: Impact Baseball
+  -	#VersionCode: This as a positive integer that is used in the app store, new releases to store should increment this. For EA builds using: 1
+  -	#VersionName: This can be any text to display for version in OS app settings.  For EA using: 1.0.0 EA
 - In the B4A IDE make sure the build type is set to Release and NOT set to Debug
 - The built app will be here: ImpactBaseballB4A\B4A\Objects\ImpactBaseball.apk
 
