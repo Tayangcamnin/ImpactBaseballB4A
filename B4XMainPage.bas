@@ -23,9 +23,6 @@ Sub Class_Globals
 	Private MainDashboardProfileB4XImageView As B4XImageView 'ignore
 	
 	Private LastRecordedSessionButton As Button 'ignore
-	Private RecordSessionButton As Button 'ignore
-	Private ViewSessionsButton As Button 'ignore
-	Private MetricsButton As Button 'ignore
 	
 	' Each Page has a menu helper to setup the menu
 	Private MenuHelper As PageMenuHelper
@@ -38,8 +35,18 @@ Sub Class_Globals
 	
 	Private MyRuntimePerm As RuntimePermissions
 	Private permPassed As Boolean = False
-	'Private CheckDevicesTimer As Timer
 	
+	Private DashboardMetricsPanel As Panel 'ignore
+	Private MetricsB4XImageView As B4XImageView 'ignore
+	Private MetricsLabel As Label 'ignore
+	
+	Private DashboardViewSessionsPanel As Panel 'ignore
+	Private ViewSessionsB4XImageView As B4XImageView 'ignore
+	Private ViewSessionsLabel As Label 'ignore
+	
+	Private DashboardRecordSessionPanel As Panel 'ignore
+	Private RecordSessionB4XImageView As B4XImageView 'ignore
+	Private RecordSessionLabel As Label 'ignore
 End Sub
 
 Public Sub Initialize
@@ -75,9 +82,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup the rest of the buttons
 	Dim OtherDraw As ColorDrawable
 	OtherDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
-	RecordSessionButton.Background = OtherDraw
-	ViewSessionsButton.Background = OtherDraw
-	MetricsButton.Background = OtherDraw
+	DashboardRecordSessionPanel.Background = OtherDraw
+	DashboardViewSessionsPanel.Background = OtherDraw
+	DashboardMetricsPanel.Background = OtherDraw
 
 	' Initialize the page manager and prepare the pages which is where the page instances get initialized	
 	PageMgr.Initialize
@@ -91,7 +98,20 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	CheckFirstSetupTimer.Enabled = True
 	
 	CI_CoreInterface.devInit
-	'CheckDevicesTimer.Initialize("CheckDevicesTimer", 1000)
+
+
+	MetricsB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_METRICS_FILENAME)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(MetricsB4XImageView.mBase, 0 - MetricsB4XImageView.mBase.Width)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(MetricsLabel, MetricsB4XImageView.mBase.Width)
+	
+	ViewSessionsB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_VIEW_SESSIONS_FILENAME)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(ViewSessionsB4XImageView.mBase, 0 - ViewSessionsB4XImageView.mBase.Width)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(ViewSessionsLabel, ViewSessionsB4XImageView.mBase.Width)
+	
+	RecordSessionB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_RECORD_SESSION_FILENAME)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(RecordSessionB4XImageView.mBase, 0 - RecordSessionB4XImageView.mBase.Width)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(RecordSessionLabel, RecordSessionB4XImageView.mBase.Width)
+	
 	
 End Sub
 
@@ -126,15 +146,12 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 
-' Record Session button clicked, first step is to pair device, so show that page here
-Private Sub RecordSessionButton_Click
+Private Sub DashboardRecordSessionPanel_Click
 	ImpLog.LogInfo("B4XMainPage, Record Session button clicked")
 	B4XPages.ShowPage(PageConsts.PAIRING_PAGE_ID)
 End Sub
 
-
-' View Sessions button clicked, first step is to select a sesssion to view
-Private Sub ViewSessionsButton_Click
+Private Sub DashboardViewSessionsPanel_Click
 	ImpLog.LogInfo("B4XMainPage, View Session button clicked")
 	If (Utilities.AthleteCurrentGetSessionCount <= 0) Then
 		ToastMessageShow("No Sessions recorded to view for current athlete", False)
@@ -147,7 +164,7 @@ Private Sub ViewSessionsButton_Click
 End Sub
 
 
-Private Sub MetricsButton_Click
+Private Sub DashboardMetricsPanel_Click
 	ImpLog.LogInfo("B4XMainPage, Metrics button clicked")
 	If (Utilities.AthleteCurrentGetSessionCount <= 0) Then
 		ToastMessageShow("No Sessions recorded for metrics for current athlete", False)
@@ -158,7 +175,6 @@ Private Sub MetricsButton_Click
 		B4XPages.ShowPage(PageConsts.SESSION_SELECTION_PAGE_ID)
 	End If
 End Sub
-
 
 Private Sub SetupSessions
 	Utilities.SessionListLoadForCurrentAthleteFromDb(True)
