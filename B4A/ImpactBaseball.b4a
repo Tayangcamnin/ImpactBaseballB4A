@@ -393,7 +393,7 @@ Version=12.8
 #Region  Project Attributes 
 	#ApplicationLabel: Impact Baseball
 	#VersionCode: 1
-	#VersionName: 
+	#VersionName: 1.0.0 EA
 	'SupportedOrientations possible values: unspecified, landscape or portrait.
 	#SupportedOrientations: portrait
 	#CanInstallToExternalStorage: False
