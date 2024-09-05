@@ -35,17 +35,17 @@ Sub Class_Globals
 	Private CurPairState As Int = PAIR_STATE_NONE
 	Private Const PAIR_STATE_NAME_ARR() As String = Array As String("None","Scanning for devices", "Scanning for devices", _
 	    "Connecting to first Core device", "Connecting to second Core device", "Connected to first Core device", "Connected to second Core device", _
-		"Showing Core devices for first pairing", "Showing Core devices for second pairing")
+		"Showing Cores for 1st pairing", "Showing Cores for 2nd pairing")
 	Private Const PAIR_STATE_INSTRUCTIONS_ARR() As String = Array As String( _
 	    "Wait while scanning for Core devices", _
-		"Wait while scanning for first Core device.", _
-		"Wait while scanning for second Core device.", _
-		"Wait while connecting to your first Core device.", _
-		"Wait while connecting to your second Core device.", _
-		"Successfully paired with first Core device.  Select the second Core device when visible below.", _
-		"Successfully paired with both Core devices." & CRLF & "Touch 'Start Device Test' to test your devices.", _
-		"Select first Core device for pairing", _
-		"Select second Core device for pairing" _
+		"Wait while scanning for 1st Core device.", _
+		"Wait while scanning for 2nd Core device.", _
+		"Wait while connecting to your 1st Core device.", _
+		"Wait while connecting to your 2nd Core device.", _
+		"Successfully paired with 1 of 2 Cores." & CRLF & "Select 2nd Core when visible.", _
+		"Successfully paired with 2 of 2 Cores." & CRLF & "Ready to Start Device Test.", _
+		"Select 1st Core device for pairing", _
+		"Select 2nd Core device for pairing" _
 		)
 
 	' number of ticks that have gone by with an empty device list
@@ -89,7 +89,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 								 
 	PairingStartTestButton.Top = PairingLayoutMainPanel.Height - _
 	                             PairingStartTestButton.Height - AppConsts.DEFAULT_CONTROL_SPACING
-								 
+
+	Dim MaxStatusEditHeight As Int = PairingStartTestButton.Top - (PairingPageStatusLabel.Top + PairingPageStatusLabel.Height) - AppConsts.DEFAULT_CONTROL_SPACING
+	PairingPageStatusEditText.Height = Min(MaxStatusEditHeight, PairingPageStatusEditText.Height)
 		
 	' Setup the start test buttons
 	Dim ButDraw As ColorDrawable
@@ -100,8 +102,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
-	'CI_CoreInterface.devInit
-
 	PairingPageStatusEditText.Color = Colors.White
 	CheckDevicesTimer.Initialize("CheckDevicesTimer", 1000)
 
@@ -378,3 +378,4 @@ End Sub
 Private Sub PairingPageStatusLabel_Click
 	PairingPageStatusEditText.Visible = Not(PairingPageStatusEditText.Visible)
 End Sub
+
