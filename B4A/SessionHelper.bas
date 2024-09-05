@@ -173,8 +173,13 @@ Public Sub InitSessionHelper
 		BottomSensorToBackAvatarHittingMap.Initialize
 		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_RT_GLUTE, BackAvatarHelper.BK_RT_GLUTE)
 		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_LF_GLUTE, BackAvatarHelper.BK_LF_GLUTE)
-		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_RT_THIGH, BackAvatarHelper.BK_RT_THIGH)
-		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_LF_THIGH, BackAvatarHelper.BK_LF_THIGH)
+		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_RT_BACK_THIGH, BackAvatarHelper.BK_RT_THIGH)
+		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_LF_BACK_THIGH, BackAvatarHelper.BK_LF_THIGH)
+
+		' These are front avatar muscles		
+		'BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_RT_THIGH, BackAvatarHelper.BK_RT_THIGH)
+		'BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_LF_THIGH, BackAvatarHelper.BK_LF_THIGH)
+
 
 	End If
 	
@@ -183,8 +188,13 @@ Public Sub InitSessionHelper
 		BottomSensorToBackAvatarPitchingMap.Initialize
 		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_GLUTE, BackAvatarHelper.BK_RT_GLUTE)
 		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_GLUTE, BackAvatarHelper.BK_LF_GLUTE)
-		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_THIGH, BackAvatarHelper.BK_RT_THIGH)
-		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_THIGH, BackAvatarHelper.BK_LF_THIGH)
+
+		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_BACK_THIGH, BackAvatarHelper.BK_RT_THIGH)
+		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_BACK_THIGH, BackAvatarHelper.BK_LF_THIGH)
+
+		'BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_THIGH, BackAvatarHelper.BK_RT_THIGH)
+		'BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_THIGH, BackAvatarHelper.BK_LF_THIGH)
+
 		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_CALF, BackAvatarHelper.BK_RT_CALF)
 		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_CALF, BackAvatarHelper.BK_LF_CALF)
 	End If

@@ -14,6 +14,10 @@ Sub Class_Globals
 	Private MetricsRespitoryRatePanel As Panel 'ignore
 	Private MetricsBigPanel As Panel 'ignore
 	
+	' Panel to show which muscle is selected.
+	Private MetricsBackAvatarPanel As Panel 'ignore
+	Private MetricsFrontAvatarPanel As Panel 'ignore
+	
 	Private MenuHelper As PageMenuHelper
 	
 	Private MetricsMusclesB4XComboBox As B4XComboBox 'ignore
@@ -33,6 +37,13 @@ Sub Class_Globals
 
 	Private UniversalMuscleIdsForChartList As List
 	
+	Private MetricsFrontAvatar As FrontAvatar
+	Private FrontAvatarExpanded As Boolean = False
+	Private MetricsBackAvatar As BackAvatar
+	Private BackAvatarExpanded As Boolean = False
+
+	Private AvatarExpandFactor As Float = 2.4
+
 End Sub
 
 'You can add more parameters here.
@@ -108,6 +119,26 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MuscleChart.ConfigureForMuscleActivation(UniversalMuscleIdsForChartList)
 	
 	
+	MetricsFrontAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	
+
+	Dim PanelFrontDraw As ColorDrawable
+	PanelFrontDraw.Initialize2(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS, 0, Colors.Black)
+	MetricsFrontAvatarPanel.Background = PanelFrontDraw
+
+	Dim PanelBackDraw As ColorDrawable
+	PanelBackDraw.Initialize2(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS, 0, Colors.Black)
+	MetricsBackAvatarPanel.Background = PanelBackDraw
+
+
+	MetricsFrontAvatar.Initialize(MetricsFrontAvatarPanel)
+	MetricsFrontAvatar.LoadBitmapsAutoScale
+	MetricsFrontAvatar.DrawWholeAvatar(True)
+	
+	MetricsBackAvatar.Initialize(MetricsBackAvatarPanel)
+	MetricsBackAvatar.LoadBitmapsAutoScale
+	MetricsBackAvatar.DrawWholeAvatar(True)
+	
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -123,7 +154,6 @@ End Sub
 
 Sub B4XPage_Appear
 	SetupMuscleCombo
-	
 
 	HeartRateChart.SetSessionList(SessionList)
 	HeartRateChart.DrawChart(True)
@@ -133,6 +163,10 @@ Sub B4XPage_Appear
 	
 	MuscleChart.SetSessionList(SessionList)
 	MuscleChart.DrawChart(True)
+	
+	MetricsMusclesB4XComboBox_SelectedIndexChanged(MetricsMusclesB4XComboBox.SelectedIndex)
+
+	
 End Sub
 
 ' This should be called before the page is opened.
@@ -146,6 +180,11 @@ Public Sub SetSessionList(NewList As List) As Boolean
 	End If
 	SessionList = NewList
 	MetricsForHitting = SessionList.Get(0).As(Session).IsMotionHitting
+	If (MetricsForHitting) Then
+		SessionHelper.SetDefaultMapsToHitting
+	Else 
+		SessionHelper.SetDefaultMapsToPitching
+	End If
 	SetupMuscleCombo
 	Return True
 End Sub
@@ -158,6 +197,7 @@ Private Sub SetupMuscleCombo
 	End If
 	
 	If (MetricsMusclesB4XComboBox.IsInitialized) Then
+		
 		Dim ComboList As List 
 		If (MetricsForHitting) Then
 			ComboList = SessionHelper.CreateMuscleNameHittingList
@@ -170,12 +210,102 @@ Private Sub SetupMuscleCombo
 
 End Sub
 
+Private Sub SetAvatarPanelsForFront
+	MetricsFrontAvatarPanel.Visible = True
+	MetricsBackAvatarPanel.Visible = False
+	If (Not(FrontAvatarExpanded)) Then
+		MetricsFrontAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	End If
+End Sub
+
+Private Sub SetAvatarPanelsForBack
+	MetricsBackAvatarPanel.Visible = True
+	MetricsFrontAvatarPanel.Visible = False
+	If (Not(BackAvatarExpanded)) Then
+		MetricsBackAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	End If
+End Sub
+
+
+Private Sub SetAvatarsForUniversalMuscleId(UniversalMuscleId As Int)
+	MetricsFrontAvatar.SetAllDefaultMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, False)
+	MetricsBackAvatar.SetAllDefaultMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, False)
+	
+	Dim FrontAvatarMuscleId As Int = FrontAvatarHelper.FT_INVALID
+	Dim BackAvatarMuscleId As Int = BackAvatarHelper.BK_INVALID
+	If (SessionHelper.UniversalMuscleIdIsBottom(UniversalMuscleId)) Then
+		Dim BottomSensorId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UniversalMuscleId)
+		FrontAvatarMuscleId = SessionHelper.MapDefaultBottomSensorIdToFrontAvatarMuscleId(BottomSensorId)
+		If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
+			' seem to have a front avatar id so set it
+			MetricsFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+			SetAvatarPanelsForFront
+		Else
+			' wasn't a front avatar muscle id so assume its a back avatar muscle Id
+			BackAvatarMuscleId = SessionHelper.MapDefaultBottomSensorIdToBackAvatarMuscleId(BottomSensorId)
+			MetricsBackAvatar.SetMuscleLevel(BackAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+			SetAvatarPanelsForBack
+		End If
+		
+	Else If (SessionHelper.UniversalMuscleIdIsTop(UniversalMuscleId)) Then
+		Dim TopSensorId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UniversalMuscleId)
+		FrontAvatarMuscleId = SessionHelper.MapDefaultTopSensorIdToFrontAvatarMuscleId(TopSensorId)
+		If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
+			' seem to have a front avatar id so set it
+			MetricsFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+			SetAvatarPanelsForFront
+		Else
+			' wasn't a front avatar muscle id so assume its a back avatar muscle Id
+			BackAvatarMuscleId = SessionHelper.MapDefaultTopSensorIdToBackAvatarMuscleId(TopSensorId)
+			MetricsBackAvatar.SetMuscleLevel(BackAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+			SetAvatarPanelsForBack
+		End If
+	End If
+End Sub
+
+
 Private Sub MetricsMusclesB4XComboBox_SelectedIndexChanged (Index As Int)
-	ImpLog.LogInfo("ComboBox changed****")
+	ImpLog.LogInfo("Metrics Page, ComboBox changed")
 	UniversalMuscleIdsForChartList.Clear
 	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForName(MetricsMusclesB4XComboBox.SelectedItem, MetricsForHitting)
 	UniversalMuscleIdsForChartList.Add(UniversalMuscleId)
 	
 	MuscleChart.ConfigureForMuscleActivation(UniversalMuscleIdsForChartList)
 	MuscleChart.DrawChart(True)
+	
+	SetAvatarsForUniversalMuscleId(UniversalMuscleId)
+
+End Sub
+
+
+Private Sub MetricsFrontAvatarPanel_Click
+	FrontAvatarExpanded = Not(FrontAvatarExpanded)
+	If (FrontAvatarExpanded) Then
+		MetricsFrontAvatarPanel.Width = MetricsFrontAvatarPanel.Width*AvatarExpandFactor
+		MetricsFrontAvatarPanel.Height = MetricsFrontAvatarPanel.Height*AvatarExpandFactor
+		If (MetricsFrontAvatarPanel.Left + MetricsFrontAvatarPanel.Width > MuscleActiviationPanel.Width) Then
+			MetricsFrontAvatarPanel.Left = MuscleActiviationPanel.Width - MetricsFrontAvatarPanel.Width
+		End If
+	Else
+		MetricsFrontAvatarPanel.Width = MetricsFrontAvatarPanel.Width / AvatarExpandFactor
+		MetricsFrontAvatarPanel.Height = MetricsFrontAvatarPanel.Height / AvatarExpandFactor
+		MetricsFrontAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+
+	End If
+End Sub
+
+
+Private Sub MetricsBackAvatarPanel_Click
+	BackAvatarExpanded = Not(BackAvatarExpanded)
+	If (BackAvatarExpanded) Then
+		MetricsBackAvatarPanel.Width = MetricsBackAvatarPanel.Width*AvatarExpandFactor
+		MetricsBackAvatarPanel.Height = MetricsBackAvatarPanel.Height*AvatarExpandFactor
+		If (MetricsBackAvatarPanel.Left + MetricsBackAvatarPanel.Width > MuscleActiviationPanel.Width) Then
+			MetricsBackAvatarPanel.Left = MuscleActiviationPanel.Width - MetricsFrontAvatarPanel.Width
+		End If
+	Else
+		MetricsBackAvatarPanel.Width = MetricsBackAvatarPanel.Width / AvatarExpandFactor
+		MetricsBackAvatarPanel.Height = MetricsBackAvatarPanel.Height / AvatarExpandFactor
+		MetricsBackAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	End If
 End Sub
