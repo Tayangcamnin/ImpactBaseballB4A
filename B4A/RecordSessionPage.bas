@@ -55,7 +55,9 @@ Sub Class_Globals
 	Private Dev2LastHeartRate As Int
 	Private Dev2LastRespRate As Int
 	
-
+	Private RECORDING_SESSION_MENU_RANDOM_EMG As String = "Generate Random EMG Data"
+	Private RECORDING_SESSION_MENU_REAL_EMG As String = "Use Sensor EMG Data"
+	Private UsingRealEmgData As Boolean = True
 End Sub
 
 'You can add more parameters here.
@@ -219,7 +221,21 @@ End Sub
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (MenuHelper.HandleClick(Tag)) Then
+		Return
+	End If
+	
+	If (Tag == RECORDING_SESSION_MENU_RANDOM_EMG) Or (Tag == RECORDING_SESSION_MENU_REAL_EMG) Then
+		'set to random EMG data
+		UsingRealEmgData = Not(UsingRealEmgData)
+		SetMenuItems
+		If (UsingRealEmgData) Then
+			ToastMessageShow("Recording will use real EMG data", False)
+		Else
+			ToastMessageShow("Recording will generate random EMG data", False)
+		End If
+	End If
+	
 End Sub
 
 
@@ -384,11 +400,31 @@ Sub B4XPage_Appear
 		Dev2LastValues(ArrIndex) = 0
 	Next
 	
+	SetMenuItems
+		
 	CI_CoreInterface.DisableDataStreams(1)
 	CI_CoreInterface.DisableDataStreams(2)
-	
 End Sub
 
+
+' Setup menu items for the page.  When in developer mode we have extra options
+Private Sub SetMenuItems
+	If (AppVars.DeveloperMode) Then
+		Dim EmgDataMenuItem As String
+		If (UsingRealEmgData) Then
+			' Using real EMG data so menu to toggle is for random
+			EmgDataMenuItem = RECORDING_SESSION_MENU_RANDOM_EMG
+		Else
+			' using random EMG data so menu to toggle is for real
+			EmgDataMenuItem = RECORDING_SESSION_MENU_REAL_EMG
+		End If
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, EmgDataMenuItem)
+		MenuHelper.ChangeItems(Root, NewMenuOptions)
+	Else
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT)
+		MenuHelper.ChangeItems(Root, NewMenuOptions)
+	End If
+End Sub
 
 ' Called when ever the page goes away for the user for another page or other app etc.
 Sub B4XPage_Disappear
@@ -504,6 +540,21 @@ Private Sub RecordSessionStartStopLabel_Click
 		Dim Ath As Athlete
 		Ath.Initialize
 		Utilities.AthleteCurrentCopyTo(Ath)
+		
+		If (Not(UsingRealEmgData)) Then
+			' This is a developer mode option in which case we'll generate some random data 
+			' rather than use the sensor data that was collected.
+			Dim SessDurTicks As Long = RecordingEndTicks - RecordingStartTicks
+			Dim SessDurSecs As Int = SessDurTicks / DateTime.TicksPerSecond
+			Dim SessSampPerSec As Int = 20
+			Dim NumSamples As Int = SessSampPerSec * SessDurSecs
+			Dim Sess As Session = SessionHelper.SessionCreateRandom2(Ath, NumSamples, 20)
+			Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
+			Sess.SetName(SessNameToUse)
+			Utilities.SessionAddSessionForCurAthlete(Sess)
+			Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
+			Return
+		End If
 		
 		Dim Sess As Session
 		Sess.Initialize
