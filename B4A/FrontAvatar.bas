@@ -76,6 +76,8 @@ End Sub
 
 
 ' Set specified muscle to a level
+' MuscleId must be one of the IDs specified in FrontAvatarHelper between FT_FIRST and FT_LAST inclusive
+' NewMuscleLevel must be a muscle leavel as defined in AppConsts.MUSCLE_LEVEL_XXX constants
 Public Sub SetMuscleLevel(MuscleId As Int, NewMuscleLevel As Int, DoInvalidate As Boolean) As Boolean
 	If (MuscleId < FrontAvatarHelper.FT_FIRST Or MuscleId > FrontAvatarHelper.FT_LAST) Then
 		Return False
