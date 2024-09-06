@@ -89,7 +89,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' setup save button
 	Dim ComboDraw As ColorDrawable
-	ComboDraw.Initialize(Colors.LightGray, AppConsts.DEFAULT_BUTTON_RADIUS)
+	ComboDraw.Initialize(Colors.LightGray, 10) 'AppConsts.DEFAULT_BUTTON_RADIUS)
 	MetricsMusclesB4XComboBox.cmbBox.Background = ComboDraw
 
 	UniversalMuscleIdsForChartList.Initialize
@@ -211,7 +211,14 @@ Private Sub SetupMuscleCombo
 			ComboList = SessionHelper.CreateMuscleNamePitchingList
 		End If
 		'ComboList.InsertAt(0, "All")
-		MetricsMusclesB4XComboBox.SetItems(ComboList)
+		Dim SortedComboList As List
+		SortedComboList.Initialize
+		For Each MuscleName As String In ComboList
+			'Dim MuscleNameStr As String = MuscleName
+			SortedComboList.Add(MuscleName)
+			SortedComboList.SortCaseInsensitive(True)
+		Next
+		MetricsMusclesB4XComboBox.SetItems(SortedComboList)
 	End If
 
 End Sub
