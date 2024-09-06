@@ -38,9 +38,11 @@ Sub Class_Globals
 	Private UniversalMuscleIdsForChartList As List
 	
 	Private MetricsFrontAvatar As FrontAvatar
-	Private FrontAvatarExpanded As Boolean = False
 	Private MetricsBackAvatar As BackAvatar
-	Private BackAvatarExpanded As Boolean = False
+	Private AvatarsAreExpanded As Boolean = False
+	Private AvatarPanelSmallWidth As Int
+	Private AvatarPanelSmallHeight As Int
+	Private AvatarPanelSmallLeft As Int
 
 	Private AvatarExpandFactor As Float = 2.4
 
@@ -120,6 +122,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	
 	MetricsFrontAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	AvatarPanelSmallWidth = MetricsFrontAvatarPanel.Width
+	AvatarPanelSmallHeight = MetricsFrontAvatarPanel.Height
+	AvatarPanelSmallLeft = MetricsFrontAvatarPanel.Left
 	
 
 	Dim PanelFrontDraw As ColorDrawable
@@ -165,7 +170,7 @@ Sub B4XPage_Appear
 	MuscleChart.DrawChart(True)
 	
 	MetricsMusclesB4XComboBox_SelectedIndexChanged(MetricsMusclesB4XComboBox.SelectedIndex)
-
+	ShrinkAvatarPanels
 	
 End Sub
 
@@ -213,7 +218,7 @@ End Sub
 Private Sub SetAvatarPanelsForFront
 	MetricsFrontAvatarPanel.Visible = True
 	MetricsBackAvatarPanel.Visible = False
-	If (Not(FrontAvatarExpanded)) Then
+	If (Not(AvatarsAreExpanded)) Then
 		MetricsFrontAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
 	End If
 End Sub
@@ -221,7 +226,7 @@ End Sub
 Private Sub SetAvatarPanelsForBack
 	MetricsBackAvatarPanel.Visible = True
 	MetricsFrontAvatarPanel.Visible = False
-	If (Not(BackAvatarExpanded)) Then
+	If (Not(AvatarsAreExpanded)) Then
 		MetricsBackAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
 	End If
 End Sub
@@ -278,34 +283,59 @@ Private Sub MetricsMusclesB4XComboBox_SelectedIndexChanged (Index As Int)
 End Sub
 
 
-Private Sub MetricsFrontAvatarPanel_Click
-	FrontAvatarExpanded = Not(FrontAvatarExpanded)
-	If (FrontAvatarExpanded) Then
-		MetricsFrontAvatarPanel.Width = MetricsFrontAvatarPanel.Width*AvatarExpandFactor
-		MetricsFrontAvatarPanel.Height = MetricsFrontAvatarPanel.Height*AvatarExpandFactor
-		If (MetricsFrontAvatarPanel.Left + MetricsFrontAvatarPanel.Width > MuscleActiviationPanel.Width) Then
-			MetricsFrontAvatarPanel.Left = MuscleActiviationPanel.Width - MetricsFrontAvatarPanel.Width
-		End If
-	Else
-		MetricsFrontAvatarPanel.Width = MetricsFrontAvatarPanel.Width / AvatarExpandFactor
-		MetricsFrontAvatarPanel.Height = MetricsFrontAvatarPanel.Height / AvatarExpandFactor
-		MetricsFrontAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+' Expand the size of the avatar panels to be large enough to see clearly which
+' muscles are highlighted.  In this state the panels may overlap and obscure
+' other things on the page but it provides the user with a close up view temporarily.
+Private Sub ExpandAvatarPanels
+	AvatarsAreExpanded = True
+	MetricsFrontAvatarPanel.Width = AvatarPanelSmallWidth * AvatarExpandFactor
+	MetricsFrontAvatarPanel.Height = AvatarPanelSmallHeight * AvatarExpandFactor
+	If (MetricsFrontAvatarPanel.Left + MetricsFrontAvatarPanel.Width > MuscleActiviationPanel.Width) Then
+		' The avatar is exceding the right side of the screen so move it to the left enough to fit
+		MetricsFrontAvatarPanel.Left = MuscleActiviationPanel.Width - MetricsFrontAvatarPanel.Width
+	End If
 
+	MetricsBackAvatarPanel.Width = AvatarPanelSmallWidth * AvatarExpandFactor
+	MetricsBackAvatarPanel.Height = AvatarPanelSmallHeight * AvatarExpandFactor
+	If (MetricsBackAvatarPanel.Left + MetricsBackAvatarPanel.Width > MuscleActiviationPanel.Width) Then
+		' The avatar is exceding the right side of the screen so move it to the left enough to fit
+		MetricsBackAvatarPanel.Left = MuscleActiviationPanel.Width - MetricsFrontAvatarPanel.Width
 	End If
 End Sub
 
 
-Private Sub MetricsBackAvatarPanel_Click
-	BackAvatarExpanded = Not(BackAvatarExpanded)
-	If (BackAvatarExpanded) Then
-		MetricsBackAvatarPanel.Width = MetricsBackAvatarPanel.Width*AvatarExpandFactor
-		MetricsBackAvatarPanel.Height = MetricsBackAvatarPanel.Height*AvatarExpandFactor
-		If (MetricsBackAvatarPanel.Left + MetricsBackAvatarPanel.Width > MuscleActiviationPanel.Width) Then
-			MetricsBackAvatarPanel.Left = MuscleActiviationPanel.Width - MetricsFrontAvatarPanel.Width
-		End If
+' Shrink the size of the avatar panels down to a size where muscles highlighted may be visible
+' but may also be too small depending on the screen size.  In this state the avatar panels must 
+' not interfere/overlap any other items on the page
+Private Sub ShrinkAvatarPanels
+	AvatarsAreExpanded = False
+	MetricsFrontAvatarPanel.Width = AvatarPanelSmallWidth 
+	MetricsFrontAvatarPanel.Height = AvatarPanelSmallHeight
+	MetricsFrontAvatarPanel.Left = AvatarPanelSmallLeft 
+	
+	MetricsBackAvatarPanel.Width = AvatarPanelSmallWidth
+	MetricsBackAvatarPanel.Height = AvatarPanelSmallHeight
+	MetricsBackAvatarPanel.Left = AvatarPanelSmallLeft
+End Sub
+
+
+' Switch the size of the Avatar panels from small to big or big to small
+Private Sub ToggleAvatarPanelSize
+	If (AvatarsAreExpanded) Then
+		ShrinkAvatarPanels
 	Else
-		MetricsBackAvatarPanel.Width = MetricsBackAvatarPanel.Width / AvatarExpandFactor
-		MetricsBackAvatarPanel.Height = MetricsBackAvatarPanel.Height / AvatarExpandFactor
-		MetricsBackAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+		ExpandAvatarPanels
 	End If
+End Sub
+
+' Called when the front avatar panel was clicked by user
+' For this we just toggle the size of the avatar panels
+Private Sub MetricsFrontAvatarPanel_Click
+	ToggleAvatarPanelSize
+End Sub
+
+' Called when the back avatar panel was clicked by user
+' For this we just toggle the size of the avatar panels
+Private Sub MetricsBackAvatarPanel_Click
+	ToggleAvatarPanelSize
 End Sub
