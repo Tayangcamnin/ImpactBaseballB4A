@@ -44,7 +44,7 @@ Sub Class_Globals
 	Private AvatarPanelSmallHeight As Int
 	Private AvatarPanelSmallLeft As Int
 
-	Private AvatarExpandFactor As Float = 2.4
+	Private AvatarExpandFactor As Float = 2.75
 
 End Sub
 
@@ -136,6 +136,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MetricsBackAvatarPanel.Background = PanelBackDraw
 
 
+	ExpandAvatarPanels 'expand panels so the avatars are scaled larger and dont look pixelated when expanded
 	MetricsFrontAvatar.Initialize(MetricsFrontAvatarPanel)
 	MetricsFrontAvatar.LoadBitmapsAutoScale
 	MetricsFrontAvatar.DrawWholeAvatar(True)
@@ -143,7 +144,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MetricsBackAvatar.Initialize(MetricsBackAvatarPanel)
 	MetricsBackAvatar.LoadBitmapsAutoScale
 	MetricsBackAvatar.DrawWholeAvatar(True)
-	
+	ShrinkAvatarPanels ' Back to small size panels
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
