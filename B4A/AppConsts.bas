@@ -133,4 +133,10 @@ Sub Process_Globals
 	Public Const MAX_METRICS_SESSIONS As Int = 5
 	
 	Public Const SESSION_NAME_REGEX As String = "^[\w :\-,\.]{1,40}$"
+	
+	' The 100%x value for the tablet the app was designed for
+	Public Const APP_DESIGNED_WIDTH As Int = 1200
+	
+	' The !00%y value for the tablet the app was designed for
+	Public Const APP_DESIGNED_HEIGHT As Int = 1716
 End Sub
