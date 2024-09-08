@@ -85,32 +85,45 @@ Private Sub B4XPage_Appear
 		ToastMessageShow("No Sessions recorded for currently selected athlete.", True)
 	Else
 		For Each Sess As Session In SessList
-			'Dim Name As String = Sess.GetName
-			'SessionSelectionCustomListView.AddTextItem(Name, Sess)
-			Dim csb As CSBuilder
-			Dim SessDateTime As String 
-			SessDateTime = DateTime.Date(Sess.GetDateTimeTicks) & "  " & DateTime.Time(Sess.GetDateTimeTicks)
-			csb = csb.Initialize
-			'csb.Alignment("ALIGN_CENTER")
-			Dim Width As Int = 60dip
-			Dim Height As Int = 60dip
-			Dim AssetsImageFileName As String
-			If Sess.IsMotionPitching Then
-				AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
-			Else
-				AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
-			End If
-			csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, Width, Height, True), Width, Height, True)
-			csb.Append("   ").VerticalAlign(-15dip).Alignment("ALIGN_CENTER")
-			csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(25dip).Append(Sess.GetName).Alignment("ALIGN_LEFT"). _
-		                              Size(20dip).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
-									  Append("   -   Duration: " & Sess.GetSessionDurationDisplayText).PopAll
-									  
+			Dim csb As CSBuilder = GetCSBuilderForSessList(Sess)
 			SessionSelectionCustomListView.AddTextItem(csb, Sess)
 		Next
 		
 	End If
 	SessionSelectionSubmitButton.Visible = MultiSelectionMode
+End Sub
+
+' Create and return a CSBuilder for a single session that can then be added to 
+' a custom list view
+Private Sub GetCSBuilderForSessList(Sess As Session) As CSBuilder
+
+	Dim Const SessNameTextSize As Int = 30
+	Dim Const OtherSessTextSize As Int = 28
+	
+	Dim csb As CSBuilder
+	Dim SessDateTime As String
+	SessDateTime = DateTime.Date(Sess.GetDateTimeTicks) & "  " & DateTime.Time(Sess.GetDateTimeTicks)
+	csb = csb.Initialize
+
+	Dim MinFact As Double = AppVars.GetMinFactorPages
+	Dim HeightFact As Double = AppVars.GetHeightFactorPages
+	'Dim WidthFact As Double = AppVars.GetWidthFactorPages
+
+	Dim ImgWidth As Int = 60dip * MinFact
+	Dim ImgHeight As Int = 60dip * MinFact
+	
+	Dim AssetsImageFileName As String
+	If Sess.IsMotionPitching Then
+		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
+	Else
+		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
+	End If
+	csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, ImgWidth, ImgHeight, True), ImgWidth, ImgHeight, True)
+	csb.Append("   ").VerticalAlign(-15dip * HeightFact).Alignment("ALIGN_CENTER")
+	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(Sess.GetName).Alignment("ALIGN_LEFT"). _
+		                              Size(OtherSessTextSize).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
+									  Append("   -   Duration: " & Sess.GetSessionDurationDisplayText).PopAll
+	Return csb	
 End Sub
 
 

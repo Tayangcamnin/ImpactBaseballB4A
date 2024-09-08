@@ -57,6 +57,14 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	ImpLog.LogInfo("In B4XPage_Created")
 	
+	AppVars.InitAppVarsPages
+	ImpLog.LogInfo("Screen designed for width: " & AppConsts.APP_DESIGNED_WIDTH)
+	ImpLog.LogInfo("Screen designed for height: " & AppConsts.APP_DESIGNED_HEIGHT)
+	ImpLog.LogInfo("current screen Width: " & 100%x)
+	ImpLog.LogInfo("current screen Height: " & 100%y)
+	ImpLog.LogInfo("current screen Width factor: " & AppVars.GetWidthFactorPages)
+	ImpLog.LogInfo("current screen Height factor: " & AppVars.GetHeightFactorPages)
+	
 	Root = Root1
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
 	MainDashboardVersionLabel.Text = AppConsts.APP_VER_DISPLAY_STR

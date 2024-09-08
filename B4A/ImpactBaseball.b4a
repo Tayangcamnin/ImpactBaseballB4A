@@ -422,6 +422,7 @@ End Sub
 Sub Activity_Create(FirstTime As Boolean)
 	Activity.LoadLayout("SplashLayout")
 
+
 	SplashVersionLabel.Text = AppConsts.APP_VER_DISPLAY_STR
 
 	'Get the Splash image view width
