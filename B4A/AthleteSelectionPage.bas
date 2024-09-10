@@ -139,6 +139,58 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 
+' Call to ad a tabstop to a CSBuilder
+' Dont call from within Activity_Create unless you add a 
+' Sleep(0) before callsub3
+Sub SetTabStopForAthListCSBuilder(cs As CSBuilder, StopPos As Int)
+	CallSub3(Me, "AddOneTabStop", cs, StopPos) 
+End Sub
+
+
+' This should only be called via CallSub3 like this:
+'	CallSub3(Me, "AddOneTabStop", cs, StopPos) 
+Sub AddOneTabStop(cs As Object, TheStop As Int)
+	Dim span As JavaObject
+	span.InitializeNewInstance("android.text.style.TabStopSpan.Standard", Array(TheStop))
+	Dim jo As JavaObject = cs
+	jo.RunMethod("open", Array(span))
+End Sub
+
+
+' Create and return a CSBuilder for a athlete that can then be added to 
+' a custom list view
+Private Sub GetCSBuilderForAthList(Ath As Athlete) As CSBuilder
+	
+	Dim Const AthDispNameTextSize As Int = 30
+	Dim Const OtherTextSize As Int = 28
+
+	
+	Dim MinFactor As Double = AppVars.GetMinFactorPages
+	Dim HeightFactor As Double = AppVars.GetHeightFactorPages
+	'Dim WidthFact As Double = AppVars.GetWidthFactorPages
+
+	Dim ImgWidth As Int = Max(60dip * MinFactor, 45dip)
+	Dim ImgHeight As Int = Max(60dip * MinFactor, 45dip)
+	
+	Dim AssetsImageFileName As String
+	If Ath.IsMotionPitching Then
+		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
+	Else
+		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
+	End If
+		
+	Dim csb As CSBuilder
+	csb.Initialize
+	
+	
+	csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, ImgWidth, ImgHeight, True), ImgWidth, ImgHeight, True)
+	SetTabStopForAthListCSBuilder(csb, ImgWidth + 4dip)
+	csb.VerticalAlign(-15dip * HeightFactor). _
+			Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(AthDispNameTextSize).Append(TAB & Ath.GetLastName & ", " & Ath.GetFirstName). _
+		                              Size(OtherTextSize).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & TAB & Ath.GetNickName).PopAll
+	Return csb
+End Sub
+
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("AthleteSelectionPage B4XPage_Appear")
 
@@ -152,24 +204,10 @@ Private Sub B4XPage_Appear
 	AthleteSelectionCustomListView.Clear
 
 	Dim AthList As List = Utilities.AthleteListGet()
-	Dim Width As Int = 60dip
-	Dim Height As Int = 60dip
-
 	
 	For Each Ath As Athlete In AthList
-		Dim AssetsImageFileName As String
-		If Ath.IsMotionPitching Then
-			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
-		Else
-			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
-		End If
-		
-		Dim csb As CSBuilder
-		csb.Initialize
-		csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, Width, Height, True), Width, Height, True)
-		csb.Append("   ").VerticalAlign(-15dip). _
-			Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(40).Append(Ath.GetLastName & ", " & Ath.GetFirstName). _
-		                              Size(30).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & Ath.GetNickName).PopAll
+		Dim csb As CSBuilder 
+		csb = GetCSBuilderForAthList(Ath)
 		AthleteSelectionCustomListView.AddTextItem(csb, Ath)
 	Next
 	
