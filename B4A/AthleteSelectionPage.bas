@@ -92,7 +92,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 End Sub
 
-'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Private Sub AthleteSelectionCustomListView_ItemClick (Index As Int, Value As Object)
 	

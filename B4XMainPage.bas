@@ -58,12 +58,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ImpLog.LogInfo("In B4XPage_Created")
 	
 	AppVars.InitAppVarsPages
+	Dim CurPhone As Phone
 	ImpLog.LogInfo("Screen designed for width: " & AppConsts.APP_DESIGNED_WIDTH)
 	ImpLog.LogInfo("Screen designed for height: " & AppConsts.APP_DESIGNED_HEIGHT)
 	ImpLog.LogInfo("current screen Width: " & 100%x)
 	ImpLog.LogInfo("current screen Height: " & 100%y)
 	ImpLog.LogInfo("current screen Width factor: " & AppVars.GetWidthFactorPages)
 	ImpLog.LogInfo("current screen Height factor: " & AppVars.GetHeightFactorPages)
+	ImpLog.LogInfo("SDK version: " & CurPhone.SdkVersion)
 	
 	Root = Root1
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
@@ -317,10 +319,10 @@ Public Sub CheckPermissions As ResumableSub
 	Dim phone As Phone
 	Permissions.Initialize
 	If phone.SdkVersion >= 31 Then
-		ImpLog.LogInfo("B4XMainPage CheckPermissions for SDK ver >= 31")
+		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver >= 31")
 		Permissions = Array("android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT", MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
 	Else
-		ImpLog.LogInfo("B4XMainPage CheckPermissions for SDK ver < 31")
+		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver < 31")
 		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
 	End If
 	
