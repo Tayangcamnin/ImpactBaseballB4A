@@ -266,6 +266,8 @@ Private Sub B4XPage_Appear
 	MainDashboardGreetingLabel.Text = AthDisplay
 	CheckPermissions
 	
+	CI_CoreInterface.StopAllScanning
+	
 End Sub
 
 

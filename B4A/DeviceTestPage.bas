@@ -244,20 +244,20 @@ Private Sub UpdateDefaultAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom 
 End Sub
 
 
-Private Sub LogBleDevTestInfo(Msg As String)
+Private Sub LogBleDevTestInfo(Msg As String) 'ignore
 	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_TESTING)
 End Sub
 
-Private Sub LogBleDevTestWarn(Msg As String)
+Private Sub LogBleDevTestWarn(Msg As String) 'ignore
 	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_TESTING)
 End Sub
 
 
-Private Sub LogBleDevTestError(Msg As String)
+Private Sub LogBleDevTestError(Msg As String) 'ignore
 	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_TESTING)
 End Sub
 
-Private Sub LogBleDevTestVerbose(Msg As String)
+Private Sub LogBleDevTestVerbose(Msg As String) 'ignore
 	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_TESTING)
 End Sub
 
