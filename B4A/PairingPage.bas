@@ -137,7 +137,7 @@ Private Sub StartStateScanDev1
 	'CI_CoreInterface.manager1.Disconnect
 	'CI_CoreInterface.manager2.Disconnect
 	'CI_CoreInterface.StopAllScanning
-	If (Not(CI_CoreInterface.connected1)) Then
+	If (Not(CI_CoreInterface.IsDev1Connected)) Then
 		PairingDeviceCustomListView.Clear
 		CI_CoreInterface.devPair1
 	Else 
@@ -149,7 +149,7 @@ End Sub
 
 Private Sub StartStateScanDev2
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_2)
-	If (Not(CI_CoreInterface.connected2)) Then
+	If (Not(CI_CoreInterface.IsDev2Connected)) Then
 		CI_CoreInterface.devPair2
 	Else
 		StartStateConnectedDev2(Null)		
@@ -200,35 +200,13 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("Pairing Page Appear")
 	NoDeviceCount = 0
-'	If (CI_CoreInterface.connected1 And CI_CoreInterface.connected2) Then
-'		StartStateConnectedDev2(Null)
-'	Else If (CI_CoreInterface.connected1 And Not(CI_CoreInterface.connected2)) Then
-'		PairingDeviceCustomListView.Clear
-'		StartStateScanDev2
-'	Else
-'		PairingDeviceCustomListView.Clear
-'		StartStateScanDev1
-
-'	Else
-		'CI_CoreInterface.manager1.Disconnect
-		'CI_CoreInterface.manager2.Disconnect
-		'PairingDeviceCustomListView.Clear
-		StartStateScanDev1
-'	End If
-
-'	ImpLog.LogInfo("Current Number of devices found: " & CI_CoreInterface.bleScanList.Size)
-'	Dim Index As Int
-'	For Index = 0 To CI_CoreInterface.bleScanList.Size -1
-'		Dim Id As String
-'		Dim Name As String
-'		Dim Arr() As String = CI_CoreInterface.bleScanList.Get(Index)
-'		Name = Arr(0)
-'		Id = Arr(1)
-'		PairingDeviceCustomListView.AddTextItem(Name, Id)
-'		ImpLog.LogInfo("Device Name: " & Name & " Device ID: " & Id)
-'	Next
-	
 	CheckDevicesTimer.Enabled = True
+	
+	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
+		AddToStatusContent("One or more devices not yet connected")
+		StartStateScanDev1
+	End If
+	
 End Sub
 
 Private Sub B4XPage_Disappear
@@ -298,30 +276,48 @@ Private Sub AddToUniqueDeviceToList(ItemText As String, DevId As String) As Bool
 End Sub
 
 
+Private Sub LogBlePairInfo(Msg As String)
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
+End Sub
+
+Private Sub LogBlePairWarn(Msg As String)
+	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
+End Sub
+
+
+Private Sub LogBlePairVerbose(Msg As String)
+	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
+End Sub
+
+Private Sub LogBlePairError(Msg As String) 'ignore
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
+End Sub
+
+
 Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
+	LogBlePairVerbose("Manager 1 Device Found")
 	CI_CoreInterface.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
 End Sub
 
 
 Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
+	LogBlePairVerbose("Manager 2 Device Found")
 	CI_CoreInterface.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
 End Sub
 
 Sub Manager1_Connected (services As List)
-	ImpLog.LogInfo("Device 1 connected")
-	ImpLog.LogInfo("device 1 ID: " & CI_CoreInterface.txtMacAddr1)
+	LogBlePairInfo("Device 1 connected, ID is: " & CI_CoreInterface.GetMacAddr1)
 	StartStateConnectedDev1(services)
 	StartStateScanDev2
 End Sub
 
 Sub Manager2_Connected (services As List)
-	ImpLog.LogInfo("Device 2 connected")
-	ImpLog.LogInfo("device 2 ID: " & CI_CoreInterface.txtMacAddr2)
+	LogBlePairInfo("Device 2 connected, ID is: " & CI_CoreInterface.GetMacAddr2)
 	StartStateConnectedDev2(services)
 End Sub
 
 Sub Manager1_Disconnected
-	ImpLog.LogInfo("Pairing Page manager 1 disconnected")
+	LogBlePairInfo("Pairing Page manager 1 disconnected")
 	CI_CoreInterface.Manager1_Disconnected
 	AddToStatusContent("Device 1 Disconnected")
 	PairingDeviceCustomListView.Clear
@@ -329,7 +325,7 @@ Sub Manager1_Disconnected
 End Sub
 
 Sub Manager2_Disconnected
-	ImpLog.LogInfo("Pairing Page manager 2 disconnected")
+	LogBlePairInfo("Pairing Page manager 2 disconnected")
 	CI_CoreInterface.Manager2_Disconnected
 	AddToStatusContent("Device 2 Disconnected")
 	PairingDeviceCustomListView.Clear
@@ -369,7 +365,7 @@ Private Sub PairingDeviceCustomListView_ItemClick (Index As Int, Value As Object
 	Else If (CurPairState == PAIR_STATE_SHOWING_DEVICES_2) Then
 		StartStateConnectingDev2(Value)
 	Else
-		ImpLog.LogWarn("Device click while not showing devices")
+		LogBlePairWarn("Device click while not showing devices")
 		Return
 	End If
 		

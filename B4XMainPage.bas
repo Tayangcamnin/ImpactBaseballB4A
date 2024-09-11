@@ -339,60 +339,72 @@ Public Sub CheckPermissions As ResumableSub
 	Return permPassed
 End Sub
 
+Private Sub LogBleMainInfo(Msg As String)
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_B4XMAIN)
+End Sub
+
+Private Sub LogBleMainVerbose(Msg As String)
+	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_B4XMAIN)
+End Sub
+
+Private Sub LogBleMainError(Msg As String)
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_B4XMAIN)
+End Sub
+
 
 Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	ImpLog.LogInfo("B4XMainPage Manager1 Device Found")
+	LogBleMainVerbose("B4XMainPage Manager1 Device Found")
 	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
 		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 		PairPg.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
 	Else
-		ImpLog.LogError("B4XMainPage Manager1_DeviceFound was called while PairingPage not on top")
+		LogBleMainError("B4XMainPage Manager1_DeviceFound was called while PairingPage not on top")
 		CI_CoreInterface.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
 	End If
 End Sub
 
+
 Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	ImpLog.LogInfo("B4XMainPage Manager2 Device Found")
+	LogBleMainVerbose("B4XMainPage Manager2 Device Found")
 	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
 		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 		PairPg.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
 	Else
-		ImpLog.LogError("B4XMainPage Manager2_DeviceFound was called while PairingPage not on top")
+		LogBleMainError("B4XMainPage Manager2_DeviceFound was called while PairingPage not on top")
 		CI_CoreInterface.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
 	End If
 End Sub
 
 Sub Manager1_Connected (services As List)
-	ImpLog.LogInfo("B4XMainPage Manager 1 - connected")
+	LogBleMainInfo("B4XMainPage Manager 1 - connected")
 	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
 		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 		PairPg.Manager1_Connected(services)
 	Else
-		ImpLog.LogError("B4XMainPage Manager1_Connected Called while PairingPage not on top")
+		LogBleMainError("B4XMainPage Manager1_Connected Called while PairingPage not on top")
 		CI_CoreInterface.Manager1_Connected(services)
 		CI_CoreInterface.devPair2
 	End If
 End Sub
 
 Sub Manager2_Connected (services As List)
-	ImpLog.LogInfo("B4XMainPage Manager 2 - connected")
+	LogBleMainInfo("B4XMainPage Manager 2 - connected")
 	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
 		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 		PairPg.Manager2_Connected(services)
 	Else
-		ImpLog.LogError("B4XMainPage Manager2_Connected Called while PairingPage not on top")
+		LogBleMainError("B4XMainPage Manager2_Connected Called while PairingPage not on top")
 		CI_CoreInterface.Manager2_Connected(services)
 	End If
 End Sub
 
 
 Sub Manager1_Disconnected
-	ImpLog.LogInfo("B4XMainPage Manager 1 - disconnected")
-	
+	LogBleMainInfo("B4XMainPage Manager 1 - disconnected")
 	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
 		'Pairing page on top
@@ -412,7 +424,7 @@ Sub Manager1_Disconnected
 End Sub
 
 Sub Manager2_Disconnected
-	ImpLog.LogInfo("B4XMainPage Manager 2 - disconnected")
+	LogBleMainInfo("B4XMainPage Manager 2 - disconnected")
 
 	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
@@ -434,7 +446,7 @@ End Sub
 
 
 Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
-	'ImpLog.LogInfo("B4XMainPage Manager 1 - data available")
+	LogBleMainVerbose("B4XMainPage Manager 1 - data available")
 	Try
 		Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
@@ -447,13 +459,13 @@ Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 			CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
 		End If
 	Catch
-		ImpLog.LogError("B4XMainPage, Manager1_DataAvailable Exception caught" & LastException.Message)
+		LogBleMainError("B4XMainPage, Manager1_DataAvailable Exception caught" & LastException.Message)
 	End Try		
 End Sub
 
 
 Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
-	'ImpLog.LogInfo("B4XMainPage Manager 2 - data available")
+	LogBleMainVerbose("B4XMainPage Manager 2 - data available")
 	Try
 		Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
 		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
@@ -466,21 +478,21 @@ Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 			CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 		End If
 	Catch
-		ImpLog.LogError("B4XMainPage, Manager2_DataAvailable Exception caught" & LastException.Message)
+		LogBleMainError("B4XMainPage, Manager2_DataAvailable Exception caught" & LastException.Message)
 	End Try	
 End Sub
 
 
 Public Sub logBodyData
 	For i = 0 To 14
-		If  CI_CoreInterface.muscleData1(i) > 0 Then ImpLog.LogCatInfo("muscleData1-" & i & " = " & CI_CoreInterface.muscleData1(i), ImpLog.LOG_CAT_BLE)
+		If  CI_CoreInterface.muscleData1(i) > 0 Then LogBleMainVerbose("muscleData1-" & i & " = " & CI_CoreInterface.muscleData1(i))
 	Next
 	For i = 0 To 14
-		If  CI_CoreInterface.muscleData2(i) > 0 Then ImpLog.LogCatInfo("muscleData2-" & i & " = " & CI_CoreInterface.muscleData2(i), ImpLog.LOG_CAT_BLE)
+		If  CI_CoreInterface.muscleData2(i) > 0 Then LogBleMainVerbose("muscleData2-" & i & " = " & CI_CoreInterface.muscleData2(i))
 	Next
-	ImpLog.LogCatInfo("HR1 = " & CI_CoreInterface.hr1, ImpLog.LOG_CAT_BLE)
-	ImpLog.LogCatInfo("BR1 = " & CI_CoreInterface.br1, ImpLog.LOG_CAT_BLE)
-	ImpLog.LogCatInfo("HR2 = " & CI_CoreInterface.hr2, ImpLog.LOG_CAT_BLE)
-	ImpLog.LogCatInfo("BR2 = " & CI_CoreInterface.br2, ImpLog.LOG_CAT_BLE)
+	LogBleMainVerbose("HR1 = " & CI_CoreInterface.hr1)
+	LogBleMainVerbose("BR1 = " & CI_CoreInterface.br1)
+	LogBleMainVerbose("HR2 = " & CI_CoreInterface.hr2)
+	LogBleMainVerbose("BR2 = " & CI_CoreInterface.br2)
 End Sub
 

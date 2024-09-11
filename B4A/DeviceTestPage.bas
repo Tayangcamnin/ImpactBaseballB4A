@@ -128,10 +128,10 @@ Private Sub B4XPage_Appear
 	SessBackAvatar.SetAllDefaultMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True, True)
 
 	If ((Not(Dev1IsTop)) And (Not(Dev1IsBottom))) Then
-		ImpLog.LogError("Device Test page, Dev 1 isn't in a top or bottom its: " & CI_CoreInterface.devConnType1)
+		ImpLog.LogWarn("Device Test page, Dev 1 isn't in a top or bottom its: " & CI_CoreInterface.GetDevConnType1)
 	End If
 	If ((Not(Dev2IsTop)) And (Not(Dev2IsBottom))) Then
-		ImpLog.LogError("Device Test page, Dev 2 isn't in a top or bottom its: " & CI_CoreInterface.devConnType2)
+		ImpLog.LogWarn("Device Test page, Dev 2 isn't in a top or bottom its: " & CI_CoreInterface.GetDevConnType2)
 	End If
 	
 	If (Dev1IsTop) Then ImpLog.LogInfo("Device Test Page, Dev 1 is in Top")
@@ -158,7 +158,7 @@ End Sub
 
 ' Called periodically via the UpdateAvatarTimer.  This routines updates the avatar to reflect muscle sensors
 Private Sub UpdateAvatarTimer_Tick
-	ImpLog.LogInfo("UpdateAvatarTimer_tick")
+	ImpLog.LogVerbose("UpdateAvatarTimer_tick")
 	
 	If (Dev1IsTop) Then
 		' Top
@@ -181,8 +181,6 @@ Private Sub UpdateAvatarTimer_Tick
 		' not top or bottom, probably in charger
 	End If
 
-'	SessFrontAvatar.DrawWholeAvatar(True)
-'	SessBackAvatar.DrawWholeAvatar(True)
 End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
@@ -246,6 +244,25 @@ Private Sub UpdateDefaultAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom 
 End Sub
 
 
+Private Sub LogBleDevTestInfo(Msg As String)
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_TESTING)
+End Sub
+
+Private Sub LogBleDevTestWarn(Msg As String)
+	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_TESTING)
+End Sub
+
+
+Private Sub LogBleDevTestError(Msg As String)
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_TESTING)
+End Sub
+
+Private Sub LogBleDevTestVerbose(Msg As String)
+	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_TESTING)
+End Sub
+
+
+
 'Public Sub logBodyData
 '	For i = 0 To 14
 '		If  CI_CoreInterface.muscleData1(i) > 0 Then ImpLog.LogCatInfo("muscleData1-" & i & " = " & CI_CoreInterface.muscleData1(i), ImpLog.LOG_CAT_BLE)
@@ -259,26 +276,49 @@ End Sub
 '	ImpLog.LogCatInfo("BR2 = " & CI_CoreInterface.br2, ImpLog.LOG_CAT_BLE)
 'End Sub
 
+' Call like this: 
+'    Wait For (ShowDisconnectMessage(1)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ShowDisconnectMessage(DeviceNumber As Int) As ResumableSub
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async("Core device " & DeviceNumber & " has disconnected." & CRLF & "Please check the following and then re-pair devices:" & CRLF & _
+	                                               "- Both devices have been firmly inserted into athlete's garment." & CRLF & _
+												   "- Batteries for both devices are charged." & CRLF & _
+												   "- Athlete wearing garments are within 20 feet.", "Core Disconnected", "OK", "", "", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	'If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+	'	Return False
+	'End If
+	Return True
+
+End Sub
+
 ''''''''''''''''''''' Subroutines for BLE comm with core device below here ''''''''''''''''''''''''''''''
 
 
 Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
+	LogBleDevTestVerbose("Device Test Page, Manager1_DataAvailable for service ID: " & ServiceId)
 	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
 	SaveMaxValues(CI_CoreInterface.muscleData1, Dev1MaxValues, "Device 1")
 End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
+	LogBleDevTestVerbose("Device Test Page, Manager2_DataAvailable for service ID: " & ServiceId)
 	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 	SaveMaxValues(CI_CoreInterface.muscleData2, Dev2MaxValues, "Device 2")
 End Sub
 
 Public Sub Manager1_Disconnected
-	ImpLog.LogInfo("DeviceTestPage, Manager1_Disconnected")
-	' NPS TODO: handle a disconnection while testing
+	LogBleDevTestWarn("DeviceTestPage, Manager1_Disconnected")
+	CI_CoreInterface.Manager1_Disconnected
+	Wait For (ShowDisconnectMessage(1)) Complete (Result As Boolean)
+	B4XPages.ClosePage(Me)
 End Sub
 
 
 Public Sub Manager2_Disconnected
-	ImpLog.LogInfo("DeviceTestPage, Manager2_Disconnected")
-	' NPS TODO: handle a disconnection while testing
+	LogBleDevTestWarn("DeviceTestPage, Manager2_Disconnected")
+	CI_CoreInterface.Manager2_Disconnected
+	Wait For (ShowDisconnectMessage(2)) Complete (Result As Boolean)
+	B4XPages.ClosePage(Me)
 End Sub
