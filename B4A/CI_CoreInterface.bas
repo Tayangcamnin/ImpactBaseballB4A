@@ -95,8 +95,8 @@ Sub Process_Globals
 	Public manager2 As BleManager2
 	Public currentStateText As String = "UNKNOWN"
 	Public currentState As Int
-	Public connected1 As Boolean = False
-	Public connected2 As Boolean = False
+	Private connected1 As Boolean = False
+	Private connected2 As Boolean = False
 	Public ConnectedServices1 As List
 	Public ConnectedServices2 As List
 	Public bleScanList As List
@@ -124,8 +124,8 @@ Sub Process_Globals
 	Public hwVer1 As String
 	Public fwVer1 As String
 	Public txtSerialNum1 As String 'this was initially an EditText type which provides onChange features
-	Public txtMacAddr1 As String 'this was initially an EditText type which provides onChange features
-	Public txtMacAddr2 As String 'this was initially an EditText type which provides onChange features
+	Private txtMacAddr1 As String 'this was initially an EditText type which provides onChange features
+	Private txtMacAddr2 As String 'this was initially an EditText type which provides onChange features
 	Public txtSerialNum2 As String 'this was initially an EditText type which provides onChange features
 	Public hwVer2 As String
 	Public fwVer2 As String
@@ -143,8 +143,8 @@ Sub Process_Globals
 	Public Writer2 As TextWriter
 	Public isWriting2 As Boolean = False
 	Public isRecording As Boolean = False
-	Public devConnType1 As String
-	Public devConnType2 As String
+	Private devConnType1 As String
+	Private devConnType2 As String
 	Public br1 As Int
 	Public br2 As Int
 	Public txtFilePrefix As String
@@ -161,12 +161,17 @@ Sub Process_Globals
 	
 End Sub
 
+
+Private Sub LogBleVerbose(Msg As String) 'ignore
+	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_CORE)
+End Sub
+
 Private Sub LogBleInfo(Msg As String)
-	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE)
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_CORE)
 End Sub
 
 Private Sub LogBleError(Msg As String)
-	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE)
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_CORE)
 End Sub
 
 Public Sub IsDev1Pants As Boolean
@@ -184,6 +189,54 @@ End Sub
 Public Sub IsDev2Shirt As Boolean
 	Return (devConnType2 == "Shirt")
 End Sub
+
+
+Public Sub IsDev1Charging As Boolean
+	Return (devConnType1 == "Charging")
+End Sub
+
+Public Sub IsDev2Charging As Boolean
+	Return (devConnType2 == "Charging")
+End Sub
+
+Public Sub IsDev1Connected As Boolean
+	Return connected1
+End Sub
+
+Public Sub IsDev2Connected As Boolean
+	Return connected2
+End Sub
+
+
+' If dev 1 is connected then return the mac addr
+' if not connected then return empty string
+Public Sub GetMacAddr1 As String
+	Return txtMacAddr1
+End Sub
+
+' If dev 2 is connected then return the mac addr
+' if not connected then return empty string
+Public Sub GetMacAddr2 As String
+	Return txtMacAddr2
+End Sub
+
+
+' Get the type of connection for dev 1 its either
+' "Pants" or "Shirt", or "Charging" or something else
+' Caller should not compare values with hard coded strings as values may change from "Shirt" to "Top" etc.
+' Instead use the IsDev1Shirt or IsDev1Pants etc subs
+Public Sub GetDevConnType1 As String
+	Return devConnType1
+End Sub
+
+' Get the type of connection for dev 2 its either
+' "Pants" or "Shirt", or "Charging" or something else
+' Caller should not compare values with hard coded strings as values may change from "Shirt" to "Top" etc.
+' Instead use the IsDev2Shirt or IsDev2Pants etc subs
+Public Sub GetDevConnType2 As String
+	Return devConnType2
+End Sub
+
 
 Public Sub devInit 
 	hr1 = 0 'Initialize values for device data such as connection state, hr, br, and emg data

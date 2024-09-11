@@ -29,10 +29,13 @@ Sub Service_Create
 
 	' Initialize app logging
 	ImpLog.InitImpLog
-	ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR)
+	'ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR)
 	ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_INFO)
-	'ImpLog.DisableCategory(ImpLog.LOG_CAT_BLE)
-
+	ImpLog.DisableBleCategories
+	ImpLog.EnableCategory(ImpLog.LOG_CAT_BLE_B4XMAIN)
+	ImpLog.EnableCategory(ImpLog.LOG_CAT_BLE_PAIRING)
+	ImpLog.EnableCategory(ImpLog.LOG_CAT_BLE_TESTING)
+	
 	'Initialize the string module
 	ImpStr.InitImpStr
 	
