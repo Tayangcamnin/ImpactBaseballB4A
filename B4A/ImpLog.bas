@@ -43,6 +43,13 @@ Sub Process_Globals
 	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE_REC")
 	
 	Private CurCatLogMap As Map
+	
+	Private LOG_COLOR_ALWAYS As Int = Colors.ARGB(255, 83, 182, 83)
+	Private LOG_COLOR_FATAL As Int = Colors.ARGB(255, 255, 0, 0)
+	Private LOG_COLOR_ERROR As Int = Colors.ARGB(255, 198, 0, 0)
+	Private LOG_COLOR_WARN As Int = Colors.ARGB(255, 189, 123, 0)
+	Private LOG_COLOR_VERBOSE As Int = Colors.ARGB(255, 219, 219, 219)
+	Private LOG_COLOR_INFO As Int = Colors.ARGB(255, 82, 82, 82)
 
 End Sub
 
@@ -130,27 +137,36 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	Dim MsgToLog As StringBuilder
 	MsgToLog.Initialize
 	
+	Dim UseColor As Int = Colors.Black
+	
 	' Prepend a log level to the message
 	If (Level == LOG_LEVEL_ALWAYS) Then
 		MsgToLog.Append("ALWAYS - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_ALWAYS
 	Else If (Level == LOG_LEVEL_FATAL) Then
+		UseColor = LOG_COLOR_FATAL
 		MsgToLog.Append("FATAL ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
 	Else If (Level == LOG_LEVEL_ERROR) Then
 		MsgToLog.Append("ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_ERROR
 	Else If (Level == LOG_LEVEL_WARN) Then
 		MsgToLog.Append("WARNING - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_WARN
 	Else If (Level == LOG_LEVEL_INFO) Then
 		MsgToLog.Append("INFO - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_INFO
 	Else If (Level == LOG_LEVEL_VERBOSE) Then
 		MsgToLog.Append("VERBOSE - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_VERBOSE
 	End If
 	
 	' append the actual message
 	MsgToLog.Append(Msg)
 	
-	
 	'Log the message
-	Log(MsgToLog.ToString)
+	LogColor(MsgToLog, UseColor)
+
+
 End Sub
 
 

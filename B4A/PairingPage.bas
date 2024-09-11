@@ -219,10 +219,10 @@ Sub CheckDevicesTimer_Tick
     If (CI_CoreInterface.bleScanList.Size <= 0) Then
 		NoDeviceCount = NoDeviceCount + 1
 		If (NoDeviceCount == MAX_TICKS_WITH_NO_DEVICES) Then
-			ImpLog.LogError("Pairing Page, CheckDevicesTimer_Tick: No devices in list, restarting scan from beginning")
+			ImpLog.LogWarn("Pairing Page, CheckDevicesTimer_Tick: No devices in list, restarting scan from beginning")
 			StartStateScanDev1
 		Else If (NoDeviceCount == (MAX_TICKS_WITH_NO_DEVICES * 3)) Then 
-			ImpLog.LogError("Pairing Page, CheckDevicesTimer_Tick: Still no devices in list, restarting scan from beginning again")
+			ImpLog.LogWarn("Pairing Page, CheckDevicesTimer_Tick: Still no devices in list, restarting scan from beginning again")
 			StartStateScanDev1
 			NoDeviceCount = 0
 		End If
