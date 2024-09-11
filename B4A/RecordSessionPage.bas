@@ -275,28 +275,22 @@ End Sub
 
 
 Sub PrepareSurface As ResumableSub
-	ImpLog.LogInfo("PrepareSurface, sub start")
 	ImpLog.LogInfo("PrepareSurface, preview width: is " & Cam.PreviewSize.Width & " height is: " & Cam.PreviewSize.Height)
 	Cam.PreviewSize.Initialize(PREVIEW_WIDTH, PREVIEW_HEIGHT)
 	
-	ImpLog.LogInfo("PrepareSurface, about to call ResizePreviewPanelBasedPreviewSize")
 	ResizePreviewPanelBasedPreviewSize
-	ImpLog.LogInfo("PrepareSurface, back from ResizePreviewPanelBasedPreviewSize")
 
 	'Using a temporary file to store the video.
-	ImpLog.LogInfo("PrepareSurface, calling Cam.PrepareSurfaceForVideo")
 	Wait For (Cam.PrepareSurfaceForVideo(TheTaskIndex, GetVideoTempDirFullPath, GetVideoTempFileName)) Complete (Success As Boolean)
-	ImpLog.LogInfo("PrepareSurface, back from Cam.PrepareSurfaceForVideo")
 	
 	If Success Then 
-		ImpLog.LogInfo("PrepareSurface, calling Cam.StartPreview")
 		Cam.StartPreview(TheTaskIndex, True)
-		ImpLog.LogInfo("PrepareSurface, back from Cam.startPreview camera preview")
+		ImpLog.LogInfo("RecordSessionPage, PrepareSurface preview started")
 	Else
-		ImpLog.LogError("PrepareSurface, not starting preview")
+		ImpLog.LogError("RecordSessionPage, PrepareSurface not starting preview")
 	End If
 
-	ImpLog.LogInfo("PrepareSurface, sub end, returning: " & Success)
+	ImpLog.LogInfo("RecordSessionPage, PrepareSurface returning: " & Success)
 	Return Success
 End Sub
 
@@ -310,7 +304,7 @@ End Sub
 
 
 Sub OpenCamera (front As Boolean)
-	ImpLog.LogInfo("OpenCamera, sub start")
+
 	RunPerm.CheckAndRequest(RunPerm.PERMISSION_CAMERA)
 	RunPerm.CheckAndRequest(RunPerm.PERMISSION_RECORD_AUDIO)
 	
@@ -331,7 +325,7 @@ Sub OpenCamera (front As Boolean)
 
 	If Success = False Then
 		ImpLog.LogError("OpenCamera failed")
-		ToastMessageShow("Failed to open camera", True)
+		'ToastMessageShow("Failed to open camera", True)
 	End If
 End Sub
 
@@ -669,7 +663,7 @@ End Sub
 ' Called periodically via the UpdateAvatarTimer this subroutine updates the avatar muscles 
 ' match the last values reported from the sensors.
 Private Sub UpdateAvatarTimer_Tick
-	ImpLog.LogInfo("RecordSessionPage UpdateAvatarTimer_tick")
+	ImpLog.LogVerbose("RecordSessionPage UpdateAvatarTimer_tick")
 	
 	If (Dev1IsTop) Then
 		' Top
@@ -703,21 +697,63 @@ Private Sub UpdateAvatarTimer_Tick
 	
 End Sub
 
-''''''''''''''''''''' Subroutines for BLE comm with core device below here ''''''''''''''''''''''''''''''
 
+Private Sub LogBleRecSessInfo(Msg As String) 'ignore
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_RECORD)
+End Sub
+
+Private Sub LogBleRecSessWarn(Msg As String) 'ignore
+	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_RECORD)
+End Sub
+
+
+Private Sub LogBleRecSessError(Msg As String) 'ignore
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_RECORD)
+End Sub
+
+Private Sub LogBleRecSessVerbose(Msg As String) 'ignore
+	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_RECORD)
+End Sub
+
+' Call like this: 
+'    Wait For (ShowDisconnectMessage(1)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ShowDisconnectMessage(DeviceNumber As Int) As ResumableSub
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async("Core device " & DeviceNumber & " has disconnected." & CRLF & "Please check the following and then re-pair devices:" & CRLF & _
+	                                               "- Both devices have been firmly inserted into athlete's garment." & CRLF & _
+												   "- Batteries for both devices are charged." & CRLF & _
+												   "- Athlete wearing garments are within 20 feet.", "Core Disconnected", "OK", "", "", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	'If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+	'	Return False
+	'End If
+	Return True
+
+End Sub
+
+''''''''''''''''''''' Subroutines for BLE comm with core device below here ''''''''''''''''''''''''''''''
 Public Sub Manager1_Disconnected
-	ImpLog.LogInfo("RecordingSessionPage, Manager1_Disconnected")
-	' NPS TODO: handle a disconnection while recording
+	LogBleRecSessWarn("RecordingSessionPage, Manager1_Disconnected")
+	CI_CoreInterface.Manager1_Disconnected
+	Wait For (ShowDisconnectMessage(1)) Complete (Result As Boolean)
+	B4XPages.ClosePage(Me)
+	B4XPages.ClosePage(B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID))
+
 End Sub
 
 
 Public Sub Manager2_Disconnected
-	ImpLog.LogInfo("RecordingSessionPage, Manager2_Disconnected")
-	' NPS TODO: handle a disconnection while recording
+	LogBleRecSessWarn("RecordingSessionPage, Manager2_Disconnected")
+	CI_CoreInterface.Manager2_Disconnected
+	Wait For (ShowDisconnectMessage(2)) Complete (Result As Boolean)
+	B4XPages.ClosePage(Me)
+	B4XPages.ClosePage(B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID))
 End Sub
 
+
 Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
-	ImpLog.LogInfo("RecordingSessionPage, Manager1_DataAvailable")
+	LogBleRecSessVerbose("RecordingSessionPage, Manager1_DataAvailable")
 	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
 	SaveLastSensorValues(CI_CoreInterface.muscleData1, Dev1LastValues, "Device 1")
 	Dev1LastHeartRate = CI_CoreInterface.hr1
@@ -725,7 +761,7 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
-	ImpLog.LogInfo("RecordingSessionPage, Manager2_DataAvailable")
+	LogBleRecSessVerbose("RecordingSessionPage, Manager2_DataAvailable")
 	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 	SaveLastSensorValues(CI_CoreInterface.muscleData2, Dev2LastValues, "Device 2")
 	Dev2LastHeartRate = CI_CoreInterface.hr2
