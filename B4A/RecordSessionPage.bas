@@ -721,9 +721,10 @@ End Sub
 ' If Result is False then user cancled
 Private Sub ShowDisconnectMessage(DeviceNumber As Int) As ResumableSub
 	Dim ConfirmMsgBox As Object = xui.Msgbox2Async("Core device " & DeviceNumber & " has disconnected." & CRLF & "Please check the following and then re-pair devices:" & CRLF & _
-	                                               "- Both devices have been firmly inserted into athlete's garment." & CRLF & _
-												   "- Batteries for both devices are charged." & CRLF & _
-												   "- Athlete wearing garments are within 20 feet.", "Core Disconnected", "OK", "", "", Null)
+									               "- Both devices have been firmly inserted into athlete's garment." & CRLF & _
+												   "- Core devices are charged." & CRLF & _
+												   "- Athlete wearing garment is within 20 feet of this app.", _
+												   "Core Disconnected", "OK", "", "", Null)
 	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
 	'If (Not(Result == xui.DialogResponse_POSITIVE)) Then
 	'	Return False

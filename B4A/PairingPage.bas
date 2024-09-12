@@ -51,6 +51,15 @@ Sub Class_Globals
 	' number of ticks that have gone by with an empty device list
 	Private NoDeviceCount As Int 
 	Dim Const MAX_TICKS_WITH_NO_DEVICES As Int = 5	'Max number of ticks with no devices found before we go back to beginning
+	
+	' DteTime ticks, not timer ticks.  this is how long to continue retrying when no devices found to pair with
+	Dim Const MAX_SEARCH_SECS As Long = 34
+	Dim Const MAX_SEARCH_TICKS As Long = MAX_SEARCH_SECS * DateTime.TicksPerSecond
+	
+	' The time in DateTime ticks when the device list list was first found to be empty
+	' if its 0 then there was never a time when no devices were found.
+	Dim TicksAtFirstTry As Long = 0
+
 End Sub
 
 'You can add more parameters here.
@@ -200,6 +209,7 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("Pairing Page Appear")
 	NoDeviceCount = 0
+	TicksAtFirstTry = 0
 	CheckDevicesTimer.Enabled = True
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
@@ -214,10 +224,44 @@ Private Sub B4XPage_Disappear
 	CheckDevicesTimer.Enabled = False
 End Sub
 
+
+' Call like this: 
+'    Wait For (CheckGiveUpMessage) Complete (Result As Boolean)
+' If Result is True then user wants to keep trying
+' If Result is False then user wants to cancle and go back to the dashboard
+Private Sub CheckGiveUpMessage As ResumableSub
+	
+	Dim csb As CSBuilder
+	csb.Initialize
+	csb.Color(Colors.Black).Bold.RelativeSize(1.1).Append("Cancel").Pop.Pop
+	csb.Append(" to stop pairing, or ")
+	csb.Bold.RelativeSize(1.1).Append("Keep Trying").Pop.Pop
+	csb.Append(" to continue searching." & CRLF & CRLF & _
+			   "Check the following:" & CRLF & _ 
+               "- Both devices have been firmly inserted into athlete's garment." & CRLF & _
+			   "- Core devices are charged." & CRLF & _
+			   "- Athlete wearing garment is within 20 feet of this app.")
+	csb.PopAll	
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(csb, "No Core Devices Found", "Keep Trying", "Cancel", "", Null)
+
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+		Return False
+	End If
+	Return True
+
+End Sub
+
+
+
 Sub CheckDevicesTimer_Tick
 	
     If (CI_CoreInterface.bleScanList.Size <= 0) Then
 		NoDeviceCount = NoDeviceCount + 1
+		If (TicksAtFirstTry == 0) Then
+			ImpLog.LogWarn("bleScanList is empty. Setting TicksAtFirstTry")
+			TicksAtFirstTry = DateTime.Now
+		End If
 		If (NoDeviceCount == MAX_TICKS_WITH_NO_DEVICES) Then
 			ImpLog.LogWarn("Pairing Page, CheckDevicesTimer_Tick: No devices in list, restarting scan from beginning")
 			StartStateScanDev1
@@ -226,9 +270,24 @@ Sub CheckDevicesTimer_Tick
 			StartStateScanDev1
 			NoDeviceCount = 0
 		End If
+		
+		If ((DateTime.Now - TicksAtFirstTry) > MAX_SEARCH_TICKS) Then
+			CheckDevicesTimer.Enabled = False
+			Wait For (CheckGiveUpMessage) Complete (Result As Boolean)
+			If (Not(Result)) Then
+				' back to dashboard
+				B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+			Else
+				CheckDevicesTimer.Enabled = True
+				TicksAtFirstTry = 0
+				NoDeviceCount = 0
+			End If
+		End If
+		
 		Return
 	End If
 	
+	TicksAtFirstTry = 0
 	NoDeviceCount = 0
 	
 	If (CurPairState == PAIR_STATE_SCANNING_DEV_1) Then
