@@ -279,6 +279,10 @@ Private Sub B4XPage_Disappear
 	
 End Sub
 
+Sub B4XPage_Background
+	ImpLog.LogVerbose("B4XMainpage, background event")
+	AppVars.SettingsSave
+End Sub
 
 ' Long click on athlete greeting means edit the athlete if he exists
 Private Sub MainDashboardGreetingLabel_LongClick
