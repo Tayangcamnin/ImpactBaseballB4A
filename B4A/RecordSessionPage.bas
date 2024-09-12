@@ -403,7 +403,7 @@ End Sub
 
 ' Setup menu items for the page.  When in developer mode we have extra options
 Private Sub SetMenuItems
-	If (AppVars.DeveloperMode) Then
+	If (AppVars.SettingsGetDevMode) Then
 		Dim EmgDataMenuItem As String
 		If (UsingRealEmgData) Then
 			' Using real EMG data so menu to toggle is for random
