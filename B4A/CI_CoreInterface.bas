@@ -174,6 +174,10 @@ Private Sub LogBleError(Msg As String)
 	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_CORE)
 End Sub
 
+Private Sub LogBleWarn(Msg As String)
+	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_CORE)
+End Sub
+
 Public Sub IsDev1Pants As Boolean
 	Return (devConnType1 == "Pants")
 End Sub
@@ -404,7 +408,7 @@ Private Sub stmProcess(inData() As Byte, devNum As Byte)
 		If inData(2) = STM_CMD_DFU_STATE Then
 			If inData.Length = 7 Then
 				If inData(5) = DFUSTA_APP Then
-					LogBleInfo("Device Already in DFUSTA_APP")
+					LogBleVerbose("Device Already in DFUSTA_APP")
 					'CallSubDelayed2(B4XPages.MainPage, "GetDevInfo", devNum)
 					GetDevInfo(devNum)
 				Else
@@ -437,7 +441,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 				cmdB(0) = inData(2)
 				cmdB(1) = inData(1)
 				cmd = bc.ShortsFromBytes(cmdB)(0)
-				LogBleInfo("Cmd: " & cmd)
+				LogBleVerbose("Cmd: " & cmd)
 				If cmd = BLE_CMD_TIME Then
 					If payloadLen = 8 Then
 						Dim epoch As Int
@@ -454,7 +458,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						msB(2) = inData(9)
 						msB(3) = inData(8)
 						ms = bc.IntsFromBytes(msB)(0)
-						LogBleInfo(epoch)
+						LogBleInfo("Cmd Process epoch: " & epoch)
 					End If
 				Else If cmd = BLE_CMD_SW_VN Then   
 					If payloadLen = 2 Then
@@ -510,9 +514,9 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 				cmdB(0) = inData(2)
 				cmdB(1) = inData(1)
 				cmd = bc.ShortsFromBytes(cmdB)(0)
-				LogBleInfo("Cmd: " & cmd)
+				LogBleVerbose("Cmd: " & cmd)
 				If cmd = BLE_CMD_PASS_CHK Then
-					LogBleInfo("CMD SN Validate Check")
+					LogBleVerbose("CMD SN Validate Check")
 					Dim state As String = inData(4)
 					LogBleInfo("State: " & state)
 					If state = 0 Then
@@ -631,11 +635,11 @@ Private Sub dataProcess(inData() As Byte, devNum As Byte)
 					epochB(2) = inData(3)
 					epochB(3) = inData(2)
 					epoch = bc.IntsFromBytes(epochB)(0)
-					LogBleInfo("Timestamp:")
-					LogBleInfo(epoch)
+					LogBleInfo("Timestamp: " & epoch)
+					'LogBleInfo(epoch)
 					sendTsFrameResp(devNum)
 				Else
-					LogBleInfo("Timestamp Frame Error")
+					LogBleWarn("Timestamp Frame Error")
 				End If
 			Else If rw = 0xEE Then ' State Frame
 				If payloadLen = 20 Then
@@ -664,7 +668,7 @@ Private Sub dataProcess(inData() As Byte, devNum As Byte)
 					End If
 					sendStateFrameResp(devNum)
 				Else
-					LogBleInfo("State Frame Error")
+					LogBleWarn("State Frame Error")
 				End If
 			Else If rw = 0xDF Then ' Body Data Frame
 				'LogBleInfo("Body Data Frame Header")
@@ -1014,7 +1018,7 @@ Private Sub BLE_Process_Data(ServiceId As String, Characteristics As Map, devNum
 		Else If id.ToLowerCase() = CMD_LOG_READ_CHAR And ServiceId.ToLowerCase() = CMD_SERVICE_UUID Then
 			Dim sData As String
 			sData = BytesToString(data, 0, data.Length, "UTF8")
-			LogBleInfo(sData)
+			LogBleInfo("sData: " & sData)
 		Else If id.ToLowerCase() = STM_READ_CHAR And ServiceId.ToLowerCase() = STM_SERVICE_UUID Then
 			If devNum = 1 Then
 				If foundStm1 = False Then
@@ -1039,12 +1043,13 @@ Private Sub BLE_Process_Data(ServiceId As String, Characteristics As Map, devNum
 				Dim major As Short = data(1)
 				Dim minor As Short = data(0)
 				Dim txt As String = major & "." & minor
-				LogBleInfo(txt)
+				LogBleInfo("BT Ver Dev " & devNum & ": " & txt)
 				If devNum = 1 Then
 					btVer1 = "BT Ver: " & txt
 				else if devNum = 2 Then
 					btVer2 = "BT Ver: " & txt
 				End If
+				
 			End If
 		End If
 	Next
@@ -1102,7 +1107,7 @@ Public Sub Manager1_Connected (services As List)
 	LogBleInfo(devComStatus)
 	ConnectedServices1 = services
 	For Each s As String In ConnectedServices1
-		LogBleInfo(s)
+		LogBleVerbose(s)
 		manager1.ReadData(s)
 	Next
 	StateChanged
@@ -1114,7 +1119,7 @@ Public Sub Manager2_Connected (services As List)
 	LogBleInfo(devComStatus)
 	ConnectedServices2 = services
 	For Each s As String In ConnectedServices2
-		LogBleInfo(s)
+		LogBleVerbose(s)
 		manager2.ReadData(s)
 	Next
 	StateChanged
@@ -1380,7 +1385,7 @@ End Sub
 
 Private Sub sendTsFrameResp(devNum As Int)
 	Dim out(4) As Byte
-	LogBleInfo("Sending TS Response")
+	LogBleVerbose("Sending TS Response")
 	out(0) = 0xD0
 	out(1) = 0xEF
 	out(2)  = 0
@@ -1394,7 +1399,7 @@ End Sub
 
 Private Sub sendStateFrameResp(devNum As Int)
 	Dim out(4) As Byte
-	LogBleInfo("Sending State Response")
+	LogBleVerbose("Sending State Response")
 	out(0) = 0xD0
 	out(1) = 0xEE
 	out(2)  = 0

@@ -26,6 +26,8 @@ Sub Class_Globals
 	Public Const MENU_DEV_RESTORE_DB As String           = "Restore From Saved DB"
 	Public Const MENU_DEV_CLEAR_DB As String	           = "Clear DB"
 	Public Const MENU_DEV_DELETE_ALL_ATHLETES As String  = "Delete All Athletes"
+	Public Const MENU_DEV_LOG_MORE As String = "Log More"
+	Public Const MENU_DEV_LOG_LESS As String = "Log Less"
 	
 	' Some preset arrays to use when calling SetItems
 	Public Const MENU_ALL_ITEMS_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
@@ -36,7 +38,7 @@ Sub Class_Globals
 	' The file to use for the home icon in the bar.
 	Private Const MENU_BAR_HOME_IMAGE_FILE As String = "home.png"
 
-	Public Const MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_LOAD_DEMO_DB, MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_DELETE_ALL_ATHLETES)
+	Public Const MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_LOAD_DEMO_DB, MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_DELETE_ALL_ATHLETES, MENU_DEV_LOG_MORE, MENU_DEV_LOG_LESS)
 	
 End Sub
 
@@ -138,6 +140,28 @@ Sub HandleClick(Tag As String) As Boolean
 	Else if (Tag == MENU_ABOUT) Then
 		' Show about this app info
 		B4XPages.ShowPage(PageConsts.ABOUT_PAGE_ID)
+
+	Else if (Tag == MENU_DEV_LOG_MORE) Then
+		Dim LogLevel As Int = ImpLog.GetCurrentLogLevel
+		LogLevel = LogLevel -1
+		If (LogLevel < ImpLog.LOG_LEVEL_LOWEST) Then 
+			ToastMessageShow("Max logging set", False)
+		Else
+			ImpLog.SetLogLevel(LogLevel)
+			AppVars.SettingsSetLogLevel(ImpLog.GetCurrentLogLevel)
+			ToastMessageShow("New saved logging level is: " & ImpLog.GetNameForCurrentLogLevel, False)
+		End If
+		
+	Else if (Tag == MENU_DEV_LOG_LESS) Then
+		Dim LogLevel As Int = ImpLog.GetCurrentLogLevel
+		LogLevel = LogLevel +1
+		If (LogLevel > ImpLog.LOG_LEVEL_HIGHEST) Then
+			ToastMessageShow("Already logging min", False)
+		Else
+			ImpLog.SetLogLevel(LogLevel)
+			AppVars.SettingsSetLogLevel(ImpLog.GetCurrentLogLevel)
+			ToastMessageShow("New saved logging level is: " & ImpLog.GetNameForCurrentLogLevel, False)
+		End If
 
 	Else
 		RetVal = False

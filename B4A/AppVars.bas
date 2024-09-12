@@ -43,15 +43,15 @@ Public Sub InitAppVars
 		' the settings file exists so read it into our map
 		ImpLog.LogInfo("AppVars, Reading settings file")
 		SettingsMap = File.ReadMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)
-		ImpLog.LogInfo("AppVars, After reading setting file DevMode = " & SettingsGetDevMode)
 		
 	Else
 		' no setting file exists so set everything in map to default values
-		ImpLog.LogInfo("No Setting file, creating one")
+		ImpLog.LogInfo("AppVars, No Setting file, creating one")
 		SettingsMap.Initialize
 		SettingsAddDefault
 		SettingsSave
 	End If
+	SettingsLog
 	
 End Sub
 
@@ -75,8 +75,9 @@ End Sub
 
 Public Sub SettingsSave
 	SettingsCreateDirIfNeeded
-	ImpLog.LogInfo("AppVars, Saving Settings, DevMode = " & SettingsGetDevMode)
+	ImpLog.LogInfo("AppVars, Saving Settings")
 	File.WriteMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME, SettingsMap)
+	SettingsLog
 End Sub
 
 
@@ -96,7 +97,18 @@ End Sub
 
 
 Public Sub SettingsSetDevMode(NewVal As Boolean)
+	ImpLog.LogInfo("AppVars, setting DevMode to: " & NewVal)
 	SettingsMap.Put(KEY_DEV_MODE, NewVal)
+End Sub
+
+Public Sub SettingsGetLogLevel As Int
+	Dim Val As Int = SettingsMap.Get(KEY_LOG_LEVEL)
+	Return Val
+End Sub
+
+Public Sub SettingsSetLogLevel(NewVal As Int)
+	ImpLog.LogInfo("AppVars, setting log Level to: " & NewVal)
+	SettingsMap.Put(KEY_LOG_LEVEL, NewVal)
 End Sub
 
 
@@ -117,4 +129,12 @@ Public Sub GetMinFactorPages As Double
 	Return MinFactorPages
 End Sub
 
-
+Private Sub SettingsLog
+	ImpLog.LogInfo("AppVars, Settings:")
+	ImpLog.LogInfo("--------------")
+	For Each OneKey As String In SettingsMap.Keys
+		Dim OneVal As String = SettingsMap.Get(OneKey)
+		ImpLog.LogInfo("   " & OneKey & " = " & OneVal)
+	Next
+	ImpLog.LogInfo("--------------")
+End Sub
