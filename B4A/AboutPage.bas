@@ -51,6 +51,15 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 End Sub
 
+Public Sub B4XPage_Appear
+	If (AppVars.SettingsGetDevMode) Then
+		MenuHelper.SetDevMode(True)
+		MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+	End If
+End Sub
+
+
+
 Private Sub SetUrl()
 	Dim csb As CSBuilder
 	csb.Initialize

@@ -118,7 +118,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	VIEW_SESIONS_REGULAR_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, _
 	                                                    VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
 
-	If (AppVars.DeveloperMode) Then
+	If (AppVars.SettingsGetDevMode) Then
 		MenuHelper.SetItems(VIEW_SESIONS_DEV_MENU_OPTIONS)
 	Else
 		MenuHelper.SetItems(VIEW_SESIONS_REGULAR_MENU_OPTIONS)
@@ -512,7 +512,7 @@ Private Sub B4XPage_Appear
 
 	SetTitleForSessToView
 
-	If (AppVars.DeveloperMode) Then
+	If (AppVars.SettingsGetDevMode) Then
 		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_AVATARS
 		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_VERY_LOW
 		Dim FrontAvatarLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_LOW
