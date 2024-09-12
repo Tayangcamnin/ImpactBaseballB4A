@@ -12,9 +12,9 @@ Sub Process_Globals
 	'These variables can be accessed from all modules.
 
 	' Logging levels and a current log level.  The lower the number the more stuff gets logged
-	Public Const LOG_LEVEL_HIGHEST As Int = 7					' If we set to LOG_LEVEL_ALWAYS it may not get set prior to Starter.Service_Create
-	Public Const LOG_LEVEL_ALWAYS As Int = 7 					' No way to turn off this level of logging. It should only be used for debugging really
-	Public const LOG_LEVEL_NONE As Int = 5						' Log nothing (except the ALWAYS loggin)
+	Public Const LOG_LEVEL_HIGHEST As Int = 6					' If we set to LOG_LEVEL_ALWAYS it may not get set prior to Starter.Service_Create
+	Public Const LOG_LEVEL_CRITICAL As Int = 6 					' No way to turn off this level of logging. It should only be used for debugging really
+	'Public const LOG_LEVEL_NONE As Int = 5						' Log nothing (except the ALWAYS loggin)
 	Public Const LOG_LEVEL_FATAL As Int = 5						' Log only Fatal errors
 	Public const LOG_LEVEL_ERROR As Int = 4						' Log all errors
 	Public const LOG_LEVEL_WARN As Int = 3						' Log all warnings
@@ -24,7 +24,7 @@ Sub Process_Globals
 	
 	' the current logging level for the app.  We only log messages that
 	' are >=  than the current logging level
-	Private CurLogLevel As Int = LOG_LEVEL_INFO
+	Private CurLogLevel As Int = LOG_LEVEL_ERROR
 
 	' Logging categories that can be enabled or disabled individually
 	Public Const LOG_CAT_FIRST As Int = 0
@@ -41,8 +41,11 @@ Sub Process_Globals
 	Private Const LOG_CAT_BLE_LAST As Int = LOG_CAT_BLE_RECORD
 	
 	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE_REC")
-	
+	Public Const LOG_LEVEL_NAMES() As String = Array As String("Verbose", "Info", "Warning", "Error", "Fatal", "Critical")
+
 	Private CurCatLogMap As Map
+	
+	Private LogLevelNameMap As Map ' Maps log level Ints to their string name
 	
 	Private LOG_COLOR_ALWAYS As Int = Colors.ARGB(255, 83, 182, 83)
 	Private LOG_COLOR_FATAL As Int = Colors.ARGB(255, 255, 0, 0)
@@ -62,6 +65,14 @@ Public Sub InitImpLog
 	For LogCat = LOG_CAT_FIRST To LOG_CAT_LAST
 		CurCatLogMap.Put(LogCat, True)
 	Next
+	
+	LogLevelNameMap.Initialize
+	Dim NumLogLevels As Int = LOG_LEVEL_HIGHEST - LOG_LEVEL_LOWEST + 1
+	Dim NameIndex As Int
+	For NameIndex = 0 To NumLogLevels - 1
+		LogLevelNameMap.Put(LOG_LEVEL_LOWEST + NameIndex, LOG_LEVEL_NAMES(NameIndex))
+	Next
+	
 	LogInfo("ImpLog module initialized")
 End Sub
 
@@ -112,7 +123,7 @@ End Sub
 Public Sub SetLogLevel(NewLevel As Int)
 	If (NewLevel > LOG_LEVEL_HIGHEST) Then
 		Log("WARN - Invalid Log Level passed, too high")
-		CurLogLevel = LOG_LEVEL_NONE
+		CurLogLevel = LOG_LEVEL_HIGHEST
 	Else If (NewLevel < LOG_LEVEL_LOWEST) Then
 		Log("WARN - Invalid Log Level passed, too low")
 		CurLogLevel = LOG_LEVEL_INFO
@@ -140,8 +151,8 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	Dim UseColor As Int = Colors.Black
 	
 	' Prepend a log level to the message
-	If (Level == LOG_LEVEL_ALWAYS) Then
-		MsgToLog.Append("ALWAYS - " & LOG_CAT_NAMES(Cat) & " - ")
+	If (Level == LOG_LEVEL_CRITICAL) Then
+		MsgToLog.Append("CRITICAL - " & LOG_CAT_NAMES(Cat) & " - ")
 		UseColor = LOG_COLOR_ALWAYS
 	Else If (Level == LOG_LEVEL_FATAL) Then
 		UseColor = LOG_COLOR_FATAL
@@ -169,6 +180,24 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 
 End Sub
 
+Public Sub GetNameForLogLevel(Level As Int) As String
+	If (Not(LogLevelNameMap.ContainsKey(Level))) Then
+		Return ""
+	End If
+	
+	Return LogLevelNameMap.Get(Level)
+End Sub
+
+
+Public Sub GetNameForCurrentLogLevel As String
+	Return GetNameForLogLevel(CurLogLevel)
+End Sub
+
+
+Public Sub GetCurrentLogLevel As Int
+	Return CurLogLevel
+End Sub
+
 
 ' Convenience Subs below here
 
@@ -194,7 +223,7 @@ Public Sub LogVerbose(Msg As String)
 End Sub
 
 Public Sub LogDebug(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_ALWAYS, LOG_CAT_DEBUG)
+	LogMsg(Msg, LOG_LEVEL_CRITICAL, LOG_CAT_DEBUG)
 End Sub
 
 
@@ -213,3 +242,4 @@ End Sub
 Public Sub LogCatVerbose(Msg As String, Cat As Int)
 	LogMsg(Msg, LOG_LEVEL_VERBOSE, Cat)
 End Sub
+
