@@ -956,7 +956,11 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 	
 	If (CreateNewId) Then
 		' Find the next available Session ID and set it to the session to store
-		SessionToStore.SetSessionId(SessionGetNextIdForAthlete(AthId))
+		Dim NextSessId As String = SessionGetNextIdForAthlete(AthId)
+		If (NextSessId == Null) Then
+			Return False
+		End If
+		SessionToStore.SetSessionId(NextSessId)
 		If (ImpStr.StrNullOrEmpty(SessionToStore.GetSessionId)) Then
 			ImpLog.LogError("SessionCreate could not get next Session ID")
 			Return False
@@ -1043,7 +1047,7 @@ Public Sub SessionGetNextIdForAthlete(AthId As String) As String
 	Dim NextId As String = Null
 	
 	' somewhat arbitrary max sessions per athlete
-	Dim Const MAX_SESSIONS_PER_ATHLETE As Int = 100
+	Dim MAX_SESSIONS_PER_ATHLETE As Int = AppVars.SettingsGetMaxSessionsPerAthlete
 	
 	Do While (SessionDirExistsForId(SESSION_ID_PREFIX & IdNum.As(String), AthId) And (IdNum <= MAX_SESSIONS_PER_ATHLETE))
 		IdNum = IdNum + 1
@@ -1051,6 +1055,7 @@ Public Sub SessionGetNextIdForAthlete(AthId As String) As String
 	
 	If (IdNum > MAX_SESSIONS_PER_ATHLETE) Then
 		ImpLog.LogError("SessionGetNextIdForAthlete found too many sessions, can't add any more")
+		Return Null
 	Else
 		NextId = SESSION_ID_PREFIX & IdNum.As(String)
 	End If
