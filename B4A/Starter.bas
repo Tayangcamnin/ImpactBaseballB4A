@@ -32,6 +32,7 @@ Sub Service_Create
 
 	AppVars.InitAppVars
 	ImpLog.SetLogLevel(AppVars.SettingsGetLogLevel)
+	AppVars.SettingsLog
 
 	'ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR)
 	'ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_INFO)

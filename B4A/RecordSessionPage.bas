@@ -437,6 +437,13 @@ Private Sub RecordSessionStartStopLabel_Click
 	' CaptureVideo will start or stop the recording to temp file
 	' We can check IsRecordingNow to know which state we are in.
 	
+	If (Not(IsRecordingNow)) Then
+		If (Utilities.AthleteCurrentGetSessionCount >= AppVars.SettingsGetMaxSessionsPerAthlete) Then
+			ToastMessageShow("Athlete has max sessions. ", False)
+			B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+		End If
+	End If
+	
 	' This sets the IsRecordingNow Appropriately
 	CaptureVideoToggle
 	

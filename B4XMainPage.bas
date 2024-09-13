@@ -158,6 +158,11 @@ End Sub
 
 Private Sub DashboardRecordSessionPanel_Click
 	ImpLog.LogInfo("B4XMainPage, Record Session button clicked")
+	If (Utilities.AthleteCurrentGetSessionCount >= AppVars.SettingsGetMaxSessionsPerAthlete) Then
+		ToastMessageShow("Athlete already has max sessions.", False)
+		Return
+	End If
+	
 	B4XPages.ShowPage(PageConsts.PAIRING_PAGE_ID)
 End Sub
 
