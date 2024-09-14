@@ -120,12 +120,16 @@ Sub HandleClick(Tag As String) As Boolean
 	
 	Else if (Tag == MENU_ATHLETE_NEW) Then
 		' Show the new athlete page
-		Dim AthEditPage As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
-		Dim EmptyAth As Athlete
-		EmptyAth.Initialize
-		AthEditPage.SetAthleteToEdit(EmptyAth)
-		AthEditPage.SetPageMode(AthEditPage.PAGE_MODE_NEW)
-		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		If (Utilities.AthleteListGetSize >= AppVars.SettingsGetMaxAthletes) Then
+			ToastMessageShow("Max number of athletes (" & AppVars.SettingsGetMaxAthletes & ") reached.", True)
+		Else
+			Dim AthEditPage As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+			Dim EmptyAth As Athlete
+			EmptyAth.Initialize
+			AthEditPage.SetAthleteToEdit(EmptyAth)
+			AthEditPage.SetPageMode(AthEditPage.PAGE_MODE_NEW)
+			B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		End If
 	
 	 Else If (Tag == MENU_ATHLETE_EDIT) Then
 		' Select and edit an athlete

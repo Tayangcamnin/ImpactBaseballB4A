@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "163"
+	Public Const APP_BUILD_NUMBER As String = "164"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -140,5 +140,8 @@ Sub Process_Globals
 	' The !00%y value for the tablet the app was designed for
 	Public Const APP_DESIGNED_HEIGHT As Int = 1716
 	
+	
+	' Some default values for AppVars
 	Public Const SESSIONS_MAX_PER_ATHLETE_DEFAULT As Int = 100
+	Public Const ATHLETES_MAX_DEFAULT As Int = 20
 End Sub
