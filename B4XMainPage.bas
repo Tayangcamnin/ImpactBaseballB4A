@@ -156,11 +156,35 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 
+' Call like this: 
+'    Wait For (ShowMaxSessionsMessage) Complete (Result As Int)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ShowMaxSessionsMessage As ResumableSub
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async("Athlete has max number of sessions.   Delete older sessions? ", _
+												   "Max Sessions", "Delete Oldest", "Cancel", "Delete 5 oldest", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Result == xui.DialogResponse_Positive)Then
+		Return 1
+	Else if (Result == xui.DialogResponse_Negative) Then
+		Return 5
+	End If
+		Return 0
+End Sub
+
+
 Private Sub DashboardRecordSessionPanel_Click
 	ImpLog.LogInfo("B4XMainPage, Record Session button clicked")
 	If (Utilities.AthleteCurrentGetSessionCount >= AppVars.SettingsGetMaxSessionsPerAthlete) Then
-		ToastMessageShow("Athlete already has max sessions.", False)
-		Return
+		'ToastMessageShow("Athlete already has max sessions.", False)
+		Wait For (ShowMaxSessionsMessage) Complete (Result As Int)
+		If (Result <= 0) Then
+			Return
+		Else 
+			If (Utilities.SessionListDeleteOldest(Result) == -1) Then
+				Return
+			End If
+		End If
 	End If
 	
 	B4XPages.ShowPage(PageConsts.PAIRING_PAGE_ID)
