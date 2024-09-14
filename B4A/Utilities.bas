@@ -20,7 +20,8 @@ Sub Process_Globals
 	Private CurSessList As List
 	
 	Private DATABASE_SNAPSHOT_NAME As String = "DataMgrSnapShot"
-
+	Type SessIdTicksPair (SessId As String, SessStartTicks As Long)
+	
 End Sub
 
 ' call one time before calling other functions in here
@@ -606,7 +607,6 @@ Public Sub SessionListUpdateSession(SessToUpdate As Session) As Boolean
 End Sub
 
 ' Delete a Session from the list of current sessions and also delete it from the persistent storage
-
 Public Sub SessionListDeleteSession(SessToDelete As Session) As Boolean
 	Dim FoundInList As Boolean = False
 	Dim SessIndex As Int = 0
@@ -627,10 +627,90 @@ Public Sub SessionListDeleteSession(SessToDelete As Session) As Boolean
 	End If
 
 	CurSessList.RemoveAt(SessIndex)
+	
 	Return True
 	
 End Sub
 
+
+Private Sub SessionListDeleteSessionById(SessId As String, AthId As String) As Boolean
+	Dim FoundInList As Boolean = False
+	Dim SessIndex As Int = 0
+	For SessIndex = 0 To CurSessList.Size-1
+		Dim OneSess As Session = CurSessList.Get(SessIndex)
+		If ((OneSess.GetSessionId == SessId) And (OneSess.GetSessionAthleteId == AthId)) Then
+			FoundInList = True
+			Exit
+		End If
+	Next
+	If (Not(FoundInList)) Then
+		' not in cur session list
+		Return False
+	End If
+	
+	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessId, AthId))) Then
+		Return False
+	End If
+
+	CurSessList.RemoveAt(SessIndex)
+	Return True
+End Sub
+
+
+' Create a list of SessIdTicksPair and returns it
+' If SortAssending is True then sort the list by date assending
+' If SortAssending is False then sort in descending order
+Private Sub SessionListGetSortedPairList(SortAscending As Boolean) As List
+	Dim PairList As List
+	PairList.Initialize
+	
+	For Each Sess As Session In CurSessList
+		Dim Pair As SessIdTicksPair
+		Pair.Initialize
+		Pair.SessId = Sess.GetSessionId
+		Pair.SessStartTicks = Sess.GetDateTimeTicks
+		PairList.Add(Pair)
+	Next
+	
+	PairList.SortType("SessStartTicks", SortAscending)
+	ImpLog.LogDebug("SortAscending is: " & SortAscending)
+	ImpLog.LogDebug("first element: " & PairList.Get(0).As(SessIdTicksPair).SessStartTicks)
+	ImpLog.LogDebug("Last  element: " & PairList.Get(PairList.Size - 1).As(SessIdTicksPair).SessStartTicks)
+	Return PairList
+End Sub
+
+
+
+' finds the NumSessionsToDelete oldest sessions and deletes them from the list and 
+' also deletes them from persistent storage.
+' Returns -1 if error prevented any sessions from being deleted
+' or the number of sessions that were deleted
+Public Sub SessionListDeleteOldest(NumSessionsToDelete As Int) As Int
+	ImpLog.LogInfo("Utilities, SessionListDeleteOldest deleting " & NumSessionsToDelete)
+	Dim SortedPairList As List = SessionListGetSortedPairList(True)
+	ImpLog.LogInfo("After SessionListGetSortedPairList:")
+	ImpLog.LogInfo("first element: " & SortedPairList.Get(0).As(SessIdTicksPair).SessStartTicks)
+	ImpLog.LogInfo("Last  element: " & SortedPairList.Get(SortedPairList.Size - 1).As(SessIdTicksPair).SessStartTicks)
+	
+	
+	Dim AthId As String = CurAthlete.GetAthleteId
+	If ((ImpStr.StrNullOrEmpty(AthId)) Or (AthId == AppConsts.ATHLETE_INVALID_ID)) Then
+		Return -1
+	End If
+	
+	Dim RealNumberSessionsToDelete As Int = Min(NumSessionsToDelete, CurSessList.Size)
+	Dim DeletedCount As Int = 0
+	Dim ListIndex As Int
+	For ListIndex = 0 To (RealNumberSessionsToDelete - 1)
+		Dim Pair As SessIdTicksPair
+		Pair = SortedPairList.Get(ListIndex)
+		If (SessionListDeleteSessionById(Pair.SessId, AthId)) Then
+			DeletedCount = DeletedCount + 1
+		End If
+	Next
+	
+	Return DeletedCount
+End Sub
 
 
 Public Sub SessionGetVideoDirFullPath(Sess As Session) As String
