@@ -35,6 +35,7 @@ Sub Process_Globals
 	Private Const KEY_DEV_MODE As String = "DevMode"
 	Private Const KEY_LOG_LEVEL As String = "LogLevel"
 	Private Const KEY_SESSIONS_MAX_PER_ATHLETE As String = "MaxSessionsPerAthlete"
+	Private Const KEY_ATHLETES_MAX As String = "MaxAthletes"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -70,6 +71,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_DEV_MODE, False)
 	SettingsDefaultMap.Put(KEY_LOG_LEVEL, ImpLog.LOG_LEVEL_ERROR)
 	SettingsDefaultMap.Put(KEY_SESSIONS_MAX_PER_ATHLETE, AppConsts.SESSIONS_MAX_PER_ATHLETE_DEFAULT)
+	SettingsDefaultMap.Put(KEY_ATHLETES_MAX, AppConsts.ATHLETES_MAX_DEFAULT)
+	
 	
 End Sub
 
@@ -160,12 +163,26 @@ Public Sub SettingsSetLogLevel(NewVal As Int)
 End Sub
 
 
+' Sets the max number of athletes for the app.  It will be persisted in settings file
+Public Sub SettingsSetMaxAthletes(NewVal As Int)
+	ImpLog.LogInfo("AppVars, setting MaxAthletes: " & NewVal)
+	SettingsMap.Put(KEY_ATHLETES_MAX, NewVal)
+End Sub
+
+
+' Gets and returns the current max sessions per athlete setting
+Public Sub SettingsGetMaxAthletes As Int
+	Dim Val As Int = SettingsMap.Get(KEY_ATHLETES_MAX)
+	Return Val
+End Sub
+
+
+
 ' Gets and returns the current max sessions per athlete setting
 Public Sub SettingsGetMaxSessionsPerAthlete As Int
 	Dim Val As Int = SettingsMap.Get(KEY_SESSIONS_MAX_PER_ATHLETE)
 	Return Val
 End Sub
-
 
 ' Sets the max sessions per athlete setting.  It will be persisted in settings file
 Public Sub SettingsSetMaxSessionsPerAthlete(NewVal As Int)
