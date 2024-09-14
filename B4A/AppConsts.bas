@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "164"
+	Public Const APP_BUILD_NUMBER As String = "165"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -140,6 +140,8 @@ Sub Process_Globals
 	' The !00%y value for the tablet the app was designed for
 	Public Const APP_DESIGNED_HEIGHT As Int = 1716
 	
+	' The date the app expires.  The must be in the format "MM/dd/yyyy"
+	Public Const APP_EXPIRATION_DATE_STRING As String = "12/31/2025"
 	
 	' Some default values for AppVars
 	Public Const SESSIONS_MAX_PER_ATHLETE_DEFAULT As Int = 100
