@@ -75,7 +75,7 @@ Private Sub B4XPage_Appear
 		B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE & " for " & CurAth.GetDisplayText)
 	End If
 
-	Dim SessList As List = Utilities.SessionListGet
+	Dim SessList As List = Utilities.SessionListGetSortedSessions
 	SessionSelectionCustomListView.Clear
 
 	SelectedSessionList.Clear
