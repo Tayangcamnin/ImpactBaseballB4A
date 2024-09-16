@@ -202,7 +202,7 @@ Private Sub B4XPage_Appear
 
 	AthleteSelectionCustomListView.Clear
 
-	Dim AthList As List = Utilities.AthleteListGet()
+	Dim AthList As List = Utilities.AthleteListGetSortedAthletes()
 	
 	For Each Ath As Athlete In AthList
 		Dim csb As CSBuilder 
