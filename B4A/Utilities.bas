@@ -16,16 +16,27 @@ Sub Process_Globals
 	Private CurCoach As Coach
 	
 	Private CurAthlete As Athlete
-	Private CurAthleteList As List
+
+	' List of SortableAthPair custom data types
+	Private CurSortAthleteList As List
 	
 	' list of SortableSessPair custom data types
 	Private CurSortSessList As List
-	'Private CurSessList As List
 	
 	Private DATABASE_SNAPSHOT_NAME As String = "DataMgrSnapShot"
 	Type SessIdTicksPair (SessId As String, SessStartTicks As Long)
 	
+	' In order to easily sort the session list we wrap each session in one of 
+	' these custom types and sort this list of these things via the SortField.
+	' The SortField can hold anything in the future if sorting by some other field
+	' is desirable, but we'll use the date/time ticks initially
 	Type SortableSessPair(SortField As String, WrappedSession As Session)
+	
+	' In order to easily sort the Athlete list we wrap each athlete in one of
+	' these custom types and sort this list of these things via the SortField.
+	' The SortField can hold anything in the future if sorting by some other field
+	' is desirable, but we'll use the athlete's display text initially
+	Type SortableAthPair(SortField As String, WrappedAthlete As Athlete)
 	
 End Sub
 
@@ -40,11 +51,11 @@ Public Sub InitUtilities
 	CurSortSessList.Initialize
 	
 	CurAthlete.Initialize
-	CurAthleteList.Initialize
+	CurSortAthleteList.Initialize
 	AthleteListLoadFromDb
 	
-	If (CurAthleteList.Size > 0) Then
-		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	If (CurSortAthleteList.Size > 0) Then
+		CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 		SessionListLoadForCurrentAthleteFromDb(True)
 	End If
 	
@@ -107,8 +118,8 @@ End Sub
 ' Returns -1 if no such index was found of if any other error occured
 Private Sub AthleteListFindIndexForId(Id As String) As Int
 	Dim Index As Int = 0
-	For Index = 0 To CurAthleteList.Size - 1
-		If (CurAthleteList.Get(Index).As(Athlete).GetAthleteId == Id) Then
+	For Index = 0 To CurSortAthleteList.Size - 1
+		If (CurSortAthleteList.Get(Index).As(SortableAthPair).WrappedAthlete.GetAthleteId == Id) Then
 			Return Index
 		End If
 	Next
@@ -126,10 +137,10 @@ Public Sub AthleteCurrentDeleteFromDb As Boolean
 		Dim Index As Int
 		Index = AthleteListFindIndexForId(CurAthlete.GetAthleteId)
 		If (Index >= 0) Then
-			CurAthleteList.RemoveAt(Index)
+			CurSortAthleteList.RemoveAt(Index)
 		End If
-		If (CurAthleteList.Size > 0) Then
-			CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		If (CurSortAthleteList.Size > 0) Then
+			CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 		Else
 			CurAthlete.Clear
 		End If
@@ -212,9 +223,9 @@ End Sub
 ' Find an athlete in the list by ID and return pointer to the Athlete
 ' Return null if none in list matches ID
 Private Sub AthleteListFindById(SearchId As String) As Athlete
-	For Each Ath As Athlete In CurAthleteList
-		If (Ath.GetAthleteId == SearchId) Then
-			Return Ath
+	For Each OnePair As SortableAthPair In CurSortAthleteList
+		If (OnePair.WrappedAthlete.GetAthleteId == SearchId) Then
+			Return OnePair.WrappedAthlete
 		End If
 	Next
 	Return Null
@@ -282,27 +293,37 @@ Public Sub AthleteCurrentAssignFromListIndex(Index As Int) As Boolean
 		Return False
 	End If
 	
-	If ((Index < 0) Or (Index > CurAthleteList.Size -1)) Then
+	If ((Index < 0) Or (Index > CurSortAthleteList.Size -1)) Then
 		ImpLog.LogWarn("AthleteCurrentAssignFromListIndex, index was out of range: " & Index.As(String))
 		Return False
 	End If
-	'CurAthlete.AssignFrom(CurAthleteList.Get(Index).As(Athlete)) 
-	AthleteCurrentAssignFrom(CurAthleteList.Get(Index).As(Athlete))
+	AthleteCurrentAssignFrom(CurSortAthleteList.Get(Index).As(SortableAthPair).WrappedAthlete)
 	Return True
 End Sub
 
 ' Return the number of athletes in the list
 Public Sub AthleteListGetSize() As Int
-	Return CurAthleteList.Size
+	Return CurSortAthleteList.Size
 End Sub
 
-' Get a pointer to the current athlete list.
-' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
-' updated outside of methods in this module, only read from
-Public Sub AthleteListGet() As List
-	Return CurAthleteList	
-End Sub
+'' Get a pointer to the current athlete list.
+'' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
+'' updated outside of methods in this module, only read from
+'Public Sub AthleteListGet() As List
+'	Return CurAthleteList	
+'End Sub
 
+
+Public Sub AthleteListGetSortedAthletes As List
+	Dim SortedAthList As List
+	SortedAthList.Initialize
+	
+	For Each OnePair As SortableAthPair In CurSortAthleteList
+		SortedAthList.Add(OnePair.WrappedAthlete)
+	Next
+	
+	Return SortedAthList
+End Sub
 
 ' Saves the current athlete to the persistent storage.
 ' If the current athlete hasn't been given an ID then it will 
@@ -320,20 +341,39 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 		Dim TempAth As Athlete
 		TempAth.Initialize
 		TempAth.AssignFrom(CurAthlete)
-		CurAthleteList.Add(TempAth)
+		AthleteListAddAthlete(TempAth, True)
 		SessionListLoadForCurrentAthleteFromDb(True)
 	Else
 		' this Athlete already in DB, so its an update
 		' set the athlete in the list with same id with intenral values to match the current athlete.
 		Dim TempAthPtr As Athlete = AthleteListFindById(CurAthlete.GetAthleteId)
-		' The athlete list has been adjusted, now save to persistent storage
+		' The athlete list has been adjusted prior to calling this subroutine, now save to persistent storage
 		TempAthPtr.AssignFrom(CurAthlete)
 		DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, False)
-
 	End If
 
 	Return True
 	
+End Sub
+
+
+' Add an athlete to the internal sorted list of athletes. 
+' does not update presistent storage at all
+Private Sub AthleteListAddAthlete(Ath As Athlete, SortList As Boolean)
+	Dim TempPair As SortableAthPair
+	TempPair.Initialize
+	TempPair.WrappedAthlete = Ath
+	'TempPair.SortField = Ath.GetDisplayText
+	TempPair.SortField = Ath.GetLastName.Trim.ToLowerCase & Ath.GetFirstName.Trim.ToLowerCase
+	CurSortAthleteList.Add(TempPair)
+	If (SortList) Then
+		AthleteListSortIt
+	End If
+End Sub
+
+
+Private Sub AthleteListSortIt
+	CurSortAthleteList.SortType("SortField", True)
 End Sub
 
 ' Loads a list of athletes from the data store
@@ -341,13 +381,21 @@ End Sub
 Public Sub AthleteListLoadFromDb() As Int
 
 	' First Clear all athletes from the list
-	CurAthleteList.Clear()
+	CurSortAthleteList.Clear()
 
 	' Get All athletes from the persistent storage into our current athlete list
-	DataFactory.GetDataManager().AthleteGetAll(CurAthleteList)
+	Dim TempAthList As List
+	TempAthList.Initialize
+	DataFactory.GetDataManager().AthleteGetAll(TempAthList)
+	
+	For Each OneAth As Athlete In TempAthList
+		AthleteListAddAthlete(OneAth, False)
+	Next
+	
+	AthleteListSortIt
 	
 	' return the size of the list (the number of athletes that were retrieved)
-	Return CurAthleteList.Size
+	Return CurSortAthleteList.Size
 	
 End Sub
 
@@ -365,10 +413,10 @@ Public Sub AthleteListDeleteAllFromDb() As Boolean
 	' In either case sync the CurAthleteList to the DB
 	AthleteListLoadFromDb
 
-	If (CurAthleteList.Size == 0) Then
+	If (CurSortAthleteList.Size == 0) Then
 		CurAthlete.Clear()
 	Else 
-		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 	End If
 	
 	Return True
@@ -392,7 +440,7 @@ Public Sub WipeDb() As Boolean
 	' In either case sync the CurAthleteList to the DB
 	AthleteListLoadFromDb
 	
-	If (CurAthleteList.Size == 0) Then
+	If (CurSortAthleteList.Size == 0) Then
 		' No Athletes in the DB as expected so clear the Current athlete
 		CurAthlete.Clear()
 	Else
@@ -400,7 +448,7 @@ Public Sub WipeDb() As Boolean
 		' this will only happen if there was an error clearing the data store
 		' But if it happens we'll just use the first athlete in the list for 
 		' the current athlete
-		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 	End If
 	
 	CoachLoadCurrentFromDb
@@ -441,7 +489,7 @@ Public Sub RestoreFromCopyOfDb() As Boolean
 	' In either case sync the CurAthleteList to the DB
 	AthleteListLoadFromDb
 	
-	If (CurAthleteList.Size == 0) Then
+	If (CurSortAthleteList.Size == 0) Then
 		' No Athletes in the DB as expected so clear the Current athlete
 		CurAthlete.Clear()
 	Else
@@ -449,7 +497,7 @@ Public Sub RestoreFromCopyOfDb() As Boolean
 		' this will only happen if there was an error clearing the data store
 		' But if it happens we'll just use the first athlete in the list for
 		' the current athlete
-		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 	End If
 	
 	Dim TempCoach As Coach
@@ -560,13 +608,14 @@ Public Sub LoadDemoDb() As Boolean
 				Continue
 			Else
 				CurAthlete.AssignFrom(TempAthlete)
-				CurAthleteList.Add(TempAthlete)
+				AthleteListAddAthlete(TempAthlete, False)
 				AthRetVal = AthleteStoreCurrentToDb
 				If (Not(AthRetVal)) Then
 					Return False
 				End If
 			End If
 		Next
+		AthleteListSortIt
 	End If
 	
 	Return (CoachRetVal And AthRetVal)
