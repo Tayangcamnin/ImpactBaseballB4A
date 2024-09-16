@@ -68,13 +68,6 @@ End Sub
 
 ''' Coach Methods
 
-' Get the current coach.  This Does not read from persistent storage
-' it just gets the current in memory coach which will never be null after initialize 
-' has been called
-'Public Sub GetCurrentCoach() As Coach
-'	Return CurCoach
-'End Sub
-
 ' Copy the current coach to the passed destination coach.  This Does not read from 
 ' persistent storage it just gets the current in memory object which Should never be 
 ' null after initialize has been called
@@ -301,19 +294,16 @@ Public Sub AthleteCurrentAssignFromListIndex(Index As Int) As Boolean
 	Return True
 End Sub
 
+
 ' Return the number of athletes in the list
 Public Sub AthleteListGetSize() As Int
 	Return CurSortAthleteList.Size
 End Sub
 
-'' Get a pointer to the current athlete list.
-'' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
-'' updated outside of methods in this module, only read from
-'Public Sub AthleteListGet() As List
-'	Return CurAthleteList	
-'End Sub
 
-
+' Get a list of athletes that is sorted by the internal sort criteria 
+' The list will contain pointers to the actual athletes so they should not be directly
+' modified.  
 Public Sub AthleteListGetSortedAthletes As List
 	Dim SortedAthList As List
 	SortedAthList.Initialize
@@ -359,11 +349,13 @@ End Sub
 
 ' Add an athlete to the internal sorted list of athletes. 
 ' does not update presistent storage at all
+' This is the only way an athlete should be added to the internal
+' CurSortAthleteList because we are wrapping it in a SortableAthPair here
+' and in the future we may want to change what the sortfield is.
 Private Sub AthleteListAddAthlete(Ath As Athlete, SortList As Boolean)
 	Dim TempPair As SortableAthPair
 	TempPair.Initialize
 	TempPair.WrappedAthlete = Ath
-	'TempPair.SortField = Ath.GetDisplayText
 	TempPair.SortField = Ath.GetLastName.Trim.ToLowerCase & Ath.GetFirstName.Trim.ToLowerCase
 	CurSortAthleteList.Add(TempPair)
 	If (SortList) Then
@@ -372,6 +364,8 @@ Private Sub AthleteListAddAthlete(Ath As Athlete, SortList As Boolean)
 End Sub
 
 
+' sort the internal CurSortAthleteList.  This is the only way we should sort the list
+' Sort or SortType should not be called directly on the list.
 Private Sub AthleteListSortIt
 	CurSortAthleteList.SortType("SortField", True)
 End Sub
@@ -743,7 +737,9 @@ End Sub
 
 
 ' finds the NumSessionsToDelete oldest sessions and deletes them from the list and 
-' also deletes them from persistent storage.
+' also deletes them from persistent storage.  Note this method does not depend
+' on the internal order that is maintained by the CurSortSessList so that list can be
+' sorted in different ways in the future and it won't affect this subroutine.
 ' Returns -1 if error prevented any sessions from being deleted
 ' or the number of sessions that were deleted
 Public Sub SessionListDeleteOldest(NumSessionsToDelete As Int) As Int
@@ -827,14 +823,9 @@ Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As 
 		ImpLog.LogInfo("Loaded " & AthSessList.Size & " sessions for athlete " & CurAthlete.GetAthleteId)
 		
 		For Each OneSess As Session In AthSessList
-			Dim OnePair As SortableSessPair
-			OnePair.Initialize
-			OnePair.WrappedSession = OneSess
-			OnePair.SortField = OneSess.GetDateTimeTicks
-			CurSortSessList.Add(OnePair)
+			SessionListAddSession(OneSess, False)
 		Next
-		
-		CurSortSessList.SortType("SortField", False)
+		SessionListSortIt
 	End If
 	
 	' return the size of the list (the number of athletes that were retrieved)
@@ -842,21 +833,36 @@ Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As 
 	
 End Sub
 
+' Add a session to the internal Sorted list of SortableSessPair instances
+' This is the only way a session should be added to the current session list
+Private Sub SessionListAddSession(SessToAdd As Session, SortIt As Boolean)
+	Dim OnePair As SortableSessPair
+	OnePair.Initialize
+	OnePair.WrappedSession = SessToAdd
+	OnePair.SortField = SessToAdd.GetDateTimeTicks
+	CurSortSessList.Add(OnePair)
+	
+	If (SortIt) Then
+		SessionListSortIt
+	End If
+End Sub
 
+
+' Sort the current sortable session list of SortableSessPair instances
+' This is the only way we should be sorting the list
+Private Sub SessionListSortIt
+	CurSortSessList.SortType("SortField", False)
+End Sub
+
+
+' Gets the number of sessions in the list
 Public Sub SessionListGetSize As Int
 	Return CurSortSessList.Size
 End Sub
 
 
-''NPS TODO: change this to return a newly created session list rather than a copy
-'' Get a pointer to the current session list.
-'' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
-'' updated outside of methods in this module, only read from
-'Public Sub SessionListGet() As List
-'	Return CurSessList 
-'End Sub
-
-
+' Return a list of sessions that are sorted in the internal order we 
+' maintain in the CurSortSessList List
 Public Sub SessionListGetSortedSessions As List
 	Dim SortedSessList As List
 	SortedSessList.Initialize
