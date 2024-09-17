@@ -146,6 +146,6 @@ Sub Process_Globals
 	' Some default values for AppVars
 	Public Const SESSIONS_MAX_PER_ATHLETE_DEFAULT As Int = 100		' Default Max number sessions for an athlete
 	Public Const ATHLETES_MAX_DEFAULT As Int = 20					' Default Max number of athletes
-	Public Const SESSION_MAX_SECS_DEFAULT As Int = 15				' Default Max number of seconds for a session
+	Public Const SESSION_MAX_SECS_DEFAULT As Int = 20				' Default Max number of seconds for a session
 	
 End Sub
