@@ -34,6 +34,7 @@ Sub Class_Globals
 	Private PREVIEW_HEIGHT As Int = 1080   ' cam preview height
 	Private IsRecordingNow As Boolean = False
 	Private RecordingStartTicks As Long
+	Private RecordingTimeoutTicks As Long
 	Private RecordingEndTicks As Long
 	
 	Private SessFrontAvatar As FrontAvatar
@@ -239,22 +240,46 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 
-Sub CaptureVideoToggle
-	Try
-		If Cam.RecordingVideo = False Then
-			Cam.StartVideoRecording (TheTaskIndex)
-			IsRecordingNow = True
-		Else
-			Cam.StopVideoRecording (TheTaskIndex)
-			IsRecordingNow = False
-			ImpLog.LogInfo($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
-			'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
-			Wait For (PrepareSurface) Complete (Success As Boolean)
-		End If
+
+Private Sub StopVideoRecording
+	Try 
+		Cam.StopVideoRecording (TheTaskIndex)
+		'IsRecordingNow = False
+		ImpLog.LogInfo($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
+		'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
+		Wait For (PrepareSurface) Complete (Success As Boolean)
 	Catch
 		HandleError(LastException)
 	End Try
 End Sub
+
+
+Private Sub StartVideoRecording
+	Try
+		Cam.StartVideoRecording (TheTaskIndex)
+		'IsRecordingNow = True
+	Catch
+		HandleError(LastException)
+	End Try
+End Sub
+
+
+'Private Sub CaptureVideoToggle
+'	Try
+'		If Cam.RecordingVideo = False Then
+'			Cam.StartVideoRecording (TheTaskIndex)
+'			IsRecordingNow = True
+'		Else
+'			Cam.StopVideoRecording (TheTaskIndex)
+'			IsRecordingNow = False
+'			ImpLog.LogInfo($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
+'			'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
+'			Wait For (PrepareSurface) Complete (Success As Boolean)
+'		End If
+'	Catch
+'		HandleError(LastException)
+'	End Try
+'End Sub
 
 
 Sub HandleError (Error As Exception)
@@ -431,6 +456,185 @@ Sub B4XPage_Disappear
 End Sub
 
 
+Private Sub DoStartRecordingButton
+	StartVideoRecording
+	If (Cam.RecordingVideo) Then
+		IsRecordingNow = True
+		CI_CoreInterface.EnableDataStreams(1)
+		CI_CoreInterface.EnableDataStreams(2)
+		CI_CoreInterface.StartRecordingSensorSampleData(Dev1SampList, Dev2SampList)
+		RecordingStartTicks = DateTime.Now
+		RecordingTimeoutTicks = AppVars.SettingsGetMaxSessionSeconds * DateTime.TicksPerSecond + RecordingStartTicks
+		ToastMessageShow("Recording now", False)
+		RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
+		UpdateAvatarTimer.Enabled = True
+	Else
+		' Error starting camera recording
+		ImpLog.LogError("RecordSessionPage, Camera recording failed")
+		ToastMessageShow("Camera failed to record", False)
+	End If
+
+End Sub
+
+
+Private Sub DoStopRecordingButton
+	
+	StopVideoRecording
+	IsRecordingNow = False
+		
+	' Done Recording Create a random session for the video for now.
+	RecordingEndTicks = DateTime.Now
+	UpdateAvatarTimer.Enabled = False
+	CI_CoreInterface.StopRecordingSensorSampleData
+	CI_CoreInterface.DisableDataStreams(1)
+	CI_CoreInterface.DisableDataStreams(2)
+	Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
+		
+	RecordSessionStartStopLabel.Text = "" ' Start recording Icon
+	RecordSessionHeartRateLabel.Text = ""
+	RecordSessionRespitoryRateLabel.Text = ""
+	'RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
+		
+	' NPS TODO: Figure out why this intermediate move of the video file is required.
+	' Its only needed when the SaveNameDialog is shown.  If we show the savenamedialog before
+	' copying the video file that was recorded to the session then gets corrupted or for some
+	' other reason only displays a black screen.  But if we copy the recorded video file to
+	' an intermediate file before showing the savenamedialog then save the intermediate file to
+	' the session it works.  Perhaps a new custom dialog wouldn't would not have this problem
+	' or perhaps we could save the file to the session directory before the rest of the session
+	' created.
+	'File.Copy(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
+	FileHelper.MoveFile(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
+			
+	Dim SaveNameDialog As B4XDialog
+	SaveNameDialog.Initialize(Root)
+		
+	Dim InputTemplate As B4XInputTemplate
+	InputTemplate.Initialize
+		
+	' make the input dialog wider to accomodate a longer session name
+	InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
+	InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
+	InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
+		
+	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
+	' space, colon, dash, or period
+	InputTemplate.RegexPattern = AppConsts.SESSION_NAME_REGEX   '"^[\w :\-,\.]{1,40}$"
+		
+	' Find the edittext child view and expand it to be 94% of dialog width and
+	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
+	For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
+		If (ChildView Is EditText) Then
+			ChildView.Width = 0.94 * InputTemplate.mBase.Width
+			ChildView.Left = 0.03 * InputTemplate.mBase.Width
+		End If
+	Next
+
+	InputTemplate.lblTitle.Text = "Enter Session Name"
+		
+	' Setup default session name to use for the new session
+	Dim SessNextId As Int = Utilities.AthleteCurrentGetNextSessionNumber
+	If (SessNextId >= 1) Then
+		' Use "Sesssion " plus the (largest session number +1) as the default name
+		Dim SessNameToUse As String = "Session " & SessNextId
+	Else
+		' If we get a negative number then something went pretty wrong.  use a date instead.
+		Dim SaveFormat As String = DateTime.DateFormat
+		DateTime.DateFormat = "yyyy-MM-dd"
+		Dim SessNameToUse As String = "Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)
+		DateTime.DateFormat = SaveFormat
+	End If
+	InputTemplate.Text = SessNameToUse
+		
+	Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Discard Session")) Complete (Result As Int)
+	SaveNameDialog.Close(Result)
+	If (Result == xui.DialogResponse_Positive) Then
+		InputTemplate.Text = InputTemplate.Text.Trim
+		If (Not(ImpStr.StrNullOrEmpty(InputTemplate.Text.Trim))) Then
+			SessNameToUse = InputTemplate.Text.Trim
+		End If
+		ImpLog.LogInfo("Session Name is: " & SessNameToUse)
+
+	Else
+		ImpLog.LogInfo("User discarded session before saving.")
+		ToastMessageShow("Session Not Saved", False)
+		Return
+	End If
+		
+	ToastMessageShow("Saving Session", False)
+	Dim Ath As Athlete
+	Ath.Initialize
+	Utilities.AthleteCurrentCopyTo(Ath)
+		
+	If (Not(UsingRealEmgData)) Then
+		' This is a developer mode option in which case we'll generate some random data
+		' rather than use the sensor data that was collected.
+		Dim SessDurTicks As Long = RecordingEndTicks - RecordingStartTicks
+		Dim SessDurSecs As Int = SessDurTicks / DateTime.TicksPerSecond
+		Dim SessSampPerSec As Int = 20
+		Dim NumSamples As Int = SessSampPerSec * SessDurSecs
+		Dim Sess As Session = SessionHelper.SessionCreateRandom2(Ath, NumSamples, 20)
+		Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
+		Sess.SetName(SessNameToUse)
+		Utilities.SessionAddSessionForCurAthlete(Sess)
+		Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
+		Return
+	End If
+		
+	Dim Sess As Session
+	Sess.Initialize
+	Dim SessMotion As Int
+	If (Ath.IsMotionPitching) Then
+		SessMotion = AppConsts.MOTION_PITCHING
+	Else
+		SessMotion = AppConsts.MOTION_HITTING
+	End If
+		
+	Dim SessHanded As Int
+	If (Ath.IsLeftHanded) Then
+		SessHanded = AppConsts.HANDED_LEFT
+	Else
+		SessHanded = AppConsts.HANDED_RIGHT
+	End If
+	Dim SessVideoFilenameToUse As String = "SessionVideo_" & Sess.GetSessionId & ".mp4"
+	Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessNameToUse, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFilenameToUse, RecordingStartTicks)
+		
+	' set top to an empty list in case no device was in a top
+	Dim EmptyListTop As List
+	EmptyListTop.Initialize
+	Sess.SetTopSensorSampleList(EmptyListTop)
+		
+	' set bottom to an empty list in case no device was in a bottom
+	Dim EmptyListBot As List
+	EmptyListBot.Initialize
+	Sess.SetBottomSensorSampleList(EmptyListBot)
+
+	If (Dev1IsTop) Then
+		Sess.SetTopSensorSampleList(Dev1SampList)
+	Else if (Dev1IsBottom) Then
+		Sess.SetBottomSensorSampleList(Dev1SampList)
+	Else
+		' Dev1 not in a garment so add the list to which ever dev 2 isn't
+		ImpLog.LogError("RecordSessionPage, Dev1 not in top or bottom")
+	End If
+
+	If (Dev2IsTop) Then
+		Sess.SetTopSensorSampleList(Dev2SampList)
+	Else if (Dev2IsBottom) Then
+		Sess.SetBottomSensorSampleList(Dev2SampList)
+	Else
+		ImpLog.LogError("RecordSessionPage, Dev2 not in top or bottom")
+	End If
+		
+	Utilities.SessionAddSessionForCurAthlete(Sess)
+	Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
+
+	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
+
+	
+End Sub
+
+
 ' Called when the start/stop recording "button" is clicked.  This 
 ' routine will toggle from recording to not recording and not recording to recording.
 Private Sub RecordSessionStartStopLabel_Click
@@ -445,168 +649,12 @@ Private Sub RecordSessionStartStopLabel_Click
 	End If
 	
 	' This sets the IsRecordingNow Appropriately
-	CaptureVideoToggle
+	'CaptureVideoToggle
 	
-	If (IsRecordingNow) Then
-		CI_CoreInterface.EnableDataStreams(1)
-		CI_CoreInterface.EnableDataStreams(2)
-		CI_CoreInterface.StartRecordingSensorSampleData(Dev1SampList, Dev2SampList)
-		'CI_CoreInterface.StartRecordingToFilesInDirs(FileHelper.GetTempDirPath, Dev1Filename, FileHelper.GetTempDirPath, Dev2Filename)
-		RecordingStartTicks = DateTime.Now
-		ToastMessageShow("Recording now", False)
-		'RecordSessionStartStopLabel.Text = "" ' Start recording Icon
-		RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
-		UpdateAvatarTimer.Enabled = True
+	If (Not(IsRecordingNow)) Then
+		DoStartRecordingButton
 	Else
-		' Done Recording Create a random session for the video for now.
-		RecordingEndTicks = DateTime.Now
-		UpdateAvatarTimer.Enabled = False
-		CI_CoreInterface.StopRecordingSensorSampleData
-		CI_CoreInterface.DisableDataStreams(1)
-		CI_CoreInterface.DisableDataStreams(2)
-		Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
-		
-		RecordSessionStartStopLabel.Text = "" ' Start recording Icon
-		RecordSessionHeartRateLabel.Text = ""
-		RecordSessionRespitoryRateLabel.Text = ""
-		'RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
-		
-		' NPS TODO: Figure out why this intermediate move of the video file is required.
-		' Its only needed when the SaveNameDialog is shown.  If we show the savenamedialog before
-		' copying the video file that was recorded to the session then gets corrupted or for some
-		' other reason only displays a black screen.  But if we copy the recorded video file to
-		' an intermediate file before showing the savenamedialog then save the intermediate file to
-		' the session it works.  Perhaps a new custom dialog wouldn't would not have this problem
-		' or perhaps we could save the file to the session directory before the rest of the session
-		' created.
-		'File.Copy(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
-		FileHelper.MoveFile(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
-			
-		Dim SaveNameDialog As B4XDialog
-		SaveNameDialog.Initialize(Root)
-		
-		Dim InputTemplate As B4XInputTemplate
-		InputTemplate.Initialize
-		
-		' make the input dialog wider to accomodate a longer session name
-		InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
-		InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
-		InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
-		
-		' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore, 
-		' space, colon, dash, or period
-		InputTemplate.RegexPattern = AppConsts.SESSION_NAME_REGEX   '"^[\w :\-,\.]{1,40}$"
-		
-		' Find the edittext child view and expand it to be 94% of dialog width and
-		' put its left edge at 3% of the width of the dialog to be aligned with title left edge
-		For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
-			If (ChildView Is EditText) Then
-				ChildView.Width = 0.94 * InputTemplate.mBase.Width
-				ChildView.Left = 0.03 * InputTemplate.mBase.Width
-			End If
-		Next
-
-		InputTemplate.lblTitle.Text = "Enter Session Name"
-		
-		' Setup default session name to use for the new session
-		Dim SessNextId As Int = Utilities.AthleteCurrentGetNextSessionNumber
-		If (SessNextId >= 1) Then
-			' Use "Sesssion " plus the (largest session number +1) as the default name
-			Dim SessNameToUse As String = "Session " & SessNextId
-		Else
-			' If we get a negative number then something went pretty wrong.  use a date instead.
-			Dim SaveFormat As String = DateTime.DateFormat
-			DateTime.DateFormat = "yyyy-MM-dd"
-			Dim SessNameToUse As String = "Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)
-			DateTime.DateFormat = SaveFormat
-		End If
-		InputTemplate.Text = SessNameToUse
-		
-		Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Discard Session")) Complete (Result As Int)
-		SaveNameDialog.Close(Result)
-		If (Result == xui.DialogResponse_Positive) Then
-			InputTemplate.Text = InputTemplate.Text.Trim
-			If (Not(ImpStr.StrNullOrEmpty(InputTemplate.Text.Trim))) Then
-				SessNameToUse = InputTemplate.Text.Trim
-			End If
-			ImpLog.LogInfo("Session Name is: " & SessNameToUse)
-
-		Else
-			ImpLog.LogInfo("User discarded session before saving.")
-			ToastMessageShow("Session Not Saved", False)
-			Return
-		End If
-		
-		ToastMessageShow("Saving Session", False)
-		Dim Ath As Athlete
-		Ath.Initialize
-		Utilities.AthleteCurrentCopyTo(Ath)
-		
-		If (Not(UsingRealEmgData)) Then
-			' This is a developer mode option in which case we'll generate some random data 
-			' rather than use the sensor data that was collected.
-			Dim SessDurTicks As Long = RecordingEndTicks - RecordingStartTicks
-			Dim SessDurSecs As Int = SessDurTicks / DateTime.TicksPerSecond
-			Dim SessSampPerSec As Int = 20
-			Dim NumSamples As Int = SessSampPerSec * SessDurSecs
-			Dim Sess As Session = SessionHelper.SessionCreateRandom2(Ath, NumSamples, 20)
-			Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
-			Sess.SetName(SessNameToUse)
-			Utilities.SessionAddSessionForCurAthlete(Sess)
-			Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
-			Return
-		End If
-		
-		Dim Sess As Session
-		Sess.Initialize
-		Dim SessMotion As Int
-		If (Ath.IsMotionPitching) Then
-			SessMotion = AppConsts.MOTION_PITCHING
-		Else
-			SessMotion = AppConsts.MOTION_HITTING
-		End If
-		
-		Dim SessHanded As Int
-		If (Ath.IsLeftHanded) Then
-			SessHanded = AppConsts.HANDED_LEFT
-		Else
-			SessHanded = AppConsts.HANDED_RIGHT
-		End If
-		Dim SessVideoFilenameToUse As String = "SessionVideo_" & Sess.GetSessionId & ".mp4"
-		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessNameToUse, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFilenameToUse, RecordingStartTicks)
-		
-		' set top to an empty list in case no device was in a top
-		Dim EmptyListTop As List
-		EmptyListTop.Initialize
-		Sess.SetTopSensorSampleList(EmptyListTop)
-		
-		' set bottom to an empty list in case no device was in a bottom
-		Dim EmptyListBot As List
-		EmptyListBot.Initialize
-		Sess.SetBottomSensorSampleList(EmptyListBot)
-
-		If (Dev1IsTop) Then
-			Sess.SetTopSensorSampleList(Dev1SampList)
-		Else if (Dev1IsBottom) Then
-			Sess.SetBottomSensorSampleList(Dev1SampList)
-		Else
-			' Dev1 not in a garment so add the list to which ever dev 2 isn't 
-			ImpLog.LogError("RecordSessionPage, Dev1 not in top or bottom")
-		End If
-
-		If (Dev2IsTop) Then
-			Sess.SetTopSensorSampleList(Dev2SampList)
-		Else if (Dev2IsBottom) Then
-			Sess.SetBottomSensorSampleList(Dev2SampList)
-		Else
-			ImpLog.LogError("RecordSessionPage, Dev2 not in top or bottom")
-		End If
-		
-		Utilities.SessionAddSessionForCurAthlete(Sess)
-		Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
-
-		ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
-		
+		DoStopRecordingButton
 	End If
 	
 End Sub
@@ -701,6 +749,12 @@ Private Sub UpdateAvatarTimer_Tick
 
 	SessFrontAvatar.DrawWholeAvatar(True)
 	SessBackAvatar.DrawWholeAvatar(True)
+	
+	If (DateTime.Now > RecordingTimeoutTicks) Then
+		' Recording has gone on too long, force it to end.
+		ToastMessageShow("Recording max length (" & AppVars.SettingsGetMaxSessionSeconds & " seconds) reached.", False)
+		DoStopRecordingButton
+	End If
 	
 End Sub
 
