@@ -113,3 +113,10 @@ Public Sub ValidateFloatTextField(Field As B4XFloatTextField, Old As String, New
 	Return True
 End Sub
 
+
+Public Sub SetupRadioButton(radBut As B4XRadioButton)
+	' Note these color settings don't seem to actually work. 
+	' the colors from the designer are what are getting shown
+	radBut.OffColor = Colors.LightGray
+	radBut.OnColor = AppConsts.CORE_IMPACT_GREEN_RGB
+End Sub

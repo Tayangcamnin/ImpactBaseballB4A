@@ -114,6 +114,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	AthleteEditOrgIdFloatText.TextField.Enabled = False
 	AthleteEditOrgIdFloatText.lblClear.Visible = False
 	
+	UiHelper.SetupRadioButton(AthleteEditLefthandedB4XRadioButton)
+	UiHelper.SetupRadioButton(AthleteEditRighthandedB4XRadioButton)
+	UiHelper.SetupRadioButton(EditAthletePitchingB4XRadioButton)
+	UiHelper.SetupRadioButton(EditAthleteHittingB4XRadioButton)
+	
 	SetupDeleteLabel
 	SetupRefreshLabel
 	SetupSaveLabel
