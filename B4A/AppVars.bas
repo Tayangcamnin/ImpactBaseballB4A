@@ -37,6 +37,7 @@ Sub Process_Globals
 	Private Const KEY_SESSIONS_MAX_PER_ATHLETE As String = "MaxSessionsPerAthlete"
 	Private Const KEY_ATHLETES_MAX As String = "MaxAthletes"
 	Private Const KEY_SESSION_MAX_SECS As String = "MaxSessionSeconds"
+	Private Const KEY_CUR_ATHLETE_ID As String = "CurrentAthleteId"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -74,6 +75,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_SESSIONS_MAX_PER_ATHLETE, AppConsts.SESSIONS_MAX_PER_ATHLETE_DEFAULT)
 	SettingsDefaultMap.Put(KEY_ATHLETES_MAX, AppConsts.ATHLETES_MAX_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SESSION_MAX_SECS, AppConsts.SESSION_MAX_SECS_DEFAULT)
+	SettingsDefaultMap.Put(KEY_CUR_ATHLETE_ID, AppConsts.ATHLETE_INVALID_ID)
 	
 End Sub
 
@@ -202,6 +204,20 @@ End Sub
 Public Sub SettingsSetMaxSessionSeconds(NewVal As Int)
 	ImpLog.LogInfo("AppVars, setting " & KEY_SESSION_MAX_SECS & " To: " & NewVal)
 	SettingsMap.Put(KEY_SESSION_MAX_SECS, NewVal)
+End Sub
+
+
+' Gets and returns the current max seconds for a session
+Public Sub SettingsGetCurrentAthleteId As String
+	Dim Val As String = SettingsMap.Get(KEY_CUR_ATHLETE_ID)
+	Return Val
+End Sub
+
+
+' Sets the max seconds for a session.  It will be persisted in settings file
+Public Sub SettingsSetCurrentAthleteId(NewVal As String)
+	ImpLog.LogInfo("AppVars, setting " & KEY_CUR_ATHLETE_ID & " To: " & NewVal)
+	SettingsMap.Put(KEY_CUR_ATHLETE_ID, NewVal)
 End Sub
 
 

@@ -55,7 +55,16 @@ Public Sub InitUtilities
 	AthleteListLoadFromDb
 	
 	If (CurSortAthleteList.Size > 0) Then
-		CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
+		If (AppVars.SettingsGetCurrentAthleteId == AppConsts.ATHLETE_INVALID_ID) Then
+			AthleteCurrentAssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
+		Else
+			Dim TempAth As Athlete = AthleteListFindById(AppVars.SettingsGetCurrentAthleteId)
+			If (TempAth == Null) Then
+				AthleteCurrentAssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
+			Else
+				AthleteCurrentAssignFrom(TempAth)
+			End If
+		End If
 		SessionListLoadForCurrentAthleteFromDb(True)
 	End If
 	
@@ -133,9 +142,10 @@ Public Sub AthleteCurrentDeleteFromDb As Boolean
 			CurSortAthleteList.RemoveAt(Index)
 		End If
 		If (CurSortAthleteList.Size > 0) Then
-			CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
+			AthleteCurrentAssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 		Else
 			CurAthlete.Clear
+			AppVars.SettingsSetCurrentAthleteId(CurAthlete.GetAthleteId)
 		End If
 	End If
 	
@@ -273,6 +283,7 @@ Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
 		Return False
 	Else 
 		CurAthlete.AssignFrom(Src)
+		AppVars.SettingsSetCurrentAthleteId(CurAthlete.GetAthleteId)
 		SessionListLoadForCurrentAthleteFromDb(True)
 	End If
 	Return True
@@ -601,7 +612,7 @@ Public Sub LoadDemoDb() As Boolean
 			If (TempAthlete == Null) Then
 				Continue
 			Else
-				CurAthlete.AssignFrom(TempAthlete)
+				AthleteCurrentAssignFrom(TempAthlete)
 				AthleteListAddAthlete(TempAthlete, False)
 				AthRetVal = AthleteStoreCurrentToDb
 				If (Not(AthRetVal)) Then

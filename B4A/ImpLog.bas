@@ -12,7 +12,7 @@ Sub Process_Globals
 	'These variables can be accessed from all modules.
 
 	' Logging levels and a current log level.  The lower the number the more stuff gets logged
-	Public Const LOG_LEVEL_HIGHEST As Int = 6					' If we set to LOG_LEVEL_ALWAYS it may not get set prior to Starter.Service_Create
+	Public Const LOG_LEVEL_HIGHEST As Int = 6					' If we set to LOG_LEVEL_CRITICAL it may not get set prior to Starter.Service_Create
 	Public Const LOG_LEVEL_CRITICAL As Int = 6 					' No way to turn off this level of logging. It should only be used for debugging really
 	'Public const LOG_LEVEL_NONE As Int = 5						' Log nothing (except the ALWAYS loggin)
 	Public Const LOG_LEVEL_FATAL As Int = 5						' Log only Fatal errors
@@ -72,8 +72,9 @@ Public Sub InitImpLog
 	For NameIndex = 0 To NumLogLevels - 1
 		LogLevelNameMap.Put(LOG_LEVEL_LOWEST + NameIndex, LOG_LEVEL_NAMES(NameIndex))
 	Next
-	
-	LogInfo("ImpLog module initialized")
+	Dim RightNow As Long = DateTime.Now
+	LogAlways("------------------------------------------------------------------------------------------")
+	LogAlways("ImpLog module initialized " & DateTime.Date(RightNow) & "  " & DateTime.Time(RightNow))
 End Sub
 
 
@@ -224,6 +225,11 @@ End Sub
 
 Public Sub LogDebug(Msg As String)
 	LogMsg(Msg, LOG_LEVEL_CRITICAL, LOG_CAT_DEBUG)
+End Sub
+
+
+Public Sub LogAlways(Msg As String)
+	LogMsg(Msg, LOG_LEVEL_CRITICAL, LOG_CAT_GENERAL)
 End Sub
 
 
