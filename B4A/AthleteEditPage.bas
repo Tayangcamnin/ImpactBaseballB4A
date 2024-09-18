@@ -86,8 +86,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.LimitAllChildViewWidths(AthleteEditStandardProfilePanel, (AthleteEditStandardProfilePanel.Width - (2.0*AppConsts.DEFAULT_CONTROL_SPACING)))
 	
 	' Center the image view and set its bitmap
-	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
-	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
+	SetupAthleteImage
 	
 	' setup save button
 	Dim ButDraw As ColorDrawable
@@ -122,6 +121,32 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+Private Sub SetupAthleteHittingImage
+		AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
+		AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
+End Sub
+
+Private Sub SetupAthletePitchingImage
+	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
+	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)	
+End Sub
+
+Private Sub SetupAthleteGeneralImage
+	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
+	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
+End Sub
+
+Private Sub SetupAthleteImage
+
+	If (AthleteToEdit.IsMotionHitting) Then
+		SetupAthleteHittingImage
+	Else If (AthleteToEdit.IsMotionPitching) Then
+		SetupAthletePitchingImage
+	Else
+		SetupAthleteGeneralImage
+	End If
+End Sub
 
 Public Sub SetupRefreshLabel()
 	Dim csb As CSBuilder
@@ -200,6 +225,7 @@ Private Sub AthleteToPage(Src As Athlete)
 	EditAthletePitchingB4XRadioButton.Checked = Src.IsMotionPitching
 	EditAthleteHittingB4XRadioButton.Checked = Src.IsMotionHitting
 
+	SetupAthleteImage
 End Sub
 
 ' Copy contents of the page to the destination object
@@ -233,6 +259,8 @@ Private Sub ClearAllFields()
 	AthleteEditRighthandedB4XRadioButton.Checked = False
 	EditAthletePitchingB4XRadioButton.Checked = False
 	EditAthleteHittingB4XRadioButton.Checked = False
+	
+	SetupAthleteGeneralImage
 End Sub
 
 
@@ -381,4 +409,12 @@ End Sub
 Private Sub AthleteEditNicknameFloatText_TextChanged (Old As String, New As String)
 	UiHelper.ValidateFloatTextField(AthleteEditFirstNameFloatText, Old, New, 0, _
 	                                NICKNAME_MAX_LEN, NAME_REG_EX)
+End Sub
+
+Private Sub EditAthletePitchingB4XRadioButton_Checked
+	SetupAthletePitchingImage
+End Sub
+
+Private Sub EditAthleteHittingB4XRadioButton_Checked
+	SetupAthleteHittingImage
 End Sub
