@@ -29,7 +29,7 @@ Sub Service_Create
 
 	' Initialize app logging
 	ImpLog.InitImpLog
-
+	
 	AppVars.InitAppVars
 	ImpLog.SetLogLevel(AppVars.SettingsGetLogLevel)
 	AppVars.SettingsLog
@@ -57,6 +57,8 @@ Sub Service_Create
 	
 	' Session helper
 	SessionHelper.InitSessionHelper
+	
+	CreateDone = True
 	
 End Sub
 
