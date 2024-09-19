@@ -46,6 +46,9 @@ Sub Class_Globals
 
 	Private AvatarExpandFactor As Float = 2.75
 
+	Private METRICS_REGULAR_MENU_OPTIONS_ARR() As String
+	Private Const METRICS_MENU_TRENDS As String = "Trends"
+
 End Sub
 
 'You can add more parameters here.
@@ -65,7 +68,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	B4XPages.SetTitle(Me, PageConsts.METRICS_PAGE_TITLE)
 	
 	Dim TempScrollView As ScrollView = MetricsScrollView
-	
 	Dim TempHeight As Int = MuscleActiviationPanel.Height + MetricsHeartRatePanel.Height + MetricsRespitoryRatePanel.Height + (5 * AppConsts.DEFAULT_CONTROL_SPACING)
 	MetricsBigPanel.RemoveView
 	TempScrollView.Panel.AddView(MetricsBigPanel, 0, 0, MetricsScrollView.Width-(2*AppConsts.DEFAULT_CONTROL_SPACING), MetricsBigPanel.Height)
@@ -155,8 +157,16 @@ End Sub
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (Not(MenuHelper.HandleClick(Tag))) Then
+		If (Tag == METRICS_MENU_TRENDS) Then
+			'ToastMessageShow("Hit trends", False)
+			Dim TrndPage As TrendsPage = B4XPages.GetPage(PageConsts.TRENDS_PAGE_ID)
+			TrndPage.SetSessionList(SessionList)
+			B4XPages.ShowPage(PageConsts.TRENDS_PAGE_ID)
+		End If
+	End If
 End Sub
+
 
 Sub B4XPage_Appear
 	SetupMuscleCombo
@@ -172,6 +182,14 @@ Sub B4XPage_Appear
 	
 	MetricsMusclesB4XComboBox_SelectedIndexChanged(MetricsMusclesB4XComboBox.SelectedIndex)
 	ShrinkAvatarPanels
+	
+	METRICS_REGULAR_MENU_OPTIONS_ARR = Array As String(MenuHelper.MENU_BAR_HOME, METRICS_MENU_TRENDS, MenuHelper.MENU_ABOUT)
+	MenuHelper.ChangeItems(Root, METRICS_REGULAR_MENU_OPTIONS_ARR)
+	
+End Sub
+
+
+Sub B4XPage_Disappear
 	
 End Sub
 

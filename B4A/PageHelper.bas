@@ -13,6 +13,7 @@ Sub Class_Globals
 	Private AthEditPage As AthleteEditPage
 	Private viewSessPage As ViewSessionPage
 	Private metsPage As MetricsPage
+	Private trndPage As TrendsPage
 	Private DevTestPage As DeviceTestPage
 	Private RecSessPage As RecordSessionPage
 	Private AbtPage As AboutPage
@@ -50,8 +51,13 @@ Public Sub PreparePages
 	viewSessPage.Initialize
 	B4XPages.AddPage(PageConsts.VIEW_SESSION_PAGE_ID, viewSessPage)
 
+	' Prepare the metrics page
 	metsPage.Initialize
 	B4XPages.AddPage(PageConsts.METRICS_PAGE_ID, metsPage)
+	
+	' Prepare Trends Page
+	trndPage.Initialize
+	B4XPages.AddPage(PageConsts.TRENDS_PAGE_ID, trndPage)
 	
 	' Prepare the device test page
 	DevTestPage.Initialize

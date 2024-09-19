@@ -34,10 +34,15 @@ Sub Process_Globals
 	Public VIEW_SESSION_LAYOUT_NAME As String = "ViewSessionLayout"   ' use for LoadLayout
 	Public VIEW_SESSION_PAGE_TITLE As String = "View Session"      		' use for SetTitle
 
-	'View Session Page Globals
+	'Metrics Page Globals
 	Public METRICS_PAGE_ID As String = "MetricsPage"         ' use for AddPage, ShowPage etc
 	Public METRICS_LAYOUT_NAME As String = "MetricsLayout"   ' use for LoadLayout
 	Public METRICS_PAGE_TITLE As String = "Metrics"      		' use for SetTitle
+
+	'Trends Page Globals
+	Public TRENDS_PAGE_ID As String = "TrendsPage"         ' use for AddPage, ShowPage etc
+	Public TRENDS_LAYOUT_NAME As String = "TrendsLayout"   ' use for LoadLayout
+	Public TRENDS_PAGE_TITLE As String = "Trends"      	   ' use for SetTitle
 
 	'Coach Profile Page Globals
 	Public COACH_PROFILE_PAGE_ID As String = "CoachProfilePage"         ' use for AddPage, ShowPage etc
