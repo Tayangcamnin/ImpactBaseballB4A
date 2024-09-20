@@ -148,44 +148,117 @@ Public Sub SetSessionList(NewList As List) As Boolean
 	Next
 	
 	For Each TopSum As Long In TopSumArr
-		AvgOfMaxTop.SensorValList.Add(TopSum / TrendsSessionList.Size)
+		Dim TopAvg As Int = Round(TopSum / TrendsSessionList.Size)
+		AvgOfMaxTop.SensorValList.Add(TopAvg)
 	Next
 	For Each BotSum As Long In BotSumArr
-		AvgOfMaxBottom.SensorValList.Add(BotSum / TrendsSessionList.Size)
+		Dim BotAvg As Int = Round(BotSum / TrendsSessionList.Size)
+		AvgOfMaxBottom.SensorValList.Add(BotAvg)
 	Next
 	Return True
 End Sub
 
-
+' Adds left vs right comparison for muscle with a basename to the page.  Controls will be dynamically
+' Added  to the page as needed.
+' BaseName is the universal name for the muscle minus the "Left " or "Right " at the beginning
+' Index a zero based index that determins where the comparison will be placed on the page.  
+'       if Index is zero then its the first comparison, if its 1 then its the second comparison
+'       on the page and so on.
 Private Sub AddLeftRightComparison(BaseName As String, Index As Int)
 	Dim Const LABEL_TOP_EXTRA As Int = 50dip
 	Dim Const LABEL_HEIGHT As Int = 50dip
-	Dim Const SEEK_BAR_HEIGHT As Int = 40dip
 	Dim Const LABEL_TOP_OFFSET As Int = TrendsTopLabel.Top + TrendsTopLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	Dim OneLabel As Label
-	OneLabel.Initialize(BaseName & "Label")
-	OneLabel.Text = BaseName
+	OneLabel.Initialize(BaseName & "BaseNameLabel")
+	OneLabel.Text = BaseName & "s"
 	OneLabel.TextSize = 20
+	OneLabel.TextColor = Colors.Black
 	OneLabel.Typeface = Typeface.DEFAULT_BOLD
 	'OneLabel.Color = Colors.White	
 	OneLabel.Tag = LEFT_VS_RIGHT_DYNAMIC_TAG
 	OneLabel.Gravity= Bit.Or(Gravity.BOTTOM, Gravity.CENTER_HORIZONTAL)
-	Dim LabelTop As Int = LABEL_TOP_OFFSET + (Index * (AppConsts.DEFAULT_CONTROL_SPACING * 2)) + (Index * LABEL_HEIGHT) + (Index * SEEK_BAR_HEIGHT) + (LABEL_TOP_EXTRA * Index)
+	Dim LabelTop As Int = LABEL_TOP_OFFSET + (Index * (AppConsts.DEFAULT_CONTROL_SPACING * 2)) + (Index * LABEL_HEIGHT) + (Index * LABEL_HEIGHT) + (LABEL_TOP_EXTRA * Index)
 	
 	TrendsBigPanel.AddView(OneLabel, AppConsts.DEFAULT_CONTROL_SPACING, LabelTop, TrendsBigPanel.Width-AppConsts.DEFAULT_CONTROL_SPACING, LABEL_HEIGHT)
 	
-	Dim OneSeekBar As SeekBar
-	OneSeekBar.Initialize(BaseName & "SeekBar")
-	OneSeekBar.Tag = LEFT_VS_RIGHT_DYNAMIC_TAG
-	OneSeekBar.Max = 100
-	OneSeekBar.Value = 50
-	OneSeekBar.Enabled = True
-	Dim SeekBarLeft As Int = OneLabel.Left
-	Dim SeekBarTop As Int = OneLabel.Top + LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
-	Dim SeekBarWidth As Int = TrendsBigPanel.Width-AppConsts.DEFAULT_CONTROL_SPACING
-	TrendsBigPanel.AddView(OneSeekBar, SeekBarLeft, SeekBarTop, SeekBarWidth, SEEK_BAR_HEIGHT)
+	Dim TwoLabel As Label
+	TwoLabel.Initialize(BaseName & "SummaryLabel")
+	TwoLabel.Tag = LEFT_VS_RIGHT_DYNAMIC_TAG
+	TwoLabel.TextSize = 18
+	TwoLabel.Typeface = Typeface.DEFAULT
+	TwoLabel.TextColor = Colors.DarkGray
+	TwoLabel.Gravity= Bit.Or(Gravity.TOP, Gravity.CENTER_HORIZONTAL)
+
+	Dim LeftOrRight As String
+	Dim RightDomFactor As Float = GetRightDomForBasename(BaseName)
+	If (RightDomFactor > 0.0) Then
+		LeftOrRight = "Right"
+	Else
+		LeftOrRight = "Left"
+	End If
+	
+	Dim PercentDiff As Int = Abs(Round2(RightDomFactor * 100, 0))
+	
+	Dim DomLevel As String
+	If (PercentDiff <= 1) Then
+		DomLevel = "very slightly"
+	Else If (PercentDiff <= 4) Then
+		DomLevel = "slightly"
+	Else If (PercentDiff <= 7) Then
+		DomLevel = "moderately" 
+	Else 
+		DomLevel = "significantly"
+	End If
+	
+	TwoLabel.Text = LeftOrRight & " " & BaseName & " Tends to be " & DomLevel & " dominant (" & PercentDiff & "%)"
+	
+	Dim TwoLabelLeft As Int = OneLabel.Left
+	Dim TwoLabelTop As Int = OneLabel.Top + LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
+	Dim TwoLabelWidth As Int = TrendsBigPanel.Width-AppConsts.DEFAULT_CONTROL_SPACING
+	TrendsBigPanel.AddView(TwoLabel, TwoLabelLeft, TwoLabelTop, TwoLabelWidth, LABEL_HEIGHT)
 	
 End Sub
+
+
+' For a Universal MuscleId, gets the value for that muscle from a passed in SensorSampleData (top and bottom)
+' UniversalMuscleId is the universal muscle Id for which we want the value from the sample
+' TopSensSampData is the SensorSampleData that holds the samples for all muscles from top sensor
+' BotSensSampData is the SensorSampleData that holds the samples for all muscles from bottom sensor
+Private Sub UniversalMuscleIdValue(UniversalMuscleId As Int, TopSensSampData As SensorSampleData, BotSensSampData As SensorSampleData) As Int
+	Dim RetVal As Int = 0
+	If (SessionHelper.UniversalMuscleIdIsTop(UniversalMuscleId)) Then
+		' Is top muscle
+		Dim TopMuscleId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UniversalMuscleId)
+		RetVal = TopSensSampData.SensorValList.Get(TopMuscleId)
+	Else
+		' must be bottom
+		Dim BotMuscleId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UniversalMuscleId)
+		RetVal = BotSensSampData.SensorValList.Get(BotMuscleId)
+	End If
+	Return RetVal
+End Sub
+
+
+' Return the dominance of right over left for the passed base name
+' The returned value is between 0 and 100 and is the number that represents
+' how much more dominant the right is over the left for that muscle pair.
+' if the left is more dominant then the number will be negative
+' BaseName is the universal name of the muscle minus the leading "Left " or "Right "
+Private Sub GetRightDomForBasename(BaseName As String) As Float
+	Dim RightAvgMax As Int
+	Dim LeftAvgMax As Int
+	Dim RightMuscleName As String = "Right " & BaseName
+	Dim LeftMuscleName As String = "Left " & BaseName
+	
+	Dim LeftUniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(LeftMuscleName)
+	Dim RightUniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(RightMuscleName)
+
+	LeftAvgMax = UniversalMuscleIdValue(LeftUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
+	RightAvgMax = UniversalMuscleIdValue(RightUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
+	
+	Return (RightAvgMax - LeftAvgMax) / LeftAvgMax
+End Sub
+
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
