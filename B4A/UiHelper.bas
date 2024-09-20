@@ -75,6 +75,44 @@ Public Sub LimitAllChildViewWidths(Parent As B4XView, MaxWidth As Int)
 	Next
 End Sub
 
+
+
+' Removes labels with specified tag
+Public Sub RemoveLabelChildViewsWithTag(Parent As B4XView, TagToRemove As String)
+	If (Not(Parent.IsInitialized)) Then
+		Return
+	End If
+	
+	Dim NumViews As Int = Parent.NumberOfViews
+	For Index = (NumViews -1) To 0 Step -1
+		Dim OneView As B4XView = Parent.GetView(Index)
+		If (OneView Is Label) Then
+			If ((OneView.Tag <> Null) And (OneView.Tag == TagToRemove)) Then
+				OneView.RemoveViewFromParent
+			End If
+		End If
+	Next
+End Sub
+
+
+' Removes All Child views with specified tag
+Public Sub RemoveAllChildViewsWithTag(Parent As B4XView, TagToRemove As String)
+	If (Not(Parent.IsInitialized)) Then
+		Return
+	End If
+	
+	Dim NumViews As Int = Parent.NumberOfViews
+	For Index = (NumViews -1) To 0 Step -1
+		Dim OneView As B4XView = Parent.GetView(Index)
+		If ((OneView.Tag <> Null) And (OneView.Tag == TagToRemove)) Then
+			OneView.RemoveViewFromParent
+		End If
+	Next
+End Sub
+
+
+
+
 ' Validates a FloatTextField against a regular expression and a min and max length. 
 ' This is intended to be called from the TextChanged Event.  In the case that 
 ' the New value is not valid, the Field is set back to the Old value

@@ -58,8 +58,6 @@ Sub Service_Create
 	' Session helper
 	SessionHelper.InitSessionHelper
 	
-	CreateDone = True
-	
 End Sub
 
 
