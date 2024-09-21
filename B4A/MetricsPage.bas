@@ -13,6 +13,9 @@ Sub Class_Globals
 	Private MetricsHeartRatePanel As Panel 'ignore
 	Private MetricsRespitoryRatePanel As Panel 'ignore
 	Private MetricsBigPanel As Panel 'ignore
+	Private MuscleActivationPanelPlus As Panel 'ignore
+
+	Private ViewTrendsButton As Button 'ignore
 	
 	' Panel to show which muscle is selected.
 	Private MetricsBackAvatarPanel As Panel 'ignore
@@ -78,6 +81,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' right hand side from getting cut off by the scrollview.
 	' there should be Main.DEFAULT_CONTROL_SPACING dip units on
 	' the left and right side of the panel hence multiply by two below
+	MuscleActivationPanelPlus.Width = MetricsBigPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	MuscleActiviationPanel.Width = MetricsBigPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	MetricsHeartRatePanel.Width = MuscleActiviationPanel.Width
 	MetricsRespitoryRatePanel.Width = MuscleActiviationPanel.Width
@@ -137,6 +141,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PanelBackDraw.Initialize2(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS, 0, Colors.Black)
 	MetricsBackAvatarPanel.Background = PanelBackDraw
 
+	' setup view trends button
+	Dim ButDraw As ColorDrawable
+	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	ViewTrendsButton.Background = ButDraw
+	UiHelper.HorizCenterAndSetWidthInParent(ViewTrendsButton, MuscleActivationPanelPlus.Width * 0.4)
 
 	ExpandAvatarPanels 'expand panels so the avatars are scaled larger and dont look pixelated when expanded
 	MetricsFrontAvatar.Initialize(MetricsFrontAvatarPanel)
@@ -159,14 +168,18 @@ End Sub
 Sub b4xpage_MenuClick(Tag As String)
 	If (Not(MenuHelper.HandleClick(Tag))) Then
 		If (Tag == METRICS_MENU_TRENDS) Then
-			'ToastMessageShow("Hit trends", False)
-			Dim TrndPage As TrendsPage = B4XPages.GetPage(PageConsts.TRENDS_PAGE_ID)
-			TrndPage.SetSessionList(SessionList)
-			B4XPages.ShowPage(PageConsts.TRENDS_PAGE_ID)
+			DoShowTrendsPage
 		End If
 	End If
 End Sub
 
+
+Private Sub DoShowTrendsPage
+	'ToastMessageShow("Hit trends", False)
+	Dim TrndPage As TrendsPage = B4XPages.GetPage(PageConsts.TRENDS_PAGE_ID)
+	TrndPage.SetSessionList(SessionList)
+	B4XPages.ShowPage(PageConsts.TRENDS_PAGE_ID)
+End Sub
 
 Sub B4XPage_Appear
 	SetupMuscleCombo
@@ -364,4 +377,8 @@ End Sub
 ' For this we just toggle the size of the avatar panels
 Private Sub MetricsBackAvatarPanel_Click
 	ToggleAvatarPanelSize
+End Sub
+
+Private Sub ViewTrendsButton_Click
+	DoShowTrendsPage
 End Sub
