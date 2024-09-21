@@ -739,9 +739,6 @@ Private Sub SessionListGetSortedPairList(SortAscending As Boolean) As List
 	Next
 	
 	PairList.SortType("SessStartTicks", SortAscending)
-	ImpLog.LogDebug("SortAscending is: " & SortAscending)
-	ImpLog.LogDebug("first element: " & PairList.Get(0).As(SessIdTicksPair).SessStartTicks)
-	ImpLog.LogDebug("Last  element: " & PairList.Get(PairList.Size - 1).As(SessIdTicksPair).SessStartTicks)
 	Return PairList
 End Sub
 

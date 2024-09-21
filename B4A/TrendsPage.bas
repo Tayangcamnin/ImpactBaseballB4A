@@ -64,6 +64,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 End Sub
 
+
+' populates the LeftVsRightBaseNameList with BaseNames for all the muscles 
+' that have a left and right version that can be compared.
+' the BaseNames are the muscle names without the "Left " or "Right " at the beginning
+' If the LeftVsRightBaseNameList has already been initialized then its
+' assumed that its also been populated with all the basenames in which
+' case this subroutine wont do anything.
 Private Sub SetupBaseNameList
 	If (LeftVsRightBaseNameList.IsInitialized) Then
 		' Its already been setup
@@ -94,13 +101,13 @@ Private Sub SetupBaseNameList
 	Next
 	
 	For Each OneBaseName In LeftVsRightBaseNameList
-		 ImpLog.LogDebug(OneBaseName)	
+		 ImpLog.LogInfo(OneBaseName)	
 	Next
 	
 End Sub
 
 
-' This should be called before the page is opened.
+' This should be called before the page is shown.
 ' NewList is a pointer to a list of sessions that the page will hold on to but won't modify other than
 ' possibly forcing Analyze on some of the sessions in the list.
 ' there is an assumption that all sessions in the list are of the same type
@@ -165,7 +172,7 @@ End Sub
 '       if Index is zero then its the first comparison, if its 1 then its the second comparison
 '       on the page and so on.
 Private Sub AddLeftRightComparison(BaseName As String, Index As Int)
-	Dim Const LABEL_TOP_EXTRA As Int = 50dip
+	Dim Const LABEL_TOP_EXTRA As Int = 30dip
 	Dim Const LABEL_HEIGHT As Int = 50dip
 	Dim Const LABEL_TOP_OFFSET As Int = TrendsTopLabel.Top + TrendsTopLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	Dim OneLabel As Label
@@ -210,7 +217,7 @@ Private Sub AddLeftRightComparison(BaseName As String, Index As Int)
 		DomLevel = "significantly"
 	End If
 	
-	TwoLabel.Text = LeftOrRight & " " & BaseName & " Tends to be " & DomLevel & " dominant (" & PercentDiff & "%)"
+	TwoLabel.Text = LeftOrRight & " " & BaseName & " tends to be " & DomLevel & " dominant (" & PercentDiff & "%)"
 	
 	Dim TwoLabelLeft As Int = OneLabel.Left
 	Dim TwoLabelTop As Int = OneLabel.Top + LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
@@ -255,6 +262,11 @@ Private Sub GetRightDomForBasename(BaseName As String) As Float
 
 	LeftAvgMax = UniversalMuscleIdValue(LeftUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
 	RightAvgMax = UniversalMuscleIdValue(RightUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
+	
+	If (LeftAvgMax == 0) Then
+		' just return 100% rather than do a divide by zero below
+		Return 1.0
+	End If
 	
 	Return (RightAvgMax - LeftAvgMax) / LeftAvgMax
 End Sub

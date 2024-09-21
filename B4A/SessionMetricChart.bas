@@ -113,7 +113,7 @@ Public Sub DrawChart(DoInvalidate As Boolean)
 	'ChartCanvas.DrawRect(ChartCanvas.TargetRect, Colors.LightGray, True, 1.0)
 	
 	' NPS DEBUG draw a rectangle over the Chart Rect part of the canvas
-	'ChartCanvas.DrawRect(ChartRect, Colors.RGB(180, 180, 230), True, 1.0)
+	'ChartCanvas.DrawRect(ChartRect, Colors.Green, True, 1.0)
 
 	' NPS DEUB draw circles in upper left and bottom right of the chart rect
 	'ChartCanvas.DrawCircle(ChartRect.Left+50, ChartRect.Top+50, 50, Colors.Red, True, 1.0)
