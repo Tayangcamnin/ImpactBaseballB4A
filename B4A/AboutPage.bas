@@ -195,6 +195,28 @@ Private Sub DoDeleteAllAthletes
 End Sub
 
 
+Private Sub DoExportDb
+	ToastMessageShow("Exporting DB to Documents folder", False)
+	Dim DbExportDir As String = File.DirRootExternal & "/Documents/"
+	
+	Dim NowTicks As Long = DateTime.Now
+	Dim SaveDateFormat As String = DateTime.DateFormat
+	Dim SaveTimeFormat As String = DateTime.TimeFormat
+	DateTime.DateFormat = "yyyy-MM-dd"
+	DateTime.TimeFormat = "HH-mm-ss"
+	Dim DateTimeStr As String = DateTime.Date(NowTicks) & "_" &DateTime.Time(NowTicks)
+	DateTime.DateFormat = SaveDateFormat
+	DateTime.TimeFormat = SaveTimeFormat
+	
+	Dim DbExportFileName As String = "ImpactBaseballDb_" & DateTimeStr & ".zip"
+	Dim NumFiles As Int = DataFactory.GetDataManager.ExportDataStore(DbExportDir, DbExportFileName)
+	ToastMessageShow("Finished Exporting " & NumFiles & " files to: " & DbExportFileName, False)
+End Sub
+
+Private Sub DoImportDb
+	ToastMessageShow("Import DB here", False)
+End Sub
+
 Sub b4xpage_MenuClick(Tag As String)
 	If (MenuHelper.HandleClick(Tag)) Then
 		Return
@@ -211,6 +233,12 @@ Sub b4xpage_MenuClick(Tag As String)
 			
 	Else If (Tag == MenuHelper.MENU_DEV_CLEAR_DB) Then
 		DoClearDb
+
+	Else If (Tag == MenuHelper.MENU_DEV_EXPORT_DB) Then
+		DoExportDb
+
+	Else If (Tag == MenuHelper.MENU_DEV_IMPORT_DB) Then
+		DoImportDb
 			
 	Else If (Tag == MenuHelper.MENU_DEV_DELETE_ALL_ATHLETES) Then
 		DoDeleteAllAthletes

@@ -37,7 +37,6 @@ Sub Class_Globals
 	
 End Sub
 
-
 '''' Subroutines for the DataManager in general
 
 
@@ -165,6 +164,23 @@ Public Sub RestoreDataStoreFromSnapshot(SnapshotName As String) As Boolean
 	Return RetVal
 End Sub
 
+
+
+Public Sub ExportDataStore(ExportDir As String, ExportFileName As String) As Int
+	Dim NumFiles As Int = 0
+	Try
+		Dim Arc As Archiver
+		NumFiles = Arc.ZipFolder(DM_BASE_DIR_FULL_PATH, ExportDir, ExportFileName, "Export")
+	Catch
+		Log(LastException.Message)
+	End Try
+	Return NumFiles
+End Sub
+
+
+Sub Export_ZipProgression(Count As Int, Filename As String)
+	'ImpLog.LogDebug("In ZipProgression, Count: " & Count & " File: " & Filename)
+End Sub
 
 '''''' Subroutines that are not data type (Coach/Athlete/etc) specific
 
