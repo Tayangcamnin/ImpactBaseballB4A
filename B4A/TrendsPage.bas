@@ -176,8 +176,11 @@ Private Sub AddLeftRightComparison(BaseName As String, Index As Int)
 	Dim Const LABEL_HEIGHT As Int = 50dip
 	Dim Const LABEL_TOP_OFFSET As Int = TrendsTopLabel.Top + TrendsTopLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	Dim OneLabel As Label
+	Dim BaseMuscleCsb As CSBuilder
+	BaseMuscleCsb.Initialize
+	BaseMuscleCsb.Bold.RelativeSize(1.2).Append(BaseName & "s").PopAll
 	OneLabel.Initialize(BaseName & "BaseNameLabel")
-	OneLabel.Text = BaseName & "s"
+	OneLabel.Text = BaseMuscleCsb
 	OneLabel.TextSize = 20
 	OneLabel.TextColor = Colors.Black
 	OneLabel.Typeface = Typeface.DEFAULT_BOLD
@@ -225,7 +228,6 @@ Private Sub AddLeftRightComparison(BaseName As String, Index As Int)
 	End If
 	
 	TrendText.Bold.Append(LeftOrRight).Pop.Append(" " & BaseName & " tends to be ").Bold.Append(DomLevel).Pop.Append("dominant (" & PercentDiff & "%)")
-	'TwoLabel.Text = LeftOrRight & " " & BaseName & " tends to be " & DomLevel & " dominant (" & PercentDiff & "%)"
 	TwoLabel.Text = TrendText
 	
 	Dim TwoLabelLeft As Int = OneLabel.Left
