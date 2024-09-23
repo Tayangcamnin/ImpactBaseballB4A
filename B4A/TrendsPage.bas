@@ -188,6 +188,9 @@ Private Sub AddLeftRightComparison(BaseName As String, Index As Int)
 	
 	TrendsBigPanel.AddView(OneLabel, AppConsts.DEFAULT_CONTROL_SPACING, LabelTop, TrendsBigPanel.Width-AppConsts.DEFAULT_CONTROL_SPACING, LABEL_HEIGHT)
 	
+	Dim TrendText As CSBuilder
+	TrendText.Initialize
+	
 	Dim TwoLabel As Label
 	TwoLabel.Initialize(BaseName & "SummaryLabel")
 	TwoLabel.Tag = LEFT_VS_RIGHT_DYNAMIC_TAG
@@ -198,7 +201,9 @@ Private Sub AddLeftRightComparison(BaseName As String, Index As Int)
 
 	Dim LeftOrRight As String
 	Dim RightDomFactor As Float = GetRightDomForBasename(BaseName)
-	If (RightDomFactor > 0.0) Then
+	If (RightDomFactor == 0.0) Then
+		LeftOrRight = "Neither"
+	Else If (RightDomFactor > 0.0) Then
 		LeftOrRight = "Right"
 	Else
 		LeftOrRight = "Left"
@@ -207,17 +212,21 @@ Private Sub AddLeftRightComparison(BaseName As String, Index As Int)
 	Dim PercentDiff As Int = Abs(Round2(RightDomFactor * 100, 0))
 	
 	Dim DomLevel As String
-	If (PercentDiff <= 1) Then
-		DomLevel = "very slightly"
+	If (PercentDiff == 0) Then
+		DomLevel = ""
+	Else If (PercentDiff <= 2) Then
+		DomLevel = "very slightly "
 	Else If (PercentDiff <= 4) Then
-		DomLevel = "slightly"
+		DomLevel = "slightly "
 	Else If (PercentDiff <= 7) Then
-		DomLevel = "moderately" 
+		DomLevel = "moderately " 
 	Else 
-		DomLevel = "significantly"
+		DomLevel = "significantly "
 	End If
 	
-	TwoLabel.Text = LeftOrRight & " " & BaseName & " tends to be " & DomLevel & " dominant (" & PercentDiff & "%)"
+	TrendText.Bold.Append(LeftOrRight).Pop.Append(" " & BaseName & " tends to be ").Bold.Append(DomLevel).Pop.Append("dominant (" & PercentDiff & "%)")
+	'TwoLabel.Text = LeftOrRight & " " & BaseName & " tends to be " & DomLevel & " dominant (" & PercentDiff & "%)"
+	TwoLabel.Text = TrendText
 	
 	Dim TwoLabelLeft As Int = OneLabel.Left
 	Dim TwoLabelTop As Int = OneLabel.Top + LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
@@ -264,8 +273,13 @@ Private Sub GetRightDomForBasename(BaseName As String) As Float
 	RightAvgMax = UniversalMuscleIdValue(RightUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
 	
 	If (LeftAvgMax == 0) Then
-		' just return 100% rather than do a divide by zero below
-		Return 1.0
+		If (RightAvgMax == 0) Then
+			' they are both zero tso the dominance is zero
+			Return 0.0
+		Else
+			' just return 100% rather than do a divide by zero below
+			Return 1.0
+		End If
 	End If
 	
 	Return (RightAvgMax - LeftAvgMax) / LeftAvgMax
