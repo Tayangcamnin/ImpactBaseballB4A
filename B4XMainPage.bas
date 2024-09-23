@@ -190,14 +190,35 @@ Private Sub ShowMaxSessionsMessage As ResumableSub
 	Else if (Result == xui.DialogResponse_Negative) Then
 		Return 5
 	End If
-		Return 0
+	Return 0
+End Sub
+
+
+' Call like this: 
+'    Wait For (SelectAthleteMessage) Complete (Result As Boolean)
+' If Result is True then user confirmed.  Result is always true for now
+' in future True may mean to go to the add an athlete page
+Private Sub SelectAthleteMessage As ResumableSub
+	Dim SelectAthMsgBox As Object = xui.Msgbox2Async("No Athlete is selected.  If you haven't added an athlete please do so now.", _
+												   "No Athlete Selected", "OK", "", "", Null)
+	Wait For (SelectAthMsgBox) Msgbox_Result(Result As Int)
+	If (Result == xui.DialogResponse_Positive)Then
+		Return True
+	Else if (Result == xui.DialogResponse_Negative) Then
+		Return False
+	End If
+		Return False
 End Sub
 
 
 Private Sub DashboardRecordSessionPanel_Click
 	ImpLog.LogInfo("B4XMainPage, Record Session button clicked")
+	If (Not(Utilities.AthleteCurrentCheckExistsInDb)) Then
+		Wait For (SelectAthleteMessage) Complete (SelectAthResult As Boolean)
+		'ToastMessageShow("No Athlete Selected.", False)
+		Return 		
+	End If
 	If (Utilities.AthleteCurrentGetSessionCount >= AppVars.SettingsGetMaxSessionsPerAthlete) Then
-		'ToastMessageShow("Athlete already has max sessions.", False)
 		Wait For (ShowMaxSessionsMessage) Complete (Result As Int)
 		If (Result <= 0) Then
 			Return
