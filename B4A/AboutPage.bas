@@ -233,10 +233,6 @@ Private Sub DoImportDb
 	If (PickFileDialog.Response == xui.DialogResponse_Positive) Then
 		Dim PickedFileName As String = PickFileDialog.ChosenName
 		Dim PickedDir As String = PickFileDialog.FilePath
-		
-		
-		PickedFileName = "NotDb.zip"
-		
 		ImpLog.LogInfo("AboutPage, Import DB - Picked Dir: " & PickedDir & "  Picked file: " & PickedFileName)
 		ToastMessageShow("ImportDb, Picked file: " & PickedFileName, False)
 		If ((Not(ImpStr.StrNullOrEmpty(PickedDir))) And (Not(ImpStr.StrNullOrEmpty(PickedFileName)))) Then
