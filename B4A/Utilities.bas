@@ -75,6 +75,11 @@ Public Sub InitUtilities
 End Sub
 
 
+Public Sub ReInitUtilities
+	InitUtilities
+End Sub
+
+
 ''' Coach Methods
 
 ' Copy the current coach to the passed destination coach.  This Does not read from 
