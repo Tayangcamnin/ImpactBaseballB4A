@@ -21,7 +21,9 @@ Public Sub InitFileHelper
 	TEMP_DIR_PARENT_PATH = File.DirInternal
 	
 	If (File.Exists(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME)) Then
+		ImpLog.LogInfo("FileHelper, Temp directory exists, deleting it")
 		DeleteDir(File.Combine(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME))
+		ImpLog.LogInfo("FileHelper, Temp directory deleted")
 	End If
 	File.MakeDir(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME)
 	If (File.Exists(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME) == False) Then

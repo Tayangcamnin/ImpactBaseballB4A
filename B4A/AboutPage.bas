@@ -19,13 +19,13 @@ Sub Class_Globals
 
 	Private AboutUrlLabel As Label 'ignore
 	
-	'Public ContChoose As ContentChooser
+	Public ImportContentChooser As ContentChooser
 
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
-	'ContChoose.Initialize("ContentChooser")
+	ImportContentChooser.Initialize("ImportContentChooser")
 	Return Me
 End Sub
 
@@ -198,7 +198,7 @@ Private Sub DoDeleteAllAthletes
 	End If
 End Sub
 
-
+' Export the data base to a predetermined filename in the documents directory
 Private Sub DoExportDb
 	ToastMessageShow("Exporting DB to Documents folder", False)
 	Dim DbExportDir As String = File.DirRootExternal & "/Documents/"
@@ -217,53 +217,30 @@ Private Sub DoExportDb
 	ToastMessageShow("Finished Exporting " & NumFiles & " files to: " & DbExportFileName, False)
 End Sub
 
+
+' Import the database from a zip file that the user selects from the content chooser
 Private Sub DoImportDb
-	'ToastMessageShow("Import DB here", False)
-'	ContChoose.Show("application/zip", "Select Database Zip file")
-'	Return
 
-	Dim PickFileDialog As FileDialog
-	PickFileDialog.FilePath = File.DirRootExternal & "/Documents/"
-	PickFileDialog.ChosenName = ""
-	PickFileDialog.FileFilter = ".zip"
-	PickFileDialog.TextColor = Colors.Black
-	PickFileDialog.ShowOnlyFolders = False
-	PickFileDialog.Show("Import Database", "OK", "Cancel", "", Null)
-	
-	If (PickFileDialog.Response == xui.DialogResponse_Positive) Then
-		Dim PickedFileName As String = PickFileDialog.ChosenName
-		Dim PickedDir As String = PickFileDialog.FilePath
-		ImpLog.LogInfo("AboutPage, Import DB - Picked Dir: " & PickedDir & "  Picked file: " & PickedFileName)
-		ToastMessageShow("ImportDb, Picked file: " & PickedFileName, False)
-		If ((Not(ImpStr.StrNullOrEmpty(PickedDir))) And (Not(ImpStr.StrNullOrEmpty(PickedFileName)))) Then
-			Dim NumFiles As Int = DataFactory.GetDataManager.ImportDataStore(PickedDir, PickedFileName)
-			If (NumFiles == -1) Then
-				ImpLog.LogError("AboutPage, Import DB - Import failed. maybe invalid or corrupted file.")
-				ToastMessageShow("AboutPage, Import DB - Import failed, maybe invalid or corrupted file.", False)
-			Else
-				Utilities.ReInitUtilities
-				ImpLog.LogInfo("AboutPage, Import DB - Import Complete.")
-				ToastMessageShow("AboutPage, Import DB - Import Complete.", False)
-			End If
-		Else
-			ImpLog.LogInfo("AboutPage, Import DB - Invalid or no import file selected")
-			ToastMessageShow("Invalid or no import file selected", False)
-		End If
-	Else
-		ImpLog.LogInfo("AboutPage, Import DB - canceled")
-		ToastMessageShow("ImportDb, canceled", False)
-	End If
+	' this will bring up the content chooser and when a file is selected the
+	' ImportContentChooser_Result sub will be called
+	ImportContentChooser.Show("application/zip", "Select Database Zip file")
+	Return
 
-End Sub
-
-
-'Sub ContentChooser_Result (Success As Boolean, Dir As String, FileName As String)
+'	Dim PickFileDialog As FileDialog
+'	PickFileDialog.FilePath = File.DirRootExternal & "/Documents/"
+'	PickFileDialog.ChosenName = ""
+'	PickFileDialog.FileFilter = ".zip"
+'	PickFileDialog.TextColor = Colors.Black
+'	PickFileDialog.ShowOnlyFolders = False
+'	PickFileDialog.Show("Import Database", "OK", "Cancel", "", Null)
 '	
-'	If Success = True Then
-'		ToastMessageShow("File Selected: Dir: " & Dir & "  Filename: " & FileName, False)
-'		ImpLog.LogDebug("File Selected: Dir: " & Dir & "  Filename: " & FileName)
-'		If ((Not(ImpStr.StrNullOrEmpty(Dir))) And (Not(ImpStr.StrNullOrEmpty(FileName)))) Then
-'			Dim NumFiles As Int = DataFactory.GetDataManager.ImportDataStore(Dir, FileName)
+'	If (PickFileDialog.Response == xui.DialogResponse_Positive) Then
+'		Dim PickedFileName As String = PickFileDialog.ChosenName
+'		Dim PickedDir As String = PickFileDialog.FilePath
+'		ImpLog.LogInfo("AboutPage, Import DB - Picked Dir: " & PickedDir & "  Picked file: " & PickedFileName)
+'		ToastMessageShow("ImportDb, Picked file: " & PickedFileName, False)
+'		If ((Not(ImpStr.StrNullOrEmpty(PickedDir))) And (Not(ImpStr.StrNullOrEmpty(PickedFileName)))) Then
+'			Dim NumFiles As Int = DataFactory.GetDataManager.ImportDataStore(PickedDir, PickedFileName)
 '			If (NumFiles == -1) Then
 '				ImpLog.LogError("AboutPage, Import DB - Import failed. maybe invalid or corrupted file.")
 '				ToastMessageShow("AboutPage, Import DB - Import failed, maybe invalid or corrupted file.", False)
@@ -276,14 +253,63 @@ End Sub
 '			ImpLog.LogInfo("AboutPage, Import DB - Invalid or no import file selected")
 '			ToastMessageShow("Invalid or no import file selected", False)
 '		End If
-'		
-'		
-'		
 '	Else
-'		ToastMessageShow("No file selected",True)
+'		ImpLog.LogInfo("AboutPage, Import DB - canceled")
+'		ToastMessageShow("ImportDb, canceled", False)
 '	End If
-'		
-'End Sub
+
+End Sub
+
+' Called after user selects or cancels the file selection from ImportContentChooser
+' Dir will be "ContentDir" and FileName will be the uri
+Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As String)
+
+	If Success = True Then
+		Dim Uri As String = FileName
+		Dim TempFileName As String = "TempImportDb.Zip" 
+		Dim TempDir As String = FileHelper.GetTempDirPath
+		
+		' just in case the temp file exists from previous import, we'll delete it
+		If (File.Exists(TempDir, TempFileName)) Then
+			File.Delete(TempDir, TempFileName)
+		End If
+		
+		' copy the uri to local directory so that we can unzip it.
+		File.Copy("ContentDir", Uri, TempDir, TempFileName)
+		
+		If (Not(File.Exists(TempDir, TempFileName))) Then
+			ImpLog.LogError("AboutPage, Import DB - Import failed, could not copy to temp dir.")
+			ToastMessageShow("AboutPage, Import DB - Import failed, could not copy to temp dir.", False)
+			Return
+		End If
+	
+		ToastMessageShow("Starting Import", False)
+		ImpLog.LogInfo("AboutPage, Chooser Result - Dir: " & Dir & "  Filename: " & FileName)
+		ImpLog.LogInfo("AboutPage, Temp Dir: " & TempDir & "  Temp Filename: " & TempFileName)
+		
+		If ((Not(ImpStr.StrNullOrEmpty(TempDir))) And (Not(ImpStr.StrNullOrEmpty(TempFileName)))) Then
+			Dim NumFiles As Int = DataFactory.GetDataManager.ImportDataStore(TempDir, TempFileName)
+			If (NumFiles == -1) Then
+				ImpLog.LogError("AboutPage, Import DB - Import failed. maybe invalid or corrupted file.")
+				ToastMessageShow("AboutPage, Import DB - Import failed, maybe invalid or corrupted file.", False)
+			Else
+				Utilities.ReInitUtilities
+				ImpLog.LogInfo("AboutPage, Import DB - Import Complete.")
+				ToastMessageShow("AboutPage, Import DB - Import Complete.", False)
+				
+				' clean up the temp file
+				File.Delete(TempDir, TempFileName)
+			End If
+		Else
+			ImpLog.LogInfo("AboutPage, Import DB - Invalid or no import file selected")
+			ToastMessageShow("Invalid or no import file selected", False)
+		End If
+	Else
+		ToastMessageShow("No file selected",True)
+	End If
+		
+End Sub
+
 
 Sub b4xpage_MenuClick(Tag As String)
 	If (MenuHelper.HandleClick(Tag)) Then
