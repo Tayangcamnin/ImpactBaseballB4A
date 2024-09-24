@@ -310,6 +310,15 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 		
 End Sub
 
+Private Sub DoBrowse
+	Dim PickFileDialog As FileDialog
+	PickFileDialog.FilePath = File.DirInternal
+	PickFileDialog.ChosenName = ""
+	PickFileDialog.FileFilter = ""
+	PickFileDialog.TextColor = Colors.Black
+	PickFileDialog.ShowOnlyFolders = False
+	PickFileDialog.Show("Browse Files", "", "Cancel", "", Null)
+End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
 	If (MenuHelper.HandleClick(Tag)) Then
@@ -333,6 +342,9 @@ Sub b4xpage_MenuClick(Tag As String)
 
 	Else If (Tag == MenuHelper.MENU_DEV_IMPORT_DB) Then
 		DoImportDb
+		
+	Else If (Tag == MenuHelper.MENU_DEV_BROWSE_APP_FILES) Then
+		DoBrowse
 			
 	Else If (Tag == MenuHelper.MENU_DEV_DELETE_ALL_ATHLETES) Then
 		DoDeleteAllAthletes

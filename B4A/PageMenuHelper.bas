@@ -32,6 +32,7 @@ Sub Class_Globals
 	Public Const MENU_DEV_LOG_MORE As String = "Log More"
 	Public Const MENU_DEV_LOG_LESS As String = "Log Less"
 	Public Const MENU_DEV_SETTINGS_TO_DEFAULT As String = "Restore Default Settings"
+	Public Const MENU_DEV_BROWSE_APP_FILES As String = "Browse Files"
 	
 	' Some preset arrays to use when calling SetItems
 	Public Const MENU_ALL_ITEMS_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
@@ -43,7 +44,7 @@ Sub Class_Globals
 	Private Const MENU_BAR_HOME_IMAGE_FILE As String = "home.png"
 
 	Public Const MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_LOAD_DEMO_DB, MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_EXPORT_DB, MENU_DEV_IMPORT_DB, MENU_DEV_DELETE_ALL_ATHLETES, _
-	                                                            MENU_DEV_LOG_MORE, MENU_DEV_LOG_LESS, MENU_DEV_SETTINGS_TO_DEFAULT)
+	                                                            MENU_DEV_LOG_MORE, MENU_DEV_LOG_LESS, MENU_DEV_SETTINGS_TO_DEFAULT, MENU_DEV_BROWSE_APP_FILES)
 	
 End Sub
 
