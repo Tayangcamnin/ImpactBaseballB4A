@@ -74,9 +74,9 @@ Public Sub Initialize
 		ImpLog.LogFatal("The Invalid Coach ID was malformed")
 		ExitApplication
 	End If
-
 	
 	ImpLog.LogInfo("DataManager Class Initialized")
+	
 End Sub
 
 
@@ -178,8 +178,47 @@ Public Sub ExportDataStore(ExportDir As String, ExportFileName As String) As Int
 End Sub
 
 
+' Replace the current datastore with a previously exported data store
+' ImportDir is the directory in which the file exists
+' ImportFileName is the file name of the file to import.  This file must
+'   be in the format that ExportDataStore creates (a zip file with the DataMgr directory 
+'   the only thing in the top level.
+' Return number of files restored if works
+' Returns -1 if fails
+Public Sub ImportDataStore(ImportDir As String, ImportFileName As String) As Int
+	Dim NumFiles As Int = 0
+	Try
+		Dim Arc As Archiver
+		
+		' Check validity of the zip file by making sure every entry is under DmDirName directory
+		Dim ZipEnteries As Map = Arc.ListZipEntries(ImportDir, ImportFileName)
+		For Each Key As String In ZipEnteries.Keys
+			If (Key.StartsWith(DmDirName) == False) Then
+				' This entry doesn't start with the name of the data store directory.  Every entry should
+				ImpLog.LogError("DataManager, ImportDataStore failed, invalid zip file, Invalid Entry:  " & Key)
+				Return -1
+			End If
+		Next
+		
+		FileHelper.DeleteDir(DM_BASE_DIR_FULL_PATH)
+		NumFiles = Arc.UnZip(ImportDir, ImportFileName, APP_BASE_DIR_FULL_PATH, "Import")
+		If(VerifyDataManagerDir == False) Then 
+			NumFiles = -1
+		End If
+		
+	Catch
+		Log(LastException.Message)
+	End Try
+	Return NumFiles
+End Sub
+
+
 Sub Export_ZipProgression(Count As Int, Filename As String)
-	'ImpLog.LogDebug("In ZipProgression, Count: " & Count & " File: " & Filename)
+	ImpLog.LogVerbose("In ZipProgression, Count: " & Count & " File: " & Filename)
+End Sub
+
+Sub Import_UnZipProgression(Count As Int, Filename As String)
+	ImpLog.LogVerbose("In UnZipProgression, Count: " & Count & " File: " & Filename)
 End Sub
 
 '''''' Subroutines that are not data type (Coach/Athlete/etc) specific
