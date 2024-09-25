@@ -128,13 +128,6 @@ End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
-' Completely exits the app
-Private Sub ExitThisApp
-	Dim jo As JavaObject
-	jo.InitializeContext
-	jo.RunMethod("finishAndRemoveTask", Null)
-End Sub
-
 
 ' when starting up check if there is a coach profile saved, if not then take user to 
 ' the edit coach profile page.
@@ -148,7 +141,7 @@ Sub CheckFirstSetup_Tick
 	If (NowTicks > ExpireTicks) Then
 		ImpLog.LogFatal("App has expired.  Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
 		ToastMessageShow("App has expired", False)
-		ExitThisApp
+		UiHelper.ExitThisApp
 	End If
     ImpLog.LogInfo("App has not yet expired. Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
 	DateTime.DateFormat = SaveDateFormat
