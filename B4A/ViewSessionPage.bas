@@ -525,7 +525,10 @@ Private Sub B4XPage_Appear
 		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
 	
 		MenuHelper.ChangeItems(Root, NewMenuOptions)
+	Else
+		MenuHelper.ChangeItems(Root, VIEW_SESIONS_REGULAR_MENU_OPTIONS)
 	End If
+	
 	If (SessToView.IsMotionHitting) Then
 		SessionHelper.SetDefaultMapsToHitting
 	Else
