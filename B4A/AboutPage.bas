@@ -327,13 +327,26 @@ Private Sub AboutVersionLabel_Click
 	DevModeCounter = DevModeCounter + 1
 	
 	If (DevModeCounter == 2 And DevModeCounter < DEV_MODE_CLICKS) Then
-		ToastMessageShow("Tap " & (DEV_MODE_CLICKS - DevModeCounter) & " more times for Dev Mode", False)
+		If (AppVars.SettingsGetDevMode == False) Then
+			ToastMessageShow("Tap " & (DEV_MODE_CLICKS - DevModeCounter) & " more times for Dev Mode", False)
+		Else
+			ToastMessageShow("Tap " & (DEV_MODE_CLICKS - DevModeCounter) & " more times to leave Dev Mode", False)
+		End If
 	End If
 	
 	If (DevModeCounter = DEV_MODE_CLICKS) Then
-		MenuHelper.SetDevMode(True)
+		If (AppVars.SettingsGetDevMode == False) Then
+			MenuHelper.SetDevMode(True)
+			'MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+			ToastMessageShow("Dev Mode ON", False)
+		Else
+			MenuHelper.SetDevMode(False)
+			'MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+			ToastMessageShow("Dev Mode OFF", False)
+		End If
 		MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
-		ToastMessageShow("Dev Mode ON", False)
+		DevModeCounter = 0
+	
 	End If
 	
 	

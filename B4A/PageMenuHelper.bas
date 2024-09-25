@@ -61,7 +61,11 @@ End Sub
 ' When developer mode is on all developer menu options are turned on whenever SetItems is called.
 Public Sub SetDevMode(newVal As Boolean) 
 	DevMode = newVal
-	AppVars.SettingsSetDevMode(True)
+	AppVars.SettingsSetDevMode(newVal)
+End Sub
+
+Public Sub GetDevMode As Boolean
+	Return AppVars.SettingsGetDevMode
 End Sub
 
 
