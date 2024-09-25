@@ -158,3 +158,12 @@ Public Sub SetupRadioButton(radBut As B4XRadioButton)
 	radBut.OffColor = Colors.LightGray
 	radBut.OnColor = AppConsts.CORE_IMPACT_GREEN_RGB
 End Sub
+
+
+' Completely exits the app
+Public Sub ExitThisApp
+	ImpLog.LogInfo("UiHelper, Exiting the app")
+	Dim jo As JavaObject
+	jo.InitializeContext
+	jo.RunMethod("finishAndRemoveTask", Null)
+End Sub
