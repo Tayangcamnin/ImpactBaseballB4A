@@ -95,6 +95,8 @@ Sub Process_Globals
 	Private BottomSensorToBackAvatarPitchingMap As Map
 	Private BottomSensorToBackAvatarDefaultMap As Map = Null
 	
+	' The Keys For these maps are are universal muscle Ids
+	' The Values for these maps are the muscle names.
 	Private MuscleIdToNameHittingMap As Map
 	Private MuscleIdToNamePitchingMap As Map
 	Private MuscleIdToNameDefaultMap As Map = Null
@@ -199,7 +201,7 @@ Public Sub InitSessionHelper
 		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_CALF, BackAvatarHelper.BK_LF_CALF)
 	End If
 
-	' map for muscle id to muscle name.  
+	' map for universal muscle id to muscle name.  
 	' to get the bottom muscles add SESSION_TOP_NUM_SENSORS to the key
 	If (Not(MuscleIdToNameHittingMap.IsInitialized)) Then
 		MuscleIdToNameHittingMap.Initialize
@@ -272,6 +274,14 @@ Public Sub InitSessionHelper
 	End If
 
 
+End Sub
+
+Private Sub GetUniversalMuscleIdForTopSensorId(SensorId As Int) As Int
+	Return SensorId
+End Sub
+
+Private Sub GetUniversalMuscleIdForBottomSensorId(SensorId As Int) As Int
+	Return SESSION_TOP_NUM_SENSORS + SensorId
 End Sub
 
 ' Set the default maps to Pitching so that the caller 
@@ -1061,3 +1071,99 @@ Public Sub BottomSensorIdGetAllDefault As List
 	Return RetList
 End Sub
 
+
+' Write a csv file to the filesystem for a list of SensorSampleDatas
+' OutDirPath is the path of the directory into which the file will be written
+' OutFileName is the name of the file to create it it should include the ".csv" extension if desired
+' SensorSampleList is the list of SensorSampleData that will be written. 
+Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, SensorSampList As List, IsTop As Boolean, IsHitting As Boolean)
+	
+	Dim NameList As List
+	NameList.Initialize
+	Dim MuscleId As Int
+	Dim UniversalMuscleId As Int
+	Dim UnusedCount As Int = 1
+	For MuscleId = 0 To SensorSampList.Size - 1
+		If (IsTop) Then
+			UniversalMuscleId = GetUniversalMuscleIdForTopSensorId(MuscleId)
+		Else
+			UniversalMuscleId = GetUniversalMuscleIdForBottomSensorId(MuscleId)
+		End If
+		'Dim MuscleName As String
+		Dim MuscleNameObj As Object
+		If (IsHitting) Then
+			MuscleNameObj = MuscleIdToNameHittingMap.Get(UniversalMuscleId)
+		Else
+			MuscleNameObj = MuscleIdToNamePitchingMap.Get(UniversalMuscleId)
+		End If
+		If (MuscleNameObj == Null) Then
+			NameList.Add("Unused " & UnusedCount)
+			UnusedCount = UnusedCount + 1
+		Else
+			NameList.Add(MuscleNameObj)
+		End If
+	Next
+	
+	Dim WriterTop As TextWriter
+	WriterTop.Initialize(File.OpenOutput(OutDirPath, OutFileName, False))
+	WriterTop.Write("Ticks, Heart Rate, Breathing Rate, ")
+	For MuscleId = 0 To SensorSampList.Size - 1
+		WriterTop.Write(NameList.Get(MuscleId))
+		If (MuscleId < (SensorSampList.Size - 1)) Then
+			WriterTop.Write(", ")			
+		End If
+	Next
+	WriterTop.WriteLine("")
+	
+	'WriterTop.WriteLine("ts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
+	
+	For Each OneSamp As SensorSampleData In SensorSampList
+		WriterTop.Write(OneSamp.SampleDateTimeTick & ", ")		'timestamp
+		WriterTop.Write(OneSamp.HeartRate & ", ")		    	'heart rate
+		WriterTop.Write(OneSamp.RespitoryRate & ", ")			'respitory rate
+		Dim SensorIndex As Int
+		For SensorIndex = 0 To OneSamp.SensorValList.Size - 2
+			WriterTop.Write(OneSamp.SensorValList.Get(SensorIndex) & ", ")	'sensor values
+		Next
+		WriterTop.WriteLine(OneSamp.SensorValList.Get(OneSamp.SensorValList.Size - 1))
+	Next
+	WriterTop.Close
+
+End Sub
+
+
+' Exports the passed session to two CSV files
+' Sess is the session to export
+' DirPath is the directory into which both files will be created
+' TopFileName is the name of the file to create to for the top file.  Note that 
+'    FileHelper.ClenseFileName will be used to modify this filename incase it has invalid chars
+' BottomFileName is the name of the file to create for the bottom sensor
+'    FileHelper.ClenseFileName will be used to modify this filename incase it has invalid chars
+' Return True if works or false if doesn't
+Public Sub SessionExportAsCsv(Sess As Session, DirPath As String, TopFileName As String, BottomFileName As String) As Boolean
+	
+	Try
+		ImpLog.LogInfo("SessionHelper, Exporting session")
+		
+		Dim ExportTopFileName As String = FileHelper.CleanseFileName(TopFileName)
+		Dim ExportBotFileName As String = FileHelper.CleanseFileName(BottomFileName)
+		
+		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
+		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
+
+		If (Sess.IsMotionHitting) Then
+			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
+			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
+		Else If (Sess.IsMotionPitching) Then
+			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
+			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
+		Else
+			Return False						
+		End If
+	Catch
+		ImpLog.LogError("SessionHelper, SessionExportAsCsv Caught exception: " & LastException.Message)
+	End Try
+	
+	Return True
+	
+End Sub

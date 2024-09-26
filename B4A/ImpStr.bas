@@ -29,11 +29,22 @@ Public Sub StrNoNull(InStr As String) As String
 	End If
 End Sub
 
+'' Determine if any object is null
+'Public Sub IsNull(Obj As Object) As Boolean
+'	If (Obj == Null) Then
+'		Return True
+'	Else 
+'		Return False
+'	End If
+'End Sub
 
+' Determines if passed string is null or empty.
+' Note it must be passed as an object to prevent it from 
+' getting converted to "null" automatically when its in fact Null
 ' Returns true if passed string is either null or empty
 ' Returns False if passed string is not null and  not empty
-Public Sub StrNullOrEmpty (InStr As String) As Boolean
-	If ((InStr == Null) Or (InStr.Length == 0)) Then
+Public Sub StrNullOrEmpty (InStr As Object) As Boolean
+	If ((InStr == Null) Or (InStr.As(String).Length == 0)) Then
 		Return True
 	End If
 	Return False
