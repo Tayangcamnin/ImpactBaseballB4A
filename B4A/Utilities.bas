@@ -240,6 +240,23 @@ Private Sub AthleteListFindById(SearchId As String) As Athlete
 End Sub
 
 
+' Find an athlete in the list by ID and copy it to Dest athlete
+' AthId is the Athlete Id to find
+' Returns a clone of the found athlete if works
+' Returns Null if doesn't work or didn't find the athlete with passed Id
+Public Sub AthleteListFindByIdAndClone(AthId As String) As Athlete
+	Dim AthInList As Athlete = AthleteListFindById(AthId)
+	If (AthInList == Null) Then 
+		Return Null
+	End If
+	
+	Dim ClonedAthlete As Athlete
+	ClonedAthlete.Initialize
+	ClonedAthlete.AssignFrom(AthInList)
+	Return ClonedAthlete
+End Sub
+
+
 ' Copy the current athlete to the passed destination athlete.  This Does not read from 
 ' persistent storage it just gets the current in memory object which Should never be 
 ' null after initialize has been called

@@ -260,28 +260,7 @@ Sub b4xpage_MenuClick(Tag As String)
 	End If
 End Sub
 
-' Write a csv file to the filesystem for a list of SensorSampleDatas
-' OutDirPath is the path of the directory into which the file will be written
-' OutFileName is the name of the file to create it it should include the ".csv" extension if desired
-' SensorSampleList is the list of SensorSampleData that will be written. 
-Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, SensorSampList As List)
-	Dim WriterTop As TextWriter
-	WriterTop.Initialize(File.OpenOutput(OutDirPath, OutFileName, False))
-	WriterTop.WriteLine("ts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
-	
-	For Each OneSamp As SensorSampleData In SensorSampList
-		WriterTop.Write(OneSamp.SampleDateTimeTick & ", ")		'timestamp
-		WriterTop.Write(OneSamp.HeartRate & ", ")		    	'heart rate
-		WriterTop.Write(OneSamp.RespitoryRate & ", ")			'respitory rate
-		Dim SensorIndex As Int
-		For SensorIndex = 0 To OneSamp.SensorValList.Size - 2
-			WriterTop.Write(OneSamp.SensorValList.Get(SensorIndex) & ", ")	'sensor values
-		Next
-		WriterTop.WriteLine(OneSamp.SensorValList.Get(OneSamp.SensorValList.Size - 1))
-	Next
-	WriterTop.Close
 
-End Sub
 
 
 ' Export the Session to 2 .csv files for the top and bottom sensor
@@ -309,8 +288,7 @@ Private Sub DoExportSession
 	ImpLog.LogInfo("ViewSessionPage, Exporting session top sensor to file: " & ExportTopFileName)
 	ImpLog.LogInfo("ViewSessionPage, Exporting session bottom sensor to file: " & ExportBotFileName)
 
-	CreateSessionCsv(File.DirRootExternal, "Documents/" & ExportTopFileName, SessToView.GetTopSensorSampleList)
-	CreateSessionCsv(File.DirRootExternal, "Documents/" & ExportBotFileName, SessToView.GetBottomSensorSampleList)
+	SessionHelper.SessionExportAsCsv(SessToView, File.Combine(File.DirRootExternal, "Documents/"), ExportTopFileName, ExportBotFileName)
 
 	ToastMessageShow("Exported to: " & ExportTopFileName & " & " & ExportBotFileName, True)
 
