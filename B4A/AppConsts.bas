@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "191"
+	Public Const APP_BUILD_NUMBER As String = "193"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -144,8 +144,9 @@ Sub Process_Globals
 	Public Const APP_EXPIRATION_DATE_STRING As String = "12/31/2025"
 	
 	' Some default values for AppVars
-	Public Const SESSIONS_MAX_PER_ATHLETE_DEFAULT As Int = 100		' Default Max number sessions for an athlete
-	Public Const ATHLETES_MAX_DEFAULT As Int = 20					' Default Max number of athletes
-	Public Const SESSION_MAX_SECS_DEFAULT As Int = 20				' Default Max number of seconds for a session
-	
+	Public Const SESSIONS_MAX_PER_ATHLETE_DEFAULT As Int = 100				' Default Max number sessions for an athlete
+	Public Const ATHLETES_MAX_DEFAULT As Int = 20							' Default Max number of athletes
+	Public Const SESSION_MAX_SECS_DEFAULT As Int = 20						' Default Max number of seconds for a session
+	Public Const SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT As Boolean = False	' Default setting for exporting video files with sessions
+	Public Const SESSION_EXPORT_AS_ZIP_DEFAULT As Boolean = False			' Default setting for exporting as zip or separate files
 End Sub

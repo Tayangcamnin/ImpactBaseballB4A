@@ -1119,6 +1119,19 @@ Public Sub SessionGetNextIdForAthlete(AthId As String) As String
 End Sub
 
 
+' Copy the video file for the session to the specified directory and filename
+Public Sub SessionCopyVideoFile(Sess As Session, DestDirPath As String, DestFileName As String) As Boolean
+	Dim VidDbDir As String = SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
+	If (ImpStr.StrNullOrEmpty(VidDbDir)) Then
+		ImpLog.LogError("DataManager, SessionCopyVideoFile could not get session full path")
+		Return False
+	End If
+	Dim VidDbFileName As String = Sess.GetVideoFileName
+	File.Copy(VidDbDir, VidDbFileName, DestDirPath, DestFileName)
+	Return True
+End Sub
+
+
 ' Get and return the number of sessions for an athlete
 ' if any error occurs return -1
 Public Sub SessionGetCountForAthlete(Ath As Athlete) As Int

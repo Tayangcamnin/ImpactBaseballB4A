@@ -1149,13 +1149,150 @@ End Sub
 ' BottomFileName is the name of the file to create for the bottom sensor
 '    FileHelper.ClenseFileName will be used to modify this filename incase it has invalid chars
 ' Return True if works or false if doesn't
-Public Sub SessionExportAsCsv(Sess As Session, DirPath As String, TopFileName As String, BottomFileName As String) As Boolean
+'Public Sub SessionExportAsCsv(Sess As Session, DirPath As String, TopFileName As String, BottomFileName As String) As Boolean
+'	
+'	Try
+'		ImpLog.LogInfo("SessionHelper, Exporting session")
+'		
+'		Dim ExportTopFileName As String = FileHelper.CleanseFileName(TopFileName)
+'		Dim ExportBotFileName As String = FileHelper.CleanseFileName(BottomFileName)
+'		
+'		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
+'		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
+'
+'		If (Sess.IsMotionHitting) Then
+'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
+'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
+'		Else If (Sess.IsMotionPitching) Then
+'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
+'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
+'		Else
+'			Return False						
+'		End If
+'	Catch
+'		ImpLog.LogError("SessionHelper, SessionExportAsCsv Caught exception: " & LastException.Message)
+'	End Try
+'	
+'	Return True
+'End Sub
+
+
+Private Sub SessionExportGetHeaderFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & "_header.txt")
+End Sub
+
+Private Sub SessionExportGetTopSamplesFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & "_top.csv")
+End Sub
+
+Private Sub SessionExportGetBottomSamplesFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & "_bottom.csv")
+End Sub
+
+Private Sub SessionExportGetVideoFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & "_vid.mp4")
+End Sub
+
+Private Sub SessionExportGetZipFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & "_all.zip")
+End Sub
+
+
+Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, BaseFileName As String)
+	Dim MapToWrite As Map
+	MapToWrite.Initialize
+	
+	' The fields within the session class
+	Dim Const KEY_SESS_EXP_TICKS As String = "DateTimeTicks"
+	Dim Const KEY_SESS_EXP_NAME As String = "Name"
+	Dim Const KEY_SESS_EXP_SESS_ID As String = "SessionId"
+	Dim Const KEY_SESS_EXP_SESS_ATH_ID As String = "SessionAthleteId"
+	Dim Const KEY_SESS_EXP_SESS_DATA_VER As String = "SessionDataVersion"
+	Dim Const KEY_SESS_EXP_IS_HITTING As String = "IsMotionHitting"
+	Dim Const KEY_SESS_EXP_IS_PITCHING As String = "IsMotionPitching"
+	Dim Const KEY_SESS_EXP_IS_LEFT_HANDED As String = "IsLeftHanded"
+	Dim Const KEY_SESS_EXP_IS_RIGHT_HANDED As String = "IsRightHanded"
+	Dim Const KEY_SESS_EXP_DB_VID_FILENAME As String = "VideoFileName"
+	
+	' Meta data fields are not meant to be imported back in but are there for
+	' conveying extra info about the exported data or for reability and convience
+	Dim Const KEY_SESS_EXP_EXPORTED_VIDEO_FILENAME As String = "ExportedVideoFileName"
+	Dim Const KEY_SESS_EXP_EXPORTED_TOP_SAMPLES_FILENAME As String = "ExportedTopFileName"
+	Dim Const KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME As String = "ExportedBottomFileName"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DATE As String = "FormatedSessionDate"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_TIME As String = "FormatedSessionTime"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION As String = "SessionDuration"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
+	
+	
+	' Put fields and values that are in the session to the map
+	MapToWrite.Put(KEY_SESS_EXP_SESS_DATA_VER, Sess.GetSessionDataVersion)
+	MapToWrite.Put(KEY_SESS_EXP_TICKS, Sess.GetDateTimeTicks)
+	MapToWrite.Put(KEY_SESS_EXP_NAME, Sess.GetName)
+	MapToWrite.Put(KEY_SESS_EXP_SESS_ID, Sess.GetSessionId)
+	MapToWrite.Put(KEY_SESS_EXP_SESS_ATH_ID, Sess.GetSessionAthleteId)
+	MapToWrite.Put(KEY_SESS_EXP_IS_HITTING, Sess.IsMotionHitting)
+	MapToWrite.Put(KEY_SESS_EXP_IS_PITCHING, Sess.IsMotionPitching)
+	MapToWrite.Put(KEY_SESS_EXP_IS_LEFT_HANDED, Sess.IsLeftHanded)
+	MapToWrite.Put(KEY_SESS_EXP_IS_RIGHT_HANDED, Sess.IsRightHanded)
+	MapToWrite.Put(KEY_SESS_EXP_DB_VID_FILENAME, Sess.GetVideoFileName)
+
+	' Put meta fields and values for the session to the map.  These fields do not need to be imported 
+	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_VIDEO_FILENAME, SessionExportGetVideoFileName(BaseFileName))
+	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_TOP_SAMPLES_FILENAME, SessionExportGetTopSamplesFileName(BaseFileName))
+	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME, SessionExportGetBottomSamplesFileName(BaseFileName))
+	
+	Dim SaveDateFormat As String = DateTime.DateFormat
+	Dim SaveTimeFormat As String = DateTime.TimeFormat
+	DateTime.DateFormat = "yyyy-MM-dd"
+	DateTime.TimeFormat = "HH-mm-ss a (Z)"
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DATE, DateTime.Date(Sess.GetDateTimeTicks))
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_TIME, DateTime.Time(Sess.GetDateTimeTicks))
+	DateTime.DateFormat = SaveDateFormat
+	DateTime.TimeFormat = SaveTimeFormat
+
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION, Sess.GetSessionDurationMinutes & " min " & Sess.GetSessionDurationSeconds & " seconds")
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS, Sess.GetSessionDurationTicks)
+
+
+
+	Dim HeaderFileName As String = SessionExportGetHeaderFileName(BaseFileName)
+	File.WriteMap(DirPath, HeaderFileName, MapToWrite)
+
+End Sub
+
+' Exports the passed session as text files (except the video file)
+' If the appvars setting to export sessions as zip files is false, then the following 
+' files will be created in DirPath directory
+'   BaseFileName_header.txt
+'   BaseFileName_top.csv
+'   BaseFileName_bottom.csvd
+'   BaseFileName_vid.mp4   (Only if the appvars setting to export video files is set to true)
+' If appvars setting to export sessions as a single zip file is true, then one zip file
+' that contains the files above will be created in DirPath and it will be named
+'  BaseFileName_all.zip
+' Sess is the session to export
+' DirPath is the directory into which exported files will be created
+' BaseFileName is the base file name of the files to create.  The actual filenames created
+'    Will have other text appended to the end of the base filename like "_top.csv" and "_bottom.csv"
+'    Note: FileHelper.ClenseFileName will be used to modify the base filename to remove invalid chars
+' Return True if works or false if doesn't
+Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileName As String) As Boolean
 	
 	Try
 		ImpLog.LogInfo("SessionHelper, Exporting session")
+		Dim DirPath As String = DirPathIn
+		Dim ZipItUp As Boolean = AppVars.SettingsGetSessionExportAsZip
+		Dim ZipFileArr() As String 
 		
-		Dim ExportTopFileName As String = FileHelper.CleanseFileName(TopFileName)
-		Dim ExportBotFileName As String = FileHelper.CleanseFileName(BottomFileName)
+		If (ZipItUp) Then
+			DirPath = FileHelper.GetTempDirPath
+		End If
+		
+		Dim ExportTopFileName As String = SessionExportGetTopSamplesFileName(BaseFileName)
+		Dim ExportBotFileName As String = SessionExportGetBottomSamplesFileName(BaseFileName)
+		'Dim ExportHeaderFileName As String = FileHelper.CleanseFileName(BaseFileName & "_header.txt")
+		'Dim ExportZipFileName As String = FileHelper.CleanseFileName(BaseFileName & "_all.zip")
 		
 		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
 		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
@@ -1167,10 +1304,38 @@ Public Sub SessionExportAsCsv(Sess As Session, DirPath As String, TopFileName As
 			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
 			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
 		Else
+			ImpLog.LogError("SessionHelper, SessionExportAsText: session was not hitting or pitching")
 			Return False						
 		End If
+		
+		' write the header file
+		CreateSessionHeaderTextFile(Sess, DirPath, BaseFileName)
+		Dim IncludingVideo As Boolean = AppVars.SettingsGetSessionExportIncludeVideo
+		If (IncludingVideo) Then
+			' Need to copy the video file
+			Dim ExportVideoFileName As String = SessionExportGetVideoFileName(BaseFileName)
+			If (Not(DataFactory.GetDataManager.SessionCopyVideoFile(Sess, DirPath, ExportVideoFileName))) Then
+				ImpLog.LogError("SessionHelper, SessionExportAsText could not copy video file")
+				Return False
+			End If
+		End If
+		
+		If (ZipItUp) Then
+			Dim ZipFileName As String = SessionExportGetZipFileName(BaseFileName)
+			Dim Arc As Archiver
+			If (IncludingVideo) Then
+				ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName, SessionExportGetVideoFileName(BaseFileName))
+			Else
+				ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName)
+			End If
+			Dim NumZipped As Int = Arc.ZipFiles(DirPath, ZipFileArr, DirPathIn, ZipFileName, "ExportZip")
+			If (Not(NumZipped == ZipFileArr.Length)) Then
+				Return False
+			End If
+		End If
+		
 	Catch
-		ImpLog.LogError("SessionHelper, SessionExportAsCsv Caught exception: " & LastException.Message)
+		ImpLog.LogError("SessionHelper, SessionExportAsText Caught exception: " & LastException.Message)
 	End Try
 	
 	Return True

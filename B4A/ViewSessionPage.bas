@@ -279,18 +279,23 @@ Private Sub DoExportSession
 	
 	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
 
-	Dim ExportTopFileName As String =  AthName & "_" &SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_top.csv"
-	Dim ExportBotFileName As String =  AthName & "_" &SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_bottom.csv"
+	'Dim ExportTopFileName As String =  AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_top.csv"
+	'Dim ExportBotFileName As String =  AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_bottom.csv"
 	
-	ExportTopFileName = FileHelper.CleanseFileName(ExportTopFileName)
-	ExportBotFileName = FileHelper.CleanseFileName(ExportBotFileName)
+	'ExportTopFileName = FileHelper.CleanseFileName(ExportTopFileName)
+	'ExportBotFileName = FileHelper.CleanseFileName(ExportBotFileName)
 	
-	ImpLog.LogInfo("ViewSessionPage, Exporting session top sensor to file: " & ExportTopFileName)
-	ImpLog.LogInfo("ViewSessionPage, Exporting session bottom sensor to file: " & ExportBotFileName)
+	Dim BaseFileName As String = AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_")
+	
+	ImpLog.LogInfo("ViewSessionPage, Exporting session with base file name: " & BaseFileName)
 
-	SessionHelper.SessionExportAsCsv(SessToView, File.Combine(File.DirRootExternal, "Documents/"), ExportTopFileName, ExportBotFileName)
+'	ImpLog.LogInfo("ViewSessionPage, Exporting session top sensor to file: " & ExportTopFileName)
+'	ImpLog.LogInfo("ViewSessionPage, Exporting session bottom sensor to file: " & ExportBotFileName)
 
-	ToastMessageShow("Exported to: " & ExportTopFileName & " & " & ExportBotFileName, True)
+	'SessionHelper.SessionExportAsCsv(SessToView, File.Combine(File.DirRootExternal, "Documents/"), ExportTopFileName, ExportBotFileName)
+	SessionHelper.SessionExportAsText(SessToView, File.Combine(File.DirRootExternal, "Documents/"), BaseFileName)
+
+	ToastMessageShow("Exported to Documents with file names: " & BaseFileName & "_xxx.xxx", True)
 
 End Sub
 

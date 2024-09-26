@@ -38,6 +38,8 @@ Sub Process_Globals
 	Private Const KEY_ATHLETES_MAX As String = "MaxAthletes"
 	Private Const KEY_SESSION_MAX_SECS As String = "MaxSessionSeconds"
 	Private Const KEY_CUR_ATHLETE_ID As String = "CurrentAthleteId"
+	Private Const KEY_SESSION_EXPORT_INCLUDE_VIDEO As String = "SessionExportIncludeVideo"
+	Private Const KEY_SESSION_EXPORT_AS_ZIP As String = "SessionExportAsZip"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -76,6 +78,9 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_ATHLETES_MAX, AppConsts.ATHLETES_MAX_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SESSION_MAX_SECS, AppConsts.SESSION_MAX_SECS_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CUR_ATHLETE_ID, AppConsts.ATHLETE_INVALID_ID)
+	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_INCLUDE_VIDEO, AppConsts.SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT)
+	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_AS_ZIP, AppConsts.SESSION_EXPORT_AS_ZIP_DEFAULT)
+	
 	
 End Sub
 
@@ -220,6 +225,33 @@ Public Sub SettingsSetCurrentAthleteId(NewVal As String)
 	SettingsMap.Put(KEY_CUR_ATHLETE_ID, NewVal)
 End Sub
 
+
+' Gets and returns setting that specifies if session export should include video files
+Public Sub SettingsGetSessionExportIncludeVideo As Boolean
+	Dim Val As Boolean = SettingsMap.Get(KEY_SESSION_EXPORT_INCLUDE_VIDEO)
+	Return Val
+End Sub
+
+' Sets whether or not session export should include video files.
+Public Sub SettingsSetSessionExportIncludeVideo(NewVal As Boolean)
+	ImpLog.LogInfo("AppVars, setting " & KEY_SESSION_EXPORT_INCLUDE_VIDEO & " To: " & NewVal)
+	SettingsMap.Put(KEY_SESSION_EXPORT_INCLUDE_VIDEO, NewVal)
+End Sub
+
+
+' Gets and returns setting that specifies if session export should be a single zip file or
+' multiple separate files.
+Public Sub SettingsGetSessionExportAsZip As Boolean
+	Dim Val As Boolean = SettingsMap.Get(KEY_SESSION_EXPORT_AS_ZIP)
+	Return Val
+End Sub
+
+
+' Sets whether or not session export should be a single zip file or separate files.
+Public Sub SettingsSetSessionExportAsZip(NewVal As Boolean)
+	ImpLog.LogInfo("AppVars, setting " & KEY_SESSION_EXPORT_AS_ZIP & " To: " & NewVal)
+	SettingsMap.Put(KEY_SESSION_EXPORT_AS_ZIP, NewVal)
+End Sub
 
 ' Logs the current settings 
 Public Sub SettingsLog
