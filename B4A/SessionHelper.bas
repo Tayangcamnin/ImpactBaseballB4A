@@ -1083,7 +1083,15 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 	Dim MuscleId As Int
 	Dim UniversalMuscleId As Int
 	Dim UnusedCount As Int = 1
-	For MuscleId = 0 To SensorSampList.Size - 1
+	
+	Dim NumMuscleSensors As Int
+	If (IsTop) Then
+		NumMuscleSensors = SESSION_TOP_NUM_SENSORS
+	Else
+		NumMuscleSensors = SESSION_BOTTOM_NUM_SENSORS
+	End If
+	
+	For MuscleId = 0 To NumMuscleSensors - 1
 		If (IsTop) Then
 			UniversalMuscleId = GetUniversalMuscleIdForTopSensorId(MuscleId)
 		Else
@@ -1107,10 +1115,11 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 	Dim WriterTop As TextWriter
 	WriterTop.Initialize(File.OpenOutput(OutDirPath, OutFileName, False))
 	WriterTop.Write("Ticks, Heart Rate, Breathing Rate, ")
-	For MuscleId = 0 To SensorSampList.Size - 1
+
+	For MuscleId = 0 To NumMuscleSensors - 1
 		WriterTop.Write(NameList.Get(MuscleId))
 		If (MuscleId < (SensorSampList.Size - 1)) Then
-			WriterTop.Write(", ")			
+			WriterTop.Write(", ")
 		End If
 	Next
 	WriterTop.WriteLine("")
