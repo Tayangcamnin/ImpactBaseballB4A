@@ -278,22 +278,14 @@ Private Sub DoExportSession
 	Utilities.AthleteCurrentCopyTo(Ath)
 	
 	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
-
-	'Dim ExportTopFileName As String =  AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_top.csv"
-	'Dim ExportBotFileName As String =  AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_") & "_bottom.csv"
-	
-	'ExportTopFileName = FileHelper.CleanseFileName(ExportTopFileName)
-	'ExportBotFileName = FileHelper.CleanseFileName(ExportBotFileName)
-	
 	Dim BaseFileName As String = AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_")
 	
 	ImpLog.LogInfo("ViewSessionPage, Exporting session with base file name: " & BaseFileName)
-
-'	ImpLog.LogInfo("ViewSessionPage, Exporting session top sensor to file: " & ExportTopFileName)
-'	ImpLog.LogInfo("ViewSessionPage, Exporting session bottom sensor to file: " & ExportBotFileName)
-
-	'SessionHelper.SessionExportAsCsv(SessToView, File.Combine(File.DirRootExternal, "Documents/"), ExportTopFileName, ExportBotFileName)
-	SessionHelper.SessionExportAsText(SessToView, File.Combine(File.DirRootExternal, "Documents/"), BaseFileName)
+	
+	Dim ZipIt As Boolean = AppVars.SettingsGetSessionExportAsZip
+	Dim IncludeVid As Boolean = AppVars.SettingsGetSessionExportIncludeVideo
+	
+	SessionHelper.SessionExportAsText(SessToView, File.Combine(File.DirRootExternal, "Documents/"), BaseFileName, IncludeVid, ZipIt)
 
 	ToastMessageShow("Exported to Documents with file names: " & BaseFileName & "_xxx.xxx", True)
 

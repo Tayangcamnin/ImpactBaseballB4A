@@ -1223,6 +1223,7 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_TIME As String = "FormatedSessionTime"
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION As String = "SessionDuration"
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
+	Dim Const KEY_SESS_EXP_EXTRA_APP_VER As String = "AppVersion"
 	
 	
 	' Put fields and values that are in the session to the map
@@ -1241,6 +1242,7 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_VIDEO_FILENAME, SessionExportGetVideoFileName(BaseFileName))
 	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_TOP_SAMPLES_FILENAME, SessionExportGetTopSamplesFileName(BaseFileName))
 	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME, SessionExportGetBottomSamplesFileName(BaseFileName))
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_APP_VER, AppConsts.APP_VER_DISPLAY_STR)
 	
 	Dim SaveDateFormat As String = DateTime.DateFormat
 	Dim SaveTimeFormat As String = DateTime.TimeFormat
@@ -1254,8 +1256,6 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION, Sess.GetSessionDurationMinutes & " min " & Sess.GetSessionDurationSeconds & " seconds")
 	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS, Sess.GetSessionDurationTicks)
 
-
-
 	Dim HeaderFileName As String = SessionExportGetHeaderFileName(BaseFileName)
 	File.WriteMap(DirPath, HeaderFileName, MapToWrite)
 
@@ -1267,33 +1267,32 @@ End Sub
 '   BaseFileName_header.txt
 '   BaseFileName_top.csv
 '   BaseFileName_bottom.csvd
-'   BaseFileName_vid.mp4   (Only if the appvars setting to export video files is set to true)
-' If appvars setting to export sessions as a single zip file is true, then one zip file
-' that contains the files above will be created in DirPath and it will be named
-'  BaseFileName_all.zip
+'   BaseFileName_vid.mp4   (Only if the IncludeVideo is set to true)
+' If ExportAsZip is true, then one zip file that contains the files above will be created in DirPath: 
+'   BaseFileName_all.zip
 ' Sess is the session to export
-' DirPath is the directory into which exported files will be created
+' DirPathIn is the directory into which exported files will be created
 ' BaseFileName is the base file name of the files to create.  The actual filenames created
 '    Will have other text appended to the end of the base filename like "_top.csv" and "_bottom.csv"
 '    Note: FileHelper.ClenseFileName will be used to modify the base filename to remove invalid chars
+' IncludeVideo: Pass true to export (copy) the session video file to DirPathIn
+' ExportAsZip: Pass true to export as a single zip file instead of individual files.
 ' Return True if works or false if doesn't
-Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileName As String) As Boolean
+Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileName As String, IncludeVideo As Boolean, ExportAsZip As Boolean) As Boolean
 	
 	Try
 		ImpLog.LogInfo("SessionHelper, Exporting session")
 		Dim DirPath As String = DirPathIn
-		Dim ZipItUp As Boolean = AppVars.SettingsGetSessionExportAsZip
+		'Dim ZipItUp As Boolean = AppVars.SettingsGetSessionExportAsZip
 		Dim ZipFileArr() As String 
 		
-		If (ZipItUp) Then
+		If (ExportAsZip) Then
 			DirPath = FileHelper.GetTempDirPath
 		End If
 		
 		Dim ExportTopFileName As String = SessionExportGetTopSamplesFileName(BaseFileName)
 		Dim ExportBotFileName As String = SessionExportGetBottomSamplesFileName(BaseFileName)
-		'Dim ExportHeaderFileName As String = FileHelper.CleanseFileName(BaseFileName & "_header.txt")
-		'Dim ExportZipFileName As String = FileHelper.CleanseFileName(BaseFileName & "_all.zip")
-		
+
 		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
 		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
 
@@ -1310,8 +1309,8 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 		
 		' write the header file
 		CreateSessionHeaderTextFile(Sess, DirPath, BaseFileName)
-		Dim IncludingVideo As Boolean = AppVars.SettingsGetSessionExportIncludeVideo
-		If (IncludingVideo) Then
+		'Dim IncludingVideo As Boolean = AppVars.SettingsGetSessionExportIncludeVideo
+		If (IncludeVideo) Then
 			' Need to copy the video file
 			Dim ExportVideoFileName As String = SessionExportGetVideoFileName(BaseFileName)
 			If (Not(DataFactory.GetDataManager.SessionCopyVideoFile(Sess, DirPath, ExportVideoFileName))) Then
@@ -1320,10 +1319,10 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 			End If
 		End If
 		
-		If (ZipItUp) Then
+		If (ExportAsZip) Then
 			Dim ZipFileName As String = SessionExportGetZipFileName(BaseFileName)
 			Dim Arc As Archiver
-			If (IncludingVideo) Then
+			If (IncludeVideo) Then
 				ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName, SessionExportGetVideoFileName(BaseFileName))
 			Else
 				ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName)
@@ -1331,6 +1330,12 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 			Dim NumZipped As Int = Arc.ZipFiles(DirPath, ZipFileArr, DirPathIn, ZipFileName, "ExportZip")
 			If (Not(NumZipped == ZipFileArr.Length)) Then
 				Return False
+			Else
+				' worked, so delete our temp files.  if any particular files dont get deleted
+				' they will be deleted when the temp dir is cleaned at app start.
+				For Each FileToDelete As String In ZipFileArr
+					File.Delete(DirPath, FileToDelete)
+				Next
 			End If
 		End If
 		
