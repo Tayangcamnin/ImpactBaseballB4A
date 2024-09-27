@@ -11,7 +11,6 @@ Sub Class_Globals
 	Private TrendsSessionList As List 'List of sessions to look at trends
 	Private TrendsForHitting As Boolean
 	
-	
 	Private MenuHelper As PageMenuHelper
 	
 	Private TrendsScrollView As B4XView 'ignore

@@ -89,6 +89,9 @@ Sub Process_Globals
 	Public DEFAULT_BUTTON_BG_ARGB As Int = CORE_IMPACT_GREEN_ARGB
 	Public DEFAULT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
 	
+	Public DEFAULT_COMBO_BG_ARGB As Int = Colors.ARGB(255, 218, 218, 218)
+	Public DEFAULT_COMBO_RADIUS As Int = 10
+	
 	' Most controls should have 10 dip units between other controls and edges.
 	' this can be used in calculations that move controls to match screen size
 	Public DEFAULT_CONTROL_SPACING As Int = 10dip
