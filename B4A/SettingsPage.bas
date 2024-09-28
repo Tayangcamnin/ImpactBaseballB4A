@@ -9,6 +9,7 @@ Sub Class_Globals
 	Private XUI As XUI 'ignore
 		
 	Private MenuHelper As PageMenuHelper
+	Private PageHasChanged As Boolean
 	
 	Private SettingsScrollView As B4XView 'ignore
 	Private SettingsBigPanel As Panel 'ignore
@@ -78,29 +79,97 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsExportAsZipLabel, SettingsExportAsZipB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogLevelLabel, SettingsLogLevelB4XComboBox.mBase)
 
+	' Populate log level combo box
+	Dim LogLevelsList As List
+	LogLevelsList.Initialize
+	For Each OneLevelName As String In ImpLog.LOG_LEVEL_NAMES
+		LogLevelsList.Add(OneLevelName)
+	Next
+	SettingsLogLevelB4XComboBox.SetItems(LogLevelsList)
+
 	
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 
 End Sub
 
+
+' Set the page controls to the values from the app settings
+Private Sub SettingsToPage
+	PageHasChanged = False
+	
+	' Session export include video
+	SettingsExportIncludeVideoB4XSwitch.Value = AppVars.SettingsGetSessionExportIncludeVideo
+	
+	' Session Export as zip file
+	SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
+	
+	' Log level
+	Dim ItemIndex As Int
+	Dim CurLogLevelName As String = ImpLog.GetNameForLogLevel(AppVars.SettingsGetLogLevel)
+	For ItemIndex = 0 To SettingsLogLevelB4XComboBox.Size -1
+		If (SettingsLogLevelB4XComboBox.GetItem(ItemIndex) == CurLogLevelName) Then
+			SettingsLogLevelB4XComboBox.SelectedIndex = ItemIndex
+		End If
+	Next
+End Sub
+
+
+' Take values from page controls and save them in the settings
+Private Sub PageToSettings
+	PageHasChanged = False
+	
+	' Session export include video
+	AppVars.SettingsSetSessionExportIncludeVideo(SettingsExportIncludeVideoB4XSwitch.Value)
+	
+	' Session Export as zip file
+	AppVars.SettingsSetSessionExportAsZip(SettingsExportAsZipB4XSwitch.Value)
+	
+	' Log level
+	ImpLog.SetLogLevelByName(SettingsLogLevelB4XComboBox.SelectedItem)
+	AppVars.SettingsSetLogLevel(ImpLog.GetCurrentLogLevel)
+
+End Sub
+
+
+'' Call like this: 
+''    Wait For (ConfirmWithUser) Complete (Result As Boolean)
+'' If Result is True then user wants to save
+'' If Result is False then does not want to save
+'Private Sub ConfirmWithUser As ResumableSub
+'
+'	Dim ConfirmMsgBox As Object = XUI.Msgbox2Async("Would you like to save changes to settings?", "Save Settings?", "Yes", "", "No", Null)
+'	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+'	If (Not(Result == XUI.DialogResponse_POSITIVE)) Then
+'		Return False
+'	End If
+'	Return True
+'
+'End Sub
+'
+'' Return True if saved or false if not saved
+'Private Sub PromptAndSaveIfNeeded As ResumableSub
+'	Wait For (ConfirmWithUser) Complete (Result As Boolean)
+'	If (Result) Then
+'		PageToSettings
+'		Return True
+'	End If
+'	Return False
+'End Sub
+
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Sub B4XPage_Appear
 	ImpLog.LogVerbose("SettingsPage, Appear")
-	Dim LogLevelsList As List
-	LogLevelsList.Initialize
 	
-	For Each OneLevelName As String In ImpLog.LOG_LEVEL_NAMES
-		LogLevelsList.Add(OneLevelName)
-	Next
-	
-	SettingsLogLevelB4XComboBox.SetItems(LogLevelsList)
+	SettingsToPage
 End Sub
 
 Sub B4XPage_Disappear
 	ImpLog.LogVerbose("SettingsPage, Disappear")
-	
+'	If (PageHasChanged) Then
+'		PromptAndSaveIfNeeded
+'	End If
 End Sub
 
 
@@ -112,18 +181,19 @@ End Sub
 
 
 Private Sub SettingsSaveButton_Click
+	PageToSettings
+	B4XPages.ClosePage(Me)
 	
 End Sub
 
-
 Private Sub SettingsExportIncludeVideoB4XSwitch_ValueChanged (Value As Boolean)
-	ToastMessageShow("New val is: " & Value, False)
+	PageHasChanged = True
 End Sub
 
 Private Sub SettingsExportAsZipB4XSwitch_ValueChanged (Value As Boolean)
-	
+	PageHasChanged = True
 End Sub
 
 Private Sub SettingsLogLevelB4XComboBox_SelectedIndexChanged (Index As Int)
-	
+	PageHasChanged = True
 End Sub
