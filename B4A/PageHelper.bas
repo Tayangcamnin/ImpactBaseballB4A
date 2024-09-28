@@ -11,12 +11,13 @@ Sub Class_Globals
 	Private CoachProfPage As CoachProfilePage
 	Private AthSelPage As AthleteSelectionPage
 	Private AthEditPage As AthleteEditPage
-	Private viewSessPage As ViewSessionPage
-	Private metsPage As MetricsPage
-	Private trndPage As TrendsPage
+	Private ViewSessPage As ViewSessionPage
+	Private MetsPage As MetricsPage
+	Private TrndPage As TrendsPage
 	Private DevTestPage As DeviceTestPage
 	Private RecSessPage As RecordSessionPage
 	Private AbtPage As AboutPage
+	Private SetPage As SettingsPage
 	
 End Sub
 
@@ -48,16 +49,16 @@ Public Sub PreparePages
 	B4XPages.AddPage(PageConsts.ATHLETE_EDIT_PAGE_ID, AthEditPage)
 
 	' Prepare the view session page
-	viewSessPage.Initialize
-	B4XPages.AddPage(PageConsts.VIEW_SESSION_PAGE_ID, viewSessPage)
+	ViewSessPage.Initialize
+	B4XPages.AddPage(PageConsts.VIEW_SESSION_PAGE_ID, ViewSessPage)
 
 	' Prepare the metrics page
-	metsPage.Initialize
-	B4XPages.AddPage(PageConsts.METRICS_PAGE_ID, metsPage)
+	MetsPage.Initialize
+	B4XPages.AddPage(PageConsts.METRICS_PAGE_ID, MetsPage)
 	
 	' Prepare Trends Page
-	trndPage.Initialize
-	B4XPages.AddPage(PageConsts.TRENDS_PAGE_ID, trndPage)
+	TrndPage.Initialize
+	B4XPages.AddPage(PageConsts.TRENDS_PAGE_ID, TrndPage)
 	
 	' Prepare the device test page
 	DevTestPage.Initialize
@@ -70,5 +71,10 @@ Public Sub PreparePages
 	' Prepare the record session page
 	AbtPage.Initialize
 	B4XPages.AddPage(PageConsts.ABOUT_PAGE_ID, AbtPage)
+
+	' Prepare the record session page
+	SetPage.Initialize
+	B4XPages.AddPage(PageConsts.SETTINGS_PAGE_ID, SetPage)
+
 	
 End Sub

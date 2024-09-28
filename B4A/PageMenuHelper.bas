@@ -17,6 +17,7 @@ Sub Class_Globals
 	Public MENU_ATHLETE_NEW As String        = "New Athlete"
 	Public MENU_ATHLETE_EDIT As String       = "Edit Athlete"
 	Public MENU_ATHLETE_SELECT As String     = "Select Athlete"
+	Public MENU_SETTINGS As String           = "Settings"
 	Public MENU_ABOUT As String              = "About"
 	Public MENU_EXIT As String				 = "Exit"
 	Public MENU_BAR_HOME As String           = "Home"  ' special one, it results in an icon in the title bar instead of text menu item.
@@ -36,8 +37,8 @@ Sub Class_Globals
 	Public Const MENU_DEV_BROWSE_APP_FILES As String = "Browse Files"
 	
 	' Some preset arrays to use when calling SetItems
-	Public Const MENU_ALL_ITEMS_EXCEPT_EXIT_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
-	Public Const MENU_ALL_ITEMS_EXCEPT_HOME_ARR() As String = Array As String(MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT, MENU_EXIT)
+	'Public Const MENU_ALL_ITEMS_EXCEPT_EXIT_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_SETTINGS, MENU_ABOUT)
+	Public Const MENU_ALL_ITEMS_EXCEPT_HOME_ARR() As String = Array As String(MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_SETTINGS, MENU_ABOUT, MENU_EXIT)
 	Public Const MENU_HOME_ONLY_ARR() As String = Array As String(MENU_BAR_HOME)
 	Public Const MENU_HOME_AND_ABOUT_ARR() As String = Array As String(MENU_BAR_HOME, MENU_ABOUT)
 
@@ -151,6 +152,9 @@ Sub HandleClick(Tag As String) As Boolean
 		Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 		AthSelPage.SetPageMode(AthSelPage.PAGE_MODE_SELECT)
 		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
+
+	Else If (Tag == MENU_SETTINGS) Then
+		B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
 
 	Else if (Tag == MENU_ABOUT) Then
 		' Show about this app info

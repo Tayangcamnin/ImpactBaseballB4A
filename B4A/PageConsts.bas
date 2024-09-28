@@ -69,5 +69,10 @@ Sub Process_Globals
 	Public ABOUT_PAGE_LAYOUT_NAME As String = "AboutLayout" ' use for LoadLayout, but MainPage is special case so don't change it.
 	Public ABOUT_PAGE_TITLE As String = "About"      ' use for SetTitle
 	
+	'Settings Page Globals
+	Public SETTINGS_PAGE_ID As String = "SettingsPage"         ' use for AddPage, ShowPage etc
+	Public SETTINGS_LAYOUT_NAME As String = "SettingsLayout"   ' use for LoadLayout
+	Public SETTINGS_PAGE_TITLE As String = "Settings"      	   ' use for SetTitle
+	
 End Sub
 

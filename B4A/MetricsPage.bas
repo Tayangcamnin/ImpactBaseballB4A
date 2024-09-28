@@ -93,10 +93,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 		MetricsMusclesB4XComboBox.SetItems(SessionHelper.CreateMuscleNamePitchingList)
 	End If
 	
-	' setup save button
-	Dim ComboDraw As ColorDrawable
-	ComboDraw.Initialize(Colors.LightGray, 10) 'AppConsts.DEFAULT_BUTTON_RADIUS)
-	MetricsMusclesB4XComboBox.cmbBox.Background = ComboDraw
+	' setup muscle combo box
+'	Dim ComboDraw As ColorDrawable
+'	ComboDraw.Initialize(AppConsts.DEFAULT_COMBO_BG_ARGB, AppConsts.DEFAULT_COMBO_RADIUS) 'AppConsts.DEFAULT_BUTTON_RADIUS)
+'	MetricsMusclesB4XComboBox.cmbBox.Background = ComboDraw
 
 	UniversalMuscleIdsForChartList.Initialize
 	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForName(MetricsMusclesB4XComboBox.SelectedItem, MetricsForHitting)

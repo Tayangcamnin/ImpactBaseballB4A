@@ -11,6 +11,9 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 
+	' invalid log level
+	Public Const LOG_LEVEL_INVALID As Int = -1
+
 	' Logging levels and a current log level.  The lower the number the more stuff gets logged
 	Public Const LOG_LEVEL_HIGHEST As Int = 6					' If we set to LOG_LEVEL_CRITICAL it may not get set prior to Starter.Service_Create
 	Public Const LOG_LEVEL_CRITICAL As Int = 6 					' No way to turn off this level of logging. It should only be used for debugging really
@@ -45,7 +48,8 @@ Sub Process_Globals
 
 	Private CurCatLogMap As Map
 	
-	Private LogLevelNameMap As Map ' Maps log level Ints to their string name
+	Private LogLevelToNameMap As Map ' Maps log level Ints to their string name
+	Private NameToLogLevelMap As Map ' Maps Names to log levels
 	
 	Private LOG_COLOR_ALWAYS As Int = Colors.ARGB(255, 83, 182, 83)
 	Private LOG_COLOR_FATAL As Int = Colors.ARGB(255, 255, 0, 0)
@@ -66,12 +70,15 @@ Public Sub InitImpLog
 		CurCatLogMap.Put(LogCat, True)
 	Next
 	
-	LogLevelNameMap.Initialize
+	NameToLogLevelMap.Initialize
+	LogLevelToNameMap.Initialize
 	Dim NumLogLevels As Int = LOG_LEVEL_HIGHEST - LOG_LEVEL_LOWEST + 1
 	Dim NameIndex As Int
 	For NameIndex = 0 To NumLogLevels - 1
-		LogLevelNameMap.Put(LOG_LEVEL_LOWEST + NameIndex, LOG_LEVEL_NAMES(NameIndex))
+		LogLevelToNameMap.Put(LOG_LEVEL_LOWEST + NameIndex, LOG_LEVEL_NAMES(NameIndex))
+		NameToLogLevelMap.Put(LOG_LEVEL_NAMES(NameIndex), LOG_LEVEL_LOWEST + NameIndex)
 	Next
+	
 	Dim RightNow As Long = DateTime.Now
 	LogAlways("------------------------------------------------------------------------------------------")
 	LogAlways("ImpLog module initialized " & DateTime.Date(RightNow) & "  " & DateTime.Time(RightNow))
@@ -181,22 +188,47 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 
 End Sub
 
+' Returns the name for a log level if there is one
+' Returns empty string if the level passed doesn't map to a name
 Public Sub GetNameForLogLevel(Level As Int) As String
-	If (Not(LogLevelNameMap.ContainsKey(Level))) Then
+	If (Not(LogLevelToNameMap.ContainsKey(Level))) Then
 		Return ""
 	End If
 	
-	Return LogLevelNameMap.Get(Level)
+	Return LogLevelToNameMap.Get(Level)
 End Sub
 
-
+' Returns the name string for the current logging level
 Public Sub GetNameForCurrentLogLevel As String
 	Return GetNameForLogLevel(CurLogLevel)
 End Sub
 
 
+' Returns the current logging level
 Public Sub GetCurrentLogLevel As Int
 	Return CurLogLevel
+End Sub
+
+
+' Return the log level for a log level name string if there is one
+' Return LOG_LEVEL_INVALID if Name does not map to a log level
+Public Sub GetLogLevelForName(Name As String) As Int
+	If (Not(NameToLogLevelMap.ContainsKey(Name))) Then
+		Return LOG_LEVEL_INVALID
+	End If
+	
+	Return NameToLogLevelMap.Get(Name)
+End Sub
+
+' Sets the current log level by name.
+' Returns true if worked or false if didn't (invalide name)
+Public Sub SetLogLevelByName(Name As String) As Boolean
+	If (Not(NameToLogLevelMap.ContainsKey(Name))) Then
+		Return False
+	End If
+		
+	SetLogLevel(NameToLogLevelMap.Get(Name))
+	Return True
 End Sub
 
 
