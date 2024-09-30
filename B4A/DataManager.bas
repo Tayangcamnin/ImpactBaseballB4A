@@ -1072,6 +1072,9 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
 	OutStream.Close
 	
+	' Keep a paralell copy of the session as text files to allow for easy human readability.  The text files are never read back in to the app.
+	SessionHelper.SessionExportAsText(SessionToStore, SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), AthId & "_" & SessionToStore.GetSessionId, False, False)
+	
 	' Write top sensor sample data to separate file
 '	Dim Serializer2 As B4XSerializator
 '	Dim ByteArr2() As Byte = Serializer2.ConvertObjectToBytes(SessionToStore.GetTopSensorSampleList)

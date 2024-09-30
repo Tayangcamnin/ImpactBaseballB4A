@@ -167,6 +167,9 @@ End Sub
 
 Sub B4XPage_Disappear
 	ImpLog.LogVerbose("SettingsPage, Disappear")
+	If (PageHasChanged) Then
+		ImpLog.LogInfo("SettingsPage, Disappearing while the page values have not been saved")
+	End If
 '	If (PageHasChanged) Then
 '		PromptAndSaveIfNeeded
 '	End If
