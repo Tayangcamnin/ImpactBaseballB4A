@@ -47,15 +47,20 @@ Sub Class_Globals
 																			   'VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
 																			   'VIEW_SESSION_MENU_AVATARS_NONE)
 	Private VIEW_SESIONS_REGULAR_MENU_OPTIONS() As String' = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
-	
-	
+
 	''''''''''''' End developer mode stuff
+	
+	Private Const TO_HEAT_MAP_MAX_INSTRUCTIONS As String = "Tap & hold for max"
+	Private Const TO_HEAT_MAP_VIDEO_SYNC_INSTRUCTIONS As String = "Tap for video sync"
+	
 	'Private Const FontAwesomeHeart As String = ""
 	Private ViewSessionHeartRateLabel As Label 'ignore
 	Private ViewSessionRespitoryRateLabel As Label 'ignore
 	
 	Private ViewSessionHeartB4XImageView As B4XImageView 'ignore
 	Private ViewSessionLungB4XImageView As B4XImageView 'ignore
+	Private HeatMapLabel As Label 'ignore
+	Private TapAndHoldLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -163,10 +168,30 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SessBackAvatar.DrawWholeAvatar(True)
 	
 	UpdateSeekbarTimer.Initialize("UpdateSeekbar", 50)
-	ShowAvatarMaxValues = False
+	SetShowAvatarMaxValues(False)
 
 	SetupItemsInStatusPanel
 	
+	HeatMapLabel.Top = ViewSessionAvatarPanel.Top
+	UiHelper.HorizCenterInParent(HeatMapLabel)
+	
+	TapAndHoldLabel.Top = HeatMapLabel.Top + HeatMapLabel.Height
+	UiHelper.HorizCenterInParent(TapAndHoldLabel)
+	SetTapAndHoldLabel
+	
+End Sub
+
+Private Sub SetShowAvatarMaxValues(NewVal As Boolean)
+	ShowAvatarMaxValues = NewVal
+	SetTapAndHoldLabel
+End Sub
+
+Private Sub SetTapAndHoldLabel
+	If (Not(ShowAvatarMaxValues)) Then
+		TapAndHoldLabel.Text = TO_HEAT_MAP_MAX_INSTRUCTIONS
+	Else
+		TapAndHoldLabel.Text = TO_HEAT_MAP_VIDEO_SYNC_INSTRUCTIONS
+	End If
 End Sub
 
 Private Sub SetupItemsInStatusPanel
@@ -723,7 +748,7 @@ Private Sub ViewSessionPlayPauseLabel_Click
 			' Already at the end so reset to beginning before playing
 			ResetVideoPlayer
 		End If
-		ShowAvatarMaxValues = False
+		SetShowAvatarMaxValues(False)
 		VidPlayer.Play
 		ViewSessionPlayPauseLabel.Text = "" 'Pause Icon from FontAwesome
 	End If
@@ -764,14 +789,14 @@ Private Sub DoAvatarClick
 		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 	End If
-	ShowAvatarMaxValues = False
+	SetShowAvatarMaxValues(False)
 End Sub
 
 Private Sub DoAvatarLongClick
-	ShowAvatarMaxValues = Not(ShowAvatarMaxValues)
+	SetShowAvatarMaxValues(Not(ShowAvatarMaxValues))
 
 	If (ShowAvatarMaxValues) Then
-		ToastMessageShow("Showing max values for session.  Click again to exit mode", True)
+		ToastMessageShow("Showing heat map max values.  Tap again for video sync.", True)
 		SetAvatarAndStatusToMaxSensorValues
 	Else
 		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
