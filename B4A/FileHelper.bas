@@ -163,7 +163,7 @@ Public Sub CleanseFileName(FileNameToCleanse As String) As String
 	Dim StrIndex As Int
 	For StrIndex = 0 To FileNameToCleanse.Length - 1
 		Dim OneCharStr As String = FileNameToCleanse.SubString2(StrIndex, StrIndex+1)
-		NameMatcher = Regex.Matcher("[\w\.]", OneCharStr)
+		NameMatcher = Regex.Matcher("[\w\.\-]", OneCharStr)
 		If (Not(NameMatcher.Find)) Then
 			FixedFileName.Append("_")
 		Else
