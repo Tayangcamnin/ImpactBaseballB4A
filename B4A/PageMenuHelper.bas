@@ -31,8 +31,8 @@ Sub Class_Globals
 	Public Const MENU_DEV_IMPORT_DB As String 			 = "Import DB"
 	
 	Public Const MENU_DEV_DELETE_ALL_ATHLETES As String  = "Delete All Athletes"
-	Public Const MENU_DEV_LOG_MORE As String = "Log More"
-	Public Const MENU_DEV_LOG_LESS As String = "Log Less"
+'	Public Const MENU_DEV_LOG_MORE As String = "Log More"
+'	Public Const MENU_DEV_LOG_LESS As String = "Log Less"
 	Public Const MENU_DEV_SETTINGS_TO_DEFAULT As String = "Restore Default Settings"
 	Public Const MENU_DEV_BROWSE_APP_FILES As String = "Browse Files"
 	
@@ -46,7 +46,7 @@ Sub Class_Globals
 	Private Const MENU_BAR_HOME_IMAGE_FILE As String = "home.png"
 
 	Public Const MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_LOAD_DEMO_DB, MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_EXPORT_DB, MENU_DEV_IMPORT_DB, MENU_DEV_DELETE_ALL_ATHLETES, _
-	                                                            MENU_DEV_LOG_MORE, MENU_DEV_LOG_LESS, MENU_DEV_SETTINGS_TO_DEFAULT, MENU_DEV_BROWSE_APP_FILES)
+	                                                            MENU_DEV_SETTINGS_TO_DEFAULT, MENU_DEV_BROWSE_APP_FILES)
 	
 End Sub
 
@@ -159,28 +159,6 @@ Sub HandleClick(Tag As String) As Boolean
 	Else if (Tag == MENU_ABOUT) Then
 		' Show about this app info
 		B4XPages.ShowPage(PageConsts.ABOUT_PAGE_ID)
-
-	Else if (Tag == MENU_DEV_LOG_MORE) Then
-		Dim LogLevel As Int = ImpLog.GetCurrentLogLevel
-		LogLevel = LogLevel -1
-		If (LogLevel < ImpLog.LOG_LEVEL_LOWEST) Then 
-			ToastMessageShow("Max logging set", False)
-		Else
-			ImpLog.SetLogLevel(LogLevel)
-			AppVars.SettingsSetLogLevel(ImpLog.GetCurrentLogLevel)
-			ToastMessageShow("New saved logging level is: " & ImpLog.GetNameForCurrentLogLevel, False)
-		End If
-		
-	Else if (Tag == MENU_DEV_LOG_LESS) Then
-		Dim LogLevel As Int = ImpLog.GetCurrentLogLevel
-		LogLevel = LogLevel +1
-		If (LogLevel > ImpLog.LOG_LEVEL_HIGHEST) Then
-			ToastMessageShow("Already logging min", False)
-		Else
-			ImpLog.SetLogLevel(LogLevel)
-			AppVars.SettingsSetLogLevel(ImpLog.GetCurrentLogLevel)
-			ToastMessageShow("New saved logging level is: " & ImpLog.GetNameForCurrentLogLevel, False)
-		End If
 
 	Else if (Tag == MENU_DEV_SETTINGS_TO_DEFAULT) Then
 		AppVars.SettingsToDefaults
