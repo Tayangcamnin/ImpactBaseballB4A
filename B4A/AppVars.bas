@@ -40,6 +40,7 @@ Sub Process_Globals
 	Private Const KEY_CUR_ATHLETE_ID As String = "CurrentAthleteId"
 	Private Const KEY_SESSION_EXPORT_INCLUDE_VIDEO As String = "SessionExportIncludeVideo"
 	Private Const KEY_SESSION_EXPORT_AS_ZIP As String = "SessionExportAsZip"
+	Private Const KEY_RECORD_SESSION_SIMULATE_EMG As String = "SessionRecSimEmg"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -80,8 +81,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_CUR_ATHLETE_ID, AppConsts.ATHLETE_INVALID_ID)
 	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_INCLUDE_VIDEO, AppConsts.SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_AS_ZIP, AppConsts.SESSION_EXPORT_AS_ZIP_DEFAULT)
-	
-	
+	SettingsDefaultMap.Put(KEY_RECORD_SESSION_SIMULATE_EMG, AppConsts.SESSION_RECORD_SIMULATE_EMG_DEFAULT)
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -252,6 +252,24 @@ Public Sub SettingsSetSessionExportAsZip(NewVal As Boolean)
 	ImpLog.LogInfo("AppVars, setting " & KEY_SESSION_EXPORT_AS_ZIP & " To: " & NewVal)
 	SettingsMap.Put(KEY_SESSION_EXPORT_AS_ZIP, NewVal)
 End Sub
+
+
+' Gets and returns setting that specifies if session recording should simulate EMG data
+' instead of using the EMG sensors
+Public Sub SettingsGetSessionRecordSimulateEmg As Boolean
+	Dim Val As Boolean = SettingsMap.Get(KEY_RECORD_SESSION_SIMULATE_EMG)
+	Return Val
+End Sub
+
+
+' Sets whether or not session recording should simulate EMG data
+' instead of using the EMG sensors
+Public Sub SettingsSetSessionRecordSimulateEmg(NewVal As Boolean)
+	ImpLog.LogInfo("AppVars, setting " & KEY_RECORD_SESSION_SIMULATE_EMG & " To: " & NewVal)
+	SettingsMap.Put(KEY_RECORD_SESSION_SIMULATE_EMG, NewVal)
+End Sub
+
+
 
 ' Logs the current settings 
 Public Sub SettingsLog
