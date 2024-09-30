@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "195"
+	Public Const APP_BUILD_NUMBER As String = "196"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -152,4 +152,5 @@ Sub Process_Globals
 	Public Const SESSION_MAX_SECS_DEFAULT As Int = 20						' Default Max number of seconds for a session
 	Public Const SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT As Boolean = False	' Default setting for exporting video files with sessions
 	Public Const SESSION_EXPORT_AS_ZIP_DEFAULT As Boolean = False			' Default setting for exporting as zip or separate files
+	Public Const SESSION_RECORD_SIMULATE_EMG_DEFAULT As Boolean = False     ' Default setting for simulating EMG data when recording session
 End Sub

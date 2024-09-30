@@ -56,9 +56,9 @@ Sub Class_Globals
 	Private Dev2LastHeartRate As Int
 	Private Dev2LastRespRate As Int
 	
-	Private RECORDING_SESSION_MENU_RANDOM_EMG As String = "Generate Random EMG Data"
+	Private RECORDING_SESSION_MENU_SIMULATE_EMG As String = "Simulate EMG Data"
 	Private RECORDING_SESSION_MENU_REAL_EMG As String = "Use Sensor EMG Data"
-	Private UsingRealEmgData As Boolean = True
+
 End Sub
 
 'You can add more parameters here.
@@ -226,14 +226,15 @@ Sub b4xpage_MenuClick(Tag As String)
 		Return
 	End If
 	
-	If (Tag == RECORDING_SESSION_MENU_RANDOM_EMG) Or (Tag == RECORDING_SESSION_MENU_REAL_EMG) Then
-		'set to random EMG data
-		UsingRealEmgData = Not(UsingRealEmgData)
+	If (Tag == RECORDING_SESSION_MENU_SIMULATE_EMG) Or (Tag == RECORDING_SESSION_MENU_REAL_EMG) Then
+		'toggle between simulated and real EMG data
+		AppVars.SettingsSetSessionRecordSimulateEmg(Not(AppVars.SettingsGetSessionRecordSimulateEmg))
+		
 		SetMenuItems
-		If (UsingRealEmgData) Then
+		If (Not(AppVars.SettingsGetSessionRecordSimulateEmg)) Then
 			ToastMessageShow("Recording will use real EMG data", False)
 		Else
-			ToastMessageShow("Recording will generate random EMG data", False)
+			ToastMessageShow("Recording will use simulated EMG data", False)
 		End If
 	End If
 	
@@ -430,9 +431,9 @@ End Sub
 Private Sub SetMenuItems
 	If (AppVars.SettingsGetDevMode) Then
 		Dim EmgDataMenuItem As String
-		If (UsingRealEmgData) Then
+		If (Not(AppVars.SettingsGetSessionRecordSimulateEmg)) Then
 			' Using real EMG data so menu to toggle is for random
-			EmgDataMenuItem = RECORDING_SESSION_MENU_RANDOM_EMG
+			EmgDataMenuItem = RECORDING_SESSION_MENU_SIMULATE_EMG
 		Else
 			' using random EMG data so menu to toggle is for real
 			EmgDataMenuItem = RECORDING_SESSION_MENU_REAL_EMG
@@ -566,7 +567,7 @@ Private Sub DoStopRecordingButton
 	Ath.Initialize
 	Utilities.AthleteCurrentCopyTo(Ath)
 		
-	If (Not(UsingRealEmgData)) Then
+	If (AppVars.SettingsGetSessionRecordSimulateEmg) Then
 		' This is a developer mode option in which case we'll generate some random data
 		' rather than use the sensor data that was collected.
 		Dim SessDurTicks As Long = RecordingEndTicks - RecordingStartTicks
