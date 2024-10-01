@@ -27,10 +27,13 @@ Sub Class_Globals
 	
 	Private CurPageMode As Int = PAGE_MODE_NOT_SET
 	
-	Private AthleteEditOrgIdEditText As EditText 'ignore
-	Private AthleteEditFirstNameEditText As EditText 'ignore
-	Private AthleteEditLastNameEditText As EditText 'ignore
-	Private AthleteEditNicknameEditText As EditText 'ignore
+	Private Const FIRST_NAME_MAX_LEN As Int = 30
+	Private Const LAST_NAME_MAX_LEN As Int = 30
+	Private Const NICKNAME_MAX_LEN As Int = 30
+	
+	' Names can be alpha numeric and have spaces
+	Private NAME_REG_EX As String = "^[\w\s]*$"
+	
 	Private AthleteEditLefthandedB4XRadioButton As B4XRadioButton 'ignore
 	Private AthleteEditRighthandedB4XRadioButton As B4XRadioButton 'ignore
 	Private EditAthletePitchingB4XRadioButton As B4XRadioButton 'ignore
@@ -40,6 +43,11 @@ Sub Class_Globals
 	Private AthleteEditSaveLabel As Label 'ignore
 
 	Private AthleteEditNumSessionsLabel As Label 'ignore
+	
+	Private AthleteEditOrgIdFloatText As B4XFloatTextField 'ignore
+	Private AthleteEditFirstNameFloatText As B4XFloatTextField 'ignore
+	Private AthleteEditLastNameFloatText As B4XFloatTextField 'ignore
+	Private AthleteEditNicknameFloatText As B4XFloatTextField 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -50,7 +58,7 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	
+		
 	'load the layout to Root
 	Root.LoadLayout(PageConsts.ATHLETE_EDIT_LAYOUT_NAME)
 	
@@ -75,9 +83,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	AthleteEditHandednessPanel.Width = AthleteEditStandardProfilePanel.Width
 	EditAthletePositionPanel.Width = AthleteEditStandardProfilePanel.Width
 	
+	UiHelper.LimitAllChildViewWidths(AthleteEditStandardProfilePanel, (AthleteEditStandardProfilePanel.Width - (2.0*AppConsts.DEFAULT_CONTROL_SPACING)))
+	
 	' Center the image view and set its bitmap
-	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
-	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
+	SetupAthleteImage
 	
 	' setup save button
 	Dim ButDraw As ColorDrawable
@@ -101,6 +110,15 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
+	' Disable the Org ID field its just for display
+	AthleteEditOrgIdFloatText.TextField.Enabled = False
+	AthleteEditOrgIdFloatText.lblClear.Visible = False
+	
+	UiHelper.SetupRadioButton(AthleteEditLefthandedB4XRadioButton)
+	UiHelper.SetupRadioButton(AthleteEditRighthandedB4XRadioButton)
+	UiHelper.SetupRadioButton(EditAthletePitchingB4XRadioButton)
+	UiHelper.SetupRadioButton(EditAthleteHittingB4XRadioButton)
+	
 	SetupDeleteLabel
 	SetupRefreshLabel
 	SetupSaveLabel
@@ -108,6 +126,32 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+Private Sub SetupAthleteHittingImage
+		AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
+		AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
+End Sub
+
+Private Sub SetupAthletePitchingImage
+	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
+	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)	
+End Sub
+
+Private Sub SetupAthleteGeneralImage
+	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
+	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
+End Sub
+
+Private Sub SetupAthleteImage
+
+	If (AthleteToEdit.IsMotionHitting) Then
+		SetupAthleteHittingImage
+	Else If (AthleteToEdit.IsMotionPitching) Then
+		SetupAthletePitchingImage
+	Else
+		SetupAthleteGeneralImage
+	End If
+End Sub
 
 Public Sub SetupRefreshLabel()
 	Dim csb As CSBuilder
@@ -176,23 +220,24 @@ End Sub
 
 ' copy source object instance to the fields on this page
 Private Sub AthleteToPage(Src As Athlete)
-	AthleteEditOrgIdEditText.Text = Src.GetOrgId
-	AthleteEditFirstNameEditText.Text = Src.GetFirstName
-	AthleteEditLastNameEditText.Text = Src.GetLastName
-	AthleteEditNicknameEditText.Text = Src.GetNickName
+	AthleteEditOrgIdFloatText.Text = Src.GetOrgId.Trim
+	AthleteEditFirstNameFloatText.Text = Src.GetFirstName.Trim
+	AthleteEditLastNameFloatText.Text = Src.GetLastName.Trim
+	AthleteEditNicknameFloatText.Text = Src.GetNickName.Trim
 	
 	AthleteEditLefthandedB4XRadioButton.Checked = Src.IsLeftHanded
 	AthleteEditRighthandedB4XRadioButton.Checked = Src.IsRightHanded
 	EditAthletePitchingB4XRadioButton.Checked = Src.IsMotionPitching
 	EditAthleteHittingB4XRadioButton.Checked = Src.IsMotionHitting
 
+	SetupAthleteImage
 End Sub
 
 ' Copy contents of the page to the destination object
 Private Sub PageToAthlete(Dest As Athlete)
-	Dest.SetFirstName(AthleteEditFirstNameEditText.Text)
-	Dest.SetLastName(AthleteEditLastNameEditText.Text)
-	Dest.SetNickName(AthleteEditNicknameEditText.Text)
+	Dest.SetFirstName(AthleteEditFirstNameFloatText.Text.Trim)
+	Dest.SetLastName(AthleteEditLastNameFloatText.Text.Trim)
+	Dest.SetNickName(AthleteEditNicknameFloatText.Text.Trim)
 	
 	If (AthleteEditLefthandedB4XRadioButton.Checked) Then
 		Dest.SetLeftHanded()
@@ -210,15 +255,17 @@ End Sub
 
 
 Private Sub ClearAllFields()
-	AthleteEditOrgIdEditText.Text = ""
-	AthleteEditFirstNameEditText.Text = ""
-	AthleteEditLastNameEditText.Text = ""
-	AthleteEditNicknameEditText.Text = ""
+	AthleteEditOrgIdFloatText.Text = ""
+	AthleteEditFirstNameFloatText.Text = "First"
+	AthleteEditLastNameFloatText.Text = "Last"
+	AthleteEditNicknameFloatText.Text = "Nick"
 	
 	AthleteEditLefthandedB4XRadioButton.Checked = False
 	AthleteEditRighthandedB4XRadioButton.Checked = False
 	EditAthletePitchingB4XRadioButton.Checked = False
 	EditAthleteHittingB4XRadioButton.Checked = False
+	
+	SetupAthleteGeneralImage
 End Sub
 
 
@@ -254,7 +301,38 @@ Private Sub AthleteEditSaveButton_Click
 	DoSave
 End Sub
 
-Private Sub DoSave
+' Verify all the required fields are entered so that the 
+' athlete can be saved.  This does not verify the contents of the 
+' fields just that they are not empty if required.
+' Returns true if required fields are entered, or false if one
+' is missing.  If a required field is missing a toast message will 
+' pop up to let the user know what is missing.
+Private Sub CheckRequiredFieldsForSave As Boolean
+	If (AthleteEditFirstNameFloatText.Text.Length < 1) Then
+		ToastMessageShow("First Name is required.", False)
+		Return False
+	End If
+	If (AthleteEditLastNameFloatText.Text.Length < 1) Then
+		ToastMessageShow("Last Name is required.", False)
+		Return False
+	End If
+	If ((Not(AthleteEditLefthandedB4XRadioButton.Checked)) And (Not(AthleteEditRighthandedB4XRadioButton.Checked))) Then
+		ToastMessageShow("Must select right or left handed", False)
+		Return False
+	End If
+	If ((Not(EditAthleteHittingB4XRadioButton.Checked)) And (Not(EditAthletePitchingB4XRadioButton.Checked))) Then
+		ToastMessageShow("Must select Hitting or Pitching motion", False)
+		Return False
+	End If
+
+	Return True
+End Sub
+
+Private Sub DoSave As Boolean
+	If (Not(CheckRequiredFieldsForSave)) Then
+		Return False
+	End If
+	
 	PageToAthlete(AthleteToEdit)
 	Utilities.AthleteCurrentAssignFrom(AthleteToEdit)
 	
@@ -262,25 +340,56 @@ Private Sub DoSave
 		ImpLog.LogError("SaveCurrentAthleteToDb failed")
 		xui.MsgboxAsync("Error while saving.", "Error")
 	Else
-		'xui.MsgboxAsync("Saved.", "Message")
 		ToastMessageShow("Athlete Saved", False)
 	End If
 
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 
 	ClearAllFields
+	Return True
 End Sub
 
 
 
+' Call like this: 
+'    Wait For (ConfirmWithUser(Title, ConfirmMsg)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ConfirmWithUser(ConfirmMsg As String, Title As String) As ResumableSub
+
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(ConfirmMsg, Title, "Yes", "", "No", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+		Return False
+	End If
+	Return True
+
+End Sub
+
+' The delete icon was clicked.  If we are editing an athlete then we should 
+' verify with user and then delete from persistent storage as well as memory 
+' and then go back to dashboard.  If we are creating a new athlete then we can 
+' just set the page to the athlete to edit and return 
 Private Sub AthleteEditDeleteLabel_Click
 	If (CurPageMode == PAGE_MODE_NEW) Then
 		AthleteToPage(AthleteToEdit)
 		Return
 	End If
+	
+	Dim ConfirmMsg As String = "Are you sure you want to permanently delete this athlete"
+	Dim Title As String = "Confirm Deletion"
+	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
+
+	If (Not(Result)) Then
+		'ToastMessageShow("Athlete deletion canceled", False)
+		ImpLog.LogInfo("AthleteEditPage, Athlete deletion canceled")
+		Return
+	End If
+	
 	Utilities.AthleteCurrentDeleteFromDb
 	ToastMessageShow("Athlete deleted", False)
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+	
 End Sub
 
 Private Sub AthleteEditRefreshLabel_Click
@@ -290,4 +399,27 @@ End Sub
 
 Private Sub AthleteEditSaveLabel_Click
 	DoSave
+End Sub
+
+Private Sub AthleteEditFirstNameFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(AthleteEditFirstNameFloatText, Old, New, 0, _
+	                                FIRST_NAME_MAX_LEN, NAME_REG_EX)
+End Sub
+
+Private Sub AthleteEditLastNameFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(AthleteEditLastNameFloatText, Old, New, 0, _
+	                                LAST_NAME_MAX_LEN, NAME_REG_EX)
+End Sub
+
+Private Sub AthleteEditNicknameFloatText_TextChanged (Old As String, New As String)
+	UiHelper.ValidateFloatTextField(AthleteEditFirstNameFloatText, Old, New, 0, _
+	                                NICKNAME_MAX_LEN, NAME_REG_EX)
+End Sub
+
+Private Sub EditAthletePitchingB4XRadioButton_Checked
+	SetupAthletePitchingImage
+End Sub
+
+Private Sub EditAthleteHittingB4XRadioButton_Checked
+	SetupAthleteHittingImage
 End Sub

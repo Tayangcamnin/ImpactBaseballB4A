@@ -26,20 +26,41 @@ Emulators (optional)
 ## Software Development Tool Setup and First Run
 Follow these instructions to setup a build environment using an emulator or a physical android device.
 1. Install B4A via the instructions here: https://www.b4x.com/b4a.html including JDK and other required software
-2. Clone this repository to your local machien with the git clone command
-3. In Windows Explorer navigate to HelloWorldB4A\B4A in the cloned repository and double click on HelloWorldB4A.b4a to open the project
+2. Clone this repository to your local machine with the git clone command
+3. In Windows Explorer navigate to ImpactBaseball\B4A in the cloned repository and double click on ImpactBaseball.b4a to open the project
 4. In B4A select from the B4A menu Tools->Configure Paths
-5. In Configure paths window set java.exe path, for me it was C:\Program Files\Java\jdk-1.8\bin\javac.exe
-6. In Configure paths window set the Android.jar path, for me it was: C:\android\platforms\android-33\android.jar
-7. Save the paths just set and close the window.
-   
-8. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
+5. In Configure Paths window set java.exe path, for me it was C:\Program Files\Java\jdk-1.8\bin\javac.exe
+6. In Configure Paths window set the Android.jar path, for me it was: C:\android\platforms\android-33\android.jar
+7. Copy the files in each of the following directories to an empty directory like C:\Android\b4a_additional_libs
+- ImpactBaseballB4A/additional_b4a_libs/Archiver
+- ImpactBaseballB4A/additional_b4a_libs/Dialogs4.01
+- ImpactBaseballB4A/additional_b4a_libs/ExoPlayer2 (note: don't copy the files from ExoPlayer3)
+8. In Configure Paths window set the Additional Library path to point to the target directory from previous step (C:\Android\b4a_additional_libs in the example)
+9. Save the paths set in above steps and close the Configure Paths window.
+10. In B4A select the Project->Choose Icon from the IDE menu and select the file ImpactBaseball\B4A\CoreImpactLogo.png file.
+11. In B4A make sure the following libraries are selected (checked) in the Libraries Manager Tab
+  - Archiver
+  - B4XCollections
+  - B4XPages
+  - BLE2
+  - ByteConverter
+  - Camera2
+  - Core
+  - Dialogs
+  - ExoPlayer
+  - Phone
+  - RandomAccessFile
+  - RuntimePermissions
+  - XUI
+  - XUI Views
+11. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
   - **For BlueStacks App Player Emulator**
     - Download and Install BlueStacks Android Emulator from https://www.bluestacks.com/download.html
     - Start the emulator from windows start menu or otherwise.
     - In the emulator click the Gear icon along the right hand side of the emulator window to open the settings screen
     - In the settings screen in the emulator click on Advanced for the Advanced settings
-    - In the Advanced Settings click the toggle to enable Android Debug Bridge (ADB) and take note of the IP address and port number shown ![image](https://github.com/nealvis/HelloWorldB4A/assets/21041294/9fd97a33-d911-4989-8241-47da686cedf6)
+    - In the Advanced Settings click the toggle to enable Android Debug Bridge (ADB) and take note of the IP address and port number shown ![adb_ip](https://github.com/user-attachments/assets/f2d6c3bc-b84c-40be-91fa-945d9c25c4e7)
+
     - On Development machine open a command shell window in administrator mode
     - In the command shell change directory to the platform-tools directory that you previously unzipped. For me it was here: C:\android\platform-tools>
     - In the command shell connect adb to the emulator with the adb command `adb connect 127.0.0.1:5555`  If the IP address/Port number shown in the emulator was different, then use what was shown.
@@ -79,6 +100,24 @@ After closing down the B4A IDE and the Emulator, to run the app in future sessio
 At this point you should be able to compile and run as many times as needed until disconnected from the emulator.  Do this via: 
 - In B4A select Project->Compile and Run from the menu.  It should install and run on emulator.
 
+## Building a Release
+The following steps should be taken to build the app for a release.
+- In the B4A IDE menu select Project->Choose Icon and select the file ImpactBaseballB4A/B4A/CoreImpactLogo.png
+- In the B4A IDE edit the AppConsts.bas file and modify the following consts to match the type of build you are creating:
+  - APP_MAJOR_VERSION_NUM
+  - APP_MINOR_VERSION_NUM
+  - APP_PATCH_VERSION_NUM
+  - APP_BUILD_TYPE
+  - APP_BUILD_NUMBER (increment this to be unique for the release)
+- In the B4A IDE edit the Starter.bas file and modify the following items in Service_Create subroutine
+  - ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR) should be uncommented
+  - Other ImpLog.SetLogLevel calls should be deleted or commented out
+- In B4A, make sure the following attributes are set in the Project Attributes region of the ImpactBaseball.B4A project file (The Main tab in the IDE):
+  -	#ApplicationLabel: This can be any string to show up with the icon in the OS, probably shoule be: Impact Baseball
+  -	#VersionCode: This as a positive integer that is used in the app store, new releases to store should increment this. For EA builds using: 1
+  -	#VersionName: This can be any text to display for version in OS app settings.  For EA using: 1.0.0 EA
+- In the B4A IDE make sure the build type is set to Release and NOT set to Debug
+- The built app will be here: ImpactBaseballB4A\B4A\Objects\ImpactBaseball.apk
 
 ## Turning on Developer Options on a Physical Android Device
 If running on a physical device without the B4A Bridge app you will need to turn on developer options by following these steps

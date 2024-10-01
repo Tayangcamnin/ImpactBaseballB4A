@@ -21,30 +21,46 @@ Sub Class_Globals
 	Private UpdateSeekbarTimer As Timer
 
 	Private ViewSessionPlayPauseLabel As Label 'ignore
-	
-
 	Private ViewSessionFrontAvatarPanel As Panel 'ignore
-	Private FrontAvatarCanvas As B4XCanvas
-	Private RightForearmBitmap As B4XBitmap
-	Private RightDeltoidBitmap As B4XBitmap
-	Private RightBiceptBitmap As B4XBitmap
-	Private RightPeckBitmap As B4XBitmap
-	Private RightUpAbBitmap As B4XBitmap
-	Private RightLowAbBitmap As B4XBitmap
-	Private RightThighBitmap As B4XBitmap
-	Private RightTibBitmap As B4XBitmap
-	
-	Private LeftForearmBitmap As B4XBitmap
-	Private LeftDeltoidBitmap As B4XBitmap
-	Private LeftBiceptBitmap As B4XBitmap
-	Private LeftPeckBitmap As B4XBitmap
-	Private LeftUpAbBitmap As B4XBitmap
-	Private LeftLowAbBitmap As B4XBitmap
-	Private LeftThighBitmap As B4XBitmap
-	Private LeftTibBitmap As B4XBitmap
-	
 	Private ViewSessionBackAvatarPanel As Panel 'ignore
+	Private SessFrontAvatar As FrontAvatar
+	Private SessBackAvatar As BackAvatar
+	
+	Private ShowAvatarMaxValues As Boolean = False
+	
+	
+	
+	''''''''''''''' Developer mode stuff below here
+	Private Const VIEW_SESSION_MENU_TEST_AVATARS As String = "Test Avatars"
+	Private Const VIEW_SESSION_MENU_AVATARS_VERY_LOW As String = "Set Avatars Very Low"
+	Private Const VIEW_SESSION_MENU_AVATARS_LOW As String = "Set Avatars Low"
+	Private Const VIEW_SESSION_MENU_AVATARS_MED As String = "Set Avatars Med"
+	Private Const VIEW_SESSION_MENU_AVATARS_HIGH As String = "Set Avatars High"
+	Private Const VIEW_SESSION_MENU_AVATARS_NONE As String = "Clear Avatars"
+	Private Const VIEW_SESSION_MENU_EXPORT_SESSION As String = "Export Session"
+	Private Const VIEW_SESSION_MENU_RENAME_SESSION As String = "Rename Session"
+	Private Const VIEW_SESSION_MENU_DELETE_SESSION As String = "Delete Session"
+	
+	
+	Private VIEW_SESIONS_DEV_MENU_OPTIONS() As String' = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
+	                                                                           'VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
+																			   'VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
+																			   'VIEW_SESSION_MENU_AVATARS_NONE)
+	Private VIEW_SESIONS_REGULAR_MENU_OPTIONS() As String' = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
 
+	''''''''''''' End developer mode stuff
+	
+	Private Const TO_HEAT_MAP_MAX_INSTRUCTIONS As String = "Tap & hold for max"
+	Private Const TO_HEAT_MAP_VIDEO_SYNC_INSTRUCTIONS As String = "Tap for video sync"
+	
+	'Private Const FontAwesomeHeart As String = ""
+	Private ViewSessionHeartRateLabel As Label 'ignore
+	Private ViewSessionRespitoryRateLabel As Label 'ignore
+	
+	Private ViewSessionHeartB4XImageView As B4XImageView 'ignore
+	Private ViewSessionLungB4XImageView As B4XImageView 'ignore
+	Private HeatMapLabel As Label 'ignore
+	Private TapAndHoldLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -55,13 +71,14 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	
+
 	'load the layout to Root
 	Root.LoadLayout(PageConsts.VIEW_SESSION_LAYOUT_NAME)
 	
 	' Set the page background color
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
-	B4XPages.SetTitle(Me, PageConsts.VIEW_SESSION_PAGE_TITLE)
+	'B4XPages.SetTitle(Me, PageConsts.VIEW_SESSION_PAGE_TITLE)
+	SetTitleForSessToView
 	
 	Dim MainPanelWidth As Int = Root.Width -(ViewSessionCameraPanel.Left*2)
 	ViewSessionCameraPanel.Width = MainPanelWidth
@@ -98,7 +115,19 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
-	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	VIEW_SESIONS_DEV_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, _
+	                                                                          MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
+	                                                                           VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
+																			   VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
+																			   VIEW_SESSION_MENU_AVATARS_NONE)
+	VIEW_SESIONS_REGULAR_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, _
+	                                                    VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
+
+	If (AppVars.SettingsGetDevMode) Then
+		MenuHelper.SetItems(VIEW_SESIONS_DEV_MENU_OPTIONS)
+	Else
+		MenuHelper.SetItems(VIEW_SESIONS_REGULAR_MENU_OPTIONS)
+	End If
 	
 	ViewSessionSimpleExoPlayerView.Width = 100%x
 	ViewSessionSimpleExoPlayerView.Height = 122%y  'NPS TODO compute this value need to be big enough so the width fills screen
@@ -126,160 +155,504 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionVideoB4XSeekBar.Value = 0                 ' start at 0 value
 	ViewSessionVideoB4XSeekBar.Update
 	
-	FrontAvatarCanvas.Initialize(ViewSessionFrontAvatarPanel)
+
+	SetupFrontAvatarPanel
+	SetupBackAvatarPanel
 	
-	SetupFrontAvatar
-	SetupBackAvatar
+	SessFrontAvatar.Initialize(ViewSessionFrontAvatarPanel)
+	SessFrontAvatar.LoadBitmapsAutoScale
+	SessFrontAvatar.DrawWholeAvatar(True)
+	
+	SessBackAvatar.Initialize(ViewSessionBackAvatarPanel)
+	SessBackAvatar.LoadBitmapsAutoScale
+	SessBackAvatar.DrawWholeAvatar(True)
 	
 	UpdateSeekbarTimer.Initialize("UpdateSeekbar", 50)
+	SetShowAvatarMaxValues(False)
+
+	SetupItemsInStatusPanel
+	
+	HeatMapLabel.Top = ViewSessionAvatarPanel.Top
+	UiHelper.HorizCenterInParent(HeatMapLabel)
+	
+	TapAndHoldLabel.Top = HeatMapLabel.Top + HeatMapLabel.Height
+	UiHelper.HorizCenterInParent(TapAndHoldLabel)
+	SetTapAndHoldLabel
 	
 End Sub
 
+Private Sub SetShowAvatarMaxValues(NewVal As Boolean)
+	ShowAvatarMaxValues = NewVal
+	SetTapAndHoldLabel
+End Sub
 
-Private Sub SetupFrontAvatar
-	Dim AvaNativeWidth As Int = 370
-	Dim AvaNativeHeight As Int = 730
+Private Sub SetTapAndHoldLabel
+	If (Not(ShowAvatarMaxValues)) Then
+		TapAndHoldLabel.Text = TO_HEAT_MAP_MAX_INSTRUCTIONS
+	Else
+		TapAndHoldLabel.Text = TO_HEAT_MAP_VIDEO_SYNC_INSTRUCTIONS
+	End If
+End Sub
+
+Private Sub SetupItemsInStatusPanel
 	
+	' Setup heart image 
+	Dim StatusHeight As Int = ViewSessionStatusPanel.Height
+	Dim InsideStatusHeight As Int = StatusHeight - AppConsts.DEFAULT_CONTROL_SPACING * 2
+	ViewSessionHeartB4XImageView.mBase.Height = InsideStatusHeight
+	ViewSessionHeartB4XImageView.mBase.Width = ViewSessionHeartB4XImageView.mBase.Height
+	ViewSessionHeartB4XImageView.mBase.Left = (ViewSessionStatusPanel.Width / 4) - (ViewSessionHeartB4XImageView.mBase.Width / 2)
+	UiHelper.VertCenterViewInParent(ViewSessionHeartB4XImageView.mBase)
+	ViewSessionHeartB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "heart_w_bolt.png", InsideStatusHeight, InsideStatusHeight, True)
+	
+	' Setup HeartRate label
+	ViewSessionHeartRateLabel.Left = ViewSessionHeartB4XImageView.mBase.Left + ViewSessionHeartB4XImageView.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	ViewSessionHeartRateLabel.Height = InsideStatusHeight
+	UiHelper.VertCenterViewInParent(ViewSessionHeartRateLabel)
+	ViewSessionHeartRateLabel.Text = "75"
+	
+
+	' Setup Respitory Rate lung image
+	ViewSessionLungB4XImageView.mBase.Height = InsideStatusHeight
+	ViewSessionLungB4XImageView.mBase.Width = ViewSessionLungB4XImageView.mBase.Height
+	ViewSessionLungB4XImageView.mBase.Left = ((ViewSessionStatusPanel.Width / 4)*3) - (ViewSessionLungB4XImageView.mBase.Width / 2)
+	UiHelper.VertCenterViewInParent(ViewSessionLungB4XImageView.mBase)
+	ViewSessionLungB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "lung.png", InsideStatusHeight, InsideStatusHeight, True)
+	
+	' Setup Respitory Rate Label
+	ViewSessionRespitoryRateLabel.Left = ViewSessionLungB4XImageView.mBase.Left + ViewSessionLungB4XImageView.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	ViewSessionRespitoryRateLabel.Height = InsideStatusHeight
+	UiHelper.VertCenterViewInParent(ViewSessionRespitoryRateLabel)
+	ViewSessionRespitoryRateLabel.Text = "15"
+	
+End Sub
+
+' Sets up the front facing avatar panel to correct size
+Private Sub SetupFrontAvatarPanel
 	Dim TotPanWidth As Int = ViewSessionAvatarPanel.Width / 2
 	Dim TotPanHeight As Int = ViewSessionAvatarPanel.Height
 
-	' Use Scale to make avatar fit in panel
-	Dim Scale As Float = 1.0 'TotPanHeight / AvaNativeHeight
-
 	ViewSessionFrontAvatarPanel.Width = TotPanWidth
 	ViewSessionFrontAvatarPanel.Height = TotPanHeight
-
-	Dim AvatarTop As Int = (ViewSessionFrontAvatarPanel.Height / 2.0) - ((AvaNativeHeight * Scale)/2.0)
-	Dim AvatarLeft As Int =  (ViewSessionFrontAvatarPanel.Width / 2.0) - ((AvaNativeWidth * Scale)/2.0)
-
-	' Right forearm
-	RightForearmBitmap = LoadAndScaleBitmap(File.DirAssets, "right_forearm.png", Scale)
-	Dim RightForearmRect As B4XRect = MakeBitmapRect(RightForearmBitmap, AvatarLeft, AvatarTop)
-	FrontAvatarCanvas.DrawBitmap(RightForearmBitmap, RightForearmRect)
-	
-	' Right Deltoid
-	RightDeltoidBitmap = LoadAndScaleBitmap(File.DirAssets, "right_deltoid.png", Scale)
-	Dim RightDeltRect As B4XRect =  MakeBitmapRect(RightDeltoidBitmap, RightForearmRect.Right, AvatarTop)
-	FrontAvatarCanvas.DrawBitmap(RightDeltoidBitmap, RightDeltRect)
-
-	' Right Bicept
-	RightBiceptBitmap = LoadAndScaleBitmap(File.DirAssets, "right_bicept.png", Scale)
-	Dim RightBiceptRect As B4XRect = MakeBitmapRect(RightBiceptBitmap, RightForearmRect.Right, RightDeltRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(RightBiceptBitmap, RightBiceptRect)
-	
-	' Right Peck
-	RightPeckBitmap = LoadAndScaleBitmap(File.DirAssets, "right_peck.png", Scale)
-	Dim PeckRect As B4XRect = MakeBitmapRect(RightPeckBitmap, RightDeltRect.Right, AvatarTop)
-	FrontAvatarCanvas.DrawBitmap(RightPeckBitmap, PeckRect)
-	
-	' Right Upper Ab
-	RightUpAbBitmap = LoadAndScaleBitmap(File.DirAssets, "right_upper_ab.png", Scale)
-	Dim UpAbRect As B4XRect = MakeBitmapRect(RightUpAbBitmap, RightBiceptRect.Right, PeckRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(RightUpAbBitmap, UpAbRect)
-	
-	' Right Lower Ab
-	RightLowAbBitmap = LoadAndScaleBitmap(File.DirAssets, "right_lower_ab.png", Scale)
-	Dim LowAbRect As B4XRect = MakeBitmapRect(RightLowAbBitmap, RightBiceptRect.Right, UpAbRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(RightLowAbBitmap, LowAbRect)
-	
-	' Right Thigh
-	RightThighBitmap = LoadAndScaleBitmap(File.DirAssets, "right_thigh.png", Scale)
-	Dim ThighRect As B4XRect = MakeBitmapRect(RightThighBitmap, RightBiceptRect.Right, LowAbRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(RightThighBitmap, ThighRect)
-	
-	' Right Tib
-	RightTibBitmap = LoadAndScaleBitmap(File.DirAssets, "right_tib.png", Scale)
-	Dim TibRect As B4XRect = MakeBitmapRect(RightTibBitmap, RightBiceptRect.Right, ThighRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(RightTibBitmap, TibRect)
-	
-	' Left Peck
-	LeftPeckBitmap = LoadAndScaleBitmap(File.DirAssets, "left_peck.png", Scale)
-	Dim LfPeckRect As B4XRect = MakeBitmapRect(LeftPeckBitmap, PeckRect.Right, AvatarTop)
-	FrontAvatarCanvas.DrawBitmap(LeftPeckBitmap, LfPeckRect)
-	
-	
-	' Left Upper ab
-	LeftUpAbBitmap = LoadAndScaleBitmap(File.DirAssets, "left_upper_ab.png", Scale)
-	Dim LfUpAbRect As B4XRect = MakeBitmapRect(LeftUpAbBitmap, UpAbRect.Right, LfPeckRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(LeftUpAbBitmap, LfUpAbRect)
-	
-	' Left Lower ab
-	LeftLowAbBitmap = LoadAndScaleBitmap(File.DirAssets, "left_lower_ab.png", Scale)
-	Dim LfLowAbRect As B4XRect = MakeBitmapRect(LeftLowAbBitmap, LowAbRect.Right, LfUpAbRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(LeftLowAbBitmap, LfLowAbRect)
-
-	' Left thigh
-	LeftThighBitmap = LoadAndScaleBitmap(File.DirAssets, "left_thigh.png", Scale)
-	Dim LfThighRect As B4XRect = MakeBitmapRect(LeftThighBitmap, ThighRect.Right, LfLowAbRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(LeftThighBitmap, LfThighRect)
-	
-	' Left Tib
-	LeftTibBitmap = LoadAndScaleBitmap(File.DirAssets, "left_tib.png", Scale)
-	Dim LfTibRect As B4XRect = MakeBitmapRect(LeftTibBitmap, TibRect.Right, LfThighRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(LeftTibBitmap, LfTibRect)
-
-
-	' Left Delt
-	LeftDeltoidBitmap = LoadAndScaleBitmap(File.DirAssets, "left_deltoid.png", Scale)
-	Dim LfDeltRect As B4XRect = MakeBitmapRect(LeftDeltoidBitmap, LfPeckRect.Right, AvatarTop)
-	FrontAvatarCanvas.DrawBitmap(LeftDeltoidBitmap, LfDeltRect)
-	
-	' Left Bicept
-	LeftBiceptBitmap = LoadAndScaleBitmap(File.DirAssets, "left_bicept.png", Scale)
-	Dim LfBiRect As B4XRect = MakeBitmapRect(LeftBiceptBitmap, LfPeckRect.Right, LfDeltRect.Bottom)
-	FrontAvatarCanvas.DrawBitmap(LeftBiceptBitmap, LfBiRect)
-
-	' Left Forearm
-	LeftForearmBitmap = LoadAndScaleBitmap(File.DirAssets, "left_forearm.png", Scale)
-	Dim LfForeRect As B4XRect = MakeBitmapRect(LeftForearmBitmap, LfBiRect.Right, AvatarTop)
-	FrontAvatarCanvas.DrawBitmap(LeftForearmBitmap, LfForeRect)
-
-	
-	
-	
-	FrontAvatarCanvas.Invalidate
-	
-'	Dim RtForearmImage As B4XImageView
-'	RtForearmImage.Initialize(Me, "RForearmImage")
-'	RtForearmImage.mBase.Left = 0
-'	RtForearmImage.Bitmap = xui.LoadBitmapResize(File.DirAssets, "right_forearm.png", RtForearmImage.mBase.Width, ViewSessionFrontAvatarPanel.Height, True)
-'	ViewSessionFrontAvatarPanel.AddView(RtForearmImage.mBase, 0, 0, RtForearmImage.mBase.Width, RtForearmImage.mBase.Height)
-	
 End Sub
 
-Private Sub LoadAndScaleBitmap(DirPath As String, FileName As String, Scale As Float) As B4XBitmap
-	Dim TempBitmap As B4XBitmap
-	TempBitmap = xui.LoadBitmap(DirPath, FileName)
-	Return TempBitmap.Resize(TempBitmap.Width * Scale, TempBitmap.Height * Scale, True)
-End Sub
 
-Private Sub MakeBitmapRect(TheBitmap As B4XBitmap, Left As Float, Top As Float) As B4XRect
-	Dim BmWidth As Float = TheBitmap.Width
-	Dim BmHeight As Float = TheBitmap.Height
-	Dim RetRect As B4XRect
-	RetRect.Initialize(Left, Top, Left + BmWidth, Top + BmHeight)
-	Return RetRect
-End Sub
-
-Private Sub SetupBackAvatar
+' Setup the back facing avatar panel to correct size
+Private Sub SetupBackAvatarPanel
 	ViewSessionBackAvatarPanel.Width = ViewSessionAvatarPanel.Width / 2
 	ViewSessionBackAvatarPanel.Height = ViewSessionAvatarPanel.Height
 	ViewSessionBackAvatarPanel.Left = ViewSessionFrontAvatarPanel.Width
 End Sub
 
+' menu item was clicked.  Most optiosn are handled in the MenuHelper but
+' the developer items that only apply to this page are handled here.
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (Not(MenuHelper.HandleClick(Tag))) Then
+		If (Tag == VIEW_SESSION_MENU_RENAME_SESSION) Then
+			DoRenameSession
+			
+		Else If (Tag = VIEW_SESSION_MENU_DELETE_SESSION) Then
+			DoDeleteSession
+			
+		Else If (Tag = VIEW_SESSION_MENU_EXPORT_SESSION) Then
+			DoExportSession
+			
+		Else If (Tag == VIEW_SESSION_MENU_TEST_AVATARS) Then
+			Wait for (TestFrontAvatar) Complete(Unused As String)
+			Wait for (TestBackAvatar) Complete(Unused As String)
+			
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_VERY_LOW) Then
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_VERY_LOW, True)
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_VERY_LOW, True)
+			
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_LOW) Then
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True)
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_LOW, True)
+			
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_MED) Then
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_MED, True)
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_MED, True)
+			
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_HIGH) Then
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_HIGH, True)
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_HIGH, True)
+			
+		Else if (Tag == VIEW_SESSION_MENU_AVATARS_NONE) Then
+			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+			
+		End If
+	End If
 End Sub
 
+
+
+
+' Export the Session to 2 .csv files for the top and bottom sensor
+' The files will be placed in the Documents directory and will be named
+' With the Athlete's display text, then underscore and then the session name
+' and the _top.csv or _bottom.csv.  All spaces and colons in filename will be
+' replaced with underscores.  If there is an existing file with the same 
+' name it will be overwritten    
+Private Sub DoExportSession 
+	
+	ImpLog.LogInfo("ViewSessionPage, Exporting session")
+	
+	Dim Ath As Athlete
+	Ath.Initialize
+	Utilities.AthleteCurrentCopyTo(Ath)
+	
+	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
+	Dim BaseFileName As String = AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_")
+	
+	ImpLog.LogInfo("ViewSessionPage, Exporting session with base file name: " & BaseFileName)
+	
+	Dim ZipIt As Boolean = AppVars.SettingsGetSessionExportAsZip
+	Dim IncludeVid As Boolean = AppVars.SettingsGetSessionExportIncludeVideo
+	
+	SessionHelper.SessionExportAsText(SessToView, File.Combine(File.DirRootExternal, "Documents/"), BaseFileName, IncludeVid, ZipIt)
+
+	ToastMessageShow("Exported to Documents with file names: " & BaseFileName & "_xxx.xxx", True)
+
+End Sub
+
+' Call like this: 
+'    Wait For (ConfirmWithUser(Title, ConfirmMsg)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ConfirmWithUser(ConfirmMsg As String, Title As String) As ResumableSub
+
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(ConfirmMsg, Title, "Yes", "", "No", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+		Return False
+	End If
+	Return True
+
+End Sub
+
+
+' Handle the Delete Session menu item.
+' Confirm with user and then delete the sssion from the current session list and also the database
+Private Sub DoDeleteSession
+	Dim ConfirmMsg As String = "Are you sure you want to permanently delete the session"
+	Dim Title As String = "Confirm Deletion"
+	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
+
+	If (Not(Result)) Then
+		ToastMessageShow("Deletion canceled", False)
+		ImpLog.LogInfo("ViewSessionPage, Session Deletion canceled")
+		Return
+	End If
+
+	Utilities.SessionListDeleteSession(SessToView)
+	ToastMessageShow("Session deleted", False)
+	ImpLog.LogInfo("ViewSessionPage, deleted session " & SessToView.GetSessionId & " for Athlete: " & SessToView.GetSessionAthleteId)
+
+	B4XPages.GetManager.ClosePage(Me)
+
+End Sub
+
+' Handle the Rename Session menu item.
+' Rename the session we are viewing in the cur session list and also in the persistent storage.
+Private Sub DoRenameSession 
+	Dim OldSessName As String = SessToView.GetName
+	
+	Wait For (GetSessionName(OldSessName)) Complete (Result As String)
+	Dim NewSessName As String = Result
+	If (ImpStr.StrNullOrEmpty(NewSessName)) Then
+		ImpLog.LogInfo("ViewSession, DoRenameSession: User canceled renaming session")
+		Return
+	End If
+
+	ImpLog.LogInfo("ViewSession, DoRenameSession: New Session Name is: " & NewSessName)
+	SessToView.SetName(NewSessName)
+	If (Utilities.SessionListUpdateSession(SessToView)) Then
+		SetTitleForSessToView
+		ToastMessageShow("Session Renamed", False)
+	Else
+		ToastMessageShow("Error Renaming Session", False)
+	End If
+		
+End Sub
+
+
+Private Sub GetSessionName(DefaultSessionName As String) As ResumableSub
+	Dim SaveNameDialog As B4XDialog
+	SaveNameDialog.Initialize(Root)
+		
+	Dim InputTemplate As B4XInputTemplate
+	InputTemplate.Initialize
+		
+	' make the input dialog wider to accomodate a longer session name
+	InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
+	InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
+	InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
+
+	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
+	' space, colon, dash, or period
+	InputTemplate.RegexPattern = AppConsts.SESSION_NAME_REGEX   '"^[\w :\-,\.]{1,40}$"
+		
+	' Find the edittext child view and expand it to be 94% of dialog width and
+	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
+	For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
+		If (ChildView Is EditText) Then
+			ChildView.Width = 0.94 * InputTemplate.mBase.Width
+			ChildView.Left = 0.03 * InputTemplate.mBase.Width
+		End If
+	Next
+
+	InputTemplate.lblTitle.Text = "Enter Session Name"
+		
+	' Setup a default session name with the date and time
+	Dim SessNameToUse As String = DefaultSessionName   
+	InputTemplate.Text = SessNameToUse
+		
+	Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Cancel")) Complete (Result As Int)
+	SaveNameDialog.Close(Result)
+	If (Result == xui.DialogResponse_Positive) Then
+		InputTemplate.Text = InputTemplate.Text.Trim
+		If (Not(ImpStr.StrNullOrEmpty(InputTemplate.Text.Trim))) Then
+			SessNameToUse = InputTemplate.Text.Trim
+		End If
+		ImpLog.LogInfo("ViewSessionPage, New Session Name is: " & SessNameToUse)
+
+	Else
+		ImpLog.LogInfo("User canceled renaming session.")
+		Return Null
+	End If
+	Return SessNameToUse
+	
+End Sub
+
+' Tests all the muscle levels for all the muscles by cycling through them all
+' it sleeps between changing muscles on avatar so it is resumeable and 
+' the caller can wait for it to complete by doing wait for complete
+' if the video is playing we'll stop it before the avatar test and
+' restart it after the avatar test completes.
+Sub TestFrontAvatar As ResumableSub
+	ForceStopVideoPlayer
+	
+	Dim MuscleId As Int
+	Dim MuscleLevel As Int
+	For MuscleLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
+		For MuscleId = FrontAvatarHelper.FT_FIRST To FrontAvatarHelper.FT_LAST
+			SessFrontAvatar.SetMuscleLevel(MuscleId, MuscleLevel, True)
+			Sleep(30)		
+		Next
+	Next
+	
+	For MuscleLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
+		SessFrontAvatar.SetAllMuscleLevels(MuscleLevel, True)
+		Sleep(300)
+		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+		Sleep(300)
+	Next
+	
+	RestartVideoPlayer
+	Return ""
+End Sub
+
+
+
+' Tests all the muscle levels for all the muscles by cycling through them all
+' it sleeps between changing muscles on avatar so it is resumeable and 
+' the caller can wait for it to complete by doing wait for complete
+' if the video is playing we'll stop it before the avatar test and
+' restart it after the avatar test completes.
+Sub TestBackAvatar As ResumableSub
+	ForceStopVideoPlayer
+	
+	Dim MuscleId As Int
+	Dim MuscleLevel As Int
+	For MuscleLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
+		For MuscleId = BackAvatarHelper.BK_FIRST To BackAvatarHelper.BK_LAST
+			SessBackAvatar.SetMuscleLevel(MuscleId, MuscleLevel, True)
+			Sleep(30)		
+		Next
+	Next
+	
+	For MuscleLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
+		SessBackAvatar.SetAllMuscleLevels(MuscleLevel, True)
+		Sleep(300)
+		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+		Sleep(300)
+	Next
+	
+	RestartVideoPlayer
+	Return ""
+End Sub
+
+' Sets the title of the page to include the session to view's name
+' SessToView should have been set prior to calling this subroutine, but if its null 
+' or not initialized then a generic title will be set.
+Private Sub SetTitleForSessToView
+	
+	If ((SessToView == Null) Or (Not(SessToView.IsInitialized))) Then
+		' no sess to view, so just set to generic title
+		B4XPages.SetTitle(Me, PageConsts.VIEW_SESSION_PAGE_TITLE)
+		Return
+	End If
+	
+	Dim MAX_NAME_LEN_FOR_TITLE As Int = 20
+	Dim SessName As String = SessToView.GetName.Trim
+	SessName = SessName.SubString2(0, Min(SessName.Length, MAX_NAME_LEN_FOR_TITLE))
+	If (SessName.Length >= MAX_NAME_LEN_FOR_TITLE) Then
+		SessName = SessName & "..."
+	End If
+	
+	B4XPages.SetTitle(Me, "Viewing: " & SessName)
+	
+
+End Sub
+
+' Called whenever the page appears.  Will restart the video player from the beginning for
+' the video in the session to view.  Also sets a developer menu up to test the avatar.
 Private Sub B4XPage_Appear
+
+	SetTitleForSessToView
+
+	If (AppVars.SettingsGetDevMode) Then
+		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_AVATARS
+		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_VERY_LOW
+		Dim FrontAvatarLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_LOW
+		Dim FrontAvatarMedMenuItem As String = VIEW_SESSION_MENU_AVATARS_MED
+		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_AVATARS_HIGH
+		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_AVATARS_NONE
+		
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
+		                                                 TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
+		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
+	
+		MenuHelper.ChangeItems(Root, NewMenuOptions)
+	Else
+		MenuHelper.ChangeItems(Root, VIEW_SESIONS_REGULAR_MENU_OPTIONS)
+	End If
+	
+	If (SessToView.IsMotionHitting) Then
+		SessionHelper.SetDefaultMapsToHitting
+	Else
+		SessionHelper.SetDefaultMapsToPitching
+	End If
 	RestartVideoPlayer
 End Sub
 
+
+' When the page disappears this is called and it will force the 
+' video player to stop playing a video if it is.  otherwise you still hear 
+' it playing in the background and presumably its still taking resources to play
 Private Sub B4XPage_Disappear
 	ForceStopVideoPlayer
-
 End Sub
 
+
+Private Sub UpdateAvatarToTopSensor(UpdateSpot As Float)
+	Dim TopTotalSamples As Int = SessToView.GetTopSensorSampleList.Size
+	Dim TopSampleWanted As Int = TopTotalSamples * UpdateSpot
+
+	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
+	' at SessToView.GetTopSensorSampleList.Size-1
+	TopSampleWanted = Min(TopSampleWanted, 	SessToView.GetTopSensorSampleList.Size-1)
+	
+	If (TopSampleWanted >= 0) Then
+		Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
+		SetAvatarsToTopSample(TheTopSample)
+	End If	
+End Sub
+
+Private Sub UpdateAvatarToBottomSensor(UpdateSpot As Float)
+	Dim BotTotalSamples As Int = SessToView.GetBottomSensorSampleList.Size
+	Dim BotSampleWanted As Int = BotTotalSamples * UpdateSpot
+
+	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
+	' at SessToView.GetBottomSensorSampleList.Size-1
+	BotSampleWanted = Min(BotSampleWanted, 	SessToView.GetBottomSensorSampleList.Size-1)
+	
+	If (BotSampleWanted >= 0) Then
+		Dim TheBotSample As SensorSampleData = SessToView.GetBottomSensorSampleList.Get(BotSampleWanted)
+		SetAvatarsToBottomSample(TheBotSample)
+	End If
+End Sub
+
+
+Private Sub UpdateStatusPanel(UpdateSpot As Float)
+	Dim TopTotalSamples As Int = SessToView.GetTopSensorSampleList.Size
+	Dim TopSampleWanted As Int = TopTotalSamples * UpdateSpot
+
+	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
+	' at SessToView.GetTopSensorSampleList.Size-1
+	TopSampleWanted = Min(TopSampleWanted, 	SessToView.GetTopSensorSampleList.Size-1)
+	If (TopSampleWanted >= 0) Then
+		' NPS TODO: we could try to use the bottom core samples here
+		Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
+		ViewSessionHeartRateLabel.Text = TheTopSample.HeartRate
+		ViewSessionRespitoryRateLabel.Text = TheTopSample.RespitoryRate
+	End If
+End Sub
+
+
+
+Private Sub SetAvatarsToBottomSample(TheSample As SensorSampleData)
+	Dim SensorValIndex As Int = 0
+	
+	For Each SensorVal As Int In TheSample.SensorValList
+		Dim FrontAvatarMuscleId As Int
+		Dim BackAvatarMuscleId As Int
+		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(SensorVal)
+		
+		FrontAvatarMuscleId = SessionHelper.MapDefaultBottomSensorIdToFrontAvatarMuscleId(SensorValIndex)
+		BackAvatarMuscleId = SessionHelper.MapDefaultBottomSensorIdToBackAvatarMuscleId(SensorValIndex)
+	
+		SensorValIndex = SensorValIndex + 1
+		
+		' we are counting on the SetMuscleLevel Sub to ignore invalid muscleIds
+		SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, False)
+		SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, False)
+	Next
+End Sub
+
+
+Private Sub SetAvatarsToTopSample(TheSample As SensorSampleData)
+	Dim SensorValIndex As Int = 0
+	For Each Val As Int In TheSample.SensorValList
+		Dim FrontAvatarMuscleId As Int
+		Dim BackAvatarMuscleId As Int
+
+		FrontAvatarMuscleId = SessionHelper.MapDefaultTopSensorIdToFrontAvatarMuscleId(SensorValIndex)
+		BackAvatarMuscleId = SessionHelper.MapDefaultTopSensorIdToBackAvatarMuscleId(SensorValIndex)
+
+		SensorValIndex = SensorValIndex + 1
+		Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(Val)
+
+		SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, False)
+		SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, False)
+
+	Next
+End Sub
+
+
+Private Sub SetAvatarAndStatusToMaxSensorValues
+	Dim TopMaxSample As SensorSampleData =	SessToView.GetCopyOfTopMaxSensorSampleData()
+	SetAvatarsToTopSample(TopMaxSample)
+	SessFrontAvatar.InvalidateAvatar
+	ViewSessionRespitoryRateLabel.Text = TopMaxSample.RespitoryRate
+	ViewSessionHeartRateLabel.Text = TopMaxSample.HeartRate
+	
+	Dim BotMaxSample As SensorSampleData =	SessToView.GetCopyOfBottomMaxSensorSampleData()
+	SetAvatarsToBottomSample(BotMaxSample)
+End Sub
+
+' updates the avatar to match muscle levels at UpdateSpot where
+' UpdateSpot is a float from 0.0 to 1.0 indicating how far into the session
+' the avatar should be updated to.
+Private Sub UpdateAvatars(UpdateSpot As Float)
+	UpdateAvatarToTopSensor(UpdateSpot)
+	UpdateAvatarToBottomSensor(UpdateSpot)
+	SessFrontAvatar.InvalidateAvatar
+End Sub
+
+' Timer to update the seek bar to match the time in the video 
+' also used to update the avatar if needed.
 Sub UpdateSeekbar_Tick
 	If (VidPlayer.IsPlaying) Then
 		Dim NewValue As Int = (VidPlayer.Position / VidPlayer.Duration) * 100
@@ -290,18 +663,25 @@ Sub UpdateSeekbar_Tick
 			NewValue = 100
 		End If
 		ViewSessionVideoB4XSeekBar.Value = NewValue
+		If (Not(ShowAvatarMaxValues)) Then
+			UpdateAvatars(VidPlayer.Position / VidPlayer.Duration)
+			UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
+		End If
+
 	End If
 End Sub
 
 
-Private Sub ViewSessionAvitarPanel_Click
-End Sub
-
+' Stops and restarts the video player with the video for the session.
 Private Sub ResetVideoPlayer
 	ForceStopVideoPlayer
 	RestartVideoPlayer
 End Sub
 
+' Force the video player to stop if it is playing a video
+' also stops the UpdateSeekbar Timer
+' After calling this the video may be restarted at the beginning by
+' calling RestartVideoPlayer
 Private Sub ForceStopVideoPlayer
 	UpdateSeekbarTimer.Enabled = False
 	VidPlayer.Pause
@@ -311,6 +691,9 @@ Private Sub ForceStopVideoPlayer
 	ViewSessionVideoB4XSeekBar.Update
 End Sub
 
+
+' Restarts the video player so that it can play the session video from the beginning
+' This can be called after ForceStopVideoPlayer to play the video from the start
 Private Sub RestartVideoPlayer
 	VidPlayer.Initialize("Player")
 	Dim VidFullPath As String = Utilities.SessionGetVideoDirFullPath(SessToView)
@@ -319,8 +702,19 @@ Private Sub RestartVideoPlayer
 	VidPlayer.Position = 0
 	UpdateSeekbarTimer.Enabled = True
 	ViewSessionPlayPauseLabel.Text = "" 'Play
+	
+	' Clear all muscles on the front avatar
+	SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+	SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+	ViewSessionHeartRateLabel.Text = ""
+	ViewSessionRespitoryRateLabel.Text = ""
+	
 End Sub
 
+
+' Assign the SessionToView to a copy of the SrcSession passed in. 
+' This is a deep copy that includes the sample data.
+' This must becalled before the page appears.
 Public Sub SessionToViewAssignFrom(SrcSess As Session)
 	If (SessToView.IsInitialized == False) Then
 		SessToView.Initialize
@@ -328,49 +722,85 @@ Public Sub SessionToViewAssignFrom(SrcSess As Session)
 	SessToView.AssignFrom(SrcSess)
 End Sub
 
-Private Sub ViewSessionCameraPanel_Click
-	ImpLog.LogInfo("camera panel clicked")
 
-	ViewSessionSimpleExoPlayerView.BringToFront
-	VidPlayer.Play
-	ViewSessionVideoControlsPanel.BringToFront
-End Sub
-
-
-
-
+' Called when the seekbar is moved by the user
+' It will figureout the new position for the video based on 
+' where the user moved the bar and set the video player to 
+' that new possition.
 Private Sub ViewSessionVideoB4XSeekBar_ValueChanged (Value As Int)
-	'ImpLog.LogInfo("Seekbar value changed to :" & Value)
-	
-	ImpLog.LogInfo("Vid duration is: " & VidPlayer.Duration)
 	Dim NewVidPos As Long = (Value / 100) * VidPlayer.Duration
-	ImpLog.LogInfo("scrubbing video to: " & Value & "%")
-	ImpLog.LogInfo("new position is: " & NewVidPos)
 	VidPlayer.Position = NewVidPos
-	
+	UpdateAvatars(VidPlayer.Position / VidPlayer.Duration)
+	UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
 End Sub
 
-Private Sub ViewSessionVideoB4XSeekBar_TouchStateChanged (Pressed As Boolean)
-	If Pressed == True Then
-		ImpLog.LogInfo("Seekbar Pressed")
-	Else
-		ImpLog.LogInfo("Seekbar Released")
-	End If
-
-	
-End Sub
-
+' Called when the Play/Pause button (label) is tapped
+' It will toggle the video player from playing to paused or paused
+' to playing, the opposite state of what its in.
 Private Sub ViewSessionPlayPauseLabel_Click
 	If (VidPlayer.IsPlaying) Then
+		' already playing so we'll pause and show the play icon
 		VidPlayer.Pause
-		ViewSessionPlayPauseLabel.Text = "" 'Play
+		ViewSessionPlayPauseLabel.Text = "" 'Play Icon from FontAwesome
 	Else
+		' Not playing so we'll play and show the pause icon 
 		If (VidPlayer.Position >= VidPlayer.Duration) Then
+			' Already at the end so reset to beginning before playing
 			ResetVideoPlayer
 		End If
+		SetShowAvatarMaxValues(False)
 		VidPlayer.Play
-		ViewSessionPlayPauseLabel.Text = "" 'Pause Icon
+		ViewSessionPlayPauseLabel.Text = "" 'Pause Icon from FontAwesome
 	End If
 	ViewSessionSimpleExoPlayerView.BringToFront
 	ViewSessionVideoControlsPanel.BringToFront
+End Sub
+
+
+Private Sub ViewSessionVideoB4XSeekBar_TouchStateChanged (Pressed As Boolean)
+End Sub
+
+Private Sub ViewSessionAvitarPanel_Click
+	
+End Sub
+
+Private Sub ViewSessionCameraPanel_Click
+End Sub
+
+
+Private Sub ViewSessionFrontAvatarPanel_Click
+	DoAvatarClick
+End Sub
+
+Private Sub ViewSessionFrontAvatarPanel_LongClick
+	DoAvatarLongClick
+End Sub
+
+Private Sub ViewSessionBackAvatarPanel_Click
+	DoAvatarClick
+End Sub
+
+Private Sub ViewSessionBackAvatarPanel_LongClick
+	DoAvatarLongClick
+End Sub
+
+Private Sub DoAvatarClick
+	If (ShowAvatarMaxValues) Then
+		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+	End If
+	SetShowAvatarMaxValues(False)
+End Sub
+
+Private Sub DoAvatarLongClick
+	SetShowAvatarMaxValues(Not(ShowAvatarMaxValues))
+
+	If (ShowAvatarMaxValues) Then
+		ToastMessageShow("Showing heat map max values.  Tap again for video sync.", True)
+		SetAvatarAndStatusToMaxSensorValues
+	Else
+		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+	End If
+	
 End Sub

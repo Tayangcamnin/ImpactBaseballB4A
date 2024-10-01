@@ -14,22 +14,22 @@ Version=12.8
 
 Sub Class_Globals
 
-	Private Const AppBaseDirFullPath As String = File.DirInternal
+	Private APP_BASE_DIR_FULL_PATH As String
 	Private Const DmDirName As String = "DataMgr"
-	Private Const DmBaseDirFullPath As String = AppBaseDirFullPath & "/" & DmDirName
+	Private  DM_BASE_DIR_FULL_PATH As String
 	Private Const DmTempDirName As String = "temp"
-	Private Const DmTempDirFullPath As String = DmBaseDirFullPath & "/" & DmTempDirName
+	Private DM_TEMP_DIR_FULL_PATH As String
 	Private Const CoachFileNamePrefix As String = "CoachData"  & "."
-	Private Const CoachFileNamePostfix As String = ".v" & AppConsts.COACH_DATA_VERSION & ".ibcd"  ' Impact Baseball Coach Data file
+	Private COACH_FILENAME_POSTFIX As String
 	Private Const COACH_ID_PREFIX As String = "C-"
 
 	Private Const AthleteFileNamePrefix As String = "AthleteData"  & "."
-	Private Const AthleteFileNamePostfix As String = ".v" & AppConsts.ATHLETE_DATA_VERSION & ".ibad"  ' Impact Baseball Athlete Data file
+	Private ATHLETE_FILENAME_POSTFIX As String
 	Private AthleteLastIdNumSaved As Int = 0
 	Private Const ATHLETE_ID_PREFIX As  String = "A-"
 	
 	Private Const SessionFileNamePrefix As String = "SessionData"  & "."
-	Private Const SessionFileNamePostfix As String = ".v" & AppConsts.SESSION_DATA_VERSION & ".ibsd"  ' Impact Baseball Session Data file
+	Private SESSION_FILENAME_POSTFIX As String
 	Private Const SESSION_ID_PREFIX As  String = "S-"
 	
 	' Set a somewhat arbitrary limit to the number of athletes allowed
@@ -37,26 +37,33 @@ Sub Class_Globals
 	
 End Sub
 
-
 '''' Subroutines for the DataManager in general
 
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
 	ImpLog.LogInfo("DataManager starting initialization")
+    APP_BASE_DIR_FULL_PATH = File.DirInternal
+	DM_BASE_DIR_FULL_PATH = APP_BASE_DIR_FULL_PATH & "/" & DmDirName
+	DM_TEMP_DIR_FULL_PATH = DM_BASE_DIR_FULL_PATH & "/" & DmTempDirName
 	
-	ImpLog.LogInfo("Data manager directory is: " & DmBaseDirFullPath)
+	COACH_FILENAME_POSTFIX = ".v" & AppConsts.COACH_DATA_VERSION & ".ibcd"  ' Impact Baseball Coach Data file
+	ATHLETE_FILENAME_POSTFIX  = ".v" & AppConsts.ATHLETE_DATA_VERSION & ".ibad"  ' Impact Baseball Athlete Data file
+	SESSION_FILENAME_POSTFIX = ".v" & AppConsts.SESSION_DATA_VERSION & ".ibsd"  ' Impact Baseball Session Data file
+
+	
+	ImpLog.LogInfo("Data manager directory is: " & DM_BASE_DIR_FULL_PATH)
 	
 	' make sure the DataMgr directory exists and is writable
 	If (VerifyDataManagerDir == False) Then
-		File.MakeDir(AppBaseDirFullPath, DmDirName)
+		File.MakeDir(APP_BASE_DIR_FULL_PATH, DmDirName)
 		If (VerifyDataManagerDir == False) Then
 			ImpLog.LogFatal("Data manager directory does not exist and couldn't be created")
 			ExitApplication
 		End If
 	End If
 	
-	File.MakeDir(DmBaseDirFullPath, DmTempDirName)
+	File.MakeDir(DM_BASE_DIR_FULL_PATH, DmTempDirName)
 	
 	If (Not(AthleteIdIsWellFormed(AppConsts.ATHLETE_INVALID_ID))) Then
 		ImpLog.LogFatal("The Invalid Athlete ID was malformed")
@@ -67,18 +74,18 @@ Public Sub Initialize
 		ImpLog.LogFatal("The Invalid Coach ID was malformed")
 		ExitApplication
 	End If
-
 	
 	ImpLog.LogInfo("DataManager Class Initialized")
+	
 End Sub
 
 
 ' Returns true if the datamanager directory exists and is a directory
 Private Sub VerifyDataManagerDir As Boolean
 	Dim RetValue As Boolean = True
-	If (File.Exists(AppBaseDirFullPath, DmDirName)) Then
+	If (File.Exists(APP_BASE_DIR_FULL_PATH, DmDirName)) Then
 		ImpLog.LogInfo("Data Manager Dir exists")
-		If (File.IsDirectory(AppBaseDirFullPath, DmDirName)) Then
+		If (File.IsDirectory(APP_BASE_DIR_FULL_PATH, DmDirName)) Then
 			ImpLog.LogInfo("Data Manager Dir is in fact a directory")
 		Else
 			ImpLog.LogError("Data Manager Dir is NOT a directory")
@@ -93,21 +100,21 @@ Private Sub VerifyDataManagerDir As Boolean
 End Sub
 
 Public Sub GetTempDataFullPath As String
-	Return DmTempDirFullPath
+	Return DM_TEMP_DIR_FULL_PATH
 End Sub
 
 
 ' Clears the entire database including all data types (Athletes/Coaches/etc)
 Public Sub ClearDataStore() As Boolean
 
-	If (File.Exists(AppBaseDirFullPath, DmDirName)) Then
+	If (File.Exists(APP_BASE_DIR_FULL_PATH, DmDirName)) Then
 		ImpLog.LogInfo("ClearDataStore, DataManager directory does exist.  Deleting it.")
-		FileHelper.DeleteDir(File.Combine(AppBaseDirFullPath, DmDirName))
+		FileHelper.DeleteDir(File.Combine(APP_BASE_DIR_FULL_PATH, DmDirName))
 	End If
 	
 	' datamanager base directory does not exist at this point.  create it.
 	ImpLog.LogInfo("ClearDataStore, Creating new DataManager directory.")
-	File.MakeDir(AppBaseDirFullPath, DmDirName)
+	File.MakeDir(APP_BASE_DIR_FULL_PATH, DmDirName)
 	
 	If (VerifyDataManagerDir == False) Then
 		ImpLog.LogFatal("ClearDataStore, new DataManager directory could not be created")
@@ -115,7 +122,7 @@ Public Sub ClearDataStore() As Boolean
 	End If
 	
 	' Create the temp data dir
-	File.MakeDir(DmBaseDirFullPath, DmTempDirName)
+	File.MakeDir(DM_BASE_DIR_FULL_PATH, DmTempDirName)
 	
 	Return True
 
@@ -132,7 +139,7 @@ Public Sub MakeDataStoreSnapshot(SnapShotName As String) As Boolean
 	End If
 	
 	Dim RetVal As Boolean
-	RetVal = FileHelper.CopyDir(DmBaseDirFullPath, File.Combine(AppBaseDirFullPath, SnapShotName), True)
+	RetVal = FileHelper.CopyDir(DM_BASE_DIR_FULL_PATH, File.Combine(APP_BASE_DIR_FULL_PATH, SnapShotName), True)
 	Return RetVal
 	
 End Sub
@@ -148,10 +155,71 @@ Public Sub RestoreDataStoreFromSnapshot(SnapshotName As String) As Boolean
 	End If
 	
 	Dim RetVal As Boolean
-	RetVal = FileHelper.CopyDir(File.Combine(AppBaseDirFullPath, SnapshotName), DmBaseDirFullPath, True)
+	If (Not(File.Exists(APP_BASE_DIR_FULL_PATH, SnapshotName))) Then
+		RetVal = False
+	Else
+		RetVal = FileHelper.CopyDir(File.Combine(APP_BASE_DIR_FULL_PATH, SnapshotName), DM_BASE_DIR_FULL_PATH, True)
+	End If
+	
 	Return RetVal
 End Sub
 
+
+
+Public Sub ExportDataStore(ExportDir As String, ExportFileName As String) As Int
+	Dim NumFiles As Int = 0
+	Try
+		Dim Arc As Archiver
+		NumFiles = Arc.ZipFolder(DM_BASE_DIR_FULL_PATH, ExportDir, ExportFileName, "Export")
+	Catch
+		Log(LastException.Message)
+	End Try
+	Return NumFiles
+End Sub
+
+
+' Replace the current datastore with a previously exported data store
+' ImportDir is the directory in which the file exists
+' ImportFileName is the file name of the file to import.  This file must
+'   be in the format that ExportDataStore creates (a zip file with the DataMgr directory 
+'   the only thing in the top level.
+' Return number of files restored if works
+' Returns -1 if fails
+Public Sub ImportDataStore(ImportDir As String, ImportFileName As String) As Int
+	Dim NumFiles As Int = 0
+	Try
+		Dim Arc As Archiver
+		
+		' Check validity of the zip file by making sure every entry is under DmDirName directory
+		Dim ZipEnteries As Map = Arc.ListZipEntries(ImportDir, ImportFileName)
+		For Each Key As String In ZipEnteries.Keys
+			If (Key.StartsWith(DmDirName) == False) Then
+				' This entry doesn't start with the name of the data store directory.  Every entry should
+				ImpLog.LogError("DataManager, ImportDataStore failed, invalid zip file, Invalid Entry:  " & Key)
+				Return -1
+			End If
+		Next
+		
+		FileHelper.DeleteDir(DM_BASE_DIR_FULL_PATH)
+		NumFiles = Arc.UnZip(ImportDir, ImportFileName, APP_BASE_DIR_FULL_PATH, "Import")
+		If(VerifyDataManagerDir == False) Then 
+			NumFiles = -1
+		End If
+		
+	Catch
+		Log(LastException.Message)
+	End Try
+	Return NumFiles
+End Sub
+
+
+Sub Export_ZipProgression(Count As Int, Filename As String)
+	ImpLog.LogVerbose("In ZipProgression, Count: " & Count & " File: " & Filename)
+End Sub
+
+Sub Import_UnZipProgression(Count As Int, Filename As String)
+	ImpLog.LogVerbose("In UnZipProgression, Count: " & Count & " File: " & Filename)
+End Sub
 
 '''''' Subroutines that are not data type (Coach/Athlete/etc) specific
 
@@ -194,7 +262,7 @@ End Sub
 
 
 ' Creates a Coach ID string from a number
-Private Sub CoachMakeId(Num As Int) As String
+Private Sub CoachMakeId(Num As Int) As String 'ignore
 	Return COACH_ID_PREFIX & Num.As(String)
 End Sub
 
@@ -235,7 +303,7 @@ Private Sub CoachGetFileNameForId(InCoachId As String) As String
 		Return Null
 	End If
 	
-	Return CoachFileNamePrefix & RetStr & CoachFileNamePostfix
+	Return CoachFileNamePrefix & RetStr & COACH_FILENAME_POSTFIX
 End Sub
 
 
@@ -259,7 +327,7 @@ Private Sub CoachGetDirFullPathForId (InId As String) As String
 	If (ImpStr.StrNullOrEmpty(RetStr)) Then
 		Return Null
 	End If
-	Return DmBaseDirFullPath & "/" & RetStr
+	Return DM_BASE_DIR_FULL_PATH & "/" & RetStr
 End Sub
 
 
@@ -272,9 +340,9 @@ Private Sub CoachDirExistsForId(InCoachId As String) As Boolean
 	
 	If (ImpStr.StrNullOrEmpty(DirName)) Then
 		RetVal = False
-	Else If (Not (File.Exists(DmBaseDirFullPath, DirName))) Then
+	Else If (Not (File.Exists(DM_BASE_DIR_FULL_PATH, DirName))) Then
 		RetVal = False
-	Else If (Not(File.IsDirectory(DmBaseDirFullPath, DirName))) Then
+	Else If (Not(File.IsDirectory(DM_BASE_DIR_FULL_PATH, DirName))) Then
 		RetVal = False
 	End If
 	Return RetVal
@@ -349,12 +417,12 @@ Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 		End If
 	Else
 		' Directory doesn't exist so try to create it
-		File.MakeDir(DmBaseDirFullPath, ThisCoachDir)
-		If (Not(File.Exists(DmBaseDirFullPath, ThisCoachDir))) Then
+		File.MakeDir(DM_BASE_DIR_FULL_PATH, ThisCoachDir)
+		If (Not(File.Exists(DM_BASE_DIR_FULL_PATH, ThisCoachDir))) Then
 			ImpLog.LogError("CoachCreate could not create dir: " & ThisCoachDir)
 			Return False
 		End If
-		If (Not(File.IsDirectory(DmBaseDirFullPath, ThisCoachDir))) Then
+		If (Not(File.IsDirectory(DM_BASE_DIR_FULL_PATH, ThisCoachDir))) Then
 			ImpLog.LogError("CoachCreate did not properly create directory: " & ThisCoachDir)
 			Return False
 		End If
@@ -485,7 +553,7 @@ Public Sub AthleteGetDirFullPathForId(AthId As String) As String
 	If (ImpStr.StrNullOrEmpty(DirNameOnly)) Then
 		Return Null
 	End If
-	Return DmBaseDirFullPath & "/" & DirNameOnly
+	Return DM_BASE_DIR_FULL_PATH & "/" & DirNameOnly
 	
 End Sub
 
@@ -517,9 +585,9 @@ Private Sub AthleteDirExistsForId(AthId As String) As Boolean
 	
 	If (ImpStr.StrNullOrEmpty(DirName)) Then
 		RetVal = False
-	Else If (Not (File.Exists(DmBaseDirFullPath, DirName))) Then
+	Else If (Not (File.Exists(DM_BASE_DIR_FULL_PATH, DirName))) Then
 		RetVal = False
-	Else If (Not(File.IsDirectory(DmBaseDirFullPath, DirName))) Then
+	Else If (Not(File.IsDirectory(DM_BASE_DIR_FULL_PATH, DirName))) Then
 		RetVal = False
 	End If
 	Return RetVal
@@ -586,7 +654,7 @@ Private Sub AthleteGetFileNameForId(InAthId As String) As String
 		Return Null
 	End If
 	
-	Return AthleteFileNamePrefix & RetStr & AthleteFileNamePostfix
+	Return AthleteFileNamePrefix & RetStr & ATHLETE_FILENAME_POSTFIX
 End Sub	
 	
 
@@ -646,12 +714,12 @@ Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, Create
 		End If
 	Else
 		' Directory doesn't exist so try to create it
-		File.MakeDir(DmBaseDirFullPath, DestDirName)
-		If (Not(File.Exists(DmBaseDirFullPath, DestDirName))) Then
+		File.MakeDir(DM_BASE_DIR_FULL_PATH, DestDirName)
+		If (Not(File.Exists(DM_BASE_DIR_FULL_PATH, DestDirName))) Then
 			ImpLog.LogError("Could not create dir: " & DestDirName)
 			Return False
 		End If
-		If (Not(File.IsDirectory(DmBaseDirFullPath, DestDirName))) Then
+		If (Not(File.IsDirectory(DM_BASE_DIR_FULL_PATH, DestDirName))) Then
 			ImpLog.LogError("Did not properly create directory: " & DestDirName)
 			Return False
 		End If
@@ -723,7 +791,7 @@ Public Sub AthleteGetAll(ListToFill As List) As Boolean
 		Return False
 	End If
 	
-	Dim AllFilesList As List = File.ListFiles(DmBaseDirFullPath)
+	Dim AllFilesList As List = File.ListFiles(DM_BASE_DIR_FULL_PATH)
 	For Each Entry As String In AllFilesList
 		If (Entry.StartsWith(ATHLETE_ID_PREFIX)) Then
 			If (AthleteIdIsWellFormed(Entry)) Then
@@ -893,7 +961,7 @@ Private Sub SessionGetFileNameForId(InSessId As String) As String
 		Return Null
 	End If
 	
-	Return SessionFileNamePrefix & RetStr & SessionFileNamePostfix
+	Return SessionFileNamePrefix & RetStr & SESSION_FILENAME_POSTFIX
 End Sub	
 
 
@@ -943,7 +1011,11 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 	
 	If (CreateNewId) Then
 		' Find the next available Session ID and set it to the session to store
-		SessionToStore.SetSessionId(SessionGetNextIdForAthlete(AthId))
+		Dim NextSessId As String = SessionGetNextIdForAthlete(AthId)
+		If (NextSessId == Null) Then
+			Return False
+		End If
+		SessionToStore.SetSessionId(NextSessId)
 		If (ImpStr.StrNullOrEmpty(SessionToStore.GetSessionId)) Then
 			ImpLog.LogError("SessionCreate could not get next Session ID")
 			Return False
@@ -1000,6 +1072,9 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
 	OutStream.Close
 	
+	' Keep a paralell copy of the session as text files to allow for easy human readability.  The text files are never read back in to the app.
+	SessionHelper.SessionExportAsText(SessionToStore, SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), AthId & "_" & SessionToStore.GetSessionId, False, False)
+	
 	' Write top sensor sample data to separate file
 '	Dim Serializer2 As B4XSerializator
 '	Dim ByteArr2() As Byte = Serializer2.ConvertObjectToBytes(SessionToStore.GetTopSensorSampleList)
@@ -1017,7 +1092,7 @@ End Sub
 ' the "S-" prefix for the IDs is based on SESSION_ID_PREFIX
 ' Returns Null if there is any error 
 ' Returns the Id string to use if works
-Private Sub SessionGetNextIdForAthlete(AthId As String) As String
+Public Sub SessionGetNextIdForAthlete(AthId As String) As String
 	If (Not(AthleteExistsForId(AthId))) Then
 		Return Null
 	End If
@@ -1030,7 +1105,7 @@ Private Sub SessionGetNextIdForAthlete(AthId As String) As String
 	Dim NextId As String = Null
 	
 	' somewhat arbitrary max sessions per athlete
-	Dim Const MAX_SESSIONS_PER_ATHLETE As Int = 100
+	Dim MAX_SESSIONS_PER_ATHLETE As Int = AppVars.SettingsGetMaxSessionsPerAthlete
 	
 	Do While (SessionDirExistsForId(SESSION_ID_PREFIX & IdNum.As(String), AthId) And (IdNum <= MAX_SESSIONS_PER_ATHLETE))
 		IdNum = IdNum + 1
@@ -1038,6 +1113,7 @@ Private Sub SessionGetNextIdForAthlete(AthId As String) As String
 	
 	If (IdNum > MAX_SESSIONS_PER_ATHLETE) Then
 		ImpLog.LogError("SessionGetNextIdForAthlete found too many sessions, can't add any more")
+		Return Null
 	Else
 		NextId = SESSION_ID_PREFIX & IdNum.As(String)
 	End If
@@ -1046,6 +1122,97 @@ Private Sub SessionGetNextIdForAthlete(AthId As String) As String
 End Sub
 
 
+' Copy the video file for the session to the specified directory and filename
+Public Sub SessionCopyVideoFile(Sess As Session, DestDirPath As String, DestFileName As String) As Boolean
+	Dim VidDbDir As String = SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
+	If (ImpStr.StrNullOrEmpty(VidDbDir)) Then
+		ImpLog.LogError("DataManager, SessionCopyVideoFile could not get session full path")
+		Return False
+	End If
+	Dim VidDbFileName As String = Sess.GetVideoFileName
+	File.Copy(VidDbDir, VidDbFileName, DestDirPath, DestFileName)
+	Return True
+End Sub
+
+
+' Get and return the number of sessions for an athlete
+' if any error occurs return -1
+Public Sub SessionGetCountForAthlete(Ath As Athlete) As Int
+	Return SessionGetCountForAthleteId(Ath.GetAthleteId)
+End Sub
+
+' Get and return the number of sessions for an athlete's ID
+' if any error occurs return -1
+Public Sub SessionGetCountForAthleteId(AthId As String) As Int
+	Dim SessCount As Int = 0
+	
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		Return -1
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	
+	Dim AllFilesList As List = File.ListFiles(AthDirFullPath)
+	For Each Entry As String In AllFilesList
+		If (Entry.StartsWith(SESSION_ID_PREFIX)) Then
+			If (SessionIdIsWellFormed(Entry)) Then
+				SessCount = SessCount + 1				
+			End If
+		End If
+	Next
+	
+	Return SessCount
+End Sub
+
+
+' Get and return the number portion of the largest session Id for the athlete
+' if any error occurs return the number portion for the invalid session Id
+Public Sub AthleteGetLargestSessionId(AthId As String) As String
+	Dim LargestSessIdNum As Int = AppConsts.SESSION_INVALID_ID.SubString(SESSION_ID_PREFIX.Length)
+	
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		Return -1
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	
+	Dim AllFilesList As List = File.ListFiles(AthDirFullPath)
+	For Each Entry As String In AllFilesList
+		If (Entry.StartsWith(SESSION_ID_PREFIX)) Then
+			If (SessionIdIsWellFormed(Entry)) Then
+				Dim IdNum As Int
+				Try
+					IdNum = Entry.SubString(SESSION_ID_PREFIX.Length)
+					If (IdNum > LargestSessIdNum) Then
+						LargestSessIdNum = IdNum
+					End If
+				Catch
+					Continue
+				End Try
+			End If
+		End If
+	Next
+	
+	Return SESSION_ID_PREFIX & LargestSessIdNum
+End Sub
+
+
+' Return the number portion of a session ID string
+' If the any error occurs return the number portion for the
+' invalid session
+Public Sub SessionGetSessionIdNumber(SessId As String) As Int
+	If (Not(SessionIdIsWellFormed(SessId))) Then
+		Return AppConsts.SESSION_INVALID_ID.SubString(SESSION_ID_PREFIX.Length)
+	End If
+	
+	Dim IdNum As Int
+	Try
+		IdNum = SessId.SubString(SESSION_ID_PREFIX.Length)
+	Catch
+		IdNum = AppConsts.SESSION_INVALID_ID.SubString(SESSION_ID_PREFIX.Length)
+	End Try
+	Return IdNum
+End Sub
 
 
 Public Sub SessionGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
@@ -1154,3 +1321,21 @@ Public Sub SessionExistsForId(SessId As String, AthId As String) As Boolean
 	Return True
 End Sub
 
+
+' Deletes the persistent Session with the SessId for the Athlete with AthId
+' Returns true if the session was deleted, and/or if the session never existed
+' Returns Falste if there was an error while trying to delete it
+Public Sub SessionDeleteForId(SessId As String, AthId As String) As Boolean
+	Dim RetVal As Boolean = False
+	
+	If (SessionDirExistsForId(SessId, AthId)) Then
+		Dim SessFullPath As String = SessionGetDirFullPathForId(SessId, AthId)
+		If (Not(ImpStr.StrNullOrEmpty(SessFullPath))) Then
+			RetVal = FileHelper.DeleteDir(SessFullPath)
+		End If
+	Else
+		RetVal = True
+	End If
+	
+	Return RetVal
+End Sub

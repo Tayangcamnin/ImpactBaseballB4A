@@ -10,18 +10,26 @@ Sub Class_Globals
 	Type AthleteData (AthleteDataVer As Int, AthleteId As String, FirstName As String, LastName As String, NickName As String, Handedness As Int, Motion As Int, OrgId As String)
 	Private Data As AthleteData
 	
-	Public Const ATHLETE_RIGHT_HANDED As Int = AppConsts.HANDED_RIGHT
-	Public Const ATHLETE_LEFT_HANDED As Int = AppConsts.HANDED_LEFT
-	Public Const ATHLETE_HANDED_NOT_SET As Int = AppConsts.HANDED_UNKNOWN
+	Private ATHLETE_RIGHT_HANDED As Int
+	Private ATHLETE_LEFT_HANDED As Int
+	Private ATHLETE_HANDED_NOT_SET As Int
 	
-	Public Const ATHLETE_MOTION_PITCHING As Int = AppConsts.MOTION_PITCHING
-	Public Const ATHLETE_MOTION_HITTING As Int = AppConsts.MOTION_HITTING
-	Public Const ATHLETE_MOTION_NOT_SET As Int = AppConsts.MOTION_UNKNOWN
+	Private ATHLETE_MOTION_PITCHING As Int
+	Private ATHLETE_MOTION_HITTING As Int
+	Private ATHLETE_MOTION_NOT_SET As Int
 	
 End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
+	ATHLETE_RIGHT_HANDED = AppConsts.HANDED_RIGHT
+	ATHLETE_LEFT_HANDED = AppConsts.HANDED_LEFT
+	ATHLETE_HANDED_NOT_SET = AppConsts.HANDED_UNKNOWN
+	
+	ATHLETE_MOTION_PITCHING = AppConsts.MOTION_PITCHING
+	ATHLETE_MOTION_HITTING = AppConsts.MOTION_HITTING
+	ATHLETE_MOTION_NOT_SET = AppConsts.MOTION_UNKNOWN
+	
 	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
 	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
 	Data.FirstName = ""
@@ -31,6 +39,14 @@ Public Sub Initialize
 	Data.Motion = ATHLETE_MOTION_NOT_SET
 	Data.OrgId = AppConsts.DEFAULT_ORG_ID
 	
+	
+	ATHLETE_RIGHT_HANDED = AppConsts.HANDED_RIGHT
+	ATHLETE_LEFT_HANDED = AppConsts.HANDED_LEFT
+	ATHLETE_HANDED_NOT_SET = AppConsts.HANDED_UNKNOWN
+	
+	ATHLETE_MOTION_PITCHING = AppConsts.MOTION_PITCHING
+	ATHLETE_MOTION_HITTING = AppConsts.MOTION_HITTING
+	ATHLETE_MOTION_NOT_SET = AppConsts.MOTION_UNKNOWN
 End Sub
 
 Public Sub Clear()

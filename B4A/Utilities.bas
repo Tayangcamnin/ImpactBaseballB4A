@@ -16,11 +16,28 @@ Sub Process_Globals
 	Private CurCoach As Coach
 	
 	Private CurAthlete As Athlete
-	Private CurAthleteList As List
-	Private CurSessList As List
+
+	' List of SortableAthPair custom data types
+	Private CurSortAthleteList As List
+	
+	' list of SortableSessPair custom data types
+	Private CurSortSessList As List
 	
 	Private DATABASE_SNAPSHOT_NAME As String = "DataMgrSnapShot"
-
+	Type SessIdTicksPair (SessId As String, SessStartTicks As Long)
+	
+	' In order to easily sort the session list we wrap each session in one of 
+	' these custom types and sort this list of these things via the SortField.
+	' The SortField can hold anything in the future if sorting by some other field
+	' is desirable, but we'll use the date/time ticks initially
+	Type SortableSessPair(SortField As String, WrappedSession As Session)
+	
+	' In order to easily sort the Athlete list we wrap each athlete in one of
+	' these custom types and sort this list of these things via the SortField.
+	' The SortField can hold anything in the future if sorting by some other field
+	' is desirable, but we'll use the athlete's display text initially
+	Type SortableAthPair(SortField As String, WrappedAthlete As Athlete)
+	
 End Sub
 
 ' call one time before calling other functions in here
@@ -30,14 +47,24 @@ Public Sub InitUtilities
 		ImpLog.LogWarn("Could not load current coach")
 	End If
 	
-	CurSessList.Initialize
+	'CurSessList.Initialize
+	CurSortSessList.Initialize
 	
 	CurAthlete.Initialize
-	CurAthleteList.Initialize
+	CurSortAthleteList.Initialize
 	AthleteListLoadFromDb
 	
-	If (CurAthleteList.Size > 0) Then
-		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+	If (CurSortAthleteList.Size > 0) Then
+		If (AppVars.SettingsGetCurrentAthleteId == AppConsts.ATHLETE_INVALID_ID) Then
+			AthleteCurrentAssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
+		Else
+			Dim TempAth As Athlete = AthleteListFindById(AppVars.SettingsGetCurrentAthleteId)
+			If (TempAth == Null) Then
+				AthleteCurrentAssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
+			Else
+				AthleteCurrentAssignFrom(TempAth)
+			End If
+		End If
 		SessionListLoadForCurrentAthleteFromDb(True)
 	End If
 	
@@ -48,14 +75,12 @@ Public Sub InitUtilities
 End Sub
 
 
-''' Coach Methods
+Public Sub ReInitUtilities
+	InitUtilities
+End Sub
 
-' Get the current coach.  This Does not read from persistent storage
-' it just gets the current in memory coach which will never be null after initialize 
-' has been called
-'Public Sub GetCurrentCoach() As Coach
-'	Return CurCoach
-'End Sub
+
+''' Coach Methods
 
 ' Copy the current coach to the passed destination coach.  This Does not read from 
 ' persistent storage it just gets the current in memory object which Should never be 
@@ -100,8 +125,8 @@ End Sub
 ' Returns -1 if no such index was found of if any other error occured
 Private Sub AthleteListFindIndexForId(Id As String) As Int
 	Dim Index As Int = 0
-	For Index = 1 To CurAthleteList.Size
-		If (CurAthleteList.Get(Index).As(Athlete).GetAthleteId == Id) Then
+	For Index = 0 To CurSortAthleteList.Size - 1
+		If (CurSortAthleteList.Get(Index).As(SortableAthPair).WrappedAthlete.GetAthleteId == Id) Then
 			Return Index
 		End If
 	Next
@@ -118,13 +143,14 @@ Public Sub AthleteCurrentDeleteFromDb As Boolean
 	If (RetVal) Then
 		Dim Index As Int
 		Index = AthleteListFindIndexForId(CurAthlete.GetAthleteId)
-		If (Index > 0) Then
-			CurAthleteList.RemoveAt(Index)
+		If (Index >= 0) Then
+			CurSortAthleteList.RemoveAt(Index)
 		End If
-		If (CurAthleteList.Size > 0) Then
-			CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		If (CurSortAthleteList.Size > 0) Then
+			AthleteCurrentAssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 		Else
 			CurAthlete.Clear
+			AppVars.SettingsSetCurrentAthleteId(CurAthlete.GetAthleteId)
 		End If
 	End If
 	
@@ -175,16 +201,59 @@ End Sub
 
 ''' Athlete methods 
 
+' Get and return the number of session the current athlete has
+' If any error occurs return -1
+Public Sub AthleteCurrentGetSessionCount As Int
+	Return DataFactory.GetDataManager.SessionGetCountForAthlete(CurAthlete)
+End Sub
+
+' Get and return the number for the largest session id for the current athlete
+' return 0 if there is an error or if there are no sessions for the current athlete
+Public Sub AthleteCurrentGetLargestSessionNumber As Int
+	Dim LargestSessId As String = DataFactory.GetDataManager.AthleteGetLargestSessionId(CurAthlete.GetAthleteId)
+	If (LargestSessId == AppConsts.SESSION_INVALID_ID) Then 
+		Return 0
+	End If
+	Return DataFactory.GetDataManager.SessionGetSessionIdNumber(LargestSessId)
+End Sub
+
+
+' Get and return the number of the next session to create for the current athlete
+' If an error occurs then the invalid session ID's number will be returned. (zero)
+Public Sub AthleteCurrentGetNextSessionNumber As Int
+	Dim SessId As String = DataFactory.GetDataManager.SessionGetNextIdForAthlete(CurAthlete.GetAthleteId)
+	If (SessId == Null) Then 
+		Return DataFactory.GetDataManager.SessionGetSessionIdNumber(AppConsts.SESSION_INVALID_ID)
+	End If
+	Return DataFactory.GetDataManager.SessionGetSessionIdNumber(SessId)
+End Sub
 
 ' Find an athlete in the list by ID and return pointer to the Athlete
 ' Return null if none in list matches ID
 Private Sub AthleteListFindById(SearchId As String) As Athlete
-	For Each Ath As Athlete In CurAthleteList
-		If (Ath.GetAthleteId == SearchId) Then
-			Return Ath
+	For Each OnePair As SortableAthPair In CurSortAthleteList
+		If (OnePair.WrappedAthlete.GetAthleteId == SearchId) Then
+			Return OnePair.WrappedAthlete
 		End If
 	Next
 	Return Null
+End Sub
+
+
+' Find an athlete in the list by ID and copy it to Dest athlete
+' AthId is the Athlete Id to find
+' Returns a clone of the found athlete if works
+' Returns Null if doesn't work or didn't find the athlete with passed Id
+Public Sub AthleteListFindByIdAndClone(AthId As String) As Athlete
+	Dim AthInList As Athlete = AthleteListFindById(AthId)
+	If (AthInList == Null) Then 
+		Return Null
+	End If
+	
+	Dim ClonedAthlete As Athlete
+	ClonedAthlete.Initialize
+	ClonedAthlete.AssignFrom(AthInList)
+	Return ClonedAthlete
 End Sub
 
 
@@ -199,6 +268,34 @@ Public Sub AthleteCurrentCopyTo(Dest As Athlete) As Boolean
 	Return True
 End Sub
 
+' Determine if the current athlete is hitter
+' return true if current athlete is hitter
+' return False if current athlete not hitter or not set
+Public Sub AthleteCurrentIsHitting As Boolean
+	If (CurAthlete == Null) Then
+		Return False
+	End If
+	
+	Return CurAthlete.IsMotionHitting
+End Sub
+
+
+' Determine if the current athlete is pitcher
+' return true if current athlete is pitcher
+' return False if current athlete not pitcher or not set
+Public Sub AthleteCurrentIsPitching As Boolean
+	If (CurAthlete == Null) Then
+		Return False
+	End If
+	
+	Return CurAthlete.IsMotionPitching
+End Sub
+
+' Determine if there is a current athlete and it has been initialized
+' Return true if curathlete not null and is initialized, or false if not.
+Public Sub AthleteCurrentIsSet As Boolean
+	Return (Not(CurAthlete == Null)) And CurAthlete.IsInitialized
+End Sub
 
 ' Copy the passed Source athlete to the current athlete
 ' return false if either source or current athlete are Null
@@ -208,6 +305,7 @@ Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
 		Return False
 	Else 
 		CurAthlete.AssignFrom(Src)
+		AppVars.SettingsSetCurrentAthleteId(CurAthlete.GetAthleteId)
 		SessionListLoadForCurrentAthleteFromDb(True)
 	End If
 	Return True
@@ -221,27 +319,34 @@ Public Sub AthleteCurrentAssignFromListIndex(Index As Int) As Boolean
 		Return False
 	End If
 	
-	If ((Index < 0) Or (Index > CurAthleteList.Size -1)) Then
+	If ((Index < 0) Or (Index > CurSortAthleteList.Size -1)) Then
 		ImpLog.LogWarn("AthleteCurrentAssignFromListIndex, index was out of range: " & Index.As(String))
 		Return False
 	End If
-	'CurAthlete.AssignFrom(CurAthleteList.Get(Index).As(Athlete)) 
-	AthleteCurrentAssignFrom(CurAthleteList.Get(Index).As(Athlete))
+	AthleteCurrentAssignFrom(CurSortAthleteList.Get(Index).As(SortableAthPair).WrappedAthlete)
 	Return True
 End Sub
 
+
 ' Return the number of athletes in the list
 Public Sub AthleteListGetSize() As Int
-	Return CurAthleteList.Size
+	Return CurSortAthleteList.Size
 End Sub
 
-' Get a pointer to the current athlete list.
-' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
-' updated outside of methods in this module, only read from
-Public Sub AthleteListGet() As List
-	Return CurAthleteList	
-End Sub
 
+' Get a list of athletes that is sorted by the internal sort criteria 
+' The list will contain pointers to the actual athletes so they should not be directly
+' modified.  
+Public Sub AthleteListGetSortedAthletes As List
+	Dim SortedAthList As List
+	SortedAthList.Initialize
+	
+	For Each OnePair As SortableAthPair In CurSortAthleteList
+		SortedAthList.Add(OnePair.WrappedAthlete)
+	Next
+	
+	Return SortedAthList
+End Sub
 
 ' Saves the current athlete to the persistent storage.
 ' If the current athlete hasn't been given an ID then it will 
@@ -259,20 +364,43 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 		Dim TempAth As Athlete
 		TempAth.Initialize
 		TempAth.AssignFrom(CurAthlete)
-		CurAthleteList.Add(TempAth)
+		AthleteListAddAthlete(TempAth, True)
 		SessionListLoadForCurrentAthleteFromDb(True)
 	Else
 		' this Athlete already in DB, so its an update
 		' set the athlete in the list with same id with intenral values to match the current athlete.
 		Dim TempAthPtr As Athlete = AthleteListFindById(CurAthlete.GetAthleteId)
-		' The athlete list has been adjusted, now save to persistent storage
+		' The athlete list has been adjusted prior to calling this subroutine, now save to persistent storage
 		TempAthPtr.AssignFrom(CurAthlete)
 		DataFactory.GetDataManager().AthleteCreate(CurAthlete, True, False)
-
 	End If
 
 	Return True
 	
+End Sub
+
+
+' Add an athlete to the internal sorted list of athletes. 
+' does not update presistent storage at all
+' This is the only way an athlete should be added to the internal
+' CurSortAthleteList because we are wrapping it in a SortableAthPair here
+' and in the future we may want to change what the sortfield is.
+Private Sub AthleteListAddAthlete(Ath As Athlete, SortList As Boolean)
+	Dim TempPair As SortableAthPair
+	TempPair.Initialize
+	TempPair.WrappedAthlete = Ath
+	TempPair.SortField = Ath.GetLastName.Trim.ToLowerCase & Ath.GetFirstName.Trim.ToLowerCase
+	CurSortAthleteList.Add(TempPair)
+	If (SortList) Then
+		AthleteListSortIt
+	End If
+End Sub
+
+
+' sort the internal CurSortAthleteList.  This is the only way we should sort the list
+' Sort or SortType should not be called directly on the list.
+Private Sub AthleteListSortIt
+	CurSortAthleteList.SortType("SortField", True)
 End Sub
 
 ' Loads a list of athletes from the data store
@@ -280,13 +408,21 @@ End Sub
 Public Sub AthleteListLoadFromDb() As Int
 
 	' First Clear all athletes from the list
-	CurAthleteList.Clear()
+	CurSortAthleteList.Clear()
 
 	' Get All athletes from the persistent storage into our current athlete list
-	DataFactory.GetDataManager().AthleteGetAll(CurAthleteList)
+	Dim TempAthList As List
+	TempAthList.Initialize
+	DataFactory.GetDataManager().AthleteGetAll(TempAthList)
+	
+	For Each OneAth As Athlete In TempAthList
+		AthleteListAddAthlete(OneAth, False)
+	Next
+	
+	AthleteListSortIt
 	
 	' return the size of the list (the number of athletes that were retrieved)
-	Return CurAthleteList.Size
+	Return CurSortAthleteList.Size
 	
 End Sub
 
@@ -304,10 +440,10 @@ Public Sub AthleteListDeleteAllFromDb() As Boolean
 	' In either case sync the CurAthleteList to the DB
 	AthleteListLoadFromDb
 
-	If (CurAthleteList.Size == 0) Then
+	If (CurSortAthleteList.Size == 0) Then
 		CurAthlete.Clear()
 	Else 
-		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 	End If
 	
 	Return True
@@ -331,7 +467,7 @@ Public Sub WipeDb() As Boolean
 	' In either case sync the CurAthleteList to the DB
 	AthleteListLoadFromDb
 	
-	If (CurAthleteList.Size == 0) Then
+	If (CurSortAthleteList.Size == 0) Then
 		' No Athletes in the DB as expected so clear the Current athlete
 		CurAthlete.Clear()
 	Else
@@ -339,7 +475,7 @@ Public Sub WipeDb() As Boolean
 		' this will only happen if there was an error clearing the data store
 		' But if it happens we'll just use the first athlete in the list for 
 		' the current athlete
-		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 	End If
 	
 	CoachLoadCurrentFromDb
@@ -380,7 +516,7 @@ Public Sub RestoreFromCopyOfDb() As Boolean
 	' In either case sync the CurAthleteList to the DB
 	AthleteListLoadFromDb
 	
-	If (CurAthleteList.Size == 0) Then
+	If (CurSortAthleteList.Size == 0) Then
 		' No Athletes in the DB as expected so clear the Current athlete
 		CurAthlete.Clear()
 	Else
@@ -388,7 +524,7 @@ Public Sub RestoreFromCopyOfDb() As Boolean
 		' this will only happen if there was an error clearing the data store
 		' But if it happens we'll just use the first athlete in the list for
 		' the current athlete
-		CurAthlete.AssignFrom(CurAthleteList.Get(0))
+		CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 	End If
 	
 	Dim TempCoach As Coach
@@ -498,14 +634,15 @@ Public Sub LoadDemoDb() As Boolean
 			If (TempAthlete == Null) Then
 				Continue
 			Else
-				CurAthlete.AssignFrom(TempAthlete)
-				CurAthleteList.Add(TempAthlete)
+				AthleteCurrentAssignFrom(TempAthlete)
+				AthleteListAddAthlete(TempAthlete, False)
 				AthRetVal = AthleteStoreCurrentToDb
 				If (Not(AthRetVal)) Then
 					Return False
 				End If
 			End If
 		Next
+		AthleteListSortIt
 	End If
 	
 	Return (CoachRetVal And AthRetVal)
@@ -521,6 +658,144 @@ Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 	End If
 
 	Return RetVal
+End Sub
+
+Public Sub SessionListUpdateSession(SessToUpdate As Session) As Boolean
+	Dim FoundInList As Boolean = False
+	For Each OnePair As SortableSessPair In CurSortSessList
+		Dim OneSess As Session = OnePair.WrappedSession
+		If ((OneSess.GetSessionId == SessToUpdate.GetSessionId) And (OneSess.GetSessionAthleteId == SessToUpdate.GetSessionAthleteId)) Then
+			FoundInList = True
+			Exit
+		End If
+	Next
+	If (Not(FoundInList)) Then
+		' not in cur session list
+		Return False
+	End If
+	
+	Dim ExistingSess As Session
+	ExistingSess = DataFactory.GetDataManager.SessionGetForAthleteAndSessionId(SessToUpdate.GetSessionId, SessToUpdate.GetSessionAthleteId)
+	If (ExistingSess == Null) Then 
+		Return False
+	End If
+
+	If (Not(DataFactory.GetDataManager.SessionCreate(SessToUpdate, True, False))) Then 
+		Return False
+	End If
+
+	OneSess.AssignFrom(SessToUpdate)
+	Return True
+	
+End Sub
+
+' Delete a Session from the list of current sessions and also delete it from the persistent storage
+Public Sub SessionListDeleteSession(SessToDelete As Session) As Boolean
+	Dim FoundInList As Boolean = False
+	Dim SessIndex As Int = 0
+	For SessIndex = 0 To CurSortSessList.Size-1
+		Dim OnePair As SortableSessPair =  CurSortSessList.Get(SessIndex)
+		Dim OneSess As Session = OnePair.WrappedSession
+		If ((OneSess.GetSessionId == SessToDelete.GetSessionId) And (OneSess.GetSessionAthleteId == SessToDelete.GetSessionAthleteId)) Then
+			FoundInList = True
+			Exit
+		End If
+	Next
+	If (Not(FoundInList)) Then
+		' not in cur session list
+		Return False
+	End If
+	
+	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessToDelete.GetSessionId, SessToDelete.GetSessionAthleteId))) Then
+		Return False
+	End If
+
+	CurSortSessList.RemoveAt(SessIndex)
+	
+	Return True
+	
+End Sub
+
+' Delete a session from the current list of sessions and form the persistant session storage
+' AthId must be the athlete that owns the session in the current session list.
+' Returns true if works or false if doesn't work (for example ath id in session 
+' doesn't match the athid passed.
+Private Sub SessionListDeleteSessionById(SessId As String, AthId As String) As Boolean
+	Dim FoundInList As Boolean = False
+	Dim SessIndex As Int = 0
+	For SessIndex = 0 To CurSortSessList.Size-1
+		Dim OnePair As SortableSessPair = CurSortSessList.Get(SessIndex)
+		Dim OneSess As Session = OnePair.WrappedSession
+		If ((OneSess.GetSessionId == SessId) And (OneSess.GetSessionAthleteId == AthId)) Then
+			FoundInList = True
+			Exit
+		End If
+	Next
+	If (Not(FoundInList)) Then
+		' not in cur session list
+		Return False
+	End If
+	
+	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessId, AthId))) Then
+		Return False
+	End If
+
+	CurSortSessList.RemoveAt(SessIndex)
+	Return True
+End Sub
+
+
+' Create a list of SessIdTicksPair and returns it
+' If SortAssending is True then sort the list by date assending
+' If SortAssending is False then sort in descending order
+Private Sub SessionListGetSortedPairList(SortAscending As Boolean) As List
+	Dim PairList As List
+	PairList.Initialize
+	
+	For Each SortPair As SortableSessPair In CurSortSessList
+		Dim Pair As SessIdTicksPair
+		Pair.Initialize
+		Pair.SessId = SortPair.WrappedSession.GetSessionId
+		Pair.SessStartTicks = SortPair.WrappedSession.GetDateTimeTicks
+		PairList.Add(Pair)
+	Next
+	
+	PairList.SortType("SessStartTicks", SortAscending)
+	Return PairList
+End Sub
+
+
+
+' finds the NumSessionsToDelete oldest sessions and deletes them from the list and 
+' also deletes them from persistent storage.  Note this method does not depend
+' on the internal order that is maintained by the CurSortSessList so that list can be
+' sorted in different ways in the future and it won't affect this subroutine.
+' Returns -1 if error prevented any sessions from being deleted
+' or the number of sessions that were deleted
+Public Sub SessionListDeleteOldest(NumSessionsToDelete As Int) As Int
+	ImpLog.LogInfo("Utilities, SessionListDeleteOldest deleting " & NumSessionsToDelete)
+	Dim SortedPairList As List = SessionListGetSortedPairList(True)
+	ImpLog.LogInfo("After SessionListGetSortedPairList:")
+	ImpLog.LogInfo("first element: " & SortedPairList.Get(0).As(SessIdTicksPair).SessStartTicks)
+	ImpLog.LogInfo("Last  element: " & SortedPairList.Get(SortedPairList.Size - 1).As(SessIdTicksPair).SessStartTicks)
+	
+	Dim AthId As String = CurAthlete.GetAthleteId
+	If ((ImpStr.StrNullOrEmpty(AthId)) Or (AthId == AppConsts.ATHLETE_INVALID_ID)) Then
+		Return -1
+	End If
+	
+	Dim RealNumberSessionsToDelete As Int = Min(NumSessionsToDelete, CurSortSessList.Size)
+	Dim DeletedCount As Int = 0
+	Dim ListIndex As Int
+	For ListIndex = 0 To (RealNumberSessionsToDelete - 1)
+		Dim Pair As SessIdTicksPair
+		Pair = SortedPairList.Get(ListIndex)
+		If (SessionListDeleteSessionById(Pair.SessId, AthId)) Then
+			DeletedCount = DeletedCount + 1
+		End If
+	Next
+	
+	Return DeletedCount
 End Sub
 
 
@@ -561,38 +836,86 @@ Public Sub SessionSaveVideoFileForId(SessId As String, AthId As String, SrcDirFu
 End Sub
 
 ' Loads a list of sessions for the current athlete from the data store
-' returns the number of athletes loaded from DB
+' returns the number of sessions loaded from DB
 Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int
 
 	' First Clear all athletes from the list
 	If (ClearListFirst) Then
-		CurSessList.Clear()
+		CurSortSessList.Clear()
 	End If
 
 	' Get All Sessions from the persistent storage into the current sessions list
-	
+	Dim AthSessList As List
+	AthSessList.Initialize
 	If (Not(CurAthlete.GetAthleteId == AppConsts.ATHLETE_INVALID_ID)) Then
 		' we have a real ID so load sessions
-		DataFactory.GetDataManager().SessionGetAllForAthlete(CurAthlete, CurSessList)
-		ImpLog.LogInfo("Loaded " & CurSessList.Size & " sessions for athlete " & CurAthlete.GetAthleteId)
+		DataFactory.GetDataManager().SessionGetAllForAthlete(CurAthlete, AthSessList)
+		ImpLog.LogInfo("Loaded " & AthSessList.Size & " sessions for athlete " & CurAthlete.GetAthleteId)
+		
+		For Each OneSess As Session In AthSessList
+			SessionListAddSession(OneSess, False)
+		Next
+		SessionListSortIt
 	End If
 	
 	' return the size of the list (the number of athletes that were retrieved)
-	Return CurSessList.Size
+	Return AthSessList.Size
 	
 End Sub
 
+' Add a session to the internal Sorted list of SortableSessPair instances
+' This is the only way a session should be added to the current session list
+Private Sub SessionListAddSession(SessToAdd As Session, SortIt As Boolean)
+	Dim OnePair As SortableSessPair
+	OnePair.Initialize
+	OnePair.WrappedSession = SessToAdd
+	OnePair.SortField = SessToAdd.GetDateTimeTicks
+	CurSortSessList.Add(OnePair)
+	
+	If (SortIt) Then
+		SessionListSortIt
+	End If
+End Sub
 
+
+' Sort the current sortable session list of SortableSessPair instances
+' This is the only way we should be sorting the list
+Private Sub SessionListSortIt
+	CurSortSessList.SortType("SortField", False)
+End Sub
+
+
+' Gets the number of sessions in the list
 Public Sub SessionListGetSize As Int
-	Return CurSessList.Size
+	Return CurSortSessList.Size
 End Sub
 
 
-' Get a pointer to the current session list.
-' Note this is a pointer to the in memory list of all atletes.  It really shouldn't be 
-' updated outside of methods in this module, only read from
-Public Sub SessionListGet() As List
-	Return CurSessList	
+' Return a list of sessions that are sorted in the internal order we 
+' maintain in the CurSortSessList List
+Public Sub SessionListGetSortedSessions As List
+	Dim SortedSessList As List
+	SortedSessList.Initialize
+	
+	For Each OnePair As SortableSessPair In CurSortSessList
+		SortedSessList.Add(OnePair.WrappedSession)
+	Next
+	
+	Return SortedSessList
 End Sub
 
+' copy the most recent session in the current session list to 
+' The destination session (DestSess)
+' If it works return true.  
+' If There are no sessions in the current session list or if an error occurs return False
+Public Sub SessionListCopyMostRecent(DestSess As Session) As Boolean
+	
+	If ((DestSess == Null) Or (Not(DestSess.IsInitialized)) Or (CurSortSessList.Size <= 0)) Then
+		Return False
+	End If
 
+	Dim RetVal As Boolean
+	RetVal = DestSess.AssignFrom(CurSortSessList.Get(0).As(SortableSessPair).WrappedSession)
+	Return RetVal
+	
+End Sub

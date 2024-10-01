@@ -12,31 +12,41 @@ Sub Class_Globals
 	' Menu text and tags  These string will appear in the menu for any page that specifies them in SetItems
 	' These are sent as a Tag to the menu click event handler
 	' When SetItems is called build an array of these values or use one of the prebuild arrays below
-	' 
+	
 	Public MENU_EDIT_COACH_PROFILE As String = "Edit Coach's Profile"
 	Public MENU_ATHLETE_NEW As String        = "New Athlete"
 	Public MENU_ATHLETE_EDIT As String       = "Edit Athlete"
 	Public MENU_ATHLETE_SELECT As String     = "Select Athlete"
+	Public MENU_SETTINGS As String           = "Settings"
 	Public MENU_ABOUT As String              = "About"
+	Public MENU_EXIT As String				 = "Exit"
 	Public MENU_BAR_HOME As String           = "Home"  ' special one, it results in an icon in the title bar instead of text menu item.
 	
 	' Developer menu options.  Only Available in Dev Mode
-	Public Const MENU_DEV_LOAD_DEMO_DB As String            = "Load Demo DB"
+	Public Const MENU_DEV_LOAD_DEMO_DB As String         = "Load Demo DB"
 	Public Const MENU_DEV_SAVE_DB As String              = "Save Current DB"
 	Public Const MENU_DEV_RESTORE_DB As String           = "Restore From Saved DB"
-	Public Const MENU_DEV_CLEAR_DB As String	           = "Clear DB"
+	Public Const MENU_DEV_CLEAR_DB As String	         = "Clear DB"
+	Public Const MENU_DEV_EXPORT_DB As String 			 = "Export DB"
+	Public Const MENU_DEV_IMPORT_DB As String 			 = "Import DB"
+	
 	Public Const MENU_DEV_DELETE_ALL_ATHLETES As String  = "Delete All Athletes"
+'	Public Const MENU_DEV_LOG_MORE As String = "Log More"
+'	Public Const MENU_DEV_LOG_LESS As String = "Log Less"
+	Public Const MENU_DEV_SETTINGS_TO_DEFAULT As String = "Restore Default Settings"
+	Public Const MENU_DEV_BROWSE_APP_FILES As String = "Browse Files"
 	
 	' Some preset arrays to use when calling SetItems
-	Public Const MENU_ALL_ITEMS_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
-	Public Const MENU_ALL_ITEMS_EXCEPT_HOME_ARR() As String = Array As String(MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_ABOUT)
+	'Public Const MENU_ALL_ITEMS_EXCEPT_EXIT_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_SETTINGS, MENU_ABOUT)
+	Public Const MENU_ALL_ITEMS_EXCEPT_HOME_ARR() As String = Array As String(MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_SETTINGS, MENU_ABOUT, MENU_EXIT)
 	Public Const MENU_HOME_ONLY_ARR() As String = Array As String(MENU_BAR_HOME)
 	Public Const MENU_HOME_AND_ABOUT_ARR() As String = Array As String(MENU_BAR_HOME, MENU_ABOUT)
-	
+
 	' The file to use for the home icon in the bar.
 	Private Const MENU_BAR_HOME_IMAGE_FILE As String = "home.png"
 
-	Public Const MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_LOAD_DEMO_DB, MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_DELETE_ALL_ATHLETES)
+	Public Const MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_LOAD_DEMO_DB, MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_EXPORT_DB, MENU_DEV_IMPORT_DB, MENU_DEV_DELETE_ALL_ATHLETES, _
+	                                                            MENU_DEV_SETTINGS_TO_DEFAULT, MENU_DEV_BROWSE_APP_FILES)
 	
 End Sub
 
@@ -52,6 +62,11 @@ End Sub
 ' When developer mode is on all developer menu options are turned on whenever SetItems is called.
 Public Sub SetDevMode(newVal As Boolean) 
 	DevMode = newVal
+	AppVars.SettingsSetDevMode(newVal)
+End Sub
+
+Public Sub GetDevMode As Boolean
+	Return AppVars.SettingsGetDevMode
 End Sub
 
 
@@ -115,12 +130,16 @@ Sub HandleClick(Tag As String) As Boolean
 	
 	Else if (Tag == MENU_ATHLETE_NEW) Then
 		' Show the new athlete page
-		Dim AthEditPage As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
-		Dim EmptyAth As Athlete
-		EmptyAth.Initialize
-		AthEditPage.SetAthleteToEdit(EmptyAth)
-		AthEditPage.SetPageMode(AthEditPage.PAGE_MODE_NEW)
-		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		If (Utilities.AthleteListGetSize >= AppVars.SettingsGetMaxAthletes) Then
+			ToastMessageShow("Max number of athletes (" & AppVars.SettingsGetMaxAthletes & ") reached.", True)
+		Else
+			Dim AthEditPage As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+			Dim EmptyAth As Athlete
+			EmptyAth.Initialize
+			AthEditPage.SetAthleteToEdit(EmptyAth)
+			AthEditPage.SetPageMode(AthEditPage.PAGE_MODE_NEW)
+			B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
+		End If
 	
 	 Else If (Tag == MENU_ATHLETE_EDIT) Then
 		' Select and edit an athlete
@@ -134,50 +153,21 @@ Sub HandleClick(Tag As String) As Boolean
 		AthSelPage.SetPageMode(AthSelPage.PAGE_MODE_SELECT)
 		B4XPages.ShowPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
 
+	Else If (Tag == MENU_SETTINGS) Then
+		B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+
 	Else if (Tag == MENU_ABOUT) Then
 		' Show about this app info
 		B4XPages.ShowPage(PageConsts.ABOUT_PAGE_ID)
 
-	Else If (Tag == MENU_DEV_LOAD_DEMO_DB) Then
-		If (Utilities.LoadDemoDb) Then
-			ToastMessageShow("Demo Database loaded.", False)
-		Else
-			ImpLog.LogError("Database could not be loaded.")
-			ToastMessageShow("Database could not be loaded.", False)
-		End If
-
-	Else If (Tag == MENU_DEV_SAVE_DB) Then
-		If (Utilities.SaveCopyOfDb) Then
-			ToastMessageShow("Database saved.", False)
-		Else
-			ImpLog.LogError("Database could not be saved.")
-			ToastMessageShow("Database could not be saved.", False)
-		End If
+	Else if (Tag == MENU_DEV_SETTINGS_TO_DEFAULT) Then
+		AppVars.SettingsToDefaults
+		ToastMessageShow("Settings restored to default values", False)
 		
-	Else If (Tag == MENU_DEV_RESTORE_DB) Then
-		If (Utilities.RestoreFromCopyOfDb) Then
-			ToastMessageShow("Database restored.", False)
-		Else
-			ImpLog.LogError("Database could not be restored.  Database is in unknown state.")
-			ToastMessageShow("Database could not be restored.", False)
-		End If
+	Else If (Tag == MENU_EXIT) Then
+		ImpLog.LogInfo("PageMenuHelper, Exit menu item handled")
+		UiHelper.ExitThisApp
 		
-	Else If (Tag == MENU_DEV_CLEAR_DB) Then
-		If (Utilities.WipeDb) Then
-			ToastMessageShow("Database wiped clean.", False)
-		Else
-			ImpLog.LogError("Could not wipe database.")
-			ToastMessageShow("Could not wipe database", False)
-		End If
-		
-	Else If (Tag == MENU_DEV_DELETE_ALL_ATHLETES) Then
-		If (Utilities.AthleteListDeleteAllFromDb()) Then
-			ToastMessageShow("All athletes deleted.", False)
-		Else
-			ImpLog.LogError("Could not delete all athletes.")
-			ToastMessageShow("Could not delete all athletes.", False)
-		End If
-
 	Else
 		RetVal = False
 

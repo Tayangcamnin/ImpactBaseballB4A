@@ -11,34 +11,128 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 
-	' Logging levels and a current log level.
-	Public const LOG_LEVEL_NONE As Int = 5
-	Public Const LOG_LEVEL_FATAL As Int = 4
-	Public const LOG_LEVEL_ERROR As Int = 3
-	Public const LOG_LEVEL_WARN As Int = 2
-	Public const LOG_LEVEL_INFO As Int = 1
+	' invalid log level
+	Public Const LOG_LEVEL_INVALID As Int = -1
+
+	' Logging levels and a current log level.  The lower the number the more stuff gets logged
+	Public Const LOG_LEVEL_HIGHEST As Int = 6					' If we set to LOG_LEVEL_CRITICAL it may not get set prior to Starter.Service_Create
+	Public Const LOG_LEVEL_CRITICAL As Int = 6 					' No way to turn off this level of logging. It should only be used for debugging really
+	'Public const LOG_LEVEL_NONE As Int = 5						' Log nothing (except the ALWAYS loggin)
+	Public Const LOG_LEVEL_FATAL As Int = 5						' Log only Fatal errors
+	Public const LOG_LEVEL_ERROR As Int = 4						' Log all errors
+	Public const LOG_LEVEL_WARN As Int = 3						' Log all warnings
+	Public const LOG_LEVEL_INFO As Int = 2						' Log all info messages
+	Public const LOG_LEVEL_VERBOSE As Int = 1						' Log all info messages
+	Public Const LOG_LEVEL_LOWEST As Int = 1					' If we set to LOG_LEVEL_INFO it may not get set prior to Starter.Service_Create
 	
 	' the current logging level for the app.  We only log messages that
 	' are >=  than the current logging level
-	Private CurLogLevel As Int = LOG_LEVEL_INFO
+	Private CurLogLevel As Int = LOG_LEVEL_ERROR
 
+	' Logging categories that can be enabled or disabled individually
+	Public Const LOG_CAT_FIRST As Int = 0
+	Public Const LOG_CAT_GENERAL As Int     = LOG_CAT_FIRST + 0
+	Public Const LOG_CAT_DEBUG As Int       = LOG_CAT_FIRST + 1
+	Public Const LOG_CAT_BLE_CORE As Int    = LOG_CAT_FIRST + 2
+	Public Const LOG_CAT_BLE_B4XMAIN As Int = LOG_CAT_FIRST + 3
+	Public Const LOG_CAT_BLE_PAIRING As Int = LOG_CAT_FIRST + 4
+	Public Const LOG_CAT_BLE_TESTING As Int = LOG_CAT_FIRST + 5
+	Public Const LOG_CAT_BLE_RECORD As Int  = LOG_CAT_FIRST + 6
+	Public Const LOG_CAT_LAST As Int        = LOG_CAT_BLE_RECORD
+	
+	Private Const LOG_CAT_BLE_FIRST As Int = LOG_CAT_BLE_CORE
+	Private Const LOG_CAT_BLE_LAST As Int = LOG_CAT_BLE_RECORD
+	
+	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE_REC")
+	Public Const LOG_LEVEL_NAMES() As String = Array As String("Verbose", "Info", "Warning", "Error", "Fatal", "Critical")
+
+	Private CurCatLogMap As Map
+	
+	Private LogLevelToNameMap As Map ' Maps log level Ints to their string name
+	Private NameToLogLevelMap As Map ' Maps Names to log levels
+	
+	Private LOG_COLOR_ALWAYS As Int = Colors.ARGB(255, 83, 182, 83)
+	Private LOG_COLOR_FATAL As Int = Colors.ARGB(255, 255, 0, 0)
+	Private LOG_COLOR_ERROR As Int = Colors.ARGB(255, 198, 0, 0)
+	Private LOG_COLOR_WARN As Int = Colors.ARGB(255, 189, 123, 0)
+	Private LOG_COLOR_VERBOSE As Int = Colors.ARGB(255, 219, 219, 219)
+	Private LOG_COLOR_INFO As Int = Colors.ARGB(255, 82, 82, 82)
 
 End Sub
+
 
 ' Call once in app before calling any other methods
 Public Sub InitImpLog
 	' any initialization can be done here 
+	CurCatLogMap.Initialize
+	Dim LogCat As Int
+	For LogCat = LOG_CAT_FIRST To LOG_CAT_LAST
+		CurCatLogMap.Put(LogCat, True)
+	Next
 	
-	LogInfo("ImpLog module initialized")
+	NameToLogLevelMap.Initialize
+	LogLevelToNameMap.Initialize
+	Dim NumLogLevels As Int = LOG_LEVEL_HIGHEST - LOG_LEVEL_LOWEST + 1
+	Dim NameIndex As Int
+	For NameIndex = 0 To NumLogLevels - 1
+		LogLevelToNameMap.Put(LOG_LEVEL_LOWEST + NameIndex, LOG_LEVEL_NAMES(NameIndex))
+		NameToLogLevelMap.Put(LOG_LEVEL_NAMES(NameIndex), LOG_LEVEL_LOWEST + NameIndex)
+	Next
+	
+	Dim RightNow As Long = DateTime.Now
+	LogAlways("------------------------------------------------------------------------------------------")
+	LogAlways("ImpLog module initialized " & DateTime.Date(RightNow) & "  " & DateTime.Time(RightNow))
+End Sub
+
+
+Public Sub EnableCategory(CatToEnable As Int)
+	CurCatLogMap.Put(CatToEnable, True)
+End Sub
+
+
+Public Sub DisableCategory(CatToDisable As Int)
+	CurCatLogMap.Put(CatToDisable, False)
+End Sub
+
+
+Public Sub DisableAllCategories
+	Dim OneCat As Int
+	For OneCat = LOG_CAT_FIRST To LOG_CAT_LAST
+		DisableCategory(OneCat)
+	Next
+End Sub
+
+
+Public Sub EnableAllCategories
+	Dim OneCat As Int
+	For OneCat = LOG_CAT_FIRST To LOG_CAT_LAST
+		EnableCategory(OneCat)
+	Next
+End Sub
+
+
+Public Sub DisableBleCategories
+	Dim OneCat As Int
+	For OneCat = LOG_CAT_BLE_FIRST To LOG_CAT_BLE_LAST
+		DisableCategory(OneCat)
+	Next
+End Sub
+
+
+Private Sub CategoryIsEnabled(CatToCheck As Int) As Boolean
+	If (Not(CurCatLogMap.ContainsKey(CatToCheck))) Then
+		Return False		
+	End If
+	Return CurCatLogMap.Get(CatToCheck).As(Boolean)
 End Sub
 
 ' Set the global logging level for the app
 ' NewLevel should be one of the LOG_LEVEL_xxx constants
 Public Sub SetLogLevel(NewLevel As Int)
-	If (NewLevel > LOG_LEVEL_NONE) Then
+	If (NewLevel > LOG_LEVEL_HIGHEST) Then
 		Log("WARN - Invalid Log Level passed, too high")
-		CurLogLevel = LOG_LEVEL_NONE
-	Else If (NewLevel < LOG_LEVEL_INFO) Then
+		CurLogLevel = LOG_LEVEL_HIGHEST
+	Else If (NewLevel < LOG_LEVEL_LOWEST) Then
 		Log("WARN - Invalid Log Level passed, too low")
 		CurLogLevel = LOG_LEVEL_INFO
 	Else
@@ -49,52 +143,141 @@ End Sub
 ' Log a message depending on its log level
 ' Msg can be any string to log
 ' Level should be one of the LOG_LEVEL_XXX consts
-Public Sub LogMsg (Msg As String, Level As Int)
+Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	If (Level < CurLogLevel) Then
 		' the passed level is to low so don't log this
+		Return
+	End If
+	
+	If (Not(CategoryIsEnabled(Cat))) Then
 		Return
 	End If
 	
 	Dim MsgToLog As StringBuilder
 	MsgToLog.Initialize
 	
+	Dim UseColor As Int = Colors.Black
+	
 	' Prepend a log level to the message
-	If (Level == LOG_LEVEL_FATAL) Then
-		MsgToLog.Append("FATAL ERROR - ")
+	If (Level == LOG_LEVEL_CRITICAL) Then
+		MsgToLog.Append("CRITICAL - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_ALWAYS
+	Else If (Level == LOG_LEVEL_FATAL) Then
+		UseColor = LOG_COLOR_FATAL
+		MsgToLog.Append("FATAL ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
 	Else If (Level == LOG_LEVEL_ERROR) Then
-		MsgToLog.Append("ERROR - ")
+		MsgToLog.Append("ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_ERROR
 	Else If (Level == LOG_LEVEL_WARN) Then
-		MsgToLog.Append("WARNING - ")
+		MsgToLog.Append("WARNING - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_WARN
 	Else If (Level == LOG_LEVEL_INFO) Then
-		MsgToLog.Append("INFO - ")
+		MsgToLog.Append("INFO - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_INFO
+	Else If (Level == LOG_LEVEL_VERBOSE) Then
+		MsgToLog.Append("VERBOSE - " & LOG_CAT_NAMES(Cat) & " - ")
+		UseColor = LOG_COLOR_VERBOSE
 	End If
 	
 	' append the actual message
 	MsgToLog.Append(Msg)
 	
-	
 	'Log the message
-	Log(MsgToLog.ToString)
+	LogColor(MsgToLog, UseColor)
+
+
+End Sub
+
+' Returns the name for a log level if there is one
+' Returns empty string if the level passed doesn't map to a name
+Public Sub GetNameForLogLevel(Level As Int) As String
+	If (Not(LogLevelToNameMap.ContainsKey(Level))) Then
+		Return ""
+	End If
+	
+	Return LogLevelToNameMap.Get(Level)
+End Sub
+
+' Returns the name string for the current logging level
+Public Sub GetNameForCurrentLogLevel As String
+	Return GetNameForLogLevel(CurLogLevel)
+End Sub
+
+
+' Returns the current logging level
+Public Sub GetCurrentLogLevel As Int
+	Return CurLogLevel
+End Sub
+
+
+' Return the log level for a log level name string if there is one
+' Return LOG_LEVEL_INVALID if Name does not map to a log level
+Public Sub GetLogLevelForName(Name As String) As Int
+	If (Not(NameToLogLevelMap.ContainsKey(Name))) Then
+		Return LOG_LEVEL_INVALID
+	End If
+	
+	Return NameToLogLevelMap.Get(Name)
+End Sub
+
+' Sets the current log level by name.
+' Returns true if worked or false if didn't (invalide name)
+Public Sub SetLogLevelByName(Name As String) As Boolean
+	If (Not(NameToLogLevelMap.ContainsKey(Name))) Then
+		Return False
+	End If
+		
+	SetLogLevel(NameToLogLevelMap.Get(Name))
+	Return True
 End Sub
 
 
 ' Convenience Subs below here
 
 Public Sub LogFatal(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_FATAL)
+	LogMsg(Msg, LOG_LEVEL_FATAL, LOG_CAT_GENERAL)
 End Sub
 
 
 Public Sub LogError(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_ERROR)
+	LogMsg(Msg, LOG_LEVEL_ERROR, LOG_CAT_GENERAL)
 End Sub
 
 Public Sub LogWarn(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_WARN)
+	LogMsg(Msg, LOG_LEVEL_WARN, LOG_CAT_GENERAL)
 End Sub
 
 Public Sub LogInfo(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_INFO)
+	LogMsg(Msg, LOG_LEVEL_INFO, LOG_CAT_GENERAL)
 End Sub
 
+Public Sub LogVerbose(Msg As String)
+	LogMsg(Msg, LOG_LEVEL_VERBOSE, LOG_CAT_GENERAL)
+End Sub
+
+Public Sub LogDebug(Msg As String)
+	LogMsg(Msg, LOG_LEVEL_CRITICAL, LOG_CAT_DEBUG)
+End Sub
+
+
+Public Sub LogAlways(Msg As String)
+	LogMsg(Msg, LOG_LEVEL_CRITICAL, LOG_CAT_GENERAL)
+End Sub
+
+
+Public Sub LogCatError(Msg As String, Cat As Int)
+	LogMsg(Msg, LOG_LEVEL_ERROR, Cat)
+End Sub
+
+Public Sub LogCatWarn(Msg As String, Cat As Int)
+	LogMsg(Msg, LOG_LEVEL_WARN, Cat)
+End Sub
+
+Public Sub LogCatInfo(Msg As String, Cat As Int)
+	LogMsg(Msg, LOG_LEVEL_INFO, Cat)
+End Sub
+
+Public Sub LogCatVerbose(Msg As String, Cat As Int)
+	LogMsg(Msg, LOG_LEVEL_VERBOSE, Cat)
+End Sub
 

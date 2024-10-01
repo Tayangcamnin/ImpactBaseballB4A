@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "82"
+	Public Const APP_BUILD_NUMBER As String = "199"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -65,10 +65,15 @@ Sub Process_Globals
 	
 	
 	' File names of files in the app's assets directory
-	Public Const ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME As String = "profile_default_pic_hitting.png"
+	Public Const ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME As String = "profile_default_pic_general.png"
 	Public Const ASSETS_DEFAULT_PROFILE_HITTING_FILENAME As String = "profile_default_pic_hitting.png"
 	Public Const ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME As String = "profile_default_pic_pitching.png"
 	Public Const ASSETS_ABOUT_LOGO_FILENAME As String = "about_logo.png"
+	
+	'File names for the images to use on dashboard buttons
+	Public Const ASSETS_DASH_RECORD_SESSION_FILENAME As String = "dash_record_session.png"
+	Public Const ASSETS_DASH_VIEW_SESSIONS_FILENAME As String = "dash_view_sessions.png"
+	Public Const ASSETS_DASH_METRICS_FILENAME As String = "dash_metrics.png"
 	
 	Public MAX_TICKS As Long = 9223372036854775807
 	Public MIN_TICKS As Long = -9223372036854775808
@@ -83,6 +88,9 @@ Sub Process_Globals
 	Public DEFAULT_BUTTON_BG_RGB As Int = CORE_IMPACT_GREEN_RGB
 	Public DEFAULT_BUTTON_BG_ARGB As Int = CORE_IMPACT_GREEN_ARGB
 	Public DEFAULT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
+	
+	Public DEFAULT_COMBO_BG_ARGB As Int = Colors.ARGB(255, 218, 218, 218)
+	Public DEFAULT_COMBO_RADIUS As Int = 10
 	
 	' Most controls should have 10 dip units between other controls and edges.
 	' this can be used in calculations that move controls to match screen size
@@ -104,5 +112,45 @@ Sub Process_Globals
 	Public LIST_ITEM_UNSELECTED_ARGB As Int = Colors.White
 	Public List_ITEM_SELECTED_ARGB As Int = CORE_IMPACT_GREEN_ARGB
 
+	' Activation Level for muscles.  These are the different descrete levels a muscle can be in
+	' They may be used to index into lists and arrays and are garunteed to be sequential starting at zero
+	Public Const MUSCLE_LEVEL_FIRST As Int = 0
+	Public Const MUSCLE_LEVEL_INVALID As Int = -1
+	Public Const MUSCLE_LEVEL_NONE As Int  = MUSCLE_LEVEL_FIRST + 0
+	Public Const MUSCLE_LEVEL_VERY_LOW As Int = MUSCLE_LEVEL_FIRST +1
+	Public Const MUSCLE_LEVEL_LOW As Int   = MUSCLE_LEVEL_FIRST + 2
+	Public Const MUSCLE_LEVEL_MED As Int   = MUSCLE_LEVEL_FIRST + 3
+	Public Const MUSCLE_LEVEL_HIGH As Int  = MUSCLE_LEVEL_FIRST + 4
+	Public Const MUSCLE_LEVEL_LAST As Int  = MUSCLE_LEVEL_HIGH
+	Public Const MUSCLE_LEVEL_COUNT As Int = MUSCLE_LEVEL_LAST - MUSCLE_LEVEL_FIRST + 1
 	
+	' Sensor values above or equal to these threshold values 
+	' are classified as high, med, low, very low 
+	Public Const SENSOR_HIGH_THRESHOLD As Int     = 89 ' 89 to 100 are HIGH
+	Public Const SENSOR_MED_THRESHOLD As Int      = 75 ' 75 to 88 are MED
+	Public Const SENSOR_LOW_THRESHOLD As Int      = 60 ' 60 to 74 are LOW
+	Public Const SENSOR_VERY_LOW_THRESHOLD As Int = 1  '1 to 59 are VERY_LOW
+
+
+	' Maximum number of sessions that can be selected for Metrics
+	Public Const MAX_METRICS_SESSIONS As Int = 5
+	
+	Public Const SESSION_NAME_REGEX As String = "^[\w :\-,\.]{1,40}$"
+	
+	' The 100%x value for the tablet the app was designed for
+	Public Const APP_DESIGNED_WIDTH As Int = 1200
+	
+	' The !00%y value for the tablet the app was designed for
+	Public Const APP_DESIGNED_HEIGHT As Int = 1716
+	
+	' The date the app expires.  The must be in the format "MM/dd/yyyy"
+	Public Const APP_EXPIRATION_DATE_STRING As String = "12/31/2025"
+	
+	' Some default values for AppVars
+	Public Const SESSIONS_MAX_PER_ATHLETE_DEFAULT As Int = 100				' Default Max number sessions for an athlete
+	Public Const ATHLETES_MAX_DEFAULT As Int = 20							' Default Max number of athletes
+	Public Const SESSION_MAX_SECS_DEFAULT As Int = 20						' Default Max number of seconds for a session
+	Public Const SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT As Boolean = False	' Default setting for exporting video files with sessions
+	Public Const SESSION_EXPORT_AS_ZIP_DEFAULT As Boolean = False			' Default setting for exporting as zip or separate files
+	Public Const SESSION_RECORD_SIMULATE_EMG_DEFAULT As Boolean = False     ' Default setting for simulating EMG data when recording session
 End Sub

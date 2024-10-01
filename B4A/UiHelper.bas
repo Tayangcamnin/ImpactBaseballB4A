@@ -12,10 +12,42 @@ Sub Process_Globals
 
 End Sub
 
+'Horizontally center a child view inside its parent (usually a panel)
 Public Sub HorizCenterInParent(ViewToCenter As B4XView)
 	Dim ParWidth As Int = ViewToCenter.Parent.Width
 	ViewToCenter.Left = (ParWidth / 2) - (ViewToCenter.Width/2)
-	
+End Sub
+
+'Horizontally center a child view inside its parent (usually a panel)
+Public Sub HorizCenterTwoInParent(ViewToCenter1 As B4XView, ViewToCenter2 As B4XView)
+	Dim ParWidth As Int = ViewToCenter1.Parent.Width
+	Dim TotalViewWidth As Int = ViewToCenter1.Width + ViewToCenter2.Width
+	ViewToCenter1.Left = (ParWidth / 2) - (TotalViewWidth/2)
+	ViewToCenter2.Left = ViewToCenter1.Left + ViewToCenter1.Width
+End Sub
+
+'Horizontally center a child view inside its parent (usually a panel)
+Public Sub HorizCenterInParentWithOffsetPercent(ViewToCenter As B4XView, OffsetPercent As Float)
+	Dim ParWidth As Int = ViewToCenter.Parent.Width
+	Dim OffsetToUse As Int = ParWidth * OffsetPercent
+	ViewToCenter.Left = ((ParWidth / 2) - (ViewToCenter.Width/2)) + OffsetToUse
+End Sub
+
+'Horizontally center a child view inside its parent (usually a panel)
+Public Sub HorizCenterInParentWithOffsetAbsolute(ViewToCenter As B4XView, OffsetAbs As Int)
+	Dim ParWidth As Int = ViewToCenter.Parent.Width
+	ViewToCenter.Left = ((ParWidth / 2) - (ViewToCenter.Width/2)) + OffsetAbs
+End Sub
+
+' if NewWidth is -1 then will set to a width that almost spans the entire 
+' parent's width but leaves some room on both sides
+Public Sub HorizCenterAndSetWidthInParent(ViewToMove As B4XView, NewWidth As Int)
+    Dim WidthToSet As Int = NewWidth
+	If (WidthToSet == -1) Then
+		WidthToSet = ViewToMove.Parent.Width - (2 * AppConsts.DEFAULT_CONTROL_SPACING)
+	End If
+	ViewToMove.Width = WidthToSet
+	HorizCenterInParent(ViewToMove)
 End Sub
 
 ' Centers the ViewToCenter with reference to the RefView.
@@ -31,4 +63,115 @@ End Sub
 ' at Left for Width units
 Public Sub HorizCenterViewInRange(ViewToCenter As B4XView, Left As Int, Width As Int)
 	ViewToCenter.Left = Left + ((Width / 2) - (ViewToCenter.Width/2))
+End Sub
+
+'Vertically center a child view inside its parent (usually a panel)
+Public Sub VertCenterViewInParent(ViewToCenter As B4XView)
+	Dim ParHeight As Int = ViewToCenter.Parent.Height
+	ViewToCenter.Top = (ParHeight - ViewToCenter.Height)/2
+End Sub
+
+' Set the width of all child views of Parent to MaxWidth if its current width
+' is greater than MaxWidth
+Public Sub LimitAllChildViewWidths(Parent As B4XView, MaxWidth As Int)
+	Dim NumViews As Int = Parent.NumberOfViews
+	For Index = 0 To (NumViews -1)
+		Dim OneView As View = Parent.GetView(Index)
+		If (OneView.Width > MaxWidth) Then
+			OneView.Width = MaxWidth
+		End If
+	Next
+End Sub
+
+
+
+' Removes labels with specified tag
+Public Sub RemoveLabelChildViewsWithTag(Parent As B4XView, TagToRemove As String)
+	If (Not(Parent.IsInitialized)) Then
+		Return
+	End If
+	
+	Dim NumViews As Int = Parent.NumberOfViews
+	For Index = (NumViews -1) To 0 Step -1
+		Dim OneView As B4XView = Parent.GetView(Index)
+		If (OneView Is Label) Then
+			If ((OneView.Tag <> Null) And (OneView.Tag == TagToRemove)) Then
+				OneView.RemoveViewFromParent
+			End If
+		End If
+	Next
+End Sub
+
+
+' Removes All Child views with specified tag
+Public Sub RemoveAllChildViewsWithTag(Parent As B4XView, TagToRemove As String)
+	If (Not(Parent.IsInitialized)) Then
+		Return
+	End If
+	
+	Dim NumViews As Int = Parent.NumberOfViews
+	For Index = (NumViews -1) To 0 Step -1
+		Dim OneView As B4XView = Parent.GetView(Index)
+		If ((OneView.Tag <> Null) And (OneView.Tag == TagToRemove)) Then
+			OneView.RemoveViewFromParent
+		End If
+	Next
+End Sub
+
+
+
+
+' Validates a FloatTextField against a regular expression and a min and max length. 
+' This is intended to be called from the TextChanged Event.  In the case that 
+' the New value is not valid, the Field is set back to the Old value
+' Field is the B4XFloatTextField 
+' Old is the old text value for the field.  Its assumed this is valid for min/max/regex
+' New is the new text value for the field which it is being changed to 
+' MinLen is the min number of chars for the field. Pass 0 if there is no min
+' MaxLen is the max number of chars for the field.
+' FieldRegEx is the regular expression that the new text must match
+' Return True if New is ok, or False if it was not an ok value
+Public Sub ValidateFloatTextField(Field As B4XFloatTextField, Old As String, New As String, _
+	                              MinLen As Int, MaxLen As Int, FieldRegEx As String) As Boolean
+
+	Dim NewLen As Int = New.Trim.Length
+	If (NewLen > MaxLen) Then
+		'ImpLog.LogInfo("Field text too long")
+		Field.Text = Old
+		Field.TextField.SetSelection(Old.Length, 0)
+		Return False
+	End If
+	
+	If (NewLen < MinLen) Then
+		'ImpLog.LogInfo("Field text too short")
+		Field.Text = Old
+		Field.TextField.SetSelection(Old.Length, 0)		
+		Return False
+	End If
+	
+	Dim InputMatcher As Matcher
+	InputMatcher = Regex.Matcher(FieldRegEx, New.Trim)
+	If (Not(InputMatcher.Find)) Then
+		Field.Text = Old
+		Field.TextField.SetSelection(Old.Length, 0)
+		Return False
+	End If
+	Return True
+End Sub
+
+
+Public Sub SetupRadioButton(radBut As B4XRadioButton)
+	' Note these color settings don't seem to actually work. 
+	' the colors from the designer are what are getting shown
+	radBut.OffColor = Colors.LightGray
+	radBut.OnColor = AppConsts.CORE_IMPACT_GREEN_RGB
+End Sub
+
+
+' Completely exits the app
+Public Sub ExitThisApp
+	ImpLog.LogInfo("UiHelper, Exiting the app")
+	Dim jo As JavaObject
+	jo.InitializeContext
+	jo.RunMethod("finishAndRemoveTask", Null)
 End Sub

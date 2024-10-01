@@ -23,9 +23,6 @@ Sub Class_Globals
 	Private MainDashboardProfileB4XImageView As B4XImageView 'ignore
 	
 	Private LastRecordedSessionButton As Button 'ignore
-	Private RecordSessionButton As Button 'ignore
-	Private ViewSessionsButton As Button 'ignore
-	Private MetricsButton As Button 'ignore
 	
 	' Each Page has a menu helper to setup the menu
 	Private MenuHelper As PageMenuHelper
@@ -36,15 +33,39 @@ Sub Class_Globals
 	
 	Private CheckFirstSetupTimer As Timer
 	
+	Private MyRuntimePerm As RuntimePermissions
+	Private permPassed As Boolean = False
+	
+	Private DashboardMetricsPanel As Panel 'ignore
+	Private MetricsB4XImageView As B4XImageView 'ignore
+	Private MetricsLabel As Label 'ignore
+	
+	Private DashboardViewSessionsPanel As Panel 'ignore
+	Private ViewSessionsB4XImageView As B4XImageView 'ignore
+	Private ViewSessionsLabel As Label 'ignore
+	
+	Private DashboardRecordSessionPanel As Panel 'ignore
+	Private RecordSessionB4XImageView As B4XImageView 'ignore
+	Private RecordSessionLabel As Label 'ignore
 End Sub
 
 Public Sub Initialize
-	B4XPages.GetManager.LogEvents = True
+	'B4XPages.GetManager.LogEvents = True
 End Sub
 
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	ImpLog.LogInfo("In B4XPage_Created")
+	
+	AppVars.InitAppVarsPages
+	Dim CurPhone As Phone
+	ImpLog.LogInfo("Screen designed for width: " & AppConsts.APP_DESIGNED_WIDTH)
+	ImpLog.LogInfo("Screen designed for height: " & AppConsts.APP_DESIGNED_HEIGHT)
+	ImpLog.LogInfo("current screen Width: " & 100%x)
+	ImpLog.LogInfo("current screen Height: " & 100%y)
+	ImpLog.LogInfo("current screen Width factor: " & AppVars.GetWidthFactorPages)
+	ImpLog.LogInfo("current screen Height factor: " & AppVars.GetHeightFactorPages)
+	ImpLog.LogInfo("SDK version: " & CurPhone.SdkVersion)
 	
 	Root = Root1
 	Root.LoadLayout(PageConsts.DASHBOARD_PAGE_LAYOUT_NAME)
@@ -71,9 +92,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup the rest of the buttons
 	Dim OtherDraw As ColorDrawable
 	OtherDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
-	RecordSessionButton.Background = OtherDraw
-	ViewSessionsButton.Background = OtherDraw
-	MetricsButton.Background = OtherDraw
+	DashboardRecordSessionPanel.Background = OtherDraw
+	DashboardViewSessionsPanel.Background = OtherDraw
+	DashboardMetricsPanel.Background = OtherDraw
 
 	' Initialize the page manager and prepare the pages which is where the page instances get initialized	
 	PageMgr.Initialize
@@ -86,14 +107,45 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	CheckFirstSetupTimer.Initialize("CheckFirstSetup", 1000)
 	CheckFirstSetupTimer.Enabled = True
 	
+	CI_CoreInterface.devInit
+
+
+	MetricsB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_METRICS_FILENAME)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(MetricsB4XImageView.mBase, 0 - MetricsB4XImageView.mBase.Width)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(MetricsLabel, MetricsB4XImageView.mBase.Width)
+	
+	ViewSessionsB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_VIEW_SESSIONS_FILENAME)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(ViewSessionsB4XImageView.mBase, 0 - ViewSessionsB4XImageView.mBase.Width)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(ViewSessionsLabel, ViewSessionsB4XImageView.mBase.Width)
+	
+	RecordSessionB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_RECORD_SESSION_FILENAME)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(RecordSessionB4XImageView.mBase, 0 - RecordSessionB4XImageView.mBase.Width)
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(RecordSessionLabel, RecordSessionB4XImageView.mBase.Width)
+	
+	
 End Sub
 
+
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
 
 ' when starting up check if there is a coach profile saved, if not then take user to 
 ' the edit coach profile page.
 Sub CheckFirstSetup_Tick
 	CheckFirstSetupTimer.Enabled = False
+	
+	Dim SaveDateFormat As String = DateTime.DateFormat
+	DateTime.DateFormat = "MM/dd/yyyy"
+	Dim ExpireTicks As Long = DateTime.DateParse(AppConsts.APP_EXPIRATION_DATE_STRING)
+	Dim NowTicks As Long = DateTime.Now
+	If (NowTicks > ExpireTicks) Then
+		ImpLog.LogFatal("App has expired.  Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
+		ToastMessageShow("App has expired", False)
+		UiHelper.ExitThisApp
+	End If
+    ImpLog.LogInfo("App has not yet expired. Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
+	DateTime.DateFormat = SaveDateFormat
+
 	
 	' try to load the current coach here, If it can't be loaded then prompt to create current and save.
 	If (Not(Utilities.CoachCheckForCurrentInDb)) Then
@@ -118,37 +170,121 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 
-' Record Session button clicked, first step is to pair device, so show that page here
-Private Sub RecordSessionButton_Click
+' Call like this: 
+'    Wait For (ShowMaxSessionsMessage) Complete (Result As Int)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ShowMaxSessionsMessage As ResumableSub
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async("Athlete has max number of sessions.   Delete older sessions? ", _
+												   "Max Sessions", "Delete Oldest", "Cancel", "Delete 5 oldest", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Result == xui.DialogResponse_Positive)Then
+		Return 1
+	Else if (Result == xui.DialogResponse_Negative) Then
+		Return 5
+	End If
+	Return 0
+End Sub
+
+
+' Call like this: 
+'    Wait For (SelectAthleteMessage) Complete (Result As Boolean)
+' If Result is True then user confirmed.  Result is always true for now
+' in future True may mean to go to the add an athlete page
+Private Sub SelectAthleteMessage As ResumableSub
+	Dim SelectAthMsgBox As Object = xui.Msgbox2Async("No Athlete is selected.  If you haven't added an athlete please do so now.", _
+												   "No Athlete Selected", "OK", "", "", Null)
+	Wait For (SelectAthMsgBox) Msgbox_Result(Result As Int)
+	If (Result == xui.DialogResponse_Positive)Then
+		Return True
+	Else if (Result == xui.DialogResponse_Negative) Then
+		Return False
+	End If
+		Return False
+End Sub
+
+
+Private Sub DashboardRecordSessionPanel_Click
+	ImpLog.LogInfo("B4XMainPage, Record Session button clicked")
+	If (Not(Utilities.AthleteCurrentCheckExistsInDb)) Then
+		Wait For (SelectAthleteMessage) Complete (SelectAthResult As Boolean)
+		'ToastMessageShow("No Athlete Selected.", False)
+		Return 		
+	End If
+	If (Utilities.AthleteCurrentGetSessionCount >= AppVars.SettingsGetMaxSessionsPerAthlete) Then
+		Wait For (ShowMaxSessionsMessage) Complete (Result As Int)
+		If (Result <= 0) Then
+			Return
+		Else 
+			If (Utilities.SessionListDeleteOldest(Result) == -1) Then
+				Return
+			End If
+		End If
+	End If
+	
 	B4XPages.ShowPage(PageConsts.PAIRING_PAGE_ID)
 End Sub
 
-' View Sessions button clicked, first step is to select a sesssion to view
-Private Sub ViewSessionsButton_Click
-
-	' make sure the session selection page is set to single selectiong mode
-	Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
-	ssp.SetMultiSelect(False)
-	
-	B4XPages.ShowPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+Private Sub DashboardViewSessionsPanel_Click
+	ImpLog.LogInfo("B4XMainPage, View Session button clicked")
+	If (Utilities.AthleteCurrentGetSessionCount <= 0) Then
+		ToastMessageShow("No Sessions recorded to view for current athlete", False)
+	Else
+		' make sure the session selection page is set to single selectiong mode
+		Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+		ssp.SetMultiSelect(False)
+		B4XPages.ShowPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+	End If
 End Sub
 
-Private Sub MetricsButton_Click
-	' make sure the session selection page is set to single selectiong mode
-	Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
-	ssp.SetMultiSelect(True)
-	
-	B4XPages.ShowPage(PageConsts.SESSION_SELECTION_PAGE_ID)
-	
+
+Private Sub DashboardMetricsPanel_Click
+	ImpLog.LogInfo("B4XMainPage, Metrics button clicked")
+	If (Utilities.AthleteCurrentGetSessionCount <= 0) Then
+		ToastMessageShow("No Sessions recorded for metrics for current athlete", False)
+	Else
+		' make sure the session selection page is set to single selectiong mode
+		Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+		ssp.SetMultiSelect(True)
+		B4XPages.ShowPage(PageConsts.SESSION_SELECTION_PAGE_ID)
+	End If
 End Sub
+
+Private Sub SetupSessions
+	Utilities.SessionListLoadForCurrentAthleteFromDb(True)
+	Dim LastSess As Session
+	LastSess.Initialize
+	If (Utilities.SessionListCopyMostRecent(LastSess)) Then
+		Dim DateOfLast As String = DateTime.Date(LastSess.GetDateTimeTicks)
+		LastRecordedSessionButton.Text = "Last Session" & CRLF & DateOfLast
+	Else
+		LastRecordedSessionButton.Text = "Last Session"
+	End If
+End Sub
+
 
 ' Last Recorded session button clicked
 Private Sub LastRecordedSessionButton_Click
-	B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
+	ImpLog.LogInfo("B4XMainPage, Last Session button clicked")
+	' Assume that the sessions for the current athlete have been
+	'Utilities.SessionListLoadForCurrentAthleteFromDb(True)
+	Dim LastSess As Session 
+	LastSess.Initialize
+	If (Utilities.SessionListCopyMostRecent(LastSess)) Then
+		Dim viewSessPg As ViewSessionPage = B4XPages.GetPage(PageConsts.VIEW_SESSION_PAGE_ID)
+		viewSessPg.SessionToViewAssignFrom(LastSess)
+		B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
+	Else
+		ToastMessageShow("No Sessions recorded for current athlete", False)
+	End If
+
 End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogInfo("B4XMainPage B4XPage_Appear")
+	
+	'CI_CoreInterface.devPair1
+	'CheckDevicesTimer.Enabled = True
 	
 	Dim TempCoach As Coach
 	TempCoach.Initialize
@@ -157,7 +293,7 @@ Private Sub B4XPage_Appear
 	If (Not(ImpStr.StrNullOrEmpty(CoachDisplay))) Then
 		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE & ": " & CoachDisplay)
 	Else
-		ImpLog.LogError("Current coach was Null")
+		ImpLog.LogError("B4XMainPage, B4XPage_Appear: Current coach was Null")
 		B4XPages.SetTitle(Me, PageConsts.DASHBOARD_PAGE_TITLE)
 	End If
 
@@ -166,9 +302,10 @@ Private Sub B4XPage_Appear
 	Dim Ath As Athlete
 	Ath.Initialize()
 	If (Utilities.AthleteCurrentCopyTo(Ath) == False) Then
-		ImpLog.LogError("Could not get current Athlete")
+		ImpLog.LogError("B4XMainPage, B4XPage_Appear: Could not get current Athlete")
 	Else
 		AthDisplay = Ath.GetDisplayText()
+		SetupSessions
 		If (Ath.IsMotionPitching) Then
 			' resize the profile image to these dimensions
 			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
@@ -179,7 +316,6 @@ Private Sub B4XPage_Appear
 			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
 			Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
 			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, imgViewWidth, imgViewHeight, True)
-	
 		End If
 		
 	End If
@@ -194,6 +330,9 @@ Private Sub B4XPage_Appear
 	End If
 
 	MainDashboardGreetingLabel.Text = AthDisplay
+	CheckPermissions
+	
+	CI_CoreInterface.StopAllScanning
 	
 End Sub
 
@@ -204,6 +343,10 @@ Private Sub B4XPage_Disappear
 	
 End Sub
 
+Sub B4XPage_Background
+	ImpLog.LogVerbose("B4XMainpage, background event")
+	AppVars.SettingsSave
+End Sub
 
 ' Long click on athlete greeting means edit the athlete if he exists
 Private Sub MainDashboardGreetingLabel_LongClick
@@ -236,6 +379,192 @@ Private Sub MainDashboardGreetingLabel_Click
 		B4XPages.ShowPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 	End If
 	
-	
-	
 End Sub
+
+Public Sub CheckPermissions As ResumableSub
+
+	Dim Permissions As List
+	Dim phone As Phone
+	Permissions.Initialize
+	If phone.SdkVersion >= 31 Then
+		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver >= 31")
+		Permissions = Array("android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT", MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+	Else
+		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver < 31")
+		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+	End If
+	
+	For Each per As String In Permissions
+		MyRuntimePerm.CheckAndRequest(per)
+		Wait For B4XPage_PermissionResult(Permission As String, Result As Boolean)
+		permPassed = Result
+	Next
+
+	If (permPassed = True) Then
+		ImpLog.LogInfo("B4XMainPage permissions check passed")
+		'ToastMessageShow("Passed", False)
+	Else
+		ImpLog.LogError("B4XMainpage permissions check failed")
+		ToastMessageShow("Permissions Check Failed", False)
+	End If
+
+	Return permPassed
+End Sub
+
+Private Sub LogBleMainInfo(Msg As String)
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_B4XMAIN)
+End Sub
+
+Private Sub LogBleMainVerbose(Msg As String)
+	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_B4XMAIN)
+End Sub
+
+Private Sub LogBleMainError(Msg As String)
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_B4XMAIN)
+End Sub
+
+
+Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
+	LogBleMainVerbose("B4XMainPage Manager1 Device Found")
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	Else
+		LogBleMainError("B4XMainPage Manager1_DeviceFound was called while PairingPage not on top")
+		CI_CoreInterface.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	End If
+End Sub
+
+
+Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
+	LogBleMainVerbose("B4XMainPage Manager2 Device Found")
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	Else
+		LogBleMainError("B4XMainPage Manager2_DeviceFound was called while PairingPage not on top")
+		CI_CoreInterface.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
+	End If
+End Sub
+
+Sub Manager1_Connected (services As List)
+	LogBleMainInfo("B4XMainPage Manager 1 - connected")
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager1_Connected(services)
+	Else
+		LogBleMainError("B4XMainPage Manager1_Connected Called while PairingPage not on top")
+		CI_CoreInterface.Manager1_Connected(services)
+		CI_CoreInterface.devPair2
+	End If
+End Sub
+
+Sub Manager2_Connected (services As List)
+	LogBleMainInfo("B4XMainPage Manager 2 - connected")
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager2_Connected(services)
+	Else
+		LogBleMainError("B4XMainPage Manager2_Connected Called while PairingPage not on top")
+		CI_CoreInterface.Manager2_Connected(services)
+	End If
+End Sub
+
+
+Sub Manager1_Disconnected
+	LogBleMainInfo("B4XMainPage Manager 1 - disconnected")
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		'Pairing page on top
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager1_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+		' Device test page on top
+		Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+		DevTestPage.Manager1_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
+		' Record Session page on top
+		Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
+		RecPage.Manager1_Disconnected
+	Else
+		CI_CoreInterface.Manager1_Disconnected
+	End If
+End Sub
+
+Sub Manager2_Disconnected
+	LogBleMainInfo("B4XMainPage Manager 2 - disconnected")
+
+	Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+	If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+		' Pairing page on top
+		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+		PairPg.Manager2_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+		' Device test page on top
+		Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+		DevTestPage.Manager2_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
+		' RecordSession page on top
+		Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
+		RecPage.Manager2_Disconnected
+	Else
+		CI_CoreInterface.Manager2_Disconnected
+	End If
+End Sub
+
+
+Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
+	LogBleMainVerbose("B4XMainPage Manager 1 - data available")
+	Try
+		Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+			Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+			DevTestPage.Manager1_DataAvailable(ServiceId, Characteristics)
+		Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
+			Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
+			RecPage.Manager1_DataAvailable(ServiceId, Characteristics)
+		Else
+			CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+		End If
+	Catch
+		LogBleMainError("B4XMainPage, Manager1_DataAvailable Exception caught" & LastException.Message)
+	End Try		
+End Sub
+
+
+Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
+	LogBleMainVerbose("B4XMainPage Manager 2 - data available")
+	Try
+		Dim PageInfo As B4XPageInfo = B4XPages.GetManager.GetTopPage()
+		If (PageInfo.Id.ToLowerCase == PageConsts.DEVICE_TEST_PAGE_ID.ToLowerCase) Then
+			Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
+			DevTestPage.Manager2_DataAvailable(ServiceId, Characteristics)
+		Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
+			Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
+			RecPage.Manager2_DataAvailable(ServiceId, Characteristics)
+		Else
+			CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+		End If
+	Catch
+		LogBleMainError("B4XMainPage, Manager2_DataAvailable Exception caught" & LastException.Message)
+	End Try	
+End Sub
+
+
+Public Sub logBodyData
+	For i = 0 To 14
+		If  CI_CoreInterface.muscleData1(i) > 0 Then LogBleMainVerbose("muscleData1-" & i & " = " & CI_CoreInterface.muscleData1(i))
+	Next
+	For i = 0 To 14
+		If  CI_CoreInterface.muscleData2(i) > 0 Then LogBleMainVerbose("muscleData2-" & i & " = " & CI_CoreInterface.muscleData2(i))
+	Next
+	LogBleMainVerbose("HR1 = " & CI_CoreInterface.hr1)
+	LogBleMainVerbose("BR1 = " & CI_CoreInterface.br1)
+	LogBleMainVerbose("HR2 = " & CI_CoreInterface.hr2)
+	LogBleMainVerbose("BR2 = " & CI_CoreInterface.br2)
+End Sub
+

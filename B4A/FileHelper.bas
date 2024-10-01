@@ -10,7 +10,7 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 	Private TEMP_DIR_NAME As String = "Temp"
-	Private TEMP_DIR_PARENT_PATH As String = File.DirInternal
+	Private TEMP_DIR_PARENT_PATH As String = "" 'File.DirInternal
 
 End Sub
 
@@ -18,8 +18,12 @@ End Sub
 ' Call once in application before calling any other subroutines
 ' in this module.
 Public Sub InitFileHelper
+	TEMP_DIR_PARENT_PATH = File.DirInternal
+	
 	If (File.Exists(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME)) Then
+		ImpLog.LogInfo("FileHelper, Temp directory exists, deleting it")
 		DeleteDir(File.Combine(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME))
+		ImpLog.LogInfo("FileHelper, Temp directory deleted")
 	End If
 	File.MakeDir(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME)
 	If (File.Exists(TEMP_DIR_PARENT_PATH, TEMP_DIR_NAME) == False) Then
@@ -144,4 +148,27 @@ Sub MoveFile(SrcDirPath As String, SrcFileName As String, DestDirPath As String,
 	SrcJavaFile.InitializeNewInstance("java.io.File", Array(SrcDirPath, SrcFileName))
 	DestJavaFile.InitializeNewInstance("java.io.File", Array(DestDirPath, DestFileName))
 	Return SrcJavaFile.RunMethod("renameTo", Array(DestJavaFile))
+End Sub
+
+
+' Cleanses a string so that it can be safely used as a filename
+' FileNameToCleanse is the dirty file name that might have chars that are not filesystem friendly
+' Returns a cleansed version of the FileNameToCleanse that has replaced 
+' the dirty chars with a safe char
+Public Sub CleanseFileName(FileNameToCleanse As String) As String
+	Dim NameMatcher As Matcher
+	Dim FixedFileName As StringBuilder
+	FixedFileName.Initialize
+	
+	Dim StrIndex As Int
+	For StrIndex = 0 To FileNameToCleanse.Length - 1
+		Dim OneCharStr As String = FileNameToCleanse.SubString2(StrIndex, StrIndex+1)
+		NameMatcher = Regex.Matcher("[\w\.\-]", OneCharStr)
+		If (Not(NameMatcher.Find)) Then
+			FixedFileName.Append("_")
+		Else
+			FixedFileName.Append(FileNameToCleanse.SubString2(StrIndex, StrIndex+1))
+		End If
+	Next
+	Return FixedFileName.ToString
 End Sub

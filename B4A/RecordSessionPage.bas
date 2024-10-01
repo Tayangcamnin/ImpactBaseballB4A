@@ -12,9 +12,17 @@ Sub Class_Globals
 	Private RecordSessionAvitarPanel As Panel 'ignore
 	Private RecordSessionStatusPanel As Panel 'ignore
 	Private RecordSessionCameraPanel As Panel 'ignore
+	Private RecordSessionFrontAvatarPanel As Panel 'ignore
+	Private RecordSessionBackAvatarpanel As Panel 'ignore
+	Private RecordSessionObscureCameraPanel As Panel 'ignore
+	Private RecordSessionStartStopLabel As Label 'ignore
+	
+	Private RecordSessionHeartB4XImageView As B4XImageView 'ignore
+	Private RecordSessionHeartRateLabel As Label 'ignore
+	Private RecordSessionLungB4XImageView As B4XImageView 'ignore
+	Private RecordSessionRespitoryRateLabel As Label 'ignore
 	
 	Private MenuHelper As PageMenuHelper
-
 	
 	' for camera2
 	Private TheTaskIndex As Int
@@ -26,14 +34,37 @@ Sub Class_Globals
 	Private PREVIEW_HEIGHT As Int = 1080   ' cam preview height
 	Private IsRecordingNow As Boolean = False
 	Private RecordingStartTicks As Long
+	Private RecordingTimeoutTicks As Long
 	Private RecordingEndTicks As Long
 	
-	Private RecordSessionObscureCameraPanel As Panel 'ignore
-	Private RecordSessionStartStopLabel As Label 'ignore
+	Private SessFrontAvatar As FrontAvatar
+	Private SessBackAvatar As BackAvatar
+	Private IsHittingSession As Boolean = True
+	Private Dev1IsTop As Boolean
+	Private Dev2IsTop As Boolean
+	Private Dev1IsBottom As Boolean
+	Private Dev2IsBottom As Boolean
+	
+	Private Dev1SampList As List
+	Private Dev2SampList As List
+	
+	Private UpdateAvatarTimer As Timer
+	Private Dev1LastValues(15) As Int
+	Private Dev2LastValues(15) As Int
+	Private Dev1LastHeartRate As Int
+	Private Dev1LastRespRate As Int
+	Private Dev2LastHeartRate As Int
+	Private Dev2LastRespRate As Int
+	
+	Private RECORDING_SESSION_MENU_SIMULATE_EMG As String = "Simulate EMG Data"
+	Private RECORDING_SESSION_MENU_REAL_EMG As String = "Use Sensor EMG Data"
+
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
+	Dev1SampList = Null
+	Dev2SampList = Null
 	Return Me
 End Sub
 
@@ -113,32 +144,143 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	Cam.Initialize(RecordSessionCameraPanel)
 	ImpLog.LogInfo("Camera supported HW Level: " & Cam.SupportedHardwareLevel)
+	
+	
+	RecordSessionFrontAvatarPanel.Top = 0
+	RecordSessionFrontAvatarPanel.Width = RecordSessionAvitarPanel.Width / 2 
+	RecordSessionFrontAvatarPanel.Left = 0
+	RecordSessionFrontAvatarPanel.Height = RecordSessionAvitarPanel.Height
+
+	RecordSessionBackAvatarpanel.Top = 0 
+	RecordSessionBackAvatarpanel.Width = RecordSessionAvitarPanel.Width / 2 
+	RecordSessionBackAvatarpanel.Left = RecordSessionFrontAvatarPanel.Left + RecordSessionFrontAvatarPanel.Width
+	RecordSessionBackAvatarpanel.Height = RecordSessionAvitarPanel.Height
+
+	SessFrontAvatar.Initialize(RecordSessionFrontAvatarPanel)
+	SessFrontAvatar.LoadBitmapsAutoScale
+	SessFrontAvatar.DrawWholeAvatar(True)
+	
+	SessBackAvatar.Initialize(RecordSessionBackAvatarpanel)
+	SessBackAvatar.LoadBitmapsAutoScale
+	SessBackAvatar.DrawWholeAvatar(True)
+
+	UpdateAvatarTimer.Initialize("UpdateAvatarTimer", 100)
+	
+	Dev1LastHeartRate = 0
+	Dev1LastRespRate = 0
+	Dim ArrIndex As Int
+	For ArrIndex = 0 To Dev1LastValues.Length-1
+		Dev1LastValues(ArrIndex) = 0
+	Next
+
+	Dev2LastHeartRate = 0
+	Dev2LastRespRate = 0
+	For ArrIndex = 0 To Dev2LastValues.Length-1
+		Dev2LastValues(ArrIndex) = 0
+	Next
+
+	SetupItemsInStatusPanel
 
 End Sub
+
+
+Private Sub SetupItemsInStatusPanel
+	
+	' Setup heart image
+	Dim StatusHeight As Int = RecordSessionStatusPanel.Height
+	Dim InsideStatusHeight As Int = StatusHeight - AppConsts.DEFAULT_CONTROL_SPACING * 2
+	RecordSessionHeartB4XImageView.mBase.Height = InsideStatusHeight
+	RecordSessionHeartB4XImageView.mBase.Width = RecordSessionHeartB4XImageView.mBase.Height
+	RecordSessionHeartB4XImageView.mBase.Left = (RecordSessionStatusPanel.Width / 4) - (RecordSessionHeartB4XImageView.mBase.Width / 2)
+	UiHelper.VertCenterViewInParent(RecordSessionHeartB4XImageView.mBase)
+	RecordSessionHeartB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "heart_w_bolt.png", InsideStatusHeight, InsideStatusHeight, True)
+	
+	' Setup HeartRate label
+	RecordSessionHeartRateLabel.Left = RecordSessionHeartB4XImageView.mBase.Left + RecordSessionHeartB4XImageView.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionHeartRateLabel.Height = InsideStatusHeight
+	UiHelper.VertCenterViewInParent(RecordSessionHeartRateLabel)
+	RecordSessionHeartRateLabel.Text = "75"
+	
+
+	' Setup Respitory Rate lung image
+	RecordSessionLungB4XImageView.mBase.Height = InsideStatusHeight
+	RecordSessionLungB4XImageView.mBase.Width = RecordSessionLungB4XImageView.mBase.Height
+	RecordSessionLungB4XImageView.mBase.Left = ((RecordSessionStatusPanel.Width / 4)*3) - (RecordSessionLungB4XImageView.mBase.Width / 2)
+	UiHelper.VertCenterViewInParent(RecordSessionLungB4XImageView.mBase)
+	RecordSessionLungB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, "lung.png", InsideStatusHeight, InsideStatusHeight, True)
+	
+	' Setup Respitory Rate Label
+	RecordSessionRespitoryRateLabel.Left = RecordSessionLungB4XImageView.mBase.Left + RecordSessionLungB4XImageView.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionRespitoryRateLabel.Height = InsideStatusHeight
+	UiHelper.VertCenterViewInParent(RecordSessionRespitoryRateLabel)
+	RecordSessionRespitoryRateLabel.Text = "15"
+	
+End Sub
+
+
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (MenuHelper.HandleClick(Tag)) Then
+		Return
+	End If
+	
+	If (Tag == RECORDING_SESSION_MENU_SIMULATE_EMG) Or (Tag == RECORDING_SESSION_MENU_REAL_EMG) Then
+		'toggle between simulated and real EMG data
+		AppVars.SettingsSetSessionRecordSimulateEmg(Not(AppVars.SettingsGetSessionRecordSimulateEmg))
+		
+		SetMenuItems
+		If (Not(AppVars.SettingsGetSessionRecordSimulateEmg)) Then
+			ToastMessageShow("Recording will use real EMG data", False)
+		Else
+			ToastMessageShow("Recording will use simulated EMG data", False)
+		End If
+	End If
+	
 End Sub
 
 
-Sub CaptureVideo
-	Try
-		If Cam.RecordingVideo = False Then
-			Cam.StartVideoRecording (TheTaskIndex)
-			IsRecordingNow = True
-		Else
-			Cam.StopVideoRecording (TheTaskIndex)
-			IsRecordingNow = False
-			ImpLog.LogInfo($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
-			'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
-			Wait For (PrepareSurface) Complete (Success As Boolean)
-		End If
+
+Private Sub StopVideoRecording
+	Try 
+		Cam.StopVideoRecording (TheTaskIndex)
+		'IsRecordingNow = False
+		ImpLog.LogInfo($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
+		'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
+		Wait For (PrepareSurface) Complete (Success As Boolean)
 	Catch
 		HandleError(LastException)
 	End Try
 End Sub
+
+
+Private Sub StartVideoRecording
+	Try
+		Cam.StartVideoRecording (TheTaskIndex)
+		'IsRecordingNow = True
+	Catch
+		HandleError(LastException)
+	End Try
+End Sub
+
+
+'Private Sub CaptureVideoToggle
+'	Try
+'		If Cam.RecordingVideo = False Then
+'			Cam.StartVideoRecording (TheTaskIndex)
+'			IsRecordingNow = True
+'		Else
+'			Cam.StopVideoRecording (TheTaskIndex)
+'			IsRecordingNow = False
+'			ImpLog.LogInfo($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
+'			'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
+'			Wait For (PrepareSurface) Complete (Success As Boolean)
+'		End If
+'	Catch
+'		HandleError(LastException)
+'	End Try
+'End Sub
 
 
 Sub HandleError (Error As Exception)
@@ -159,28 +301,22 @@ End Sub
 
 
 Sub PrepareSurface As ResumableSub
-	ImpLog.LogInfo("PrepareSurface, sub start")
 	ImpLog.LogInfo("PrepareSurface, preview width: is " & Cam.PreviewSize.Width & " height is: " & Cam.PreviewSize.Height)
 	Cam.PreviewSize.Initialize(PREVIEW_WIDTH, PREVIEW_HEIGHT)
 	
-	ImpLog.LogInfo("PrepareSurface, about to call ResizePreviewPanelBasedPreviewSize")
 	ResizePreviewPanelBasedPreviewSize
-	ImpLog.LogInfo("PrepareSurface, back from ResizePreviewPanelBasedPreviewSize")
 
 	'Using a temporary file to store the video.
-	ImpLog.LogInfo("PrepareSurface, calling Cam.PrepareSurfaceForVideo")
 	Wait For (Cam.PrepareSurfaceForVideo(TheTaskIndex, GetVideoTempDirFullPath, GetVideoTempFileName)) Complete (Success As Boolean)
-	ImpLog.LogInfo("PrepareSurface, back from Cam.PrepareSurfaceForVideo")
 	
 	If Success Then 
-		ImpLog.LogInfo("PrepareSurface, calling Cam.StartPreview")
 		Cam.StartPreview(TheTaskIndex, True)
-		ImpLog.LogInfo("PrepareSurface, back from Cam.startPreview camera preview")
+		ImpLog.LogInfo("RecordSessionPage, PrepareSurface preview started")
 	Else
-		ImpLog.LogError("PrepareSurface, not starting preview")
+		ImpLog.LogError("RecordSessionPage, PrepareSurface not starting preview")
 	End If
 
-	ImpLog.LogInfo("PrepareSurface, sub end, returning: " & Success)
+	ImpLog.LogInfo("RecordSessionPage, PrepareSurface returning: " & Success)
 	Return Success
 End Sub
 
@@ -194,7 +330,7 @@ End Sub
 
 
 Sub OpenCamera (front As Boolean)
-	ImpLog.LogInfo("OpenCamera, sub start")
+
 	RunPerm.CheckAndRequest(RunPerm.PERMISSION_CAMERA)
 	RunPerm.CheckAndRequest(RunPerm.PERMISSION_RECORD_AUDIO)
 	
@@ -215,121 +351,483 @@ Sub OpenCamera (front As Boolean)
 
 	If Success = False Then
 		ImpLog.LogError("OpenCamera failed")
-		ToastMessageShow("Failed to open camera", True)
+		'ToastMessageShow("Failed to open camera", True)
 	End If
 End Sub
 
 
+' Called whenever this page appears for the user.
 Sub B4XPage_Appear
 	RecordSessionObscureCameraPanel.BringToFront
 	OpenCamera(False)
 	RecordSessionObscureCameraPanel.BringToFront
+	
+	RecordSessionStartStopLabel.Text = "" ' Start recording Icon
+	
+	Dev1IsTop = CI_CoreInterface.IsDev1Shirt
+	Dev2IsTop = CI_CoreInterface.IsDev2Shirt
+	Dev1IsBottom = CI_CoreInterface.IsDev1Pants
+	Dev2IsBottom = CI_CoreInterface.IsDev2Pants
+	
+	If (Dev1SampList == Null) Then 
+		Dim NewList1 As List
+		Dev1SampList = NewList1
+	End If
+	
+	If (Dev2SampList == Null) Then
+		Dim NewList2 As List
+		Dev2SampList = NewList2
+	End If
+	
+	If (Not(Dev1SampList.IsInitialized)) Then
+		Dev1SampList.Initialize
+	End If
+	
+	If (Not(Dev2SampList.IsInitialized)) Then
+		Dev2SampList.Initialize
+	End If
+	
+	IsHittingSession = Utilities.AthleteCurrentIsHitting
+	
+	If (IsHittingSession) Then
+		SessionHelper.SetDefaultMapsToHitting
+	Else
+		' must be pitching session
+		SessionHelper.SetDefaultMapsToPitching
+	End If
+
+	SessFrontAvatar.SetAllDefaultMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+	SessBackAvatar.SetAllDefaultMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True, True)
+	RecordSessionHeartRateLabel.Text = ""
+	RecordSessionRespitoryRateLabel.Text = ""
+
+	
+	If (Dev1IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Top")
+	If (Dev1IsBottom) Then ImpLog.LogInfo("Record Session Page, Dev 1 is in Bottom")
+	If (Dev2IsTop) Then ImpLog.LogInfo("Record Session Page, Dev 2 is in Top")
+	If (Dev2IsBottom) Then ImpLog.LogInfo("Record Session Page, Dev 2 is in Bottom")
+	
+	Dev1LastHeartRate = 0
+	Dev1LastRespRate = 0
+	Dim ArrIndex As Int
+	For ArrIndex = 0 To Dev1LastValues.Length-1
+		Dev1LastValues(ArrIndex) = 0
+	Next
+
+	Dev2LastHeartRate = 0
+	Dev2LastRespRate = 0
+	For ArrIndex = 0 To Dev2LastValues.Length-1
+		Dev2LastValues(ArrIndex) = 0
+	Next
+	
+	SetMenuItems
+		
+	CI_CoreInterface.DisableDataStreams(1)
+	CI_CoreInterface.DisableDataStreams(2)
 End Sub
 
+
+' Setup menu items for the page.  When in developer mode we have extra options
+Private Sub SetMenuItems
+	If (AppVars.SettingsGetDevMode) Then
+		Dim EmgDataMenuItem As String
+		If (Not(AppVars.SettingsGetSessionRecordSimulateEmg)) Then
+			' Using real EMG data so menu to toggle is for random
+			EmgDataMenuItem = RECORDING_SESSION_MENU_SIMULATE_EMG
+		Else
+			' using random EMG data so menu to toggle is for real
+			EmgDataMenuItem = RECORDING_SESSION_MENU_REAL_EMG
+		End If
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, EmgDataMenuItem)
+		MenuHelper.ChangeItems(Root, NewMenuOptions)
+	Else
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT)
+		MenuHelper.ChangeItems(Root, NewMenuOptions)
+	End If
+End Sub
+
+' Called when ever the page goes away for the user for another page or other app etc.
 Sub B4XPage_Disappear
 	Cam.Stop
 	IsRecordingNow = False
+	CI_CoreInterface.DisableDataStreams(1)
+	CI_CoreInterface.DisableDataStreams(2)
+	RecordSessionStartStopLabel.Text = "" ' Start recording Icon
+	UpdateAvatarTimer.Enabled = False
 End Sub
 
 
-Private Sub RecordSessionCameraPanel_Click
-	ImpLog.LogInfo("camera panel clicked")
-End Sub
-
-Private Sub RecordSessionStartStopLabel_Click
-	' CaptureVideo will start or stop the recording to temp file
-	' We can check IsRecordingNow to know which state we are in.
-	
-	CaptureVideo
-	If (IsRecordingNow) Then
+Private Sub DoStartRecordingButton
+	StartVideoRecording
+	If (Cam.RecordingVideo) Then
+		IsRecordingNow = True
+		CI_CoreInterface.EnableDataStreams(1)
+		CI_CoreInterface.EnableDataStreams(2)
+		CI_CoreInterface.StartRecordingSensorSampleData(Dev1SampList, Dev2SampList)
 		RecordingStartTicks = DateTime.Now
+		RecordingTimeoutTicks = AppVars.SettingsGetMaxSessionSeconds * DateTime.TicksPerSecond + RecordingStartTicks
 		ToastMessageShow("Recording now", False)
-		'RecordSessionStartStopLabel.Text = "" ' Start recording Icon
 		RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
+		UpdateAvatarTimer.Enabled = True
 	Else
-		' Done Recording Create a random session for the video for now.
-		RecordingEndTicks = DateTime.Now
-		Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
-		
-		RecordSessionStartStopLabel.Text = "" ' Start recording Icon
-		'RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
-		
-		' NPS TODO: Figure out why this intermediate move of the video file is required.
-		' Its only needed when the SaveNameDialog is shown.  If we show the savenamedialog before
-		' copying the video file that was recorded to the session then gets corrupted or for some
-		' other reason only displays a black screen.  But if we copy the recorded video file to
-		' an intermediate file before showing the savenamedialog then save the intermediate file to
-		' the session it works.  Perhaps a new custom dialog wouldn't would not have this problem
-		' or perhaps we could save the file to the session directory before the rest of the session
-		' created.
-		'File.Copy(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
-		FileHelper.MoveFile(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
-			
-		Dim SaveNameDialog As B4XDialog
-		SaveNameDialog.Initialize(Root)
-		
-		Dim InputTemplate As B4XInputTemplate
-		InputTemplate.Initialize
-		
-		
-		' make the input dialog wider to accomodate a longer session name
-		InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
-		InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
-		InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
-		
-		' Find the edittext child view and expand it to be 94% of dialog width and
-		' put its left edge at 3% of the width of the dialog to be aligned with title left edge
-		For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
-			If (ChildView Is EditText) Then
-				ChildView.Width = 0.94 * InputTemplate.mBase.Width
-				ChildView.Left = 0.03 * InputTemplate.mBase.Width
-			End If
-		Next
+		' Error starting camera recording
+		ImpLog.LogError("RecordSessionPage, Camera recording failed")
+		ToastMessageShow("Camera failed to record", False)
+	End If
 
-		InputTemplate.lblTitle.Text = "Enter Session Name"
+End Sub
+
+
+Private Sub DoStopRecordingButton
+	
+	StopVideoRecording
+	IsRecordingNow = False
 		
-		' Setup a default session name with the date and time
+	' Done Recording Create a random session for the video for now.
+	RecordingEndTicks = DateTime.Now
+	UpdateAvatarTimer.Enabled = False
+	CI_CoreInterface.StopRecordingSensorSampleData
+	CI_CoreInterface.DisableDataStreams(1)
+	CI_CoreInterface.DisableDataStreams(2)
+	Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
+		
+	RecordSessionStartStopLabel.Text = "" ' Start recording Icon
+	RecordSessionHeartRateLabel.Text = ""
+	RecordSessionRespitoryRateLabel.Text = ""
+	'RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
+		
+	' NPS TODO: Figure out why this intermediate move of the video file is required.
+	' Its only needed when the SaveNameDialog is shown.  If we show the savenamedialog before
+	' copying the video file that was recorded to the session then gets corrupted or for some
+	' other reason only displays a black screen.  But if we copy the recorded video file to
+	' an intermediate file before showing the savenamedialog then save the intermediate file to
+	' the session it works.  Perhaps a new custom dialog wouldn't would not have this problem
+	' or perhaps we could save the file to the session directory before the rest of the session
+	' created.
+	'File.Copy(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
+	FileHelper.MoveFile(GetVideoTempDirFullPath, GetVideoTempFileName, FileHelper.GetTempDirPath, IntermediateFileName)
+			
+	Dim SaveNameDialog As B4XDialog
+	SaveNameDialog.Initialize(Root)
+		
+	Dim InputTemplate As B4XInputTemplate
+	InputTemplate.Initialize
+		
+	' make the input dialog wider to accomodate a longer session name
+	InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
+	InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
+	InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
+		
+	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
+	' space, colon, dash, or period
+	InputTemplate.RegexPattern = AppConsts.SESSION_NAME_REGEX   '"^[\w :\-,\.]{1,40}$"
+		
+	' Find the edittext child view and expand it to be 94% of dialog width and
+	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
+	For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
+		If (ChildView Is EditText) Then
+			ChildView.Width = 0.94 * InputTemplate.mBase.Width
+			ChildView.Left = 0.03 * InputTemplate.mBase.Width
+		End If
+	Next
+
+	InputTemplate.lblTitle.Text = "Enter Session Name"
+		
+	' Setup default session name to use for the new session
+	Dim SessNextId As Int = Utilities.AthleteCurrentGetNextSessionNumber
+	If (SessNextId >= 1) Then
+		' Use "Sesssion " plus the (largest session number +1) as the default name
+		Dim SessNameToUse As String = "Session " & SessNextId
+	Else
+		' If we get a negative number then something went pretty wrong.  use a date instead.
 		Dim SaveFormat As String = DateTime.DateFormat
 		DateTime.DateFormat = "yyyy-MM-dd"
 		Dim SessNameToUse As String = "Session on " & DateTime.Date(RecordingEndTicks) & " " & DateTime.Time(RecordingEndTicks)
-		InputTemplate.Text = SessNameToUse
 		DateTime.DateFormat = SaveFormat
+	End If
+	InputTemplate.Text = SessNameToUse
 		
-		' To use a simple default session name
-		'Dim SessNameToUse As String = "Session Name"
-		
-		Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Discard Session")) Complete (Result As Int)
-		SaveNameDialog.Close(Result)
-		If (Result == xui.DialogResponse_Positive) Then
-			InputTemplate.Text = InputTemplate.Text.Trim
-			If (Not(ImpStr.StrNullOrEmpty(InputTemplate.Text.Trim))) Then
-				SessNameToUse = InputTemplate.Text.Trim
-			End If
-			ImpLog.LogInfo("Session Name is: " & SessNameToUse)
-
-		Else
-			ImpLog.LogInfo("User discarded session before saving.")
-			ToastMessageShow("Session Not Saved", False)
-			Return
+	Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Discard Session")) Complete (Result As Int)
+	SaveNameDialog.Close(Result)
+	If (Result == xui.DialogResponse_Positive) Then
+		InputTemplate.Text = InputTemplate.Text.Trim
+		If (Not(ImpStr.StrNullOrEmpty(InputTemplate.Text.Trim))) Then
+			SessNameToUse = InputTemplate.Text.Trim
 		End If
+		ImpLog.LogInfo("Session Name is: " & SessNameToUse)
+
+	Else
+		ImpLog.LogInfo("User discarded session before saving.")
+		ToastMessageShow("Session Not Saved", False)
+		Return
+	End If
 		
-		ToastMessageShow("Saving Session", False)
-		Dim Ath As Athlete
-		Ath.Initialize
-		Utilities.AthleteCurrentCopyTo(Ath)
-	
+	ToastMessageShow("Saving Session", False)
+	Dim Ath As Athlete
+	Ath.Initialize
+	Utilities.AthleteCurrentCopyTo(Ath)
+		
+	If (AppVars.SettingsGetSessionRecordSimulateEmg) Then
+		' This is a developer mode option in which case we'll generate some random data
+		' rather than use the sensor data that was collected.
 		Dim SessDurTicks As Long = RecordingEndTicks - RecordingStartTicks
 		Dim SessDurSecs As Int = SessDurTicks / DateTime.TicksPerSecond
 		Dim SessSampPerSec As Int = 20
 		Dim NumSamples As Int = SessSampPerSec * SessDurSecs
-		Dim Sess As Session = SessionHelper.SessionCreateRandom(Ath, NumSamples, 20)
+		Dim Sess As Session = SessionHelper.SessionCreateRandom2(Ath, NumSamples, 20)
 		Sess.SetVideoFileName("SessionVideo_" & Sess.GetSessionId & ".mp4")
 		Sess.SetName(SessNameToUse)
 		Utilities.SessionAddSessionForCurAthlete(Sess)
 		Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
-
-		ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
+		Return
+	End If
 		
+	Dim Sess As Session
+	Sess.Initialize
+	Dim SessMotion As Int
+	If (Ath.IsMotionPitching) Then
+		SessMotion = AppConsts.MOTION_PITCHING
+	Else
+		SessMotion = AppConsts.MOTION_HITTING
+	End If
+		
+	Dim SessHanded As Int
+	If (Ath.IsLeftHanded) Then
+		SessHanded = AppConsts.HANDED_LEFT
+	Else
+		SessHanded = AppConsts.HANDED_RIGHT
+	End If
+	Dim SessVideoFilenameToUse As String = "SessionVideo_" & Sess.GetSessionId & ".mp4"
+	Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessNameToUse, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFilenameToUse, RecordingStartTicks)
+		
+	' set top to an empty list in case no device was in a top
+	Dim EmptyListTop As List
+	EmptyListTop.Initialize
+	Sess.SetTopSensorSampleList(EmptyListTop)
+		
+	' set bottom to an empty list in case no device was in a bottom
+	Dim EmptyListBot As List
+	EmptyListBot.Initialize
+	Sess.SetBottomSensorSampleList(EmptyListBot)
+
+	If (Dev1IsTop) Then
+		Sess.SetTopSensorSampleList(Dev1SampList)
+	Else if (Dev1IsBottom) Then
+		Sess.SetBottomSensorSampleList(Dev1SampList)
+	Else
+		' Dev1 not in a garment so add the list to which ever dev 2 isn't
+		ImpLog.LogError("RecordSessionPage, Dev1 not in top or bottom")
+	End If
+
+	If (Dev2IsTop) Then
+		Sess.SetTopSensorSampleList(Dev2SampList)
+	Else if (Dev2IsBottom) Then
+		Sess.SetBottomSensorSampleList(Dev2SampList)
+	Else
+		ImpLog.LogError("RecordSessionPage, Dev2 not in top or bottom")
+	End If
+		
+	Utilities.SessionAddSessionForCurAthlete(Sess)
+	Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
+
+	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
+
+	
+End Sub
+
+
+' Called when the start/stop recording "button" is clicked.  This 
+' routine will toggle from recording to not recording and not recording to recording.
+Private Sub RecordSessionStartStopLabel_Click
+	' CaptureVideo will start or stop the recording to temp file
+	' We can check IsRecordingNow to know which state we are in.
+	
+	If (Not(IsRecordingNow)) Then
+		If (Utilities.AthleteCurrentGetSessionCount >= AppVars.SettingsGetMaxSessionsPerAthlete) Then
+			ToastMessageShow("Athlete has max sessions. ", False)
+			B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+		End If
+	End If
+	
+	' This sets the IsRecordingNow Appropriately
+	'CaptureVideoToggle
+	
+	If (Not(IsRecordingNow)) Then
+		DoStartRecordingButton
+	Else
+		DoStopRecordingButton
 	End If
 	
 End Sub
+
+' Save the last sensor values.
+' DeviceSensorVallArr should be the sensor values as reported by the core device
+' SaveToSensorValArr is an array that must be the same size as DeviceSensorValArr 
+' which will get all its elements set to match the the values from DeviceSensorValArr.
+Private Sub SaveLastSensorValues(DeviceSensorValArr() As Int, SaveToSensorValArr() As Int, LogTag As String) 'ignore
+	'ImpLog.LogInfo("Saving Sensor values " & LogTag)
+	Dim SensorIndex As Int
+	For SensorIndex = 0 To DeviceSensorValArr.Length-1
+		SaveToSensorValArr(SensorIndex) = DeviceSensorValArr(SensorIndex)
+	Next
+End Sub
+
+
+' Updates the avatars for the device sensor values using the default motion (pitching or hitting) as set in
+' SessionHelper.  
+' DeviceSensorValArr is an array of sensor values used to determine the color of each muscle
+' IsBottom should be True if the sensor values are for the bottom core (pants) or
+'   it can be True if the sensor values are for a top core device.
+Private Sub UpdateDefaultAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom As Boolean)
+	If (IsBottom) Then
+		' Bottom core
+		Dim SensorIndex As Int
+		For SensorIndex = 0 To DeviceSensorValArr.Length-1
+			Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(DeviceSensorValArr(SensorIndex))
+			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
+			Dim FrontAvatarMuscleId As Int = SessionHelper.MapDefaultBottomSensorIdToFrontAvatarMuscleId(SensorIndex)
+			If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
+				' muscle for front avatar
+				SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, True)
+			Else
+				' muscle for back avatar
+				Dim BackAvatarMuscleId As Int = SessionHelper.MapDefaultBottomSensorIdToBackAvatarMuscleId(SensorIndex)
+				SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, True)
+			End If
+		Next
+	Else
+		' top core
+		Dim SensorIndex As Int
+		For SensorIndex = 0 To DeviceSensorValArr.Length-1
+			Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(DeviceSensorValArr(SensorIndex))
+			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
+			Dim FrontAvatarMuscleId As Int = SessionHelper.MapDefaultTopSensorIdToFrontAvatarMuscleId(SensorIndex)
+			If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
+				'must be muscle for front avatar
+				SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, Level, True)
+			Else
+				' must be muscle for back avatar
+				Dim BackAvatarMuscleId As Int = SessionHelper.MapDefaultTopSensorIdToBackAvatarMuscleId(SensorIndex)
+				SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, Level, True)
+			End If
+		Next
+	End If
+End Sub
+
+
+
+' Called periodically via the UpdateAvatarTimer this subroutine updates the avatar muscles 
+' match the last values reported from the sensors.
+Private Sub UpdateAvatarTimer_Tick
+	ImpLog.LogVerbose("RecordSessionPage UpdateAvatarTimer_tick")
+	
+	If (Dev1IsTop) Then
+		' Top
+		UpdateDefaultAvatarsForDevice(Dev1LastValues, False)
+		RecordSessionHeartRateLabel.Text = Dev1LastHeartRate
+		RecordSessionRespitoryRateLabel.Text = Dev1LastRespRate
+
+	Else If (Dev1IsBottom) Then
+		' Bottom
+		UpdateDefaultAvatarsForDevice(Dev1LastValues, True)
+	Else
+		' not top or bottom, probably in charger
+	End If
+	
+
+	If (Dev2IsTop) Then
+		' Top
+		UpdateDefaultAvatarsForDevice(Dev2LastValues, False)
+		RecordSessionHeartRateLabel.Text = Dev2LastHeartRate
+		RecordSessionRespitoryRateLabel.Text = Dev2LastRespRate
+		
+	Else If (Dev2IsBottom) Then
+		' Bottom
+		UpdateDefaultAvatarsForDevice(Dev2LastValues, True)
+	Else
+		' not top or bottom, probably in charger
+	End If
+
+	SessFrontAvatar.DrawWholeAvatar(True)
+	SessBackAvatar.DrawWholeAvatar(True)
+	
+	If (DateTime.Now > RecordingTimeoutTicks) Then
+		' Recording has gone on too long, force it to end.
+		ToastMessageShow("Recording max length (" & AppVars.SettingsGetMaxSessionSeconds & " seconds) reached.", False)
+		DoStopRecordingButton
+	End If
+	
+End Sub
+
+
+Private Sub LogBleRecSessInfo(Msg As String) 'ignore
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_RECORD)
+End Sub
+
+Private Sub LogBleRecSessWarn(Msg As String) 'ignore
+	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_RECORD)
+End Sub
+
+
+Private Sub LogBleRecSessError(Msg As String) 'ignore
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_RECORD)
+End Sub
+
+Private Sub LogBleRecSessVerbose(Msg As String) 'ignore
+	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_RECORD)
+End Sub
+
+' Call like this: 
+'    Wait For (ShowDisconnectMessage(1)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ShowDisconnectMessage(DeviceNumber As Int) As ResumableSub
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async("Core device " & DeviceNumber & " has disconnected." & CRLF & "Please check the following and then re-pair devices:" & CRLF & _
+									               "- Both devices have been firmly inserted into athlete's garment." & CRLF & _
+												   "- Core devices are charged." & CRLF & _
+												   "- Athlete wearing garment is within 20 feet of this app.", _
+												   "Core Disconnected", "OK", "", "", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	'If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+	'	Return False
+	'End If
+	Return True
+
+End Sub
+
+''''''''''''''''''''' Subroutines for BLE comm with core device below here ''''''''''''''''''''''''''''''
+Public Sub Manager1_Disconnected
+	LogBleRecSessWarn("RecordingSessionPage, Manager1_Disconnected")
+	CI_CoreInterface.Manager1_Disconnected
+	Wait For (ShowDisconnectMessage(1)) Complete (Result As Boolean)
+	B4XPages.ClosePage(Me)
+	B4XPages.ClosePage(B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID))
+
+End Sub
+
+
+Public Sub Manager2_Disconnected
+	LogBleRecSessWarn("RecordingSessionPage, Manager2_Disconnected")
+	CI_CoreInterface.Manager2_Disconnected
+	Wait For (ShowDisconnectMessage(2)) Complete (Result As Boolean)
+	B4XPages.ClosePage(Me)
+	B4XPages.ClosePage(B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID))
+End Sub
+
+
+Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
+	LogBleRecSessVerbose("RecordingSessionPage, Manager1_DataAvailable")
+	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+	SaveLastSensorValues(CI_CoreInterface.muscleData1, Dev1LastValues, "Device 1")
+	Dev1LastHeartRate = CI_CoreInterface.hr1
+	Dev1LastRespRate = CI_CoreInterface.br1
+End Sub
+
+Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
+	LogBleRecSessVerbose("RecordingSessionPage, Manager2_DataAvailable")
+	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+	SaveLastSensorValues(CI_CoreInterface.muscleData2, Dev2LastValues, "Device 2")
+	Dev2LastHeartRate = CI_CoreInterface.hr2
+	Dev2LastRespRate = CI_CoreInterface.br2
+End Sub
+
