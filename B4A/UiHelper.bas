@@ -18,13 +18,29 @@ Public Sub HorizCenterInParent(ViewToCenter As B4XView)
 	ViewToCenter.Left = (ParWidth / 2) - (ViewToCenter.Width/2)
 End Sub
 
-'Horizontally center a child view inside its parent (usually a panel)
+'Horizontally center two children views inside its parent (usually a panel)
 Public Sub HorizCenterTwoInParent(ViewToCenter1 As B4XView, ViewToCenter2 As B4XView)
 	Dim ParWidth As Int = ViewToCenter1.Parent.Width
 	Dim TotalViewWidth As Int = ViewToCenter1.Width + ViewToCenter2.Width
 	ViewToCenter1.Left = (ParWidth / 2) - (TotalViewWidth/2)
 	ViewToCenter2.Left = ViewToCenter1.Left + ViewToCenter1.Width
 End Sub
+
+' Horizontally center two children views inside its parent (usually a panel) and set
+' the width of each 
+' ViewToCenter1 is the first view to center will be on the left
+' ViewToCenter2 is the second view to center, will be on the right
+' NewWidth is the width to set both views to center
+' BetweenSpace is how much space should go between the two views to center.
+Public Sub HorizCenterAndSetWidthTwoInParent(ViewToCenter1 As B4XView, ViewToCenter2 As B4XView, NewWidth As Int, BetweenSpace As Int)
+	ViewToCenter1.Width = NewWidth
+	ViewToCenter2.Width = NewWidth
+	Dim ParWidth As Int = ViewToCenter1.Parent.Width
+	Dim TotalViewWidth As Int = ViewToCenter1.Width + ViewToCenter2.Width + BetweenSpace
+	ViewToCenter1.Left = (ParWidth / 2) - (TotalViewWidth/2)
+	ViewToCenter2.Left = ViewToCenter1.Left + ViewToCenter1.Width + BetweenSpace
+End Sub
+
 
 'Horizontally center a child view inside its parent (usually a panel)
 Public Sub HorizCenterInParentWithOffsetPercent(ViewToCenter As B4XView, OffsetPercent As Float)

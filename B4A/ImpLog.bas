@@ -55,7 +55,7 @@ Sub Process_Globals
 	Private LOG_COLOR_FATAL As Int = Colors.ARGB(255, 255, 0, 0)
 	Private LOG_COLOR_ERROR As Int = Colors.ARGB(255, 198, 0, 0)
 	Private LOG_COLOR_WARN As Int = Colors.ARGB(255, 189, 123, 0)
-	Private LOG_COLOR_VERBOSE As Int = Colors.ARGB(255, 219, 219, 219)
+	Private LOG_COLOR_VERBOSE As Int = Colors.ARGB(255, 150, 150, 150)
 	Private LOG_COLOR_INFO As Int = Colors.ARGB(255, 82, 82, 82)
 
 End Sub
