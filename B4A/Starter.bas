@@ -58,6 +58,8 @@ Sub Service_Create
 	' Session helper
 	SessionHelper.InitSessionHelper
 	
+	TrainingHelper.InitTrainingHelper
+	
 End Sub
 
 
