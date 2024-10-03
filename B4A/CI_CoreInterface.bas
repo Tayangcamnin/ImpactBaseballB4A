@@ -879,9 +879,13 @@ End Sub
 
 
 
-Public Sub StopAllScanning
+Public Sub StopAllScanning(AlsoDisconnect As Boolean)
 	manager1.StopScan
 	manager2.StopScan
+	If (AlsoDisconnect) Then
+		manager1.Disconnect
+		manager2.Disconnect
+	End If
 '	StartScan
 End Sub
 

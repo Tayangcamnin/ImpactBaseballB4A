@@ -159,6 +159,10 @@ Sub b4xpage_MenuClick(Tag As String)
 	'Uncomment to see the tag's in a message box on every click
 	'xui.MsgboxAsync("Got menu click: " & Tag, "Click Received")
 	
+	If (Tag == MenuHelper.MENU_EXIT) Then
+		CI_CoreInterface.StopAllScanning(True)
+	End If
+	
 	' let menu helper handle it if it can.  
 	Dim Handled As Boolean = MenuHelper.HandleClick(Tag)
 
@@ -332,7 +336,7 @@ Private Sub B4XPage_Appear
 	MainDashboardGreetingLabel.Text = AthDisplay
 	CheckPermissions
 	
-	CI_CoreInterface.StopAllScanning
+	CI_CoreInterface.StopAllScanning(False)
 	
 End Sub
 
