@@ -553,7 +553,7 @@ Private Sub CreateCoachFromCsvStr(CsvStr As String) As Coach
 		Return Null
 	End If
 	
-	RetCoach.SetAll(FieldArr(0), FieldArr(1), FieldArr(2), FieldArr(3), FieldArr(4), FieldArr(5), FieldArr(6))
+	RetCoach.SetAll(FieldArr(0).Trim, FieldArr(1).Trim, FieldArr(2).Trim, FieldArr(3).Trim, FieldArr(4).Trim, FieldArr(5).Trim, FieldArr(6).Trim)
 
 	Return RetCoach
 End Sub
@@ -578,10 +578,10 @@ Private Sub CreateAthleteFromCsvStr(CsvStr As String) As Athlete
 	End If
 	
 	' convert the int fields to ints for SetAll call
-	Dim Handedness As Int = FieldArr(4).As(Int)
-	Dim Motion As Int = FieldArr(5).As(Int)
+	Dim Handedness As Int = FieldArr(4).Trim.As(Int)
+	Dim Motion As Int = FieldArr(5).Trim.As(Int)
 	
-	RetAth.SetAll(FieldArr(0), FieldArr(1), FieldArr(2), FieldArr(3), Handedness, Motion, FieldArr(6))
+	RetAth.SetAll(FieldArr(0).Trim, FieldArr(1).Trim, FieldArr(2).Trim, FieldArr(3).Trim, Handedness, Motion, FieldArr(6).Trim)
 
 	Return RetAth
 End Sub

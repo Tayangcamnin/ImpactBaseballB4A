@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "200"
+	Public Const APP_BUILD_NUMBER As String = "202"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -123,6 +123,9 @@ Sub Process_Globals
 	Public Const MUSCLE_LEVEL_HIGH As Int  = MUSCLE_LEVEL_FIRST + 4
 	Public Const MUSCLE_LEVEL_LAST As Int  = MUSCLE_LEVEL_HIGH
 	Public Const MUSCLE_LEVEL_COUNT As Int = MUSCLE_LEVEL_LAST - MUSCLE_LEVEL_FIRST + 1
+	
+	Public Const MUSCLE_LEVEL_COLOR_TEXT_ARR() As String = Array As String ("Unknown", "Red", "Orange", "Yellow", "Green")
+	Public Const MUSCLE_LEVEL_ARGB_ARR() As Int =          Array As Int(Colors.Black, Colors.RGB(200, 32, 30), Colors.RGB(255, 140, 0), Colors.RGB(229, 205, 20), Colors.RGB(94, 182, 90))
 	
 	' Sensor values above or equal to these threshold values 
 	' are classified as high, med, low, very low 
