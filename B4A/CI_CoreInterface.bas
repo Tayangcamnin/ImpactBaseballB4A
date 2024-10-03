@@ -121,14 +121,18 @@ Sub Process_Globals
 	Public devHWV1 As String
 	Public devHWV2 As String
 	Public AppStateTryCount As Short
-	Public hwVer1 As String
-	Public fwVer1 As String
+	
+	Private hwVer1 As String
+	Private fwVer1 As String
+	
 	Public txtSerialNum1 As String 'this was initially an EditText type which provides onChange features
 	Private txtMacAddr1 As String 'this was initially an EditText type which provides onChange features
 	Private txtMacAddr2 As String 'this was initially an EditText type which provides onChange features
 	Public txtSerialNum2 As String 'this was initially an EditText type which provides onChange features
-	Public hwVer2 As String
-	Public fwVer2 As String
+	
+	Private hwVer2 As String
+	Private fwVer2 As String
+	
 	Public ActiveDevIdx As Byte = 1
 	Public battState1 As String
 	Public battState2 As String
@@ -148,8 +152,8 @@ Sub Process_Globals
 	Public br1 As Int
 	Public br2 As Int
 	Public txtFilePrefix As String
-	Public btVer1 As String
-	Public btVer2 As String
+	Private btVer1 As String
+	Private btVer2 As String
 	Public devData1 As String
 	Public devData2 As String
 	
@@ -159,8 +163,35 @@ Sub Process_Globals
 	Private Device2SensorSampleDataList As List = Null
 	Private IsRecordingSensorSampleData As Boolean = False
 	
+	Private HW_VER_PREFIX As String = "HW Ver: "
+	Private FW_VER_PREFIX As String = "FW Ver: "
+	Private BT_VER_PREFIX As String = "BT Ver: "
+	
 End Sub
 
+Public Sub GetHwVerDev1 As String
+	Return hwVer1.Replace(HW_VER_PREFIX, "")
+End Sub
+
+Public Sub GetHwVerDev2 As String
+	Return hwVer2.Replace(HW_VER_PREFIX, "")
+End Sub
+
+Public Sub GetFwVerDev1 As String
+	Return fwVer1.Replace(FW_VER_PREFIX, "")
+End Sub
+
+Public Sub GetFwVerDev2 As String
+	Return fwVer2.Replace(FW_VER_PREFIX, "")
+End Sub
+
+Public Sub GetBtVerDev1 As String
+	Return btVer1.Replace(BT_VER_PREFIX, "")
+End Sub
+
+Public Sub GetBtVerDev2 As String
+	Return btVer2.Replace(BT_VER_PREFIX, "")
+End Sub
 
 Private Sub LogBleVerbose(Msg As String) 'ignore
 	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_CORE)
@@ -467,7 +498,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						Dim minTmp As Short = Bit.And(0xFF, inData(4))
 						Dim minor As Short = Bit.ShiftRight(minTmp, 4)
 						Dim build As Short = Bit.And(15, minTmp)
-						txt = "FW Ver: " & major & "." & minor & build
+						txt = FW_VER_PREFIX & major & "." & minor & build
 						'CallSubDelayed3(B4XPages.MainPage, "UpdateFWVer", txt, devNum)
 						UpdateFWVer(txt, devNum)
 					End If
@@ -476,7 +507,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						Dim txt As String
 						Dim major As Short = Bit.And(0xFF, inData(5))
 						Dim minor As Short = Bit.And(0xFF, inData(4))
-						txt = "HW Ver: " & major & "." & minor
+						txt = HW_VER_PREFIX & major & "." & minor
 						If devNum = 1 Then
 							devHWV1 = major & "." & minor
 						else if devNum = 2 Then
@@ -495,7 +526,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						Dim majorStr As String = devSN.SubString2(0,1)
 						Dim minorStr As String = devSN.SubString2(1,4)
 						Dim minor As Short = minorStr
-						Dim txt As String = "HW Ver: " & majorStr & "." & minor
+						Dim txt As String = HW_VER_PREFIX & majorStr & "." & minor
 						'CallSubDelayed3(B4XPages.MainPage, "UpdateHWVer", txt, devNum)
 						'CallSubDelayed2(B4XPages.MainPage, "DoPasswordCheck", devNum)
 						UpdateHWVer(txt, devNum)
@@ -1045,9 +1076,9 @@ Private Sub BLE_Process_Data(ServiceId As String, Characteristics As Map, devNum
 				Dim txt As String = major & "." & minor
 				LogBleInfo("BT Ver Dev " & devNum & ": " & txt)
 				If devNum = 1 Then
-					btVer1 = "BT Ver: " & txt
+					btVer1 = BT_VER_PREFIX & txt
 				else if devNum = 2 Then
-					btVer2 = "BT Ver: " & txt
+					btVer2 = BT_VER_PREFIX & txt
 				End If
 				
 			End If
