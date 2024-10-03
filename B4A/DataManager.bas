@@ -553,7 +553,7 @@ Public Sub AthleteGetDirFullPathForId(AthId As String) As String
 	If (ImpStr.StrNullOrEmpty(DirNameOnly)) Then
 		Return Null
 	End If
-	Return DM_BASE_DIR_FULL_PATH & "/" & DirNameOnly
+	Return File.Combine(DM_BASE_DIR_FULL_PATH, DirNameOnly)
 	
 End Sub
 
@@ -1226,7 +1226,9 @@ Public Sub SessionGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolea
 	End If
 	
 	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
-	
+	If (Not(File.Exists(AthDirFullPath, ""))) Then
+		Return True
+	End If
 	Dim AllFilesList As List = File.ListFiles(AthDirFullPath)
 	For Each Entry As String In AllFilesList
 		If (Entry.StartsWith(SESSION_ID_PREFIX)) Then

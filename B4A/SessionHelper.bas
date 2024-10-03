@@ -964,8 +964,27 @@ Public Sub SensorValueToMuscleLevel(SensorValue As Int) As Int
 		Return AppConsts.MUSCLE_LEVEL_NONE
 	End If
 
-
 End Sub
+
+
+Public Sub MuscleLevelToColorText(Level As Int) As String
+	If (((Level < AppConsts.MUSCLE_LEVEL_FIRST) Or (Level > AppConsts.MUSCLE_LEVEL_LAST)) Or ((Level < 0) Or (Level > AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR.Length-1))) Then
+		Return AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR(AppConsts.MUSCLE_LEVEL_NONE)
+	End If
+	
+	Return AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR(Level)
+	
+End Sub
+
+Public Sub MuscleLevelToARGB(Level As Int) As Int
+	If (((Level < AppConsts.MUSCLE_LEVEL_FIRST) Or (Level > AppConsts.MUSCLE_LEVEL_LAST)) Or ((Level < 0) Or (Level > AppConsts.MUSCLE_LEVEL_ARGB_ARR.Length-1))) Then
+		Return AppConsts.MUSCLE_LEVEL_ARGB_ARR(AppConsts.MUSCLE_LEVEL_NONE)
+	End If
+	
+	Return AppConsts.MUSCLE_LEVEL_ARGB_ARR(Level)
+	
+End Sub
+
 
 ' Gets a list of universal muscle Ids for all hitting muscles
 Public Sub UniversalMuscleIdGetAllHitting As List 

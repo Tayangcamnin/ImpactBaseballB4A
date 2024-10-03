@@ -19,7 +19,8 @@ Sub Process_Globals
 	Private ExerHamList As List
 	Private ExerTriceptList As List
 	Private ExerGluteList As List
-	Private EmptyList As List
+	Private ExerForearmList As List
+	Private CheckWithTrainerList As List
 	
 	' Maps MuscleNames (String) to Exercizes (List of Strings)
 	Private MuscleNameToExerListMap As Map
@@ -39,7 +40,7 @@ Public Sub InitTrainingHelper
 	ExerChestList.Add("Bench Press")
 	ExerChestList.Add("Seated Cable Row")
 	ExerChestList.Add("One-arm Dumbbell Row")
-	ExerChestList.Add("Pulls Up")
+	ExerChestList.Add("Pull Up")
 	ExerChestList.Add("Push Up")
 	
 	ExerBiceptList.Initialize
@@ -79,36 +80,43 @@ Public Sub InitTrainingHelper
 	ExerGluteList.Add("Squat")
 	ExerGluteList.Add("Glute Bridge (on back)")
  
-	EmptyList.Initialize
+	ExerForearmList.Initialize
+	ExerForearmList.Add("Barbell Wrist Curl")
+	ExerForearmList.Add("Dumbbell Wrist Curl (Isolated Wrist)")
+	ExerForearmList.Add("Reverse Curl with Barbell")
+	ExerForearmList.Add("Farmers Walk with Dumbbells")
+ 
+	CheckWithTrainerList.Initialize
+	CheckWithTrainerList.Add("Check with Team Trainer")
 	
 	MuscleNameToExerListMap.Initialize
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_AB, ExerAbList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_BACK_THIGH, ExerQuadList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_DELT, ExerShoulderList)
-	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_FOREARM, EmptyList)
+	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_FOREARM, ExerForearmList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_FRONT_THIGH, ExerQuadList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_GLUTE, ExerGluteList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_OBLIQUE, ExerAbList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_PEC, ExerChestList)
-	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_TRAP, EmptyList)
+	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_TRAP, CheckWithTrainerList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_BICEPT, ExerBiceptList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_TRICEPT, ExerTriceptList)
-	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_TIB, EmptyList)
-	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_CALF, EmptyList)
+	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_TIB, CheckWithTrainerList)
+	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_LF_CALF, CheckWithTrainerList)
 	
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_AB, ExerAbList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_BACK_THIGH, ExerQuadList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_DELT, ExerShoulderList)
-	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_FOREARM, EmptyList)
+	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_FOREARM, ExerForearmList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_FRONT_THIGH, ExerQuadList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_GLUTE, ExerGluteList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_OBLIQUE, ExerAbList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_PEC, ExerChestList)
-	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_TRAP, EmptyList)
+	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_TRAP, CheckWithTrainerList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_BICEPT, ExerBiceptList)
 	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_TRICEPT, ExerTriceptList)
-	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_TIB, EmptyList)
-	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_CALF, EmptyList)
+	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_TIB, CheckWithTrainerList)
+	MuscleNameToExerListMap.Put(SessionHelper.MUSCLE_NAME_RT_CALF, CheckWithTrainerList)
 	
 End Sub
 
@@ -119,7 +127,7 @@ Public Sub GetExerListForMuscleName(MuscleName As String) As List
 	If (MuscleNameToExerListMap.ContainsKey(MuscleName)) Then
 		RetList = MuscleNameToExerListMap.Get(MuscleName)
 	Else
-		RetList = EmptyList
+		RetList = CheckWithTrainerList
 	End If
 	
 	Return RetList

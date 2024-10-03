@@ -19,6 +19,20 @@ Sub Class_Globals
 	' list of strings that are muscle names 
 	Private MuscleNameList As List
 	
+	' Map of the dynamically created muscle panels to the muscle name it represents
+	Private MusclePanelToMuscleNameMap As Map
+
+	' Panel to pop up and display a list of exercises
+	Private ExerListPanel As Panel 'ignore
+	
+	Private BigPanelTouchDownTicks As Long = -1
+	Private BigPanelTouchDownX As Float
+	Private BigPanelTouchDownY As Float
+	
+	' max movement between touch down and touch up for it to be considered a click
+	Private Const CLICK_X_MAX_DELTA As Int = 5dip
+	Private Const CLICK_Y_MAX_DELTA As Int = 5dip
+	
 	' list of muscle names with average max values that indicate training is needed.
 	Private MuscleNamesThatNeedTraining As List
 	
@@ -26,6 +40,10 @@ Sub Class_Globals
 	Private TrainingBigPanel As Panel 'ignore
 	Private TrainingTopLabel As Label 'ignore
 	
+	Private ExerListDoneButton As Button
+	Private ExerListView As ListView
+	
+	Private ExerListTitleLabel As Label
 End Sub
 
 'You can add more parameters here.
@@ -52,11 +70,37 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	TrainingScrollView.ScrollViewContentHeight = TrainingBigPanel.Height
 
 	MuscleNamesThatNeedTraining.Initialize
-	'MusclePanelList.Initialize
+	MusclePanelToMuscleNameMap.Initialize
 	
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
+	ExerListPanel.Initialize("ExerListPanel")
+	ExerListPanel.LoadLayout("ExerListLayout")
+	ExerListPanel.Visible = False
+	
+	Dim ExerPanelDraw As ColorDrawable
+	ExerPanelDraw.Initialize2(Colors.ARGB(255, 246, 246, 246), AppConsts.DEFAULT_BUTTON_RADIUS, 2, Colors.LightGray)
+	ExerListPanel.Background = ExerPanelDraw
 
+	ExerListPanel.RemoveView
+	Root.AddView(ExerListPanel, 100%x / 10, 100%y/20, 100%x*0.8, 100%y * 0.6)
+
+	Dim DoneButDraw As ColorDrawable
+	DoneButDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, Colors.Black)
+	ExerListDoneButton.Background = DoneButDraw
+	ExerListDoneButton.Top = ExerListPanel.Height - ExerListDoneButton.Height - (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterAndSetWidthInParent(ExerListDoneButton, ExerListPanel.Width * 0.65)
+
+	UiHelper.HorizCenterAndSetWidthInParent(ExerListView, ExerListPanel.Width * 0.75)
+	Dim ExerListDraw As ColorDrawable
+	ExerListDraw.Initialize2(Colors.White, 0, 0, Colors.Black)
+	ExerListView.Background = ExerListDraw
+	'ExerListView.Height = Min(ExerListPanel.Height - (ExerListView.Top - (ExerListPanel.Height - ExerListDoneButton.Top)), ExerListView.Height)
+	ExerListView.Height = Min(ExerListDoneButton.Top - ExerListView.Top - AppConsts.DEFAULT_CONTROL_SPACING, ExerListView.Height)
+	
+	
+	UiHelper.HorizCenterAndSetWidthInParent(ExerListTitleLabel, ExerListPanel.Width)
 End Sub
 
 
@@ -116,6 +160,16 @@ Private Sub MuscleNeedsTraining(MuscleName As String) As Boolean
 End Sub
 
 
+Private Sub MuscleAvgMaxLevel(MuscleName As String) As Int
+	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleName)
+	Dim AvgMuscleMax As Int = -1
+	AvgMuscleMax = SessionHelper.UniversalMuscleIdValue(UniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
+
+	Dim RetMuscleLevel As Int = SessionHelper.SensorValueToMuscleLevel(AvgMuscleMax)
+	Return RetMuscleLevel
+End Sub
+
+
 ' Create and return a panel and all the views inside it
 ' that for training suggestions for a muscle
 Private Sub CreateMusclePanel(MuscleName As String) As Panel
@@ -123,8 +177,6 @@ Private Sub CreateMusclePanel(MuscleName As String) As Panel
 	Dim Const TITLE_LABEL_HEIGHT As Int = 45dip
 	Dim Const EXERCIZE_LABEL_HEIGHT As Int = 90dip
 	Dim Const MUSCLE_PANEL_HEIGHT As Int = TITLE_LABEL_HEIGHT + EXERCIZE_LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
-
-
 
 	Dim OnePanel As Panel
 	OnePanel.Initialize(MuscleName.Replace(" ", "") & "Panel")
@@ -156,21 +208,26 @@ Private Sub CreateMusclePanel(MuscleName As String) As Panel
 	OnePanel.AddView(TitleLabel, 0, 0, OnePanel.Width, TitleLabel.Height)
 
 	' The muscle training Exercize Label
-	Dim ExerList As List = TrainingHelper.GetExerListForMuscleName(MuscleName)
+'	Dim ExerList As List = TrainingHelper.GetExerListForMuscleName(MuscleName)
 	
 	Dim ExerLabel As Label
+'	Dim ExerLabelCsb As CSBuilder
+'	ExerLabelCsb.Initialize
+'	ExerLabelCsb.RelativeSize(1.2)
+'	Dim ExerIndex As Int
+'	For ExerIndex = 0 To ExerList.Size-1
+'		Dim OneExer As String = ExerList.Get(ExerIndex)
+'		ExerLabelCsb.Append(OneExer)
+'		If (ExerIndex < ExerList.Size -1) Then
+'			ExerLabelCsb.Append(", ")
+'		End If
+'	Next
+'	ExerLabelCsb.PopAll
+
 	Dim ExerLabelCsb As CSBuilder
 	ExerLabelCsb.Initialize
-	ExerLabelCsb.RelativeSize(1.2)
-	Dim ExerIndex As Int
-	For ExerIndex = 0 To ExerList.Size-1
-		Dim OneExer As String = ExerList.Get(ExerIndex)
-		ExerLabelCsb.Append(OneExer)
-		If (ExerIndex < ExerList.Size -1) Then
-			ExerLabelCsb.Append(", ")
-		End If
-	Next
-	ExerLabelCsb.PopAll
+	Dim MuscleLevel As Int = MuscleAvgMaxLevel(MuscleName)
+	ExerLabelCsb.RelativeSize(1.2).Append("Perfermed at level: ").Color(SessionHelper.MuscleLevelToARGB(MuscleLevel)).Underline.Bold.Append(SessionHelper.MuscleLevelToColorText(MuscleLevel)).PopAll
 	
 	ExerLabel.Initialize(MuscleName.Replace(" ", "") & "MuscleExerLabel")
 	ExerLabel.Text = ExerLabelCsb
@@ -185,8 +242,6 @@ Private Sub CreateMusclePanel(MuscleName As String) As Panel
 	
 	Return OnePanel
 End Sub
-
-
 
 
 
@@ -212,7 +267,7 @@ Sub B4XPage_Appear
 	UiHelper.RemoveAllChildViewsWithTag(TrainingBigPanel, DYNAMIC_VIEW_TAG)
 	
 	MuscleNamesThatNeedTraining.Clear
-	'MusclePanelList.Clear
+	MusclePanelToMuscleNameMap.Clear
 	
 	Dim Index As Int
 	For Index = 0 To MuscleNameList.Size - 1
@@ -226,17 +281,11 @@ Sub B4XPage_Appear
 	Dim CurTop As Int = TrainingTopLabel.Top + TrainingTopLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	For Each MuscleName As String In MuscleNamesThatNeedTraining
 		Dim OnePanel As Panel = CreateMusclePanel(MuscleName)
-		'MusclePanelList.Add(OnePanel)
+		MusclePanelToMuscleNameMap.Put(OnePanel, MuscleName)
 		TrainingBigPanel.AddView(OnePanel, 0, CurTop, TrainingBigPanel.Width, OnePanel.Height)
 		CurTop = CurTop + OnePanel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	Next
 
-	
-'	For Each OnePanel As Panel In MusclePanelList
-'		TrainingBigPanel.AddView(OnePanel, 0, CurTop, TrainingBigPanel.Width, OnePanel.Height)
-'		CurTop = CurTop + OnePanel.Height + 4
-'	Next
-	
 End Sub
 
 Sub B4XPage_Disappear
@@ -251,3 +300,85 @@ Sub b4xpage_MenuClick(Tag As String)
 	End If
 End Sub
 
+
+Private Sub FindMusclePanelByBigPanelXY(LocX As Int, LocY As Int) As Panel
+	For Each OnePanel As Panel In MusclePanelToMuscleNameMap.Keys
+		If ((LocY > OnePanel.Top) And (LocY < (OnePanel.Top + OnePanel.Height)) And _
+			((LocX > OnePanel.Left) And (LocX < (OnePanel.Left + OnePanel.Width))))Then
+			Return OnePanel
+		End If
+	Next
+	Return Null
+End Sub
+
+
+
+Private Sub TrainingBigPanel_Touch (Action As Int, X As Float, Y As Float)
+	
+	Dim NowTicks As Long = DateTime.Now
+	
+	If (Action == TrainingBigPanel.ACTION_DOWN) Then
+		BigPanelTouchDownTicks = DateTime.Now
+		BigPanelTouchDownX = X
+		BigPanelTouchDownY = Y
+		Return
+	End If
+	
+	If (Action == TrainingBigPanel.ACTION_UP) Then
+		If (BigPanelTouchDownTicks = -1) Then
+			ImpLog.LogError("TrainingPage, had a touch up event without a down first")
+			Return
+		End If
+		
+		Dim AllowedElapsedTicks As Long = (DateTime.TicksPerSecond / 4)
+		If ( ((NowTicks - BigPanelTouchDownTicks) < AllowedElapsedTicks) Or _
+			 ((Abs(BigPanelTouchDownX - X) < CLICK_X_MAX_DELTA) And (Abs(BigPanelTouchDownY-Y) < CLICK_Y_MAX_DELTA)) ) Then 
+			ImpLog.LogVerbose("TrainingPage, had a touch down and up")
+
+			If (ExerListPanel.Visible) Then
+				If (  ((X>ExerListPanel.Left) And (X<(ExerListPanel.Left + ExerListPanel.Width))) And _
+				      ((Y>ExerListPanel.Top) And (Y<(ExerListPanel.Top + ExerListPanel.Height)))  ) Then
+					Return 
+				End If
+			End If
+
+			Dim TouchedPanel As Panel = FindMusclePanelByBigPanelXY(X, Y)
+			If (TouchedPanel == Null Or (Not(TouchedPanel.IsInitialized))) Then
+				ImpLog.LogVerbose("TrainingPage, Touch not in muscle panel")
+				Return
+			End If
+
+			If (Not(MusclePanelToMuscleNameMap.ContainsKey(TouchedPanel))) Then
+				' Touched panel seems to be a muscle panel but its not in our map?  Punt.
+				ImpLog.LogError("TrainingPage, TrainingBigPanel_Touch - Panel not mapped to a muscle Name")
+				Return
+			End If
+	
+			' if we get here then TouchedPanel is a muscle panel
+			Dim MuscleName As String = MusclePanelToMuscleNameMap.Get(TouchedPanel)
+			'TouchedPanel.Color = AppConsts.CORE_IMPACT_GREEN_ARGB
+			ImpLog.LogVerbose("Muscle touched was: " & MuscleName)
+			ExerListTitleLabel.Text = "Exercises for " & MuscleName
+			
+			Dim ExerList As List = TrainingHelper.GetExerListForMuscleName(MuscleName)
+			ExerListView.Clear
+			For Each ExerName As String In ExerList
+				Dim csb As CSBuilder
+				csb.Initialize
+				csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append(ExerName).PopAll
+				ExerListView.AddSingleLine(csb)
+				'ExerListView.AddTwoLines(csb, "")
+				
+				AppVars.GetMinFactorPages
+			Next
+		
+			ExerListPanel.Visible = True
+		End If
+	End If
+End Sub
+
+
+
+Private Sub ExerListDoneButton_Click
+	ExerListPanel.Visible = False
+End Sub
