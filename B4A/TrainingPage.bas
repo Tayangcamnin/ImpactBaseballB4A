@@ -245,7 +245,8 @@ End Sub
 
 
 
-' Return true if the muscle needs training
+' Add a muscle name to MuscleNamesThatNeedTraining List if its needed
+' Return true if the muscle needs training false if not
 Private Sub AddMuscleForTrainingToListIfNeeded(MuscleName As String) As Boolean
 	ImpLog.LogVerbose("TrainingPage, Checking on " & MuscleName)
 	Dim RetVal As Boolean = False
@@ -278,12 +279,19 @@ Sub B4XPage_Appear
 
 	MuscleNamesThatNeedTraining.Sort(True)
 	
+	' CurTop is the top position for the next panel to add.  its updated as panels are added.
 	Dim CurTop As Int = TrainingTopLabel.Top + TrainingTopLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	For Each MuscleName As String In MuscleNamesThatNeedTraining
 		Dim OnePanel As Panel = CreateMusclePanel(MuscleName)
 		MusclePanelToMuscleNameMap.Put(OnePanel, MuscleName)
 		TrainingBigPanel.AddView(OnePanel, 0, CurTop, TrainingBigPanel.Width, OnePanel.Height)
+		
+		' Update the current top to be ready for the next muscle panel if there is another.
 		CurTop = CurTop + OnePanel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+		
+		' make sure the big panel is big enough to hold the muscle panels
+		TrainingBigPanel.Height = CurTop + AppConsts.DEFAULT_CONTROL_SPACING
+		TrainingScrollView.ScrollViewContentHeight = TrainingBigPanel.Height
 	Next
 
 End Sub
