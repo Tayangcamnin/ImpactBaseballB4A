@@ -60,6 +60,25 @@ Sub Class_Globals
 	' if its 0 then there was never a time when no devices were found.
 	Dim TicksAtFirstTry As Long = 0
 
+	' Info about core device 1.
+	' Will be empty strings until recieve data from device
+	Private Dev1HwVer As String = ""
+	Private Dev1FwVer As String = ""
+	Private Dev1BtVer As String = ""
+	Private Dev1IsIn As String = ""
+	Private Dev1Reported As Boolean = False 'Set to true after we've logged the above data so only log it once
+
+	' Info about core device 1.
+	' Will be empty strings until recieve data from device
+	Private Dev2HwVer As String = ""
+	Private Dev2FwVer As String = ""
+	Private Dev2BtVer As String = ""
+	Private Dev2IsIn As String = ""
+	Private Dev2Reported As Boolean = False  'Set to true after we've logged the above data so only log it once
+
+	' Any FW version other than this will generate a warning
+	Private Const EXPECTED_FW_VER As String = "1.49"
+
 End Sub
 
 'You can add more parameters here.
@@ -143,10 +162,13 @@ End Sub
 
 Private Sub StartStateScanDev1
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_1)
-	'CI_CoreInterface.manager1.Disconnect
-	'CI_CoreInterface.manager2.Disconnect
-	'CI_CoreInterface.StopAllScanning
+
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
+		Dev1HwVer = ""
+		Dev1FwVer = ""
+		Dev1BtVer = ""
+		Dev1IsIn = ""
+		Dev1Reported = False
 		PairingDeviceCustomListView.Clear
 		CI_CoreInterface.devPair1
 	Else 
@@ -159,6 +181,11 @@ End Sub
 Private Sub StartStateScanDev2
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_2)
 	If (Not(CI_CoreInterface.IsDev2Connected)) Then
+		Dev2HwVer = ""
+		Dev2FwVer = ""
+		Dev2BtVer = ""
+		Dev2IsIn = ""
+		Dev2Reported = False
 		CI_CoreInterface.devPair2
 	Else
 		StartStateConnectedDev2(Null)		
@@ -170,7 +197,6 @@ Private Sub StartStateConnectedDev1(ServicesList As List)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 			CI_CoreInterface.Manager1_Connected(ServicesList)
 	End If
-	'AddToStatusContent("Dev 1 is : " & CI_CoreInterface.devConnType1)
 End Sub
 
 Private Sub StartStateConnectedDev2(ServicesList As List)
@@ -178,7 +204,6 @@ Private Sub StartStateConnectedDev2(ServicesList As List)
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager2_Connected(ServicesList)
 	End If
-	'AddToStatusContent("Dev 2 is : " & CI_CoreInterface.devConnType2)
 End Sub
 
 Private Sub StartStateConnectingDev1(DevId As String)
@@ -195,7 +220,6 @@ Private Sub StartStateConnectingDev2(DevId As String)
 	PairingDeviceCustomListView.Clear
 	ImpLog.LogInfo("Pairing Page connecting device 2 to ID: " & DevId)
 	CI_CoreInterface.bleScanViewSelect(-1, DevId)
-	'LastDeviceId = DevId
 End Sub
 
 Private Sub StartStateShowingDevices1
@@ -375,6 +399,69 @@ Sub Manager2_Connected (services As List)
 	StartStateConnectedDev2(services)
 End Sub
 
+Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
+	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+	
+	Dev1HwVer = CI_CoreInterface.GetHwVerDev1
+	Dev1FwVer = CI_CoreInterface.GetFwVerDev1
+	Dev1BtVer = CI_CoreInterface.GetBtVerDev1
+	
+	If (CI_CoreInterface.IsDev1Pants) Then
+		Dev1IsIn = "Pants"
+	Else If (CI_CoreInterface.IsDev1Shirt) Then
+		Dev1IsIn = "Shirt"
+	Else If (CI_CoreInterface.IsDev1Charging) Then
+		Dev1IsIn = "Charger"
+	End If
+
+	If ( (Not(Dev1Reported)) And _
+		(Dev1HwVer.Length > 0 And Dev1FwVer.Length>0 And Dev1BtVer.Length>0 And Dev1IsIn.Length>0) ) Then
+		AddToStatusContent("Core 1 is in " & Dev1IsIn)
+		AddToStatusContent("Core 1 HW Ver: " & Dev1HwVer)
+		AddToStatusContent("Core 1 FW Ver: " & Dev1FwVer)
+		AddToStatusContent("Core 1 BT Ver: " & Dev1BtVer)
+		Dev1Reported = True
+		ImpLog.LogInfo("PairingPage, *Core 1* info: " & Dev1IsIn & ", HW Ver: " & Dev1HwVer & ", FW Ver: " & Dev1FwVer & ", BT Ver: " & Dev1BtVer)
+		If (Not(Dev1FwVer == EXPECTED_FW_VER)) Then
+			ImpLog.LogWarn("PairingPage, Core 1 has unexpected FW ver: " & Dev1FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
+			ToastMessageShow("Warning: Core 1 may need FW upgrade.", False)
+		End If
+	End If
+End Sub
+
+
+Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
+	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+
+	Dev2HwVer = CI_CoreInterface.GetHwVerDev2
+	Dev2FwVer = CI_CoreInterface.GetFwVerDev2
+	Dev2BtVer = CI_CoreInterface.GetBtVerDev2
+	
+	If (CI_CoreInterface.IsDev2Pants) Then
+		Dev2IsIn = "Pants"
+	Else If (CI_CoreInterface.IsDev2Shirt) Then
+		Dev2IsIn = "Shirt"
+	Else If (CI_CoreInterface.IsDev2Charging) Then
+		Dev2IsIn = "Charger"
+	End If
+
+	If ( (Not(Dev2Reported)) And _
+		(Dev2HwVer.Length > 0 And Dev2FwVer.Length>0 And Dev2BtVer.Length>0 And Dev2IsIn.Length>0) ) Then
+		AddToStatusContent("Core 2 is in " & Dev2IsIn)
+		AddToStatusContent("Core 2 HW Ver: " & Dev2HwVer)
+		AddToStatusContent("Core 2 FW Ver: " & Dev2FwVer)
+		AddToStatusContent("Core 2 BT Ver: " & Dev2BtVer)
+		Dev2Reported = True
+		ImpLog.LogInfo("PairingPage, *Core 2* info: " & Dev2IsIn & ", HW Ver: " & Dev2HwVer & ", FW Ver: " & Dev2FwVer & ", BT Ver: " & Dev2BtVer)
+		If (Not(Dev2FwVer == EXPECTED_FW_VER)) Then
+			ImpLog.LogWarn("PairingPage, Core 2 has unexpected FW ver: " & Dev2FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
+			ToastMessageShow("Warning: Core 2 may need FW upgrade.", False)
+		End If
+
+	End If
+End Sub
+
+
 Sub Manager1_Disconnected
 	LogBlePairInfo("Pairing Page manager 1 disconnected")
 	CI_CoreInterface.Manager1_Disconnected
@@ -390,32 +477,6 @@ Sub Manager2_Disconnected
 	PairingDeviceCustomListView.Clear
 	StartStateScanDev1
 End Sub
-'
-'Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
-'	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
-'	Log("Manager1 - data available")
-'	logBodyData
-'End Sub
-'
-'Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
-'	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
-'	Log("Manager2 - data available")
-'	logBodyData
-'End Sub
-'
-'Public Sub logBodyData
-'	For i = 0 To 14
-'		If  CI_CoreInterface.muscleData1(i) > 0 Then Log("muscleData1-" & i & " = " & CI_CoreInterface.muscleData1(i))
-'	Next
-'	For i = 0 To 14
-'		If  CI_CoreInterface.muscleData2(i) > 0 Then Log("muscleData2-" & i & " = " & CI_CoreInterface.muscleData2(i))
-'	Next
-'	Log("HR1 = " & CI_CoreInterface.hr1)
-'	Log("BR1 = " & CI_CoreInterface.br1)
-'	Log("HR2 = " & CI_CoreInterface.hr2)
-'	Log("BR2 = " & CI_CoreInterface.br2)
-'End Sub
-
 
 
 Private Sub PairingDeviceCustomListView_ItemClick (Index As Int, Value As Object)

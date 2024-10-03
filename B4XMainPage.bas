@@ -527,6 +527,9 @@ Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
 			Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
 			RecPage.Manager1_DataAvailable(ServiceId, Characteristics)
+		Else If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+			Dim PairPage As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+			PairPage.Manager1_DataAvailable(ServiceId, Characteristics)
 		Else
 			CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
 		End If
@@ -546,6 +549,9 @@ Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
 			Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
 			RecPage.Manager2_DataAvailable(ServiceId, Characteristics)
+		Else If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
+			Dim PairPage As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
+			PairPage.Manager2_DataAvailable(ServiceId, Characteristics)
 		Else
 			CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 		End If
