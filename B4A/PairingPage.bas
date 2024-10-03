@@ -77,7 +77,7 @@ Sub Class_Globals
 	Private Dev2Reported As Boolean = False  'Set to true after we've logged the above data so only log it once
 
 	' Any FW version other than this will generate a warning
-	Private Const EXPECTED_FW_VER As String = "1.49"
+	Private Const EXPECTED_FW_VER As String = "1.48"
 
 End Sub
 
