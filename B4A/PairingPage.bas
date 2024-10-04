@@ -78,7 +78,14 @@ Sub Class_Globals
 
 	' Any FW version other than this will generate a warning
 	Private Const EXPECTED_FW_VER As String = "1.48"
+	
+	Private Const CORE_DISPLAY_NAME As String = "Core Device"
 
+	Private Dev1B4XImageView As B4XImageView 'ignore
+	Private Dev2B4XImageView As B4XImageView 'ignore
+	
+	Private Dev1StatusEditText As EditText 'ignore
+	Private Dev2StatusEditText As EditText 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -132,6 +139,24 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	PairingPageStatusEditText.Color = Colors.White
 	CheckDevicesTimer.Initialize("CheckDevicesTimer", 1000)
+	
+	'Dev1B4XImageView.Load(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_FILENAME)
+	Dev1B4XImageView.mBase.Left = 20dip * AppVars.GetWidthFactorPages
+	Dev2B4XImageView.mBase.Left = PairingLayoutMainPanel.Width - Dev2B4XImageView.mBase.Width - Dev1B4XImageView.mBase.Left
+	Dev1B4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
+	Dev2B4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_FILENAME, Dev2B4XImageView.mBase.Width, Dev2B4XImageView.mBase.Height, True)
+	
+	Dev1StatusEditText.Left = Dev1B4XImageView.mBase.Left + Dev1B4XImageView.mBase.Width + 2dip
+	Dev2StatusEditText.Left = Dev2B4XImageView.mBase.Left - Dev2StatusEditText.Width - 2dip
+	
+	Dim Stat1Draw As ColorDrawable
+	Stat1Draw.Initialize2(Colors.Transparent, 0, 0, Colors.Black)
+	Dev1StatusEditText.Background = Stat1Draw
+
+	Dim Stat2Draw As ColorDrawable
+	Stat2Draw.Initialize2(Colors.Transparent, 0, 0, Colors.Black)
+	Dev2StatusEditText.Background = Stat2Draw
+
 
 End Sub
 
@@ -192,6 +217,37 @@ Private Sub StartStateScanDev2
 	End If
 End Sub
 
+Private Sub AddToDev1Status(TextToAdd As String)
+	Dev1StatusEditText.Text = Dev1StatusEditText.Text & _
+                              CRLF & TextToAdd
+	Dev1StatusEditText.SetSelection(Dev1StatusEditText.Text.Length, 0)
+End Sub
+
+Private Sub AddToDev2Status(TextToAdd As String)
+	Dev2StatusEditText.Text = Dev2StatusEditText.Text & _
+                              CRLF & TextToAdd
+	Dev2StatusEditText.SetSelection(Dev2StatusEditText.Text.Length, 0)
+End Sub
+
+Private Sub UpdateDev1Status
+	Dev1StatusEditText.Text = ""
+	AddToDev1Status("Device 1")
+	If(Dev1IsIn.Length > 0) Then AddToDev1Status("In " & Dev1IsIn)
+	If(Dev1FwVer.Length > 0) Then AddToDev1Status("FW: " & Dev1FwVer)
+	If(Dev1HwVer.Length > 0) Then AddToDev1Status("HW: " & Dev1HwVer)
+	If(Dev1BtVer.Length > 0) Then AddToDev1Status("BT: " & Dev1BtVer)
+End Sub
+
+Private Sub UpdateDev2Status
+	Dev2StatusEditText.Text = ""
+	AddToDev2Status("Device 2")
+	If(Dev2IsIn.Length > 0) Then AddToDev2Status("In " & Dev2IsIn)
+	If(Dev2FwVer.Length > 0) Then AddToDev2Status("FW: " & Dev2FwVer)
+	If(Dev2HwVer.Length > 0) Then AddToDev2Status("HW: " & Dev2HwVer)
+	If(Dev2BtVer.Length > 0) Then AddToDev2Status("BT: " & Dev2BtVer)
+End Sub
+
+
 Private Sub StartStateConnectedDev1(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_1)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
@@ -240,6 +296,8 @@ Private Sub B4XPage_Appear
 		AddToStatusContent("One or more devices not yet connected")
 		StartStateScanDev1
 	End If
+	UpdateDev1Status
+	UpdateDev2Status
 	
 End Sub
 
@@ -329,16 +387,16 @@ Sub CheckDevicesTimer_Tick
 	Dim Index As Int
 	For Index = 0 To CI_CoreInterface.bleScanList.Size -1
 		Dim Id As String
-		Dim Name As String
+		'Dim Name As String 
 		Dim Arr() As String = CI_CoreInterface.bleScanList.Get(Index)
-		Name = Arr(0)
+		'Name = Arr(0)
 		Id = Arr(1)
 		If (CurPairState == PAIR_STATE_SHOWING_DEVICES_2) Then
 			If (ImpStr.StrNullOrEmpty(IdDev1) Or (Not(IdDev1 == Id))) Then
-				AddToUniqueDeviceToList(Name & "  " & Id, Id)
+				AddToUniqueDeviceToList(CORE_DISPLAY_NAME & ":  " & Id, Id)
 			End If
 		Else
-			AddToUniqueDeviceToList(Name & "  " & Id, Id)
+			AddToUniqueDeviceToList(CORE_DISPLAY_NAME & ": " & Id, Id)
 		End If
 	Next
 End Sub
@@ -427,6 +485,8 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 			ToastMessageShow("Warning: Core 1 may need FW upgrade.", False)
 		End If
 	End If
+	
+	UpdateDev1Status
 End Sub
 
 
@@ -457,8 +517,9 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 			ImpLog.LogWarn("PairingPage, Core 2 has unexpected FW ver: " & Dev2FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
 			ToastMessageShow("Warning: Core 2 may need FW upgrade.", False)
 		End If
-
 	End If
+	UpdateDev2Status
+	
 End Sub
 
 

@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "206"
+	Public Const APP_BUILD_NUMBER As String = "207"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -74,6 +74,8 @@ Sub Process_Globals
 	Public Const ASSETS_DASH_RECORD_SESSION_FILENAME As String = "dash_record_session.png"
 	Public Const ASSETS_DASH_VIEW_SESSIONS_FILENAME As String = "dash_view_sessions.png"
 	Public Const ASSETS_DASH_METRICS_FILENAME As String = "dash_metrics.png"
+	
+	Public Const ASSESTS_DEV_CORE_IMG_FILENAME As String = "core_device.png"
 	
 	Public MAX_TICKS As Long = 9223372036854775807
 	Public MIN_TICKS As Long = -9223372036854775808
