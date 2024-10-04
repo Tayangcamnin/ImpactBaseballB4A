@@ -18,7 +18,11 @@ Sub Class_Globals
 	
 	Private CheckDevicesTimer As Timer
 	'Private LastDeviceId As String = Null
-	Private IdDev1 As String = Null
+	
+	Private Dev1Id As String = Null
+	Private Dev2Id As String = Null
+	Private AutoRetryCount As Int = 0
+	
 	Private PairingPageStatusLabel As Label
 	Private PairingPageStatusEditText As EditText 'ignore
 	
@@ -199,6 +203,7 @@ End Sub
 Private Sub StartStateScanDev1
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_1)
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
+		AutoRetryCount = 0
 		Dev1B4XImageView.Bitmap = CoreImageIdle
 		Dev1HwVer = ""
 		Dev1FwVer = ""
@@ -282,7 +287,7 @@ Private Sub StartStateConnectingDev1(DevId As String)
 	ImpLog.LogInfo("Pairing Page connecting device 1 to ID: " & DevId)
 	Dev1B4XImageView.Bitmap = CoreImageConnecting
 	CI_CoreInterface.bleScanViewSelect(-1, DevId)
-	IdDev1 = DevId
+	Dev1Id = DevId
 
 End Sub
 
@@ -292,6 +297,7 @@ Private Sub StartStateConnectingDev2(DevId As String)
 	ImpLog.LogInfo("Pairing Page connecting device 2 to ID: " & DevId)
 	Dev2B4XImageView.Bitmap = CoreImageConnecting
 	CI_CoreInterface.bleScanViewSelect(-1, DevId)
+	Dev2Id = DevId
 End Sub
 
 Private Sub StartStateShowingDevices1
@@ -408,7 +414,7 @@ Sub CheckDevicesTimer_Tick
 		'Name = Arr(0)
 		Id = Arr(1)
 		If (CurPairState == PAIR_STATE_SHOWING_DEVICES_2) Then
-			If (ImpStr.StrNullOrEmpty(IdDev1) Or (Not(IdDev1 == Id))) Then
+			If (ImpStr.StrNullOrEmpty(Dev1Id) Or (Not(Dev1Id == Id))) Then
 				AddToUniqueDeviceToList(CORE_DISPLAY_NAME & ":  " & Id, Id)
 			End If
 		Else
@@ -544,7 +550,17 @@ Sub Manager1_Disconnected
 	CI_CoreInterface.Manager1_Disconnected
 	AddToStatusContent("Device 1 Disconnected")
 	PairingDeviceCustomListView.Clear
-	StartStateScanDev1
+	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_1)  And (AutoRetryCount < 5)) Then
+		' disconnected while we were connecting, try to auto reconnect to same device.
+		AutoRetryCount = AutoRetryCount + 1
+		StartStateConnectingDev1(Dev1Id)
+		'ImpLog.LogDebug("Trying Auto Reconnect Dev 1")
+	Else
+		' we weren't trying to connect so just start scanning again
+		StartStateScanDev1
+	End If
+	
+
 End Sub
 
 Sub Manager2_Disconnected
@@ -552,7 +568,17 @@ Sub Manager2_Disconnected
 	CI_CoreInterface.Manager2_Disconnected
 	AddToStatusContent("Device 2 Disconnected")
 	PairingDeviceCustomListView.Clear
-	StartStateScanDev1
+	
+	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_2) And (AutoRetryCount < 5)) Then
+		' disconnected while we were connecting, try to auto reconnect to same device.
+		AutoRetryCount = AutoRetryCount + 1
+		StartStateConnectingDev2(Dev2Id)
+		'ImpLog.LogDebug("Trying Auto Reconnect Dev 2")
+	Else
+		' we weren't trying to connect so just start scanning again
+		StartStateScanDev1
+	End If
+	
 End Sub
 
 
