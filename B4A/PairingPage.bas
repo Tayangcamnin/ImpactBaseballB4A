@@ -86,6 +86,11 @@ Sub Class_Globals
 	
 	Private Dev1StatusEditText As EditText 'ignore
 	Private Dev2StatusEditText As EditText 'ignore
+	
+	Private CoreImageIdle As Bitmap
+	Private CoreImageConnecting As Bitmap
+	Private CoreImageConnected As Bitmap
+
 End Sub
 
 'You can add more parameters here.
@@ -140,11 +145,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingPageStatusEditText.Color = Colors.White
 	CheckDevicesTimer.Initialize("CheckDevicesTimer", 1000)
 	
+	' Load bitmaps for the core device images.  Assume dev1 and dev2 imageviews are the same size
+	CoreImageIdle = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_IDLE_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
+	CoreImageConnecting = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_CONNECTING_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
+	CoreImageConnected = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_CONNECTED_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
+	
+	
 	'Dev1B4XImageView.Load(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_FILENAME)
 	Dev1B4XImageView.mBase.Left = 20dip * AppVars.GetWidthFactorPages
 	Dev2B4XImageView.mBase.Left = PairingLayoutMainPanel.Width - Dev2B4XImageView.mBase.Width - Dev1B4XImageView.mBase.Left
-	Dev1B4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
-	Dev2B4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_FILENAME, Dev2B4XImageView.mBase.Width, Dev2B4XImageView.mBase.Height, True)
+	Dev1B4XImageView.Bitmap = CoreImageIdle 'xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_IDLE_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
+	Dev2B4XImageView.Bitmap = CoreImageIdle 'xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_IDLE_FILENAME, Dev2B4XImageView.mBase.Width, Dev2B4XImageView.mBase.Height, True)
 	
 	Dev1StatusEditText.Left = Dev1B4XImageView.mBase.Left + Dev1B4XImageView.mBase.Width + 2dip
 	Dev2StatusEditText.Left = Dev2B4XImageView.mBase.Left - Dev2StatusEditText.Width - 2dip
@@ -187,8 +198,8 @@ End Sub
 
 Private Sub StartStateScanDev1
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_1)
-
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
+		Dev1B4XImageView.Bitmap = CoreImageIdle
 		Dev1HwVer = ""
 		Dev1FwVer = ""
 		Dev1BtVer = ""
@@ -206,6 +217,7 @@ End Sub
 Private Sub StartStateScanDev2
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_2)
 	If (Not(CI_CoreInterface.IsDev2Connected)) Then
+		Dev2B4XImageView.Bitmap = CoreImageIdle
 		Dev2HwVer = ""
 		Dev2FwVer = ""
 		Dev2BtVer = ""
@@ -250,6 +262,7 @@ End Sub
 
 Private Sub StartStateConnectedDev1(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_1)
+	Dev1B4XImageView.Bitmap = CoreImageConnected
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 			CI_CoreInterface.Manager1_Connected(ServicesList)
 	End If
@@ -257,6 +270,7 @@ End Sub
 
 Private Sub StartStateConnectedDev2(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_2)
+	Dev2B4XImageView.Bitmap = CoreImageConnected
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager2_Connected(ServicesList)
 	End If
@@ -266,6 +280,7 @@ Private Sub StartStateConnectingDev1(DevId As String)
 	UpdateStatus(PAIR_STATE_CONNECTING_DEV_1)
 	PairingDeviceCustomListView.Clear
 	ImpLog.LogInfo("Pairing Page connecting device 1 to ID: " & DevId)
+	Dev1B4XImageView.Bitmap = CoreImageConnecting
 	CI_CoreInterface.bleScanViewSelect(-1, DevId)
 	IdDev1 = DevId
 
@@ -275,6 +290,7 @@ Private Sub StartStateConnectingDev2(DevId As String)
 	UpdateStatus(PAIR_STATE_CONNECTING_DEV_2)
 	PairingDeviceCustomListView.Clear
 	ImpLog.LogInfo("Pairing Page connecting device 2 to ID: " & DevId)
+	Dev2B4XImageView.Bitmap = CoreImageConnecting
 	CI_CoreInterface.bleScanViewSelect(-1, DevId)
 End Sub
 
