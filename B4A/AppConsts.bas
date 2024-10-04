@@ -75,7 +75,11 @@ Sub Process_Globals
 	Public Const ASSETS_DASH_VIEW_SESSIONS_FILENAME As String = "dash_view_sessions.png"
 	Public Const ASSETS_DASH_METRICS_FILENAME As String = "dash_metrics.png"
 	
-	Public Const ASSESTS_DEV_CORE_IMG_FILENAME As String = "core_device.png"
+	Public Const ASSESTS_DEV_CORE_IMG_IDLE_FILENAME As String = "core_device_idle.png"
+	Public Const ASSESTS_DEV_CORE_IMG_CONNECTING_FILENAME As String = "core_device_connecting.png"
+	Public Const ASSESTS_DEV_CORE_IMG_CONNECTED_FILENAME As String = "core_device_connected.png"
+
+
 	
 	Public MAX_TICKS As Long = 9223372036854775807
 	Public MIN_TICKS As Long = -9223372036854775808
