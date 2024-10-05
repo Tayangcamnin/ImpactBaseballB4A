@@ -877,6 +877,13 @@ Private Sub UpdateDevRTS(ts As Int, devNum As Int)
 	End If
 End Sub
 
+Public Sub Disconnect1
+	manager1.Disconnect
+End Sub
+
+Public Sub Disconnect2
+	manager2.Disconnect
+End Sub
 
 
 Public Sub StopAllScanning(AlsoDisconnect As Boolean)
