@@ -95,6 +95,8 @@ Sub Class_Globals
 	Private CoreImageConnecting As Bitmap
 	Private CoreImageConnected As Bitmap
 
+	Private Dev1DisconnectLabel As Label 'ignore
+	Private Dev2DisconnectLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -172,8 +174,42 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Stat2Draw.Initialize2(Colors.Transparent, 0, 0, Colors.Black)
 	Dev2StatusEditText.Background = Stat2Draw
 
+	Dev1DisconnectLabelEnable(False)
+	Dev1DisconnectLabel.Left = Dev1B4XImageView.mBase.Left
+	Dev1DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
+
+	Dev2DisconnectLabelEnable(False)
+	Dev2DisconnectLabel.Left = Dev2B4XImageView.mBase.Left
+	Dev2DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
 
 End Sub
+
+Private Sub Dev1DisconnectLabelEnable(EnableVal As Boolean)
+	If (EnableVal) Then
+		Dim Dev1DisconnectLabelDraw As ColorDrawable
+		Dev1DisconnectLabelDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		Dev1DisconnectLabel.Background = Dev1DisconnectLabelDraw
+	Else
+		Dim Dev1DisconnectLabelDraw As ColorDrawable
+		Dev1DisconnectLabelDraw.Initialize2(Colors.Transparent, AppConsts.DEFAULT_BUTTON_RADIUS, 2, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		Dev1DisconnectLabel.Background = Dev1DisconnectLabelDraw
+	End If
+	Dev1DisconnectLabel.Enabled = EnableVal
+End Sub
+
+Private Sub Dev2DisconnectLabelEnable(EnableVal As Boolean)
+	If (EnableVal) Then
+		Dim Dev2DisconnectLabelDraw As ColorDrawable
+		Dev2DisconnectLabelDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		Dev2DisconnectLabel.Background = Dev2DisconnectLabelDraw
+	Else
+		Dim Dev2DisconnectLabelDraw As ColorDrawable
+		Dev2DisconnectLabelDraw.Initialize2(Colors.Transparent, AppConsts.DEFAULT_BUTTON_RADIUS, 2, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		Dev2DisconnectLabel.Background = Dev2DisconnectLabelDraw
+	End If
+	Dev2DisconnectLabel.Enabled = EnableVal
+End Sub
+
 
 Private Sub UpdateStatus(NewPairState As Int)
 	CurPairState = NewPairState
@@ -200,17 +236,23 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
+Private Sub Dev1Clear
+	AutoRetryCount = 0
+	Dev1B4XImageView.Bitmap = CoreImageIdle
+	Dev1DisconnectLabelEnable(False)
+	Dev1HwVer = ""
+	Dev1FwVer = ""
+	Dev1BtVer = ""
+	Dev1IsIn = ""
+	Dev1Reported = False
+	PairingDeviceCustomListView.Clear
+	UpdateDev1Status
+End Sub
+
 Private Sub StartStateScanDev1
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_1)
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
-		AutoRetryCount = 0
-		Dev1B4XImageView.Bitmap = CoreImageIdle
-		Dev1HwVer = ""
-		Dev1FwVer = ""
-		Dev1BtVer = ""
-		Dev1IsIn = ""
-		Dev1Reported = False
-		PairingDeviceCustomListView.Clear
+		Dev1Clear
 		CI_CoreInterface.devPair1
 	Else 
 		' already connected to dev 1 change status
@@ -219,15 +261,22 @@ Private Sub StartStateScanDev1
 	End If
 End Sub
 
+
+Private Sub Dev2Clear
+	Dev2B4XImageView.Bitmap = CoreImageIdle
+	Dev2DisconnectLabelEnable(False)
+	Dev2HwVer = ""
+	Dev2FwVer = ""
+	Dev2BtVer = ""
+	Dev2IsIn = ""
+	Dev2Reported = False
+	UpdateDev2Status
+End Sub
+
 Private Sub StartStateScanDev2
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_2)
 	If (Not(CI_CoreInterface.IsDev2Connected)) Then
-		Dev2B4XImageView.Bitmap = CoreImageIdle
-		Dev2HwVer = ""
-		Dev2FwVer = ""
-		Dev2BtVer = ""
-		Dev2IsIn = ""
-		Dev2Reported = False
+		Dev2Clear
 		CI_CoreInterface.devPair2
 	Else
 		StartStateConnectedDev2(Null)		
@@ -268,6 +317,7 @@ End Sub
 Private Sub StartStateConnectedDev1(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_1)
 	Dev1B4XImageView.Bitmap = CoreImageConnected
+	Dev1DisconnectLabelEnable(True)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 			CI_CoreInterface.Manager1_Connected(ServicesList)
 	End If
@@ -276,6 +326,7 @@ End Sub
 Private Sub StartStateConnectedDev2(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_2)
 	Dev2B4XImageView.Bitmap = CoreImageConnected
+	Dev2DisconnectLabelEnable(True)
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager2_Connected(ServicesList)
 	End If
@@ -549,6 +600,7 @@ Sub Manager1_Disconnected
 	LogBlePairInfo("Pairing Page manager 1 disconnected")
 	CI_CoreInterface.Manager1_Disconnected
 	AddToStatusContent("Device 1 Disconnected")
+	Dev1Clear
 	PairingDeviceCustomListView.Clear
 	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_1)  And (AutoRetryCount < 5)) Then
 		' disconnected while we were connecting, try to auto reconnect to same device.
@@ -567,6 +619,7 @@ Sub Manager2_Disconnected
 	LogBlePairInfo("Pairing Page manager 2 disconnected")
 	CI_CoreInterface.Manager2_Disconnected
 	AddToStatusContent("Device 2 Disconnected")
+	Dev2Clear
 	PairingDeviceCustomListView.Clear
 	
 	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_2) And (AutoRetryCount < 5)) Then
@@ -598,3 +651,16 @@ Private Sub PairingPageStatusLabel_Click
 	PairingPageStatusEditText.Visible = Not(PairingPageStatusEditText.Visible)
 End Sub
 
+
+Private Sub Dev1DisconnectLabel_Click
+	ImpLog.LogDebug("PairingPage, Dev1Disconnect Clicked")
+	Dev1Clear
+	CI_CoreInterface.Disconnect1	
+End Sub
+
+Private Sub Dev2DisconnectLabel_Click
+	ImpLog.LogDebug("PairingPage, Dev2Disconnect Clicked")
+	Dev2Clear
+	CI_CoreInterface.Disconnect2
+	
+End Sub
