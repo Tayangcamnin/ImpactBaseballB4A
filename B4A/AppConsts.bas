@@ -162,4 +162,5 @@ Sub Process_Globals
 	Public Const SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT As Boolean = False	' Default setting for exporting video files with sessions
 	Public Const SESSION_EXPORT_AS_ZIP_DEFAULT As Boolean = False			' Default setting for exporting as zip or separate files
 	Public Const SESSION_RECORD_SIMULATE_EMG_DEFAULT As Boolean = False     ' Default setting for simulating EMG data when recording session
+	Public Const ALLOW_SKIP_PAIRING_DEFAULT As Boolean = False				' Default setting for Allowing the user to skip the pairing page
 End Sub

@@ -14,16 +14,23 @@ Sub Class_Globals
 	Private SettingsScrollView As B4XView 'ignore
 	Private SettingsBigPanel As Panel 'ignore
 	Private SettingsSaveButton As Button 'ignore
+	
 	Private SettingsExportLabel As Label 'ignore
 	Private SettingsExportPanel As Panel 'ignore
 	Private SettingsExportIncludeVideoLabel As Label 'ignore
 	Private SettingsExportIncludeVideoB4XSwitch As B4XSwitch 'ignore
 	Private SettingsExportAsZipLabel As Label 'ignore
 	Private SettingsExportAsZipB4XSwitch As B4XSwitch 'ignore
+	
 	Private SettingsLogPanel As Panel 'ignore
 	Private SettingsLogLabel As Label 'ignore
 	Private SettingsLogLevelLabel As Label 'ignore
 	Private SettingsLogLevelB4XComboBox As B4XComboBox 'ignore
+	
+	Private SettingsDevicePanel As Panel 'ignore
+	Private SettingsDeviceLabel As Label 'ignore
+	Private SettingsAllowSkipPairingLabel As Label 'ignore
+	Private SettingsAllowSkipPairingB4XSwitch As B4XSwitch 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -78,6 +85,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsExportIncludeVideoLabel, SettingsExportIncludeVideoB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsExportAsZipLabel, SettingsExportAsZipB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogLevelLabel, SettingsLogLevelB4XComboBox.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
 
 	' Populate log level combo box
 	Dim LogLevelsList As List
@@ -104,6 +112,9 @@ Private Sub SettingsToPage
 	' Session Export as zip file
 	SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
 	
+	' Allow skip pairing
+	SettingsAllowSkipPairingB4XSwitch.Value = AppVars.SettingsGetAllowSkipPairing
+	
 	' Log level
 	Dim ItemIndex As Int
 	Dim CurLogLevelName As String = ImpLog.GetNameForLogLevel(AppVars.SettingsGetLogLevel)
@@ -128,6 +139,9 @@ Private Sub PageToSettings
 	' Log level
 	ImpLog.SetLogLevelByName(SettingsLogLevelB4XComboBox.SelectedItem)
 	AppVars.SettingsSetLogLevel(ImpLog.GetCurrentLogLevel)
+
+	' Allow skip pairing step
+	AppVars.SettingsSetAllowSkipPairing(SettingsAllowSkipPairingB4XSwitch.Value)
 
 End Sub
 
@@ -198,5 +212,9 @@ Private Sub SettingsExportAsZipB4XSwitch_ValueChanged (Value As Boolean)
 End Sub
 
 Private Sub SettingsLogLevelB4XComboBox_SelectedIndexChanged (Index As Int)
+	PageHasChanged = True
+End Sub
+
+Private Sub SettingsAllowSkipPairingB4XSwitch_ValueChanged (Value As Boolean)
 	PageHasChanged = True
 End Sub
