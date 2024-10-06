@@ -41,6 +41,7 @@ Sub Process_Globals
 	Private Const KEY_SESSION_EXPORT_INCLUDE_VIDEO As String = "SessionExportIncludeVideo"
 	Private Const KEY_SESSION_EXPORT_AS_ZIP As String = "SessionExportAsZip"
 	Private Const KEY_RECORD_SESSION_SIMULATE_EMG As String = "SessionRecSimEmg"
+	Private Const KEY_ALLOW_SKIP_PAIRING As String = "AllowSkipPairing"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -82,6 +83,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_INCLUDE_VIDEO, AppConsts.SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_AS_ZIP, AppConsts.SESSION_EXPORT_AS_ZIP_DEFAULT)
 	SettingsDefaultMap.Put(KEY_RECORD_SESSION_SIMULATE_EMG, AppConsts.SESSION_RECORD_SIMULATE_EMG_DEFAULT)
+	SettingsDefaultMap.Put(KEY_ALLOW_SKIP_PAIRING, AppConsts.ALLOW_SKIP_PAIRING_DEFAULT)
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -268,6 +270,25 @@ Public Sub SettingsSetSessionRecordSimulateEmg(NewVal As Boolean)
 	ImpLog.LogInfo("AppVars, setting " & KEY_RECORD_SESSION_SIMULATE_EMG & " To: " & NewVal)
 	SettingsMap.Put(KEY_RECORD_SESSION_SIMULATE_EMG, NewVal)
 End Sub
+
+
+' Gets and returns setting that specifies if session recording should simulate EMG data
+' instead of using the EMG sensors
+Public Sub SettingsGetAllowSkipPairing As Boolean
+	Dim Val As Boolean = SettingsMap.Get(KEY_ALLOW_SKIP_PAIRING)
+	Return Val
+End Sub
+
+
+' Sets whether or not session recording should simulate EMG data
+' instead of using the EMG sensors
+Public Sub SettingsSetAllowSkipPairing(NewVal As Boolean)
+	ImpLog.LogInfo("AppVars, setting " & KEY_ALLOW_SKIP_PAIRING & " To: " & NewVal)
+	SettingsMap.Put(KEY_ALLOW_SKIP_PAIRING, NewVal)
+End Sub
+
+
+
 
 
 
