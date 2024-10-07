@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "211"
+	Public Const APP_BUILD_NUMBER As String = "212"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -94,6 +94,7 @@ Sub Process_Globals
 	Public DEFAULT_BUTTON_BG_RGB As Int = CORE_IMPACT_GREEN_RGB
 	Public DEFAULT_BUTTON_BG_ARGB As Int = CORE_IMPACT_GREEN_ARGB
 	Public DEFAULT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
+	Public DEFAULT_BUTTON_DISABLED_TEXT_ARGB As Int = Colors.ARGB(255, 200, 200, 200)
 	
 	Public DEFAULT_COMBO_BG_ARGB As Int = Colors.ARGB(255, 218, 218, 218)
 	Public DEFAULT_COMBO_RADIUS As Int = 10

@@ -195,11 +195,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	Dev1DisconnectLabelEnable(False)
 	Dev1DisconnectLabel.Left = Dev1B4XImageView.mBase.Left
-	Dev1DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
 
 	Dev2DisconnectLabelEnable(False)
 	Dev2DisconnectLabel.Left = Dev2B4XImageView.mBase.Left
-	Dev2DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
 
 End Sub
 
@@ -369,13 +367,17 @@ End Sub
 ' EnableVal is the Enabled value for the label specifies if enabling(true) or disabling (False)
 Private Sub Dev1DisconnectLabelEnable(EnableVal As Boolean)
 	If (EnableVal) Then
+		' Setting to Enabled
 		Dim Dev1DisconnectLabelDraw As ColorDrawable
 		Dev1DisconnectLabelDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, AppConsts.DEFAULT_BUTTON_BG_ARGB)
 		Dev1DisconnectLabel.Background = Dev1DisconnectLabelDraw
+		Dev1DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
 	Else
+		' Setting to disabled
 		Dim Dev1DisconnectLabelDraw As ColorDrawable
 		Dev1DisconnectLabelDraw.Initialize2(Colors.Transparent, AppConsts.DEFAULT_BUTTON_RADIUS, 2, AppConsts.DEFAULT_BUTTON_BG_ARGB)
 		Dev1DisconnectLabel.Background = Dev1DisconnectLabelDraw
+		Dev1DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_DISABLED_TEXT_ARGB
 	End If
 	Dev1DisconnectLabel.Enabled = EnableVal
 End Sub
@@ -384,13 +386,17 @@ End Sub
 ' EnableVal is the Enabled value for the label specifies if enabling(true) or disabling (False)
 Private Sub Dev2DisconnectLabelEnable(EnableVal As Boolean)
 	If (EnableVal) Then
+		' Setting to Enabled
 		Dim Dev2DisconnectLabelDraw As ColorDrawable
 		Dev2DisconnectLabelDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, AppConsts.DEFAULT_BUTTON_BG_ARGB)
 		Dev2DisconnectLabel.Background = Dev2DisconnectLabelDraw
+		Dev2DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
 	Else
+		' Setting to disabled
 		Dim Dev2DisconnectLabelDraw As ColorDrawable
 		Dev2DisconnectLabelDraw.Initialize2(Colors.Transparent, AppConsts.DEFAULT_BUTTON_RADIUS, 2, AppConsts.DEFAULT_BUTTON_BG_ARGB)
 		Dev2DisconnectLabel.Background = Dev2DisconnectLabelDraw
+		Dev2DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_DISABLED_TEXT_ARGB
 	End If
 	Dev2DisconnectLabel.Enabled = EnableVal
 End Sub
@@ -406,13 +412,17 @@ Private Sub StartTestButtonEnable(EnableVal As Boolean)
 	PairingStartTestButton.Enabled = EnabledValToSet
 	
 	If (EnabledValToSet) Then
+		' Setting to Enabled
 		Dim ButDraw As ColorDrawable
 		ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 		PairingStartTestButton.Background = ButDraw
+		PairingStartTestButton.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
 	Else
+		' Setting to Disabled
 		Dim ButDraw As ColorDrawable
 		ButDraw.Initialize2(Colors.Transparent, AppConsts.DEFAULT_BUTTON_RADIUS, 2, AppConsts.DEFAULT_BUTTON_BG_ARGB)
 		PairingStartTestButton.Background = ButDraw
+		PairingStartTestButton.TextColor = AppConsts.DEFAULT_BUTTON_DISABLED_TEXT_ARGB
 	End If
 End Sub
 
@@ -748,7 +758,7 @@ Sub Manager1_Disconnected
 	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_1)  And (AutoRetryCount < NUM_AUTO_RETRIES)) Then
 		' disconnected while we were connecting, try to auto reconnect to same device.
 		AutoRetryCount = AutoRetryCount + 1
-		ImpLog.LogDebug("AutoRetrying for dev 1, AutoRetryCount is: " & AutoRetryCount)
+		'ImpLog.LogDebug("AutoRetrying for dev 1, AutoRetryCount is: " & AutoRetryCount)
 		StartStateConnectingDev1(Dev1Id)
 	Else
 		' we weren't trying to connect so just start scanning again
@@ -768,7 +778,7 @@ Sub Manager2_Disconnected
 	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_2) And (AutoRetryCount < NUM_AUTO_RETRIES)) Then
 		' disconnected while we were connecting, try to auto reconnect to same device.
 		AutoRetryCount = AutoRetryCount + 1
-		ImpLog.LogDebug("AutoRetrying for dev 2, AutoRetryCount is: " & AutoRetryCount)
+		'ImpLog.LogDebug("AutoRetrying for dev 2, AutoRetryCount is: " & AutoRetryCount)
 		StartStateConnectingDev2(Dev2Id)
 	Else
 		' we weren't trying to connect so just start scanning again
