@@ -21,6 +21,7 @@ Sub Class_Globals
 	' The number of times we should auto retry if we get a disconnet
 	' while connecting but before connected.
 	Private AutoRetryCount As Int = 0
+	Private Const NUM_AUTO_RETRIES As Int = 7
 	
 	Private PairingPageStatusLabel As Label
 	Private PairingPageStatusEditText As EditText 'ignore
@@ -255,7 +256,11 @@ Private Sub StartStateConnectedDev2(ServicesList As List)
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager2_Connected(ServicesList)
 	End If
-	StartTestButtonEnable(True)
+	If (Not(CI_CoreInterface.IsDev1Connected)) Then
+		StartStateScanDev1
+	Else
+		StartTestButtonEnable(True)
+	End If
 	
 End Sub
 
@@ -740,9 +745,10 @@ Sub Manager1_Disconnected
 	CI_CoreInterface.Manager1_Disconnected
 	AddToStatusContent("Device 1 Disconnected")
 	PairingDeviceCustomListView.Clear
-	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_1)  And (AutoRetryCount < 5)) Then
+	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_1)  And (AutoRetryCount < NUM_AUTO_RETRIES)) Then
 		' disconnected while we were connecting, try to auto reconnect to same device.
 		AutoRetryCount = AutoRetryCount + 1
+		ImpLog.LogDebug("AutoRetrying for dev 1, AutoRetryCount is: " & AutoRetryCount)
 		StartStateConnectingDev1(Dev1Id)
 	Else
 		' we weren't trying to connect so just start scanning again
@@ -759,9 +765,10 @@ Sub Manager2_Disconnected
 
 	PairingDeviceCustomListView.Clear
 	
-	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_2) And (AutoRetryCount < 5)) Then
+	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_2) And (AutoRetryCount < NUM_AUTO_RETRIES)) Then
 		' disconnected while we were connecting, try to auto reconnect to same device.
 		AutoRetryCount = AutoRetryCount + 1
+		ImpLog.LogDebug("AutoRetrying for dev 2, AutoRetryCount is: " & AutoRetryCount)
 		StartStateConnectingDev2(Dev2Id)
 	Else
 		' we weren't trying to connect so just start scanning again
