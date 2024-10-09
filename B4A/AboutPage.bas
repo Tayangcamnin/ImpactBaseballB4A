@@ -20,7 +20,6 @@ Sub Class_Globals
 	Private AboutUrlLabel As Label 'ignore
 	
 	Public ImportContentChooser As ContentChooser
-	Public ExportFileProvider As FileProvider
 
 End Sub
 
@@ -53,8 +52,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SetVersion
 	SetAppName
 	SetUrl
-	
-	ExportFileProvider.Initialize
 	
 End Sub
 
@@ -242,7 +239,7 @@ Private Sub DoExportDbWithSaveAs As ResumableSub
 	
 	Dim DbExportFileName As String = "ImpactBaseballDb_" & DateTimeStr & ".zip"
 	Dim NumFiles As Int = DataFactory.GetDataManager.ExportDataStore(DbExportDir, DbExportFileName)
-	ImpLog.LogInfo("DoExportDbWithFileProvider, zipped " & NumFiles & " files for export")
+	ImpLog.LogInfo("DoExportDbWithSaveAs, zipped " & NumFiles & " files for export")
 	If (NumFiles < 1) Then
 		Return False
 	End If
