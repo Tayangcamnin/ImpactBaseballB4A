@@ -412,7 +412,7 @@ Private Sub AthleteEditLastNameFloatText_TextChanged (Old As String, New As Stri
 End Sub
 
 Private Sub AthleteEditNicknameFloatText_TextChanged (Old As String, New As String)
-	UiHelper.ValidateFloatTextField(AthleteEditFirstNameFloatText, Old, New, 0, _
+	UiHelper.ValidateFloatTextField(AthleteEditNickNameFloatText, Old, New, 0, _
 	                                NICKNAME_MAX_LEN, NAME_REG_EX)
 End Sub
 
