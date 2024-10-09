@@ -20,6 +20,7 @@ Sub Class_Globals
 	Private AboutUrlLabel As Label 'ignore
 	
 	Public ImportContentChooser As ContentChooser
+	Public ExportFileProvider As FileProvider
 
 End Sub
 
@@ -52,6 +53,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SetVersion
 	SetAppName
 	SetUrl
+	
+	ExportFileProvider.Initialize
 	
 End Sub
 
@@ -198,10 +201,35 @@ Private Sub DoDeleteAllAthletes
 	End If
 End Sub
 
-' Export the data base to a predetermined filename in the documents directory
-Private Sub DoExportDb
-	ToastMessageShow("Exporting DB to Documents folder", False)
-	Dim DbExportDir As String = File.DirRootExternal & "/Documents/"
+' Export the data base to a predetermined filename in the documents directory.
+' This works ok but no longer allowed to use this if you want to be in the Play Store
+'Private Sub DoExportDb
+'	ToastMessageShow("Exporting DB to Documents folder", False)
+'	Dim DbExportDir As String = File.DirRootExternal & "/Documents/"
+'	
+'	Dim NowTicks As Long = DateTime.Now
+'	Dim SaveDateFormat As String = DateTime.DateFormat
+'	Dim SaveTimeFormat As String = DateTime.TimeFormat
+'	DateTime.DateFormat = "yyyy-MM-dd"
+'	DateTime.TimeFormat = "HH-mm-ss"
+'	Dim DateTimeStr As String = DateTime.Date(NowTicks) & "_" &DateTime.Time(NowTicks)
+'	DateTime.DateFormat = SaveDateFormat
+'	DateTime.TimeFormat = SaveTimeFormat
+'	
+'	Dim DbExportFileName As String = "ImpactBaseballDb_" & DateTimeStr & ".zip"
+'	Dim NumFiles As Int = DataFactory.GetDataManager.ExportDataStore(DbExportDir, DbExportFileName)
+'	ToastMessageShow("Finished Exporting " & NumFiles & " files to: " & DbExportFileName, False)
+'End Sub
+
+
+' Bring up a save as type of screen which the user can select a directory and
+' also a file name.  If the picked file name already exists then the new file
+' will be created with (x) at the end where x is increased for every file saved
+' with that name.
+Private Sub DoExportDbWithSaveAs As ResumableSub
+	ImpLog.LogInfo("DoExportDbWithSaveAs, starting export")
+	ToastMessageShow("Preparing DB for export", False)
+	Dim DbExportDir As String = FileHelper.GetTempDirPath
 	
 	Dim NowTicks As Long = DateTime.Now
 	Dim SaveDateFormat As String = DateTime.DateFormat
@@ -214,8 +242,64 @@ Private Sub DoExportDb
 	
 	Dim DbExportFileName As String = "ImpactBaseballDb_" & DateTimeStr & ".zip"
 	Dim NumFiles As Int = DataFactory.GetDataManager.ExportDataStore(DbExportDir, DbExportFileName)
-	ToastMessageShow("Finished Exporting " & NumFiles & " files to: " & DbExportFileName, False)
+	ImpLog.LogInfo("DoExportDbWithFileProvider, zipped " & NumFiles & " files for export")
+	If (NumFiles < 1) Then
+		Return False
+	End If
+	
+	' now we have a temp zip file of the db that we can copy to where the user wants it.
+	Wait For (SaveAs(File.OpenInput(DbExportDir, DbExportFileName), "application/octet-stream", DbExportFileName)) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Export failed", False)
+	    Return False	
+	End If
+	File.Delete(DbExportDir, DbExportFileName)
+	ToastMessageShow("Export Completed Successfully", False)
+	Return True
+	
 End Sub
+
+
+' Bring up a save as type screen where the user can select the location and name of the 
+' file to create.
+' SrcStream is an open input stream for the bytes to save
+' MimeType is the MIME type of the file to create
+' Title is the default name of the file to create.  the user may change this name but we'll never know if they do
+Sub SaveAs (SrcStream As InputStream, MimeType As String, Title As String) As ResumableSub
+	Dim CreateDocIntent As Intent
+	CreateDocIntent.Initialize("android.intent.action.CREATE_DOCUMENT", "")
+	CreateDocIntent.AddCategory("android.intent.category.OPENABLE")
+	CreateDocIntent.PutExtra("android.intent.extra.TITLE", Title)
+	CreateDocIntent.SetType(MimeType)
+	StartActivityForResult(CreateDocIntent)
+	Wait For ion_Event (MethodName As String, Args() As Object)
+	If -1 = Args(0) Then 'resultCode = RESULT_OK
+		Dim result As Intent = Args(1)
+		Dim jo As JavaObject = result
+		Dim ctxt As JavaObject
+		Dim ContentResolver As JavaObject = ctxt.InitializeContext.RunMethodJO("getContentResolver", Null)
+		Dim out As OutputStream = ContentResolver.RunMethod("openOutputStream", Array(jo.RunMethod("getData", Null), "wt")) 'wt = Write+Trim
+		File.Copy2(SrcStream, out)
+		out.Close
+		Return True
+	End If
+	Return False
+End Sub
+
+
+' Start activity for passed Intent
+Sub StartActivityForResult(TheIntent As Intent)
+	Dim JavaObj As JavaObject = GetBA
+	Dim ion As Object = JavaObj.CreateEvent("anywheresoftware.b4a.IOnActivityResult", "ion", Null)
+	JavaObj.RunMethod("startActivityForResult", Array(ion, TheIntent))
+End Sub
+
+' Returns the BasicAndroid object from this class instance
+Sub GetBA As Object
+	Dim jo As JavaObject = Me
+	Return jo.RunMethod("getBA", Null)
+End Sub
+
 
 
 ' Import the database from a zip file that the user selects from the content chooser
@@ -306,7 +390,8 @@ Sub b4xpage_MenuClick(Tag As String)
 		DoClearDb
 
 	Else If (Tag == MenuHelper.MENU_DEV_EXPORT_DB) Then
-		DoExportDb
+		' DoExportDb
+		DoExportDbWithSaveAs
 
 	Else If (Tag == MenuHelper.MENU_DEV_IMPORT_DB) Then
 		DoImportDb

@@ -354,6 +354,7 @@ Library11=randomaccessfile
 Library12=runtimepermissions
 Library13=xui
 Library14=xui views
+Library15=fileprovider
 Library2=b4xcollections
 Library3=b4xpages
 Library4=ble2
@@ -406,7 +407,7 @@ Module7=AvatarHelper
 Module8=|relative|..\B4XMainPage
 Module9=BackAvatar
 NumberOfFiles=174
-NumberOfLibraries=14
+NumberOfLibraries=15
 NumberOfModules=42
 Version=12.8
 @EndOfDesignText@
