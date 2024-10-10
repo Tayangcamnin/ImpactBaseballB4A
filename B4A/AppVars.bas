@@ -39,7 +39,7 @@ Sub Process_Globals
 	Private Const KEY_SESSION_MAX_SECS As String = "MaxSessionSeconds"
 	Private Const KEY_CUR_ATHLETE_ID As String = "CurrentAthleteId"
 	Private Const KEY_SESSION_EXPORT_INCLUDE_VIDEO As String = "SessionExportIncludeVideo"
-	Private Const KEY_SESSION_EXPORT_AS_ZIP As String = "SessionExportAsZip"
+	'Private Const KEY_SESSION_EXPORT_AS_ZIP As String = "SessionExportAsZip"
 	Private Const KEY_RECORD_SESSION_SIMULATE_EMG As String = "SessionRecSimEmg"
 	Private Const KEY_ALLOW_SKIP_PAIRING As String = "AllowSkipPairing"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''

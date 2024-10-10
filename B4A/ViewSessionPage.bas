@@ -324,7 +324,7 @@ Private Sub DoExportSession
 	SessExportSaver.Initialize
 	
 	' now we have a temp zip file of the db that we can copy to where the user wants it.
-	Wait For (SessExportSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, SessZipFileName), "application/octet-stream", SessZipFileName)) Complete (Success As Boolean)
+	Wait For (SessExportSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, SessZipFileName), "application/zip", SessZipFileName)) Complete (Success As Boolean)
 	If (Not(Success)) Then
 		ToastMessageShow("Export session failed", False)
 		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, SessZipFileName))
