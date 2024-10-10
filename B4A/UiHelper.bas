@@ -191,3 +191,6 @@ Public Sub ExitThisApp
 	jo.InitializeContext
 	jo.RunMethod("finishAndRemoveTask", Null)
 End Sub
+
+
+

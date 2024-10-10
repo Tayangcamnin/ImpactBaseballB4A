@@ -81,7 +81,9 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_SESSION_MAX_SECS, AppConsts.SESSION_MAX_SECS_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CUR_ATHLETE_ID, AppConsts.ATHLETE_INVALID_ID)
 	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_INCLUDE_VIDEO, AppConsts.SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT)
-	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_AS_ZIP, AppConsts.SESSION_EXPORT_AS_ZIP_DEFAULT)
+	
+	'SettingsDefaultMap.Put(KEY_SESSION_EXPORT_AS_ZIP, AppConsts.SESSION_EXPORT_AS_ZIP_DEFAULT)
+	
 	SettingsDefaultMap.Put(KEY_RECORD_SESSION_SIMULATE_EMG, AppConsts.SESSION_RECORD_SIMULATE_EMG_DEFAULT)
 	SettingsDefaultMap.Put(KEY_ALLOW_SKIP_PAIRING, AppConsts.ALLOW_SKIP_PAIRING_DEFAULT)
 End Sub
@@ -241,19 +243,22 @@ Public Sub SettingsSetSessionExportIncludeVideo(NewVal As Boolean)
 End Sub
 
 
+' For now forcing export to be single zip so removing the setting so no confusion, may revert 
+' back later so keeping the code commented out.
+
 ' Gets and returns setting that specifies if session export should be a single zip file or
 ' multiple separate files.
-Public Sub SettingsGetSessionExportAsZip As Boolean
-	Dim Val As Boolean = SettingsMap.Get(KEY_SESSION_EXPORT_AS_ZIP)
-	Return Val
-End Sub
-
-
-' Sets whether or not session export should be a single zip file or separate files.
-Public Sub SettingsSetSessionExportAsZip(NewVal As Boolean)
-	ImpLog.LogInfo("AppVars, setting " & KEY_SESSION_EXPORT_AS_ZIP & " To: " & NewVal)
-	SettingsMap.Put(KEY_SESSION_EXPORT_AS_ZIP, NewVal)
-End Sub
+'Public Sub SettingsGetSessionExportAsZip As Boolean
+'	Dim Val As Boolean = SettingsMap.Get(KEY_SESSION_EXPORT_AS_ZIP)
+'	Return Val
+'End Sub
+'
+'
+'' Sets whether or not session export should be a single zip file or separate files.
+'Public Sub SettingsSetSessionExportAsZip(NewVal As Boolean)
+'	ImpLog.LogInfo("AppVars, setting " & KEY_SESSION_EXPORT_AS_ZIP & " To: " & NewVal)
+'	SettingsMap.Put(KEY_SESSION_EXPORT_AS_ZIP, NewVal)
+'End Sub
 
 
 ' Gets and returns setting that specifies if session recording should simulate EMG data

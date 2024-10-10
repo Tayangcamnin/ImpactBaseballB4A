@@ -95,9 +95,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Next
 	SettingsLogLevelB4XComboBox.SetItems(LogLevelsList)
 
-	
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
+	' Hiding this label and switch.  For now all sessions will be exported as single zip file.
+	SettingsExportAsZipLabel.Visible = False
+	SettingsExportAsZipB4XSwitch.mBase.Visible = False
 
 End Sub
 
@@ -110,7 +113,7 @@ Private Sub SettingsToPage
 	SettingsExportIncludeVideoB4XSwitch.Value = AppVars.SettingsGetSessionExportIncludeVideo
 	
 	' Session Export as zip file
-	SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
+	'SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
 	
 	' Allow skip pairing
 	SettingsAllowSkipPairingB4XSwitch.Value = AppVars.SettingsGetAllowSkipPairing
@@ -134,7 +137,7 @@ Private Sub PageToSettings
 	AppVars.SettingsSetSessionExportIncludeVideo(SettingsExportIncludeVideoB4XSwitch.Value)
 	
 	' Session Export as zip file
-	AppVars.SettingsSetSessionExportAsZip(SettingsExportAsZipB4XSwitch.Value)
+	'AppVars.SettingsSetSessionExportAsZip(SettingsExportAsZipB4XSwitch.Value)
 	
 	' Log level
 	ImpLog.SetLogLevelByName(SettingsLogLevelB4XComboBox.SelectedItem)
