@@ -32,14 +32,17 @@ Sub Class_Globals
 	
 	''''''''''''''' Developer mode stuff below here
 	Private Const VIEW_SESSION_MENU_TEST_AVATARS As String = "Test Avatars"
-	Private Const VIEW_SESSION_MENU_AVATARS_VERY_LOW As String = "Set Avatars Very Low"
-	Private Const VIEW_SESSION_MENU_AVATARS_LOW As String = "Set Avatars Low"
-	Private Const VIEW_SESSION_MENU_AVATARS_MED As String = "Set Avatars Med"
-	Private Const VIEW_SESSION_MENU_AVATARS_HIGH As String = "Set Avatars High"
-	Private Const VIEW_SESSION_MENU_AVATARS_NONE As String = "Clear Avatars"
-	Private Const VIEW_SESSION_MENU_EXPORT_SESSION As String = "Export Session"
-	Private Const VIEW_SESSION_MENU_RENAME_SESSION As String = "Rename Session"
-	Private Const VIEW_SESSION_MENU_DELETE_SESSION As String = "Delete Session"
+	Private Const VIEW_SESSION_MENU_AVATARS_VERY_LOW As String = 	"Set Avatars Very Low"
+	Private Const VIEW_SESSION_MENU_AVATARS_LOW As String = 		"Set Avatars Low"
+	Private Const VIEW_SESSION_MENU_AVATARS_MED As String = 		"Set Avatars Med"
+	Private Const VIEW_SESSION_MENU_AVATARS_HIGH As String = 		"Set Avatars High"
+	Private Const VIEW_SESSION_MENU_AVATARS_NONE As String = 		"Clear Avatars"
+	Private Const VIEW_SESSION_MENU_EXPORT_SESSION As String = 		"Export Full Session"
+	Private Const VIEW_SESSION_MENU_EXPORT_TOP_DATA As String = 	"Export Top Sensor Data"
+	Private Const VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA As String = 	"Export Bottom Sensor Data"
+	Private Const VIEW_SESSION_MENU_RENAME_SESSION As String = 		"Rename Session"
+	Private Const VIEW_SESSION_MENU_DELETE_SESSION As String = 		"Delete Session"
+	
 	
 	
 	Private VIEW_SESIONS_DEV_MENU_OPTIONS() As String' = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
@@ -115,12 +118,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
-	VIEW_SESIONS_DEV_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, _
+	VIEW_SESIONS_DEV_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_EXPORT_TOP_DATA, VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA, _
+																			  VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, _
 	                                                                          MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
-	                                                                           VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
-																			   VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
-																			   VIEW_SESSION_MENU_AVATARS_NONE)
-	VIEW_SESIONS_REGULAR_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, _
+	                                                                          VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
+																			  VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
+																			  VIEW_SESSION_MENU_AVATARS_NONE)
+	VIEW_SESIONS_REGULAR_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_EXPORT_TOP_DATA, VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA, VIEW_SESSION_MENU_RENAME_SESSION, _
 	                                                    VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
 
 	If (AppVars.SettingsGetDevMode) Then
@@ -251,10 +255,16 @@ Sub b4xpage_MenuClick(Tag As String)
 		If (Tag == VIEW_SESSION_MENU_RENAME_SESSION) Then
 			DoRenameSession
 			
-		Else If (Tag = VIEW_SESSION_MENU_DELETE_SESSION) Then
+		Else If (Tag == VIEW_SESSION_MENU_DELETE_SESSION) Then
 			DoDeleteSession
 			
-		Else If (Tag = VIEW_SESSION_MENU_EXPORT_SESSION) Then
+		Else If (Tag == VIEW_SESSION_MENU_EXPORT_TOP_DATA) Then
+			DoExportTop
+			
+		Else If (Tag == VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA) Then
+			DoExportBottom
+		
+		Else If (Tag == VIEW_SESSION_MENU_EXPORT_SESSION) Then
 			DoExportSession
 			
 		Else If (Tag == VIEW_SESSION_MENU_TEST_AVATARS) Then
@@ -286,6 +296,76 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 
+Private Sub DoExportTop
+	ImpLog.LogInfo("ViewSessionPage, Exporting top sensor data")
+	
+	Dim BaseFileName As String = GetBaseFileName
+	SessionHelper.SessionExportTopSensorDataAsCsv(SessToView, FileHelper.GetTempDirPath, BaseFileName)
+	
+	Dim FileName As String = SessionHelper.SessionExportGetTopSamplesFileName(BaseFileName)
+	
+	If (Not(File.Exists(FileHelper.GetTempDirPath, FileName))) Then
+		ToastMessageShow("Could not export top sensor data.", False)
+		ImpLog.LogError("ViewSessionPage, DoExportTop - No csv file created here: " & File.Combine(FileHelper.GetTempDirPath, FileName))
+		Return
+	End If
+	
+	Dim SessTopSaver As Saver
+	SessTopSaver.Initialize
+	
+	' now we have a temp zip file of the db that we can copy to where the user wants it.
+	Wait For (SessTopSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, FileName), "text/csv", FileName)) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Could not export top sensor data", False)
+		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, FileName))
+		Return
+	End If
+	File.Delete(FileHelper.GetTempDirPath, FileName)
+	ToastMessageShow("Export complete for top sensor " & FileName, False)
+End Sub
+
+
+Private Sub DoExportBottom
+	ImpLog.LogInfo("ViewSessionPage, Exporting bottom sensor data")
+	
+	Dim BaseFileName As String = GetBaseFileName
+
+	SessionHelper.SessionExportBottomSensorDataAsCsv(SessToView, FileHelper.GetTempDirPath, BaseFileName)
+	
+	Dim FileName As String = SessionHelper.SessionExportGetBottomSamplesFileName(BaseFileName)
+	
+	If (Not(File.Exists(FileHelper.GetTempDirPath, FileName))) Then
+		ToastMessageShow("Could not export bottom sensor data.", False)
+		ImpLog.LogError("ViewSessionPage, DoExportBottom - No csv file created here: " & File.Combine(FileHelper.GetTempDirPath, FileName))
+		Return
+	End If
+	
+	Dim SessBotSaver As Saver
+	SessBotSaver.Initialize
+	
+	' now we have a temp zip file of the db that we can copy to where the user wants it.
+	Wait For (SessBotSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, FileName), "text/csv", FileName)) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Could not export bottom sensor data", False)
+		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, FileName))
+		Return
+	End If
+	File.Delete(FileHelper.GetTempDirPath, FileName)
+	ToastMessageShow("Export complete for bottom sensor " & FileName, False)
+
+End Sub
+
+
+Private Sub GetBaseFileName As String
+	Dim Ath As Athlete
+	Ath.Initialize
+	Utilities.AthleteCurrentCopyTo(Ath)
+	
+	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
+	Dim BaseFileName As String = AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_")
+	Return BaseFileName
+	
+End Sub
 
 
 ' Export the Session to 2 .csv files for the top and bottom sensor
@@ -298,12 +378,14 @@ Private Sub DoExportSession
 	
 	ImpLog.LogInfo("ViewSessionPage, Exporting session")
 	
-	Dim Ath As Athlete
-	Ath.Initialize
-	Utilities.AthleteCurrentCopyTo(Ath)
-	
-	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
-	Dim BaseFileName As String = AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_")
+'	Dim Ath As Athlete
+'	Ath.Initialize
+'	Utilities.AthleteCurrentCopyTo(Ath)
+'	
+'	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
+'	Dim BaseFileName As String = AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_")
+
+	Dim BaseFileName As String = GetBaseFileName
 	
 	ImpLog.LogInfo("ViewSessionPage, Exporting session with base file name: " & BaseFileName)
 	
@@ -539,7 +621,8 @@ Private Sub B4XPage_Appear
 		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_AVATARS_HIGH
 		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_AVATARS_NONE
 		
-		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_EXPORT_TOP_DATA, VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA, _
+		                                                 VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
 		                                                 TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
 		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
 	
