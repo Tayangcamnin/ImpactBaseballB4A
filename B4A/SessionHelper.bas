@@ -1210,51 +1210,15 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 End Sub
 
 
-' Exports the passed session to two CSV files
-' Sess is the session to export
-' DirPath is the directory into which both files will be created
-' TopFileName is the name of the file to create to for the top file.  Note that 
-'    FileHelper.ClenseFileName will be used to modify this filename incase it has invalid chars
-' BottomFileName is the name of the file to create for the bottom sensor
-'    FileHelper.ClenseFileName will be used to modify this filename incase it has invalid chars
-' Return True if works or false if doesn't
-'Public Sub SessionExportAsCsv(Sess As Session, DirPath As String, TopFileName As String, BottomFileName As String) As Boolean
-'	
-'	Try
-'		ImpLog.LogInfo("SessionHelper, Exporting session")
-'		
-'		Dim ExportTopFileName As String = FileHelper.CleanseFileName(TopFileName)
-'		Dim ExportBotFileName As String = FileHelper.CleanseFileName(BottomFileName)
-'		
-'		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
-'		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
-'
-'		If (Sess.IsMotionHitting) Then
-'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
-'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
-'		Else If (Sess.IsMotionPitching) Then
-'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
-'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
-'		Else
-'			Return False						
-'		End If
-'	Catch
-'		ImpLog.LogError("SessionHelper, SessionExportAsCsv Caught exception: " & LastException.Message)
-'	End Try
-'	
-'	Return True
-'End Sub
-
-
 Private Sub SessionExportGetHeaderFileName(BaseFileName As String) As String
 	Return FileHelper.CleanseFileName(BaseFileName & "_header.txt")
 End Sub
 
-Private Sub SessionExportGetTopSamplesFileName(BaseFileName As String) As String
+Public Sub SessionExportGetTopSamplesFileName(BaseFileName As String) As String
 	Return FileHelper.CleanseFileName(BaseFileName & "_top.csv")
 End Sub
 
-Private Sub SessionExportGetBottomSamplesFileName(BaseFileName As String) As String
+Public Sub SessionExportGetBottomSamplesFileName(BaseFileName As String) As String
 	Return FileHelper.CleanseFileName(BaseFileName & "_bottom.csv")
 End Sub
 
@@ -1332,6 +1296,42 @@ End Sub
 
 
 
+Public Sub SessionExportTopSensorDataAsCsv(Sess As Session, DirPath As String, BaseFileName As String) As Boolean
+	Dim ExportTopFileName As String = SessionExportGetTopSamplesFileName(BaseFileName)
+
+	ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
+
+	If (Sess.IsMotionHitting) Then
+		CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
+	Else If (Sess.IsMotionPitching) Then
+		CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
+	Else
+		ImpLog.LogError("SessionHelper, SessionExportTopSensorDataAsCsv: session was not hitting or pitching")
+		Return False
+	End If
+
+	Return True
+End Sub
+
+
+Public Sub SessionExportBottomSensorDataAsCsv(Sess As Session, DirPath As String, BaseFileName As String) As Boolean
+	Dim ExportBotFileName As String = SessionExportGetBottomSamplesFileName(BaseFileName)
+	ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
+
+	If (Sess.IsMotionHitting) Then
+		CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
+	Else If (Sess.IsMotionPitching) Then
+		CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
+	Else
+		ImpLog.LogError("SessionHelper, SessionExportAsText: session was not hitting or pitching")
+		Return False
+	End If
+
+	Return True
+End Sub
+
+
+
 ' Exports the passed session as text files (except the video file)
 ' If the appvars setting to export sessions as zip files is false, then the following 
 ' files will be created in DirPath directory
@@ -1354,7 +1354,6 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 	Try
 		ImpLog.LogInfo("SessionHelper, Exporting session")
 		Dim DirPath As String = DirPathIn
-		'Dim ZipItUp As Boolean = AppVars.SettingsGetSessionExportAsZip
 		Dim ZipFileArr() As String 
 		
 		If (ExportAsZip) Then
@@ -1364,19 +1363,29 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 		Dim ExportTopFileName As String = SessionExportGetTopSamplesFileName(BaseFileName)
 		Dim ExportBotFileName As String = SessionExportGetBottomSamplesFileName(BaseFileName)
 
-		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
-		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
-
-		If (Sess.IsMotionHitting) Then
-			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
-			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
-		Else If (Sess.IsMotionPitching) Then
-			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
-			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
-		Else
-			ImpLog.LogError("SessionHelper, SessionExportAsText: session was not hitting or pitching")
-			Return False						
+		If (Not(SessionExportTopSensorDataAsCsv(Sess, DirPath, BaseFileName))) Then
+			ImpLog.LogError("SessionHelper, SessionExportAsText could not create top sensor data CSV file")
+			Return False
 		End If
+
+		If (Not(SessionExportBottomSensorDataAsCsv(Sess, DirPath, BaseFileName))) Then
+			ImpLog.LogError("SessionHelper, SessionExportAsText could not create bottom sensor data CSV file")
+			Return False
+		End If
+
+'		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
+'		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
+'
+'		If (Sess.IsMotionHitting) Then
+'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
+'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
+'		Else If (Sess.IsMotionPitching) Then
+'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
+'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
+'		Else
+'			ImpLog.LogError("SessionHelper, SessionExportAsText: session was not hitting or pitching")
+'			Return False						
+'		End If
 		
 		' write the header file
 		CreateSessionHeaderTextFile(Sess, DirPath, BaseFileName)
