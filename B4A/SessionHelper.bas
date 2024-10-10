@@ -1262,7 +1262,7 @@ Private Sub SessionExportGetVideoFileName(BaseFileName As String) As String
 	Return FileHelper.CleanseFileName(BaseFileName & "_vid.mp4")
 End Sub
 
-Private Sub SessionExportGetZipFileName(BaseFileName As String) As String
+Public Sub SessionExportGetZipFileName(BaseFileName As String) As String
 	Return FileHelper.CleanseFileName(BaseFileName & "_all.zip")
 End Sub
 
@@ -1329,6 +1329,8 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	File.WriteMap(DirPath, HeaderFileName, MapToWrite)
 
 End Sub
+
+
 
 ' Exports the passed session as text files (except the video file)
 ' If the appvars setting to export sessions as zip files is false, then the following 
@@ -1415,7 +1417,6 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 	Return True
 	
 End Sub
-
 
 
 ' Find average max values for each sensor for sessions in a list of sessions

@@ -307,12 +307,31 @@ Private Sub DoExportSession
 	
 	ImpLog.LogInfo("ViewSessionPage, Exporting session with base file name: " & BaseFileName)
 	
-	Dim ZipIt As Boolean = AppVars.SettingsGetSessionExportAsZip
+	Dim ZipIt As Boolean = True ' AppVars.SettingsGetSessionExportAsZip
 	Dim IncludeVid As Boolean = AppVars.SettingsGetSessionExportIncludeVideo
 	
-	SessionHelper.SessionExportAsText(SessToView, File.Combine(File.DirRootExternal, "Documents/"), BaseFileName, IncludeVid, ZipIt)
-
-	ToastMessageShow("Exported to Documents with file names: " & BaseFileName & "_xxx.xxx", True)
+	'Create a zip file in temp dir
+	SessionHelper.SessionExportAsText(SessToView, FileHelper.GetTempDirPath, BaseFileName, IncludeVid, ZipIt)
+	Dim SessZipFileName As String = SessionHelper.SessionExportGetZipFileName(BaseFileName)
+	
+	If (Not(File.Exists(FileHelper.GetTempDirPath, SessZipFileName))) Then
+		ToastMessageShow("Could not export session.", False)
+		ImpLog.LogError("ViewSessionPage, DoExportSession - No zip file created here: " & File.Combine(FileHelper.GetTempDirPath, SessZipFileName))
+		Return
+	End If
+	
+	Dim SessExportSaver As Saver
+	SessExportSaver.Initialize
+	
+	' now we have a temp zip file of the db that we can copy to where the user wants it.
+	Wait For (SessExportSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, SessZipFileName), "application/octet-stream", SessZipFileName)) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Export session failed", False)
+		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, SessZipFileName))
+		Return
+	End If
+	File.Delete(FileHelper.GetTempDirPath, SessZipFileName)
+	ToastMessageShow("Export complete for " & SessZipFileName, False)
 
 End Sub
 
