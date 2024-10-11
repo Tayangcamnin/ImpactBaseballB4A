@@ -57,6 +57,14 @@ Sub Process_Globals
 	Private LOG_COLOR_WARN As Int = Colors.ARGB(255, 189, 123, 0)
 	Private LOG_COLOR_VERBOSE As Int = Colors.ARGB(255, 150, 150, 150)
 	Private LOG_COLOR_INFO As Int = Colors.ARGB(255, 82, 82, 82)
+	
+	' Keep a list of strings that have been logged
+	Private LogMsgList As List
+	Private LogMsgFileName As String 
+	Private LogMsgDirPath As String
+	Private Const LOG_MSG_LIST_MAX As Int = 50
+	
+	Private LoggingIsInitialized As Boolean = False
 
 End Sub
 
@@ -64,6 +72,18 @@ End Sub
 ' Call once in app before calling any other methods
 Public Sub InitImpLog
 	' any initialization can be done here 
+	LogMsgFileName = "ImpactBaseballLog.txt"
+	LogMsgDirPath = File.DirInternal ' FileHelper.GetTempDirPath
+	LogMsgList.Initialize
+	'
+	File.Delete(LogMsgDirPath, LogMsgFileName)
+	If (File.Exists(LogMsgDirPath, LogMsgFileName)) Then
+		LogColor("Could not delete log file: " & File.Combine(LogMsgDirPath, LogMsgFileName), LOG_COLOR_ERROR)
+	End If
+	
+	' make sure we have a log file because it is assumed to be there
+	LogHeaders
+	
 	CurCatLogMap.Initialize
 	Dim LogCat As Int
 	For LogCat = LOG_CAT_FIRST To LOG_CAT_LAST
@@ -79,9 +99,45 @@ Public Sub InitImpLog
 		NameToLogLevelMap.Put(LOG_LEVEL_NAMES(NameIndex), LOG_LEVEL_LOWEST + NameIndex)
 	Next
 	
+	LoggingIsInitialized = True
+	
+End Sub
+
+
+Public Sub ImpLogIsInitialized As Boolean
+	Return LoggingIsInitialized
+End Sub
+
+
+Public Sub LogHeaders
+	Dim StartHeaderTime As String
+	Dim SaveDateFormat As String = DateTime.DateFormat
+	DateTime.DateFormat = "MM/dd/yyyy"
+	Dim SaveTimeFormat As String = DateTime.TimeFormat
+	DateTime.TimeFormat = "HH-mm-ss a (Z)"
+	StartHeaderTime = DateTime.Date(DateTime.Now) & " " & DateTime.Time(DateTime.Now)
+	DateTime.DateFormat = SaveDateFormat
+	DateTime.TimeFormat = SaveTimeFormat
+	LogMsgList.Clear
+	LogMsgList.Add("")
+	LogMsgList.Add("--------------- Start log file: " & StartHeaderTime & " -----------------")
+	LogMsgList.Add("")
+	File.WriteList(LogMsgDirPath, LogMsgFileName, LogMsgList)
+	LogMsgList.Clear
+
+
 	Dim RightNow As Long = DateTime.Now
-	LogAlways("------------------------------------------------------------------------------------------")
-	LogAlways("ImpLog module initialized " & DateTime.Date(RightNow) & "  " & DateTime.Time(RightNow))
+	Log("")
+	LogColor("------------------------------------------------------------------------------------------", Colors.Blue)
+	LogColor("ImpLog module initialized " & DateTime.Date(RightNow) & "  " & DateTime.Time(RightNow), Colors.Blue)
+End Sub
+
+Public Sub GetLogDirPath As String
+	Return LogMsgDirPath
+End Sub
+
+Public Sub GetLogFileName As String
+	Return LogMsgFileName
 End Sub
 
 
@@ -144,7 +200,7 @@ End Sub
 ' Msg can be any string to log
 ' Level should be one of the LOG_LEVEL_XXX consts
 Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
-	If (Level < CurLogLevel) Then
+	If ((Level < CurLogLevel) Or (Not(AppVars.SettingsGetLogEnabled))) Then
 		' the passed level is to low so don't log this
 		Return
 	End If
@@ -183,10 +239,32 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	MsgToLog.Append(Msg)
 	
 	'Log the message
-	LogColor(MsgToLog, UseColor)
-
-
+	If (AppVars.SettingsGetLogToFile) Then
+		LogMsgList.Add(MsgToLog)
+		If (LogMsgList.Size > LOG_MSG_LIST_MAX) Then
+			FlushLogFile
+		End If
+	Else
+		LogColor(MsgToLog, UseColor)
+	End If
+	
 End Sub
+
+
+Public Sub FlushLogFile
+	AppendToLogFile(LogMsgList)
+	LogMsgList.Clear
+End Sub
+
+
+Private Sub AppendToLogFile(LogAppendList As List)
+	Dim LogOutStream As OutputStream = File.OpenOutput(LogMsgDirPath, LogMsgFileName, True)
+	Dim LogTextWriter As TextWriter
+	LogTextWriter.Initialize(LogOutStream)
+	LogTextWriter.WriteList(LogAppendList)
+	LogTextWriter.Close
+End Sub
+
 
 ' Returns the name for a log level if there is one
 ' Returns empty string if the level passed doesn't map to a name

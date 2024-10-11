@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "220"
+	Public Const APP_BUILD_NUMBER As String = "222"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -164,4 +164,6 @@ Sub Process_Globals
 	'Public Const SESSION_EXPORT_AS_ZIP_DEFAULT As Boolean = True			' Default setting for exporting as zip or separate files
 	Public Const SESSION_RECORD_SIMULATE_EMG_DEFAULT As Boolean = False     ' Default setting for simulating EMG data when recording session
 	Public Const ALLOW_SKIP_PAIRING_DEFAULT As Boolean = False				' Default setting for Allowing the user to skip the pairing page
+	Public Const LOG_ENABLED_DEFAULT As Boolean = False						' Default setting for logging enabled in the app
+	Public Const LOG_TO_FILE_DEFAULT As Boolean = True						' Default setting for logging to a file rather than the b4a Logs tab
 End Sub
