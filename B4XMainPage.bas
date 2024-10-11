@@ -344,10 +344,10 @@ End Sub
 Private Sub B4XPage_Disappear
 	ImpLog.LogInfo("B4XMainPage B4XPage_Disappear")
 	
-	
 End Sub
 
 Sub B4XPage_Background
+	ImpLog.FlushLogFile
 	ImpLog.LogVerbose("B4XMainpage, background event")
 	AppVars.SettingsSave
 End Sub

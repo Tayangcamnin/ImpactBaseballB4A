@@ -34,6 +34,8 @@ Sub Process_Globals
 	' add a default value for it in SettingsDefaultMapInit Subroutine
 	Private Const KEY_DEV_MODE As String = "DevMode"
 	Private Const KEY_LOG_LEVEL As String = "LogLevel"
+	Private Const KEY_LOG_ENABLED As String = "LogEnabled"
+	Private Const KEY_LOG_TO_FILE As String = "LogToFile"
 	Private Const KEY_SESSIONS_MAX_PER_ATHLETE As String = "MaxSessionsPerAthlete"
 	Private Const KEY_ATHLETES_MAX As String = "MaxAthletes"
 	Private Const KEY_SESSION_MAX_SECS As String = "MaxSessionSeconds"
@@ -76,6 +78,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Initialize
 	SettingsDefaultMap.Put(KEY_DEV_MODE, False)
 	SettingsDefaultMap.Put(KEY_LOG_LEVEL, ImpLog.LOG_LEVEL_ERROR)
+	SettingsDefaultMap.Put(KEY_LOG_ENABLED, AppConsts.LOG_ENABLED_DEFAULT)
+	SettingsDefaultMap.Put(KEY_LOG_TO_FILE, AppConsts.LOG_TO_FILE_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SESSIONS_MAX_PER_ATHLETE, AppConsts.SESSIONS_MAX_PER_ATHLETE_DEFAULT)
 	SettingsDefaultMap.Put(KEY_ATHLETES_MAX, AppConsts.ATHLETES_MAX_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SESSION_MAX_SECS, AppConsts.SESSION_MAX_SECS_DEFAULT)
@@ -172,6 +176,29 @@ End Sub
 Public Sub SettingsSetLogLevel(NewVal As Int)
 	ImpLog.LogInfo("AppVars, setting log Level to: " & NewVal)
 	SettingsMap.Put(KEY_LOG_LEVEL, NewVal)
+End Sub
+
+
+' Gets and returns the current log level setting
+Public Sub SettingsGetLogEnabled As Boolean
+	Return SettingsGetBoolean(KEY_LOG_ENABLED)
+End Sub
+
+
+' Sets the Log Level etting.  It will be persisted in settings file
+Public Sub SettingsSetLogEnabled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_LOG_ENABLED, NewVal)
+End Sub
+
+' Gets and returns the current log level setting
+Public Sub SettingsGetLogToFile As Boolean
+	Return SettingsGetBoolean(KEY_LOG_TO_FILE)
+End Sub
+
+
+' Sets the Log Level etting.  It will be persisted in settings file
+Public Sub SettingsSetLogToFile(NewVal As Boolean)
+	SettingsSetBoolean(KEY_LOG_TO_FILE, NewVal)
 End Sub
 
 
@@ -293,8 +320,18 @@ Public Sub SettingsSetAllowSkipPairing(NewVal As Boolean)
 End Sub
 
 
+' Set a boolean setting with a settings key and new value
+Private Sub SettingsSetBoolean(SettingKey As String, NewVal As Boolean)
+	ImpLog.LogInfo("AppVars, setting " & SettingKey & " to " & NewVal)
+	SettingsMap.Put(SettingKey, NewVal)
+End Sub
 
 
+' Get a boolean setting for a key
+Private Sub SettingsGetBoolean(SettingKey As String) As Boolean
+	Dim Val As Boolean = SettingsMap.Get(SettingKey)
+	Return Val
+End Sub
 
 
 ' Logs the current settings 

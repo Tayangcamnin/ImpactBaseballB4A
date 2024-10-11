@@ -31,6 +31,11 @@ Sub Class_Globals
 	Private SettingsDeviceLabel As Label 'ignore
 	Private SettingsAllowSkipPairingLabel As Label 'ignore
 	Private SettingsAllowSkipPairingB4XSwitch As B4XSwitch 'ignore
+	Private SettingsExportLogsLabel As Label 'ignore
+	Private SettingsLogEnabledLabel As Label 'ignore
+	Private SettingsLogToFileLabel As Label 'ignore
+	Private SettingsLogEnabledB4XSwitch As B4XSwitch 'ignore
+	Private SettingsLogToFileB4XSwitch As B4XSwitch 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -57,11 +62,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsScrollView.ScrollViewContentHeight = SettingsBigPanel.Height
 
 	' setup save button
-	Dim ButDraw As ColorDrawable
-	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
-	SettingsSaveButton.Background = ButDraw
+	Dim SaveButDraw As ColorDrawable
+	SaveButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	SettingsSaveButton.Background = SaveButDraw
 	UiHelper.HorizCenterAndSetWidthInParent(SettingsSaveButton, 100%x * .70)
-	'SettingsSaveButton.Top = SettingsBigPanel.Height - AppConsts.DEFAULT_CONTROL_SPACING - SettingsSaveButton.Height
 
 	'setup SettingsExportPanel
 	SettingsExportPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
@@ -70,6 +74,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	'setup SettingsLogPanel
 	SettingsLogPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterInParent(SettingsLogPanel)
+
+	Dim ExpLogButDraw As ColorDrawable
+	ExpLogButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	SettingsExportLogsLabel.Background = ExpLogButDraw
+	UiHelper.HorizCenterAndSetWidthInParent(SettingsExportLogsLabel, SettingsLogLevelLabel.Width + SettingsLogLevelB4XComboBox.mBase.Width)
+	SettingsExportLogsLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
 
 	' setup export settings label
 	'UiHelper.HorizCenterInParent(SettingsExportLabel)
@@ -85,6 +95,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsExportIncludeVideoLabel, SettingsExportIncludeVideoB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsExportAsZipLabel, SettingsExportAsZipB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogLevelLabel, SettingsLogLevelB4XComboBox.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsLogEnabledLabel, SettingsLogEnabledB4XSwitch.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsLogToFileLabel, SettingsLogToFileB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
 
 	' Populate log level combo box
@@ -126,6 +138,13 @@ Private Sub SettingsToPage
 			SettingsLogLevelB4XComboBox.SelectedIndex = ItemIndex
 		End If
 	Next
+
+	' Logging enabled
+	SettingsLogEnabledB4XSwitch.Value = AppVars.SettingsGetLogEnabled
+
+	' Logging to file
+	SettingsLogToFileB4XSwitch.Value = AppVars.SettingsGetLogToFile
+
 End Sub
 
 
@@ -146,8 +165,42 @@ Private Sub PageToSettings
 	' Allow skip pairing step
 	AppVars.SettingsSetAllowSkipPairing(SettingsAllowSkipPairingB4XSwitch.Value)
 
+	' Logging enabled
+	AppVars.SettingsSetLogEnabled(SettingsLogEnabledB4XSwitch.Value)
+
+	' Logging to file
+	AppVars.SettingsSetLogToFile(SettingsLogToFileB4XSwitch.Value)
+
 End Sub
 
+
+
+' Call like this: 
+'    Wait For (ShowWarning(WarnMsg, Title)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ShowWarning(WarnMsg As String, Title As String) As ResumableSub
+
+	Dim WarnMsgBox As Object = XUI.Msgbox2Async(WarnMsg, Title, "OK", "", "", Null)
+	Wait For (WarnMsgBox) Msgbox_Result(Result As Int)
+'	If (Not(Result == XUI.DialogResponse_POSITIVE)) Then
+'		Return False
+'	End If
+	Return True
+End Sub
+
+' Updates the logging settings to enable or disable controls based on if logging is enabled or disabled.
+Private Sub UpdatePageLogSettings
+	If (SettingsLogEnabledB4XSwitch.Value) Then
+		SettingsLogToFileB4XSwitch.Enabled = True
+		SettingsLogLevelB4XComboBox.mBase.Enabled = True
+		SettingsLogLevelB4XComboBox.cmbBox.Enabled = True
+	Else
+		SettingsLogToFileB4XSwitch.Enabled = False
+		SettingsLogLevelB4XComboBox.mBase.Enabled = False
+		SettingsLogLevelB4XComboBox.cmbBox.Enabled = False
+	End If
+End Sub
 
 '' Call like this: 
 ''    Wait For (ConfirmWithUser) Complete (Result As Boolean)
@@ -180,6 +233,7 @@ Sub B4XPage_Appear
 	ImpLog.LogVerbose("SettingsPage, Appear")
 	
 	SettingsToPage
+	UpdatePageLogSettings
 End Sub
 
 Sub B4XPage_Disappear
@@ -221,3 +275,39 @@ End Sub
 Private Sub SettingsAllowSkipPairingB4XSwitch_ValueChanged (Value As Boolean)
 	PageHasChanged = True
 End Sub
+
+Private Sub SettingsExportLogsLabel_Click
+
+	' make sure we've flushed the log file
+	ImpLog.FlushLogFile
+	
+	If (Not(File.Exists(ImpLog.GetLogDirPath, ImpLog.GetLogFileName))) Then
+		Wait For (ShowWarning("No log file exists.  To create a log file, Turn '" & SettingsLogEnabledLabel.Text  &"' on, and turn the '" & _
+		                      SettingsLogToFileLabel.Text & "' on", "Warning")) Complete (Result As Boolean)
+		Return
+	End If
+	
+	Dim LogSaver As Saver
+	LogSaver.Initialize
+	
+	Wait For (LogSaver.SaveAs(File.OpenInput(ImpLog.GetLogDirPath, ImpLog.GetLogFileName), "text/plain", ImpLog.GetLogFileName)) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Could not export log file", False)
+		ImpLog.LogError("SettingsPage, SaveAs failed for: " & File.Combine(ImpLog.GetLogDirPath, ImpLog.GetLogFileName))
+		Return
+	End If
+End Sub
+
+Private Sub SettingsLogToFileB4XSwitch_ValueChanged (Value As Boolean)
+	PageHasChanged = True
+End Sub
+
+Private Sub SettingsLogEnabledB4XSwitch_ValueChanged (Value As Boolean)
+	PageHasChanged = True
+	UpdatePageLogSettings
+	If (Value) Then
+		Wait For (ShowWarning("Enabling Logging can affect performance.  You should probably only enable logging to capture log files requested by Core Impact", "Warning")) Complete (Result As Boolean)
+	End If
+End Sub
+
+
