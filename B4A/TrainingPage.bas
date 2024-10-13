@@ -263,8 +263,8 @@ End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 Sub B4XPage_Appear
-	ImpLog.LogVerbose("TrainingPage, Appear")
-	
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
 	UiHelper.RemoveAllChildViewsWithTag(TrainingBigPanel, DYNAMIC_VIEW_TAG)
 	
 	MuscleNamesThatNeedTraining.Clear
@@ -297,8 +297,7 @@ Sub B4XPage_Appear
 End Sub
 
 Sub B4XPage_Disappear
-	ImpLog.LogVerbose("TrainingPage, Disappear")
-	
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub
 
 

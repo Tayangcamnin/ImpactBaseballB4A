@@ -358,6 +358,9 @@ End Sub
 
 ' Called whenever this page appears for the user.
 Sub B4XPage_Appear
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
+	
 	RecordSessionObscureCameraPanel.BringToFront
 	OpenCamera(False)
 	RecordSessionObscureCameraPanel.BringToFront
@@ -448,6 +451,8 @@ End Sub
 
 ' Called when ever the page goes away for the user for another page or other app etc.
 Sub B4XPage_Disappear
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+
 	Cam.Stop
 	IsRecordingNow = False
 	CI_CoreInterface.DisableDataStreams(1)

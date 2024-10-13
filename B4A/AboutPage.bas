@@ -56,10 +56,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 End Sub
 
 Public Sub B4XPage_Appear
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
 	If (AppVars.SettingsGetDevMode) Then
 		MenuHelper.SetDevMode(True)
 		MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
 	End If
+End Sub
+
+
+Private Sub B4XPage_Disappear
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub
 
 

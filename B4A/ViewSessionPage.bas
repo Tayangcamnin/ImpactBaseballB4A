@@ -610,6 +610,7 @@ End Sub
 ' Called whenever the page appears.  Will restart the video player from the beginning for
 ' the video in the session to view.  Also sets a developer menu up to test the avatar.
 Private Sub B4XPage_Appear
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
 	SetTitleForSessToView
 
@@ -644,6 +645,8 @@ End Sub
 ' video player to stop playing a video if it is.  otherwise you still hear 
 ' it playing in the background and presumably its still taking resources to play
 Private Sub B4XPage_Disappear
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+
 	ForceStopVideoPlayer
 End Sub
 

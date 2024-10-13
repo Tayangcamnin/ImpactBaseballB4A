@@ -234,7 +234,7 @@ End Sub
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Sub B4XPage_Appear
-	ImpLog.LogVerbose("TrendsPage, Appear")
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 	
 	UiHelper.RemoveAllChildViewsWithTag(TrendsBigPanel, LEFT_VS_RIGHT_DYNAMIC_TAG)
 	
@@ -245,8 +245,7 @@ Sub B4XPage_Appear
 End Sub
 
 Sub B4XPage_Disappear
-	ImpLog.LogVerbose("TrendsPage, Disappear")
-	
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub
 
 
