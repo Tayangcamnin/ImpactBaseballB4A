@@ -525,7 +525,8 @@ End Sub
 
 ' Called whenever the page appears
 Private Sub B4XPage_Appear
-	ImpLog.LogVerbose("Pairing Page Appear")
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
 	NoDeviceCount = 0
 	TicksAtFirstTry = 0
 	CheckDevicesTimer.Enabled = True
@@ -544,7 +545,7 @@ End Sub
 
 ' Called whenever the page disappears
 Private Sub B4XPage_Disappear
-	ImpLog.LogVerbose("Pairing Page Disappear")
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 	CheckDevicesTimer.Enabled = False
 End Sub
 

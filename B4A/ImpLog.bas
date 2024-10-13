@@ -31,19 +31,20 @@ Sub Process_Globals
 
 	' Logging categories that can be enabled or disabled individually
 	Public Const LOG_CAT_FIRST As Int = 0
-	Public Const LOG_CAT_GENERAL As Int     = LOG_CAT_FIRST + 0
-	Public Const LOG_CAT_DEBUG As Int       = LOG_CAT_FIRST + 1
-	Public Const LOG_CAT_BLE_CORE As Int    = LOG_CAT_FIRST + 2
-	Public Const LOG_CAT_BLE_B4XMAIN As Int = LOG_CAT_FIRST + 3
-	Public Const LOG_CAT_BLE_PAIRING As Int = LOG_CAT_FIRST + 4
-	Public Const LOG_CAT_BLE_TESTING As Int = LOG_CAT_FIRST + 5
-	Public Const LOG_CAT_BLE_RECORD As Int  = LOG_CAT_FIRST + 6
-	Public Const LOG_CAT_LAST As Int        = LOG_CAT_BLE_RECORD
+	Public Const LOG_CAT_GENERAL As Int     	= LOG_CAT_FIRST + 0
+	Public Const LOG_CAT_DEBUG As Int       	= LOG_CAT_FIRST + 1
+	Public Const LOG_CAT_BLE_CORE As Int    	= LOG_CAT_FIRST + 2
+	Public Const LOG_CAT_BLE_B4XMAIN As Int 	= LOG_CAT_FIRST + 3
+	Public Const LOG_CAT_BLE_PAIRING As Int 	= LOG_CAT_FIRST + 4
+	Public Const LOG_CAT_BLE_TESTING As Int 	= LOG_CAT_FIRST + 5
+	Public Const LOG_CAT_BLE_RECORD As Int  	= LOG_CAT_FIRST + 6
+	Public Const LOG_CAT_PAGE_NAVIGATION As Int = LOG_CAT_FIRST + 7
+	Public Const LOG_CAT_LAST As Int        	= LOG_CAT_PAGE_NAVIGATION
 	
 	Private Const LOG_CAT_BLE_FIRST As Int = LOG_CAT_BLE_CORE
 	Private Const LOG_CAT_BLE_LAST As Int = LOG_CAT_BLE_RECORD
 	
-	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE_REC")
+	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE-REC", "PG-NAV")
 	Public Const LOG_LEVEL_NAMES() As String = Array As String("Verbose", "Info", "Warning", "Error", "Fatal", "Critical")
 
 	Private CurCatLogMap As Map
@@ -103,13 +104,20 @@ Public Sub InitImpLog
 	
 End Sub
 
-
+' provides a way for consumers to determine if logging has been initialized.
+' Typically its not necessary to check but other module initializers may need 
+' to check and not log unless its initialized.
 Public Sub ImpLogIsInitialized As Boolean
 	Return LoggingIsInitialized
 End Sub
 
 
-Public Sub LogHeaders
+' Log Header info to the log file and to the console.  This is 
+' done without use of normal logging functions so that it can be called
+' before appvars is initialized since normal logging functions check 
+' AppVars for the logging settings.
+' This subroutine must not make a call to appvars.
+Private Sub LogHeaders
 	Dim StartHeaderTime As String
 	Dim SaveDateFormat As String = DateTime.DateFormat
 	DateTime.DateFormat = "MM/dd/yyyy"
@@ -132,25 +140,36 @@ Public Sub LogHeaders
 	LogColor("ImpLog module initialized " & DateTime.Date(RightNow) & "  " & DateTime.Time(RightNow), Colors.Blue)
 End Sub
 
+
+' Get the directory path to the log file.  
+' this is public so that the log file can be exported.
 Public Sub GetLogDirPath As String
 	Return LogMsgDirPath
 End Sub
 
+
+' Get the log file name.  This is public so that the log file 
+' can be exported.
 Public Sub GetLogFileName As String
 	Return LogMsgFileName
 End Sub
 
 
+' Enable a particular category to log.
+' CatToEnable should be one of the LOG_CAT_XXX consts 
 Public Sub EnableCategory(CatToEnable As Int)
 	CurCatLogMap.Put(CatToEnable, True)
 End Sub
 
 
+' Disnable a particular category for logging
+' CatToDisable should be one of the LOG_CAT_XXX consts 
 Public Sub DisableCategory(CatToDisable As Int)
 	CurCatLogMap.Put(CatToDisable, False)
 End Sub
 
 
+' Disables all logging categories
 Public Sub DisableAllCategories
 	Dim OneCat As Int
 	For OneCat = LOG_CAT_FIRST To LOG_CAT_LAST
@@ -158,7 +177,7 @@ Public Sub DisableAllCategories
 	Next
 End Sub
 
-
+' Enables all logging categories.
 Public Sub EnableAllCategories
 	Dim OneCat As Int
 	For OneCat = LOG_CAT_FIRST To LOG_CAT_LAST
@@ -166,7 +185,7 @@ Public Sub EnableAllCategories
 	Next
 End Sub
 
-
+' Disables all BLE related categories.
 Public Sub DisableBleCategories
 	Dim OneCat As Int
 	For OneCat = LOG_CAT_BLE_FIRST To LOG_CAT_BLE_LAST
@@ -175,12 +194,16 @@ Public Sub DisableBleCategories
 End Sub
 
 
+' Determines if a particular logging category is enabled 
+' CatToCheck is the logging category to check. it should be one of the LOG_CAT_XXX consts.
+' Returns true if its enabled or false if its disabled.
 Private Sub CategoryIsEnabled(CatToCheck As Int) As Boolean
 	If (Not(CurCatLogMap.ContainsKey(CatToCheck))) Then
 		Return False		
 	End If
 	Return CurCatLogMap.Get(CatToCheck).As(Boolean)
 End Sub
+
 
 ' Set the global logging level for the app
 ' NewLevel should be one of the LOG_LEVEL_xxx constants
@@ -196,7 +219,10 @@ Public Sub SetLogLevel(NewLevel As Int)
 	End If
 End Sub
 
-' Log a message depending on its log level
+' Log a message depending on its log level.  All logging (except the logheaders) goes 
+' through this subroutine.  This routine will check to make sure that logging level is appropriate, 
+' and logging is enabled, and the logging category is enabled as well as any other checks that need
+' to be done prior to logging a message.
 ' Msg can be any string to log
 ' Level should be one of the LOG_LEVEL_XXX consts
 Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
@@ -235,10 +261,10 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 		UseColor = LOG_COLOR_VERBOSE
 	End If
 	
-	' append the actual message
+	' append the actual message to the complete message to log
 	MsgToLog.Append(Msg)
 	
-	'Log the message
+	'Log the complete message to file or log console
 	If (AppVars.SettingsGetLogToFile) Then
 		LogMsgList.Add(MsgToLog)
 		If (LogMsgList.Size > LOG_MSG_LIST_MAX) Then
@@ -250,13 +276,18 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	
 End Sub
 
-
+' If logging to a file there could be messages not yet in the file, this 
+' routine will flush those messages to the file.
 Public Sub FlushLogFile
 	AppendToLogFile(LogMsgList)
 	LogMsgList.Clear
 End Sub
 
 
+' Appends a list of strings to the log file.  Note this subroutine doesn't 
+' verify that logging is enabled or that logging to file is enabled, it just
+' does it.  The caller can check those conditions if needed
+' LogAppendList is the list of strings to append to the log file.
 Private Sub AppendToLogFile(LogAppendList As List)
 	Dim LogOutStream As OutputStream = File.OpenOutput(LogMsgDirPath, LogMsgFileName, True)
 	Dim LogTextWriter As TextWriter
@@ -359,3 +390,11 @@ Public Sub LogCatVerbose(Msg As String, Cat As Int)
 	LogMsg(Msg, LOG_LEVEL_VERBOSE, Cat)
 End Sub
 
+
+Public Sub LogPageAppear(PageId As String)
+	LogMsg("Page: " & PageId & " Appeared", LOG_LEVEL_INFO, LOG_CAT_PAGE_NAVIGATION)
+End Sub
+
+Public Sub LogPageDisappear(PageId As String)
+	LogMsg("Page: " & PageId & " Disappeared", LOG_LEVEL_INFO, LOG_CAT_PAGE_NAVIGATION)
+End Sub

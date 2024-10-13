@@ -274,7 +274,7 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 Private Sub B4XPage_Appear
-	ImpLog.LogInfo("AthleteEditpage B4XPage_Appear")
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 	AthleteToPage(AthleteToEdit)
 	If (CurPageMode == PAGE_MODE_EDIT) Then
 		B4XPages.SetTitle(Me, "Editing Athlete")
@@ -290,9 +290,8 @@ Private Sub B4XPage_Appear
 End Sub
 
 Private Sub B4XPage_Disappear
-	ImpLog.LogInfo("AthleteEditpage B4XPage_Disappear")
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 	PageToAthlete(AthleteToEdit)
-	
 End Sub
 
 

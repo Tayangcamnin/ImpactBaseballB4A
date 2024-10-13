@@ -199,6 +199,8 @@ End Sub
 
 
 Sub B4XPage_Appear
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
 	SetupMuscleCombo
 
 	HeartRateChart.SetSessionList(SessionList)
@@ -220,7 +222,7 @@ End Sub
 
 
 Sub B4XPage_Disappear
-	
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub
 
 ' This should be called before the page is opened.

@@ -230,14 +230,15 @@ End Sub
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Sub B4XPage_Appear
-	ImpLog.LogVerbose("SettingsPage, Appear")
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 	
 	SettingsToPage
 	UpdatePageLogSettings
 End Sub
 
 Sub B4XPage_Disappear
-	ImpLog.LogVerbose("SettingsPage, Disappear")
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+
 	If (PageHasChanged) Then
 		ImpLog.LogInfo("SettingsPage, Disappearing while the page values have not been saved")
 	End If

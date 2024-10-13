@@ -160,12 +160,17 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 Private Sub B4XPage_Appear
-	ImpLog.LogInfo("CoachProfilePage B4XPage_Appear")
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
 	Dim TempCoach As Coach
 	TempCoach.Initialize
 	Utilities.CoachCurrentCopyTo(TempCoach)
 	CoachToPage(TempCoach)
 End Sub	
+
+Private Sub B4XPage_Disappear
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+End Sub
 
 
 Private Sub CoachProfileRefreshLabel_Click

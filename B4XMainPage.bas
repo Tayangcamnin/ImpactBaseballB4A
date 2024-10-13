@@ -285,8 +285,8 @@ Private Sub LastRecordedSessionButton_Click
 End Sub
 
 Private Sub B4XPage_Appear
-	ImpLog.LogInfo("B4XMainPage B4XPage_Appear")
-	
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+		
 	'CI_CoreInterface.devPair1
 	'CheckDevicesTimer.Enabled = True
 	
@@ -342,8 +342,7 @@ End Sub
 
 
 Private Sub B4XPage_Disappear
-	ImpLog.LogInfo("B4XMainPage B4XPage_Disappear")
-	
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub
 
 Sub B4XPage_Background

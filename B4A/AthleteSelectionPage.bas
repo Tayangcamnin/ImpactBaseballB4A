@@ -191,7 +191,7 @@ Private Sub GetCSBuilderForAthList(Ath As Athlete) As CSBuilder
 End Sub
 
 Private Sub B4XPage_Appear
-	ImpLog.LogInfo("AthleteSelectionPage B4XPage_Appear")
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
 	' Set title for page depending on mode of page
 	If (CurPageMode == PAGE_MODE_SELECT) Then
@@ -213,6 +213,5 @@ Private Sub B4XPage_Appear
 End Sub
 
 Private Sub B4XPage_Disappear
-	ImpLog.LogInfo("AthleteSelectionPage B4XPage_Disappear")
-	
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub

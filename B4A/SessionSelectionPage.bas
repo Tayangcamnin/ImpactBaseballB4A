@@ -64,7 +64,8 @@ End Sub
 
 
 Private Sub B4XPage_Appear
-	
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
 	Dim CurAth As Athlete 
 	CurAth.Initialize
 	Utilities.AthleteCurrentCopyTo(CurAth)
@@ -92,6 +93,12 @@ Private Sub B4XPage_Appear
 	End If
 	SessionSelectionSubmitButton.Visible = MultiSelectionMode
 End Sub
+
+
+Private Sub B4XPage_Disappear
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+End Sub
+
 
 ' Create and return a CSBuilder for a single session that can then be added to 
 ' a custom list view
