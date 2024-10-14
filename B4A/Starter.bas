@@ -31,7 +31,11 @@ Sub Service_Create
 	ImpLog.InitImpLog
 	
 	AppVars.InitAppVars
+	ImpLog.LogMsg("Logging initialized", ImpLog.LOG_LEVEL_HIGHEST, ImpLog.LOG_CAT_GENERAL)
+	ImpLog.LogMsg("", ImpLog.LOG_LEVEL_HIGHEST, ImpLog.LOG_CAT_GENERAL)
+
 	ImpLog.SetLogLevel(AppVars.SettingsGetLogLevel)
+
 	AppVars.SettingsLog
 
 	'ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR)

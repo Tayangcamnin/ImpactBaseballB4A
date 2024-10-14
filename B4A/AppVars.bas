@@ -158,7 +158,7 @@ Public Sub SettingsLog
 	ImpLog.LogInfo("--------------")
 	For Each OneKey As String In SettingsMap.Keys
 		Dim OneVal As String = SettingsMap.Get(OneKey)
-		ImpLog.LogInfo("   " & OneKey & " = " & OneVal)
+		ImpLog.LogInfo(OneKey & " = " & OneVal)
 	Next
 	ImpLog.LogInfo("--------------")
 End Sub
