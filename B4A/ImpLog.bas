@@ -73,7 +73,7 @@ End Sub
 ' Call once in app before calling any other methods
 Public Sub InitImpLog
 	' any initialization can be done here 
-	LogMsgFileName = "ImpactBaseballLog.txt"
+	LogMsgFileName = "ImpactBaseballLog.csv"
 	LogMsgDirPath = File.DirInternal ' FileHelper.GetTempDirPath
 	LogMsgList.Initialize
 	'
@@ -118,26 +118,17 @@ End Sub
 ' AppVars for the logging settings.
 ' This subroutine must not make a call to appvars.
 Private Sub LogHeaders
-	Dim StartHeaderTime As String
-	Dim SaveDateFormat As String = DateTime.DateFormat
-	DateTime.DateFormat = "MM/dd/yyyy"
-	Dim SaveTimeFormat As String = DateTime.TimeFormat
-	DateTime.TimeFormat = "HH-mm-ss a (Z)"
-	StartHeaderTime = DateTime.Date(DateTime.Now) & " " & DateTime.Time(DateTime.Now)
-	DateTime.DateFormat = SaveDateFormat
-	DateTime.TimeFormat = SaveTimeFormat
+	
+	' Log header to file
 	LogMsgList.Clear
-	LogMsgList.Add("")
-	LogMsgList.Add("--------------- Start log file: " & StartHeaderTime & " -----------------")
-	LogMsgList.Add("")
+	LogMsgList.Add("LogDate, LogTime, LogLevel, LogCategory, LogMessage")
 	File.WriteList(LogMsgDirPath, LogMsgFileName, LogMsgList)
 	LogMsgList.Clear
 
-
-	Dim RightNow As Long = DateTime.Now
+	' Log header to b4a log console
 	Log("")
 	LogColor("------------------------------------------------------------------------------------------", Colors.Blue)
-	LogColor("ImpLog module initialized " & DateTime.Date(RightNow) & "  " & DateTime.Time(RightNow), Colors.Blue)
+	LogColor("LogDate, LogTime, LogLevel, LogCategory, LogMessage", Colors.Blue)
 End Sub
 
 
@@ -154,6 +145,10 @@ Public Sub GetLogFileName As String
 	Return LogMsgFileName
 End Sub
 
+
+Public Sub GetLogFileMime As String
+	Return "text/csv"
+End Sub
 
 ' Enable a particular category to log.
 ' CatToEnable should be one of the LOG_CAT_XXX consts 
@@ -209,10 +204,10 @@ End Sub
 ' NewLevel should be one of the LOG_LEVEL_xxx constants
 Public Sub SetLogLevel(NewLevel As Int)
 	If (NewLevel > LOG_LEVEL_HIGHEST) Then
-		Log("WARN - Invalid Log Level passed, too high")
+		LogWarn("Invalid Log Level passed, too high: " & NewLevel)
 		CurLogLevel = LOG_LEVEL_HIGHEST
 	Else If (NewLevel < LOG_LEVEL_LOWEST) Then
-		Log("WARN - Invalid Log Level passed, too low")
+		LogWarn("Invalid Log Level passed, too low: " & NewLevel)
 		CurLogLevel = LOG_LEVEL_INFO
 	Else
 		CurLogLevel = NewLevel
@@ -237,32 +232,34 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	
 	Dim MsgToLog As StringBuilder
 	MsgToLog.Initialize
-	
+	Dim NowTicks As Long = DateTime.Now
+	MsgToLog.Append(DateTime.GetYear(NowTicks) & "-" & DateTime.GetMonth(NowTicks) & "-" & DateTime.GetDayOfMonth(NowTicks) & ", " & DateTime.GetHour(NowTicks) & ":" & DateTime.GetMinute(NowTicks) & ":" & DateTime.GetSecond(NowTicks))
+	MsgToLog.Append(", ")
 	Dim UseColor As Int = Colors.Black
 	
 	' Prepend a log level to the message
 	If (Level == LOG_LEVEL_CRITICAL) Then
-		MsgToLog.Append("CRITICAL - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("CRITICAL, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_ALWAYS
 	Else If (Level == LOG_LEVEL_FATAL) Then
 		UseColor = LOG_COLOR_FATAL
-		MsgToLog.Append("FATAL ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("FATAL ERROR, " & LOG_CAT_NAMES(Cat) & ", ")
 	Else If (Level == LOG_LEVEL_ERROR) Then
-		MsgToLog.Append("ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("ERROR, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_ERROR
 	Else If (Level == LOG_LEVEL_WARN) Then
-		MsgToLog.Append("WARNING - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("WARNING, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_WARN
 	Else If (Level == LOG_LEVEL_INFO) Then
-		MsgToLog.Append("INFO - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("INFO, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_INFO
 	Else If (Level == LOG_LEVEL_VERBOSE) Then
-		MsgToLog.Append("VERBOSE - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("VERBOSE, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_VERBOSE
 	End If
 	
 	' append the actual message to the complete message to log
-	MsgToLog.Append(Msg)
+	MsgToLog.Append(QUOTE & Msg.Replace(",", "-") & QUOTE)
 	
 	'Log the complete message to file or log console
 	If (AppVars.SettingsGetLogToFile) Then

@@ -287,9 +287,6 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 		
-	'CI_CoreInterface.devPair1
-	'CheckDevicesTimer.Enabled = True
-	
 	Dim TempCoach As Coach
 	TempCoach.Initialize
 	Utilities.CoachCurrentCopyTo(TempCoach)
@@ -350,6 +347,13 @@ Sub B4XPage_Background
 	ImpLog.LogVerbose("B4XMainpage, background event")
 	AppVars.SettingsSave
 End Sub
+
+Sub B4XPage_Background
+	ImpLog.FlushLogFile
+	ImpLog.LogVerbose("B4XMainpage, background event")
+	AppVars.SettingsSave
+End Sub
+
 
 ' Long click on athlete greeting means edit the athlete if he exists
 Private Sub MainDashboardGreetingLabel_LongClick

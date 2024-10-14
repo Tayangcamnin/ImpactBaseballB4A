@@ -170,6 +170,9 @@ Private Sub PageToSettings
 
 	' Logging to file
 	AppVars.SettingsSetLogToFile(SettingsLogToFileB4XSwitch.Value)
+	
+	ImpLog.LogInfo("SettingsPage, settings saved as follows")
+	AppVars.SettingsLog
 
 End Sub
 
@@ -291,7 +294,7 @@ Private Sub SettingsExportLogsLabel_Click
 	Dim LogSaver As Saver
 	LogSaver.Initialize
 	
-	Wait For (LogSaver.SaveAs(File.OpenInput(ImpLog.GetLogDirPath, ImpLog.GetLogFileName), "text/plain", ImpLog.GetLogFileName)) Complete (Success As Boolean)
+	Wait For (LogSaver.SaveAs(File.OpenInput(ImpLog.GetLogDirPath, ImpLog.GetLogFileName), ImpLog.GetLogFileMime, ImpLog.GetLogFileName)) Complete (Success As Boolean)
 	If (Not(Success)) Then
 		ToastMessageShow("Could not export log file", False)
 		ImpLog.LogError("SettingsPage, SaveAs failed for: " & File.Combine(ImpLog.GetLogDirPath, ImpLog.GetLogFileName))
