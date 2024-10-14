@@ -344,14 +344,13 @@ End Sub
 
 Sub B4XPage_Background
 	ImpLog.FlushLogFile
-	ImpLog.LogVerbose("B4XMainpage, background event")
+	ImpLog.LogInfo("B4XMainpage, background event")
 	AppVars.SettingsSave
 End Sub
 
-Sub B4XPage_Background
-	ImpLog.FlushLogFile
-	ImpLog.LogVerbose("B4XMainpage, background event")
-	AppVars.SettingsSave
+
+Sub B4XPage_Foreground
+	ImpLog.LogInfo("B4XMainpage, foreground event")
 End Sub
 
 
