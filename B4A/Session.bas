@@ -472,18 +472,17 @@ Private Sub Analyze
 	
 	Dim EarliestTick As Long = AppConsts.MAX_TICKS
 	Dim LatestTick As Long = AppConsts.MIN_TICKS
+	SessionDurationTicks = 0
 	
-	For Each TopSamp As SensorSampleData In GetTopSensorSampleList
-		If (TopSamp.SampleDateTimeTick < EarliestTick) Then
-			EarliestTick = TopSamp.SampleDateTimeTick
-		End If
-		If (TopSamp.SampleDateTimeTick > LatestTick) Then
-			LatestTick = TopSamp.SampleDateTimeTick
-		End If
-	Next
+'	For Each TopSamp As SensorSampleData In GetTopSensorSampleList
+'		If (TopSamp.SampleDateTimeTick < EarliestTick) Then
+'			EarliestTick = TopSamp.SampleDateTimeTick
+'		End If
+'		If (TopSamp.SampleDateTimeTick > LatestTick) Then
+'			LatestTick = TopSamp.SampleDateTimeTick
+'		End If
+'	Next
 	
-	SessionDurationTicks = LatestTick - EarliestTick
-
 	' Start with a new TopMaxSensorSample and BottomMaxSensorSample that is zeroed out
 	ClearMaxSensorSamples
 	ClearMinSensorSamples
@@ -493,6 +492,13 @@ Private Sub Analyze
 	' get a new max sensor sample data
 	Dim TopSampleCounter As Int = 0
 	For Each TopSampData As SensorSampleData In GetTopSensorSampleList
+		
+		If (TopSampData.SampleDateTimeTick < EarliestTick) Then
+			EarliestTick = TopSampData.SampleDateTimeTick
+		End If
+		If (TopSampData.SampleDateTimeTick > LatestTick) Then
+			LatestTick = TopSampData.SampleDateTimeTick
+		End If
 		
 		' Top Max samples HR and RR
 		If (TopSampData.HeartRate > TopMaxSensorSample.HeartRate) Then
@@ -550,6 +556,13 @@ Private Sub Analyze
 	Dim BotSampleCounter As Int = 0
 	For Each BotSampData As SensorSampleData In GetBottomSensorSampleList
 		
+		If (BotSampData.SampleDateTimeTick < EarliestTick) Then
+			EarliestTick = BotSampData.SampleDateTimeTick
+		End If
+		If (BotSampData.SampleDateTimeTick > LatestTick) Then
+			LatestTick = BotSampData.SampleDateTimeTick
+		End If
+		
 		' Bot max HR and RR
 		If (BotSampData.HeartRate > BottomMaxSensorSample.HeartRate) Then
 			' found a new max heart rate
@@ -606,7 +619,9 @@ Private Sub Analyze
 		TempBotIndex = TempBotIndex + 1
 	Next
 
-	
+	If ((Not(LatestTick == AppConsts.MIN_TICKS)) And (Not(EarliestTick == AppConsts.MAX_TICKS))) Then
+		SessionDurationTicks = LatestTick - EarliestTick
+	End If
 	AnalyzeDone = True
 End Sub
 
