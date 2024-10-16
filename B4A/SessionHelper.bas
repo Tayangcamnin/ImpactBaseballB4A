@@ -1342,7 +1342,7 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	DateTime.DateFormat = SaveDateFormat
 	DateTime.TimeFormat = SaveTimeFormat
 
-	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION, Sess.GetSessionDurationMinutes & " min " & Sess.GetSessionDurationSeconds & " seconds")
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION, Sess.GetSessionDurationDisplayText)  'Sess.GetSessionDurationMinutes & " min " & Sess.GetSessionDurationSeconds & " seconds")
 	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS, Sess.GetSessionDurationTicks)
 
 	Dim HeaderFileName As String = SessionExportGetHeaderFileName(BaseFileName)
