@@ -135,7 +135,39 @@ Sub Process_Globals
 	Private MuscleNameToIdPitchingMap As Map
 	Private MuscleNameToIdDefaultMap As Map = Null
 	
-	'Type MuscleIdNamePair (MuscleId As Int, MuscleName As String)
+	' Session Import/Export filename suffixes that are appended onto
+	' the base file name when importing and exporting a session
+	Private SESS_EXP_HEAD_SUFIX As String = "_header.txt"
+	Private SESS_EXP_TOP_SUFIX As String = "_top.csv"
+	Private SESS_EXP_BOT_SUFIX As String = "_bottom.csv"
+	Private SESS_EXP_VID_SUFIX As String = "_vid.mp4"
+	Private SESS_EXP_SESS_SUFIX As String = "_all.zip"
+	
+	
+	' Session import/export Header file fields that are within the session class
+	Dim Const KEY_SESS_EXP_TICKS As String = "DateTimeTicks"
+	Dim Const KEY_SESS_EXP_NAME As String = "Name"
+	Dim Const KEY_SESS_EXP_SESS_ID As String = "SessionId"
+	Dim Const KEY_SESS_EXP_SESS_ATH_ID As String = "SessionAthleteId"
+	Dim Const KEY_SESS_EXP_SESS_DATA_VER As String = "SessionDataVersion"
+	Dim Const KEY_SESS_EXP_IS_HITTING As String = "IsMotionHitting"
+	Dim Const KEY_SESS_EXP_IS_PITCHING As String = "IsMotionPitching"
+	Dim Const KEY_SESS_EXP_IS_LEFT_HANDED As String = "IsLeftHanded"
+	Dim Const KEY_SESS_EXP_IS_RIGHT_HANDED As String = "IsRightHanded"
+	Dim Const KEY_SESS_EXP_DB_VID_FILENAME As String = "VideoFileName"
+	
+	' Session import/export header file fields that are meta data.
+	' Meta data fields are not meant to be imported back in but are there for
+	' conveying extra info about the exported data or for reability and convience
+	Dim Const KEY_SESS_EXP_EXPORTED_VIDEO_FILENAME As String = "ExportedVideoFileName"
+	Dim Const KEY_SESS_EXP_EXPORTED_TOP_SAMPLES_FILENAME As String = "ExportedTopFileName"
+	Dim Const KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME As String = "ExportedBottomFileName"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DATE As String = "FormatedSessionDate"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_TIME As String = "FormatedSessionTime"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION As String = "SessionDuration"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
+	Dim Const KEY_SESS_EXP_EXTRA_APP_VER As String = "AppVersion"
+
 	
 End Sub
 
@@ -1141,6 +1173,54 @@ Public Sub BottomSensorIdGetAllDefault As List
 End Sub
 
 
+
+' Reads a CSV file that was created via the CreateSessionCsv and populates a list of 
+' SensorSampleData objects with the results.
+' No user feedback will be provided regardless of success or failure
+' CsvDirPath is the full path to the directory that contains the csv file to read
+' CsvFileName is the file name of the csv file that exists in CsvDirPath
+' SensorSampleList is a list that should be initialized before calling this subroutine
+'   this subroutine will clear the list and then add a SensorSampleData instance for each 
+'   line in the csv file
+' Returns True if works or false if could not read the csv file.
+Private Sub ReadSessionCsv(CsvDirPath As String, CsvFileName As String, SensorSampleList As List) As Boolean
+	Try
+		SensorSampleList.Clear
+		
+		Dim CsvLineList As List
+		'CsvLineList.Initialize
+		
+		' Read the whole file into our list of lines
+		CsvLineList = File.ReadList(CsvDirPath, CsvFileName)
+		
+		' Delete the header line
+		CsvLineList.RemoveAt(0)
+		
+		' Loop through remaining lines and create a new SensorSampleData for each line and add
+		' that to the SensorSampleList
+		For Each OneCsvLine As String In CsvLineList
+			Dim OneSenSampData As SensorSampleData = SensorSampleDataCreateAndInitialize
+			Dim ValsArr() As String = Regex.Split(",", OneCsvLine)
+			OneSenSampData.SampleDateTimeTick = ValsArr(0)
+			OneSenSampData.HeartRate = ValsArr(1)
+			OneSenSampData.RespitoryRate = ValsArr(2)
+			
+			Dim ValIndex As Int
+			For ValIndex = 3 To ValsArr.Length-1
+				Dim OneVal As Int = ValsArr(ValIndex)
+				OneSenSampData.SensorValList.Add(OneVal)
+			Next
+			SensorSampleList.Add(OneSenSampData)
+		Next
+	Catch
+		ImpLog.LogError("Exception encountered reading csv file: " & LastException.Message)
+		Return False
+	End Try
+	
+	Return True	
+End Sub
+
+
 ' Write a csv file to the filesystem for a list of SensorSampleDatas
 ' OutDirPath is the path of the directory into which the file will be written
 ' OutFileName is the name of the file to create it it should include the ".csv" extension if desired
@@ -1211,53 +1291,29 @@ End Sub
 
 
 Private Sub SessionExportGetHeaderFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_header.txt")
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_HEAD_SUFIX)
 End Sub
 
 Public Sub SessionExportGetTopSamplesFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_top.csv")
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_TOP_SUFIX)
 End Sub
 
 Public Sub SessionExportGetBottomSamplesFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_bottom.csv")
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_BOT_SUFIX)
 End Sub
 
 Private Sub SessionExportGetVideoFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_vid.mp4")
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_VID_SUFIX)
 End Sub
 
 Public Sub SessionExportGetZipFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_all.zip")
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_SESS_SUFIX)
 End Sub
 
 
 Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, BaseFileName As String)
 	Dim MapToWrite As Map
 	MapToWrite.Initialize
-	
-	' The fields within the session class
-	Dim Const KEY_SESS_EXP_TICKS As String = "DateTimeTicks"
-	Dim Const KEY_SESS_EXP_NAME As String = "Name"
-	Dim Const KEY_SESS_EXP_SESS_ID As String = "SessionId"
-	Dim Const KEY_SESS_EXP_SESS_ATH_ID As String = "SessionAthleteId"
-	Dim Const KEY_SESS_EXP_SESS_DATA_VER As String = "SessionDataVersion"
-	Dim Const KEY_SESS_EXP_IS_HITTING As String = "IsMotionHitting"
-	Dim Const KEY_SESS_EXP_IS_PITCHING As String = "IsMotionPitching"
-	Dim Const KEY_SESS_EXP_IS_LEFT_HANDED As String = "IsLeftHanded"
-	Dim Const KEY_SESS_EXP_IS_RIGHT_HANDED As String = "IsRightHanded"
-	Dim Const KEY_SESS_EXP_DB_VID_FILENAME As String = "VideoFileName"
-	
-	' Meta data fields are not meant to be imported back in but are there for
-	' conveying extra info about the exported data or for reability and convience
-	Dim Const KEY_SESS_EXP_EXPORTED_VIDEO_FILENAME As String = "ExportedVideoFileName"
-	Dim Const KEY_SESS_EXP_EXPORTED_TOP_SAMPLES_FILENAME As String = "ExportedTopFileName"
-	Dim Const KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME As String = "ExportedBottomFileName"
-	Dim Const KEY_SESS_EXP_EXTRA_SESS_DATE As String = "FormatedSessionDate"
-	Dim Const KEY_SESS_EXP_EXTRA_SESS_TIME As String = "FormatedSessionTime"
-	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION As String = "SessionDuration"
-	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
-	Dim Const KEY_SESS_EXP_EXTRA_APP_VER As String = "AppVersion"
-	
 	
 	' Put fields and values that are in the session to the map
 	MapToWrite.Put(KEY_SESS_EXP_SESS_DATA_VER, Sess.GetSessionDataVersion)
@@ -1331,6 +1387,171 @@ Public Sub SessionExportBottomSensorDataAsCsv(Sess As Session, DirPath As String
 End Sub
 
 
+' Populates a session with data from an exported session zip file.
+' The session returned will not have the session Id or Athlete id populated, they will be invalid IDs
+' since there is no garuntee that the ID's would be valid for the database that they are 
+' being imported into.
+' ImportDir is the directory path to the directory that contains the zip file to read
+' ImportFileName is the file name for the zip file to read
+' MoveVidFileDirPath is a path to where the video file will be moved.  It can't be in the 
+' database yet sense we don't know where in the database this session will endup so its 
+' up to the caller to make sure the video file gets moved to the right spot in the database after its added.
+' Returns a Session object or null if could not read the session
+Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, MoveVidFileDirPath As String) As Session
+	
+	Dim NumFiles As Int = 0
+	Try
+		Dim Arc As Archiver
+		
+		Dim HeadFileName As String = Null
+		Dim TopFileName As String = Null
+		Dim BotFileName As String = Null
+		Dim VidFileName As String = Null
+		
+		' Check validity of the zip file by making sure every entry is under DmDirName directory
+		Dim ZipEnteries As Map = Arc.ListZipEntries(ImportDir, ImportFileName)
+		For Each Key As String In ZipEnteries.Keys
+			If (Key.EndsWith(SESS_EXP_HEAD_SUFIX)) Then
+				' Found Header file
+				HeadFileName = Key
+			Else If (Key.EndsWith(SESS_EXP_TOP_SUFIX)) Then 
+				' Found Top sensor file
+				TopFileName = Key
+			Else If (Key.EndsWith(SESS_EXP_BOT_SUFIX)) Then
+				' Found Bottom sensor file
+				BotFileName = Key
+			Else If (Key.EndsWith(SESS_EXP_VID_SUFIX)) Then
+				' Found video sensor file
+				VidFileName = Key
+			Else
+				' Unexpected file encountered
+				ToastMessageShow("Could not Import Session", False)
+				ImpLog.LogWarn("SessionHelper- Could not Import Session, unexpected file in zip: " & Key)
+				Return Null
+			End If
+		Next
+
+		If (HeadFileName == Null) Then
+			ToastMessageShow("Could not Import Session, missing header", False)
+			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing header file")			
+			Return Null
+		End If
+
+		If (TopFileName == Null) Then
+			ToastMessageShow("Could not Import Session, missing top sensor data", False)
+			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing top sensor data file")
+
+			Return Null
+		End If
+
+		If (BotFileName == Null) Then
+			ToastMessageShow("Could not Import Session, mission bottom sensor data", False)
+			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing bottom sensor data file")
+			Return Null
+		End If
+		
+		If (VidFileName == Null) Then
+			ToastMessageShow("Could not Import Session, missing video", False)
+			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing video file")
+			Return Null
+		End If
+
+		' If we get here then the zip file at least has all the files we expect it to have and no extra files.
+		
+		' Empty temp dir name to unzip into
+		Dim TEMP_UNZIP_DIR As String = "SessImportUnziped"
+		
+		' directory path to the empty directory
+		Dim UnzipDirPath As String = File.Combine(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR)
+		
+		' Delete the directory that we expect to be empty
+		If (File.Exists(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR)) Then
+			FileHelper.DeleteDir(UnzipDirPath)
+		End If
+		
+		' Create the directory so we know it will be empty
+		File.MakeDir(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR)
+		
+		If (Not(File.Exists(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR))) Then
+			ToastMessageShow("Could not import session directory missing", False)
+			ImpLog.LogError("SessionImportFromZip- Could not import session temp directory missing")
+			Return Null
+		End If
+		
+		Dim Const EXPECT_NUM_FILES_IN_SESSION_ZIP As Int = 4
+		NumFiles = Arc.UnZip(ImportDir, ImportFileName, UnzipDirPath, "ImportSess")
+		If (Not(NumFiles == EXPECT_NUM_FILES_IN_SESSION_ZIP)) Then
+			ToastMessageShow("Could not import session. Zip file incorrect.", False)
+			ImpLog.LogError("Could not import session. Zip file incorrect. Expected: " & EXPECT_NUM_FILES_IN_SESSION_ZIP & " files but got: " & NumFiles)
+			Return Null
+		End If
+		
+		' At this point we have a directory that contains only the unzipped session files that we are importing
+		' The full directory path is UnzipDirPath
+		
+		' Read the header file info
+		Dim HeaderMap As Map = File.ReadMap(UnzipDirPath, HeadFileName)
+		
+		Dim Sess As Session
+		Sess.Initialize
+		Dim SessHitting As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_HITTING)
+		Dim SessPitching As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_PITCHING)
+		If ((Not(SessHitting)) And (Not(SessPitching)))  Then
+			ToastMessageShow("Could not import session. Missing session motion", False)
+			ImpLog.LogError("Could not import session. Missing session motion")
+			Return Null
+		End If
+		Dim SessMotion As Int = 0
+		If (SessHitting) Then SessMotion = AppConsts.MOTION_HITTING
+		If (SessPitching) Then SessMotion = AppConsts.MOTION_PITCHING
+
+		Dim SessRightHand As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_RIGHT_HANDED)
+		Dim SessLeftHand As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_LEFT_HANDED)
+		If ((Not(SessHitting)) And (Not(SessPitching)))  Then
+			ToastMessageShow("Could not import session. Handedness missing", False)
+			ImpLog.LogError("Could not import session. Handedness missing")
+			Return Null
+		End If
+		Dim SessHanded As Int = 0
+		If (SessRightHand) Then SessHanded = AppConsts.HANDED_RIGHT
+		If (SessLeftHand) Then SessHanded = AppConsts.HANDED_LEFT
+		
+		Dim SessName As String = HeaderMap.Get(KEY_SESS_EXP_NAME)
+		Dim SessStartTicks As Long = HeaderMap.Get(KEY_SESS_EXP_TICKS)
+		Dim SessDbVidFileName As String = HeaderMap.Get(KEY_SESS_EXP_DB_VID_FILENAME)
+		
+		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessDbVidFileName, SessStartTicks)
+		
+		' Now the new session is ready except we still need to populate the samples for the session
+		
+		' Read Top sensor sample list from csv file
+		Dim TopSenSampList As List
+		TopSenSampList.Initialize
+		ReadSessionCsv(UnzipDirPath, TopFileName, TopSenSampList)
+		Sess.SetTopSensorSampleList(TopSenSampList)
+		
+		' Read Bottom sensor sample list from csv file
+		Dim BotSenSampList As List
+		BotSenSampList.Initialize
+		ReadSessionCsv(UnzipDirPath, BotFileName, BotSenSampList)
+		Sess.SetBottomSensorSampleList(BotSenSampList)
+		
+		If (Not(ImpStr.StrNullOrEmpty(MoveVidFileDirPath))) Then
+			FileHelper.MoveFile(UnzipDirPath, VidFileName, MoveVidFileDirPath, SessDbVidFileName)
+		End If
+
+	Catch
+		ImpLog.LogError("SessionImportFromZip Exception: " & LastException.Message)
+		Return Null
+	End Try
+	
+	Return Sess
+End Sub
+
+
+Sub ImportSess_UnZipProgression(Count As Int, Filename As String)
+	ImpLog.LogVerbose("ImportSess_UnZipProgression, Count: " & Count & " File: " & Filename)
+End Sub
 
 ' Exports the passed session as text files (except the video file)
 ' If the appvars setting to export sessions as zip files is false, then the following 

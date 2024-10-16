@@ -29,7 +29,7 @@ Sub Class_Globals
 	Public Const MENU_DEV_CLEAR_DB As String	         = "Clear DB"
 	Public Const MENU_DEV_EXPORT_DB As String 			 = "Export DB"
 	Public Const MENU_DEV_IMPORT_DB As String 			 = "Import DB"
-	
+	Public Const MENU_DEV_IMPORT_SESSION As String       = "Import Session"
 	Public Const MENU_DEV_DELETE_ALL_ATHLETES As String  = "Delete All Athletes"
 '	Public Const MENU_DEV_LOG_MORE As String = "Log More"
 '	Public Const MENU_DEV_LOG_LESS As String = "Log Less"
