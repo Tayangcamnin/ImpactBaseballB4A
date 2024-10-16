@@ -51,6 +51,36 @@ End Sub
 
 Public Sub Initialize
 	'B4XPages.GetManager.LogEvents = True
+	
+'	DateTime.DateFormat = "EEE MMMM dd, yyyy"
+'	DateTime.TimeFormat = "hh:mm a"
+'	
+'	' Initialize app logging
+'	ImpLog.InitImpLog
+'	
+'	AppVars.InitAppVars
+'	ImpLog.LogMsg("Logging initialized", ImpLog.LOG_LEVEL_HIGHEST, ImpLog.LOG_CAT_GENERAL)
+'	ImpLog.LogMsg("", ImpLog.LOG_LEVEL_HIGHEST, ImpLog.LOG_CAT_GENERAL)
+'
+'	ImpLog.SetLogLevel(AppVars.SettingsGetLogLevel)
+'
+'	AppVars.SettingsLog
+'
+'	'Initialize the string module
+'	ImpStr.InitImpStr
+'	
+'	FileHelper.InitFileHelper
+'	
+'	' Initialize data manager.
+'	DataFactory.InitDataFactory
+'	
+'	' initialize utilities
+'	Utilities.InitUtilities
+'	
+'	' Session helper
+'	SessionHelper.InitSessionHelper
+'	
+'	TrainingHelper.InitTrainingHelper
 End Sub
 
 'This event will be called once, before the page becomes visible.
@@ -168,7 +198,7 @@ Sub b4xpage_MenuClick(Tag As String)
 
 	' NPS TODO: move this to MenuHelper and make it easy to turn off 
 	If Not (Handled) Then
-		xui.MsgboxAsync("ERROR - Unexpected menu tag received", "Error")
+		ImpLog.LogError("B4XMainPage- Unexpected menu tag received: " & Tag)
 	End If
 	
 End Sub

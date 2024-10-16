@@ -46,8 +46,6 @@ Sub Service_Create
 	'ImpLog.EnableCategory(ImpLog.LOG_CAT_BLE_TESTING)
 	'ImpLog.EnableCategory(ImpLog.LOG_CAT_BLE_RECORD)
 
-
-	
 	'Initialize the string module
 	ImpStr.InitImpStr
 	
