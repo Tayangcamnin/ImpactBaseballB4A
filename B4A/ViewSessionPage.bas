@@ -47,6 +47,7 @@ Sub Class_Globals
 	Private Const VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA As String = 	"Export Bottom Sensor Data"
 	Private Const VIEW_SESSION_MENU_RENAME_SESSION As String = 		"Rename Session"
 	Private Const VIEW_SESSION_MENU_DELETE_SESSION As String = 		"Delete Session"
+	Private Const VIEW_SESSION_MENU_TOGGLE_TRANS As STring =        "Toggle Transparency"
 	
 	
 	
@@ -298,7 +299,10 @@ Sub b4xpage_MenuClick(Tag As String)
 		Else if (Tag == VIEW_SESSION_MENU_AVATARS_NONE) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
-			
+		
+		Else If (Tag == VIEW_SESSION_MENU_TOGGLE_TRANS) Then
+			Dim OldVal As Boolean = AppVars.SettingsGetViewSessionTransparent
+			AppVars.SettingsSetViewSessionTransparent(Not(OldVal))
 		End If
 	End If
 End Sub
@@ -629,10 +633,11 @@ Private Sub B4XPage_Appear
 		Dim FrontAvatarMedMenuItem As String = VIEW_SESSION_MENU_AVATARS_MED
 		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_AVATARS_HIGH
 		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_AVATARS_NONE
+		Dim ToggleTrans As String = VIEW_SESSION_MENU_TOGGLE_TRANS
 		
 		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_EXPORT_TOP_DATA, VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA, _
 		                                                 VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
-		                                                 TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
+		                                                 ToggleTrans, TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
 		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
 	
 		MenuHelper.ChangeItems(Root, NewMenuOptions)
@@ -847,6 +852,50 @@ Private Sub ViewSessionVideoB4XSeekBar_ValueChanged (Value As Int)
 	UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
 End Sub
 
+
+'Turns the bottom of the screen transparent
+Private Sub GoBottomTrans (StatusOnly As Boolean)
+	Dim StatusDraw As ColorDrawable
+	Dim SemiTrans As Int = Colors.ARGB(160, 204, 220, 72)
+	StatusDraw.Initialize(SemiTrans, AppConsts.DEFAULT_BUTTON_RADIUS)
+	ViewSessionStatusPanel.Background = StatusDraw
+		
+	Dim NewBottom As Int
+	If (StatusOnly) Then
+		NewBottom = ViewSessionStatusPanel.Top + ViewSessionStatusPanel.Height + (AppConsts.DEFAULT_CONTROL_SPACING/2)
+	Else
+		NewBottom = 100%y
+	End If
+		
+	ViewSessionCameraPanel.Height = NewBottom - ViewSessionCameraPanel.Top 
+			
+	Dim BothAvatarDraw As ColorDrawable
+	BothAvatarDraw.Initialize(Colors.ARGB(160, 225, 225, 225), AppConsts.DEFAULT_BUTTON_RADIUS)
+	ViewSessionAvatarPanel.Background = BothAvatarDraw
+	
+	HeatMapLabel.TextColor = Colors.Black
+	TapAndHoldLabel.TextColor = Colors.Black
+	
+End Sub
+
+Private Sub GoBottomOpaque
+	Dim StatusDraw As ColorDrawable
+	StatusDraw.Initialize(AppConsts.CORE_IMPACT_GREEN_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	ViewSessionStatusPanel.Background = StatusDraw
+	
+	Dim NewBottom As Int = ViewSessionStatusPanel.Top - AppConsts.DEFAULT_CONTROL_SPACING
+	ViewSessionCameraPanel.Height = NewBottom - ViewSessionCameraPanel.Top 
+		
+	Dim BothAvatarDraw As ColorDrawable
+	BothAvatarDraw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
+	ViewSessionAvatarPanel.Background = BothAvatarDraw
+	
+	HeatMapLabel.TextColor = Colors.DarkGray
+	TapAndHoldLabel.TextColor = Colors.DarkGray
+	
+End Sub
+
+
 ' Called when the Play/Pause button (label) is tapped
 ' It will toggle the video player from playing to paused or paused
 ' to playing, the opposite state of what its in.
@@ -855,8 +904,14 @@ Private Sub ViewSessionPlayPauseLabel_Click
 		' already playing so we'll pause and show the play icon
 		VidPlayer.Pause
 		ViewSessionPlayPauseLabel.Text = "" 'Play Icon from FontAwesome
+		GoBottomOpaque
+		
 	Else
 		' Not playing so we'll play and show the pause icon 
+		If (AppVars.SettingsGetViewSessionTransparent) Then
+			GoBottomTrans(False)
+		End If
+
 		If (VidPlayer.Position >= VidPlayer.Duration) Then
 			' Already at the end so reset to beginning before playing
 			ResetVideoPlayer
@@ -867,6 +922,12 @@ Private Sub ViewSessionPlayPauseLabel_Click
 	End If
 	ViewSessionSimpleExoPlayerView.BringToFront
 	ViewSessionVideoControlsPanel.BringToFront
+	
+	ViewSessionStatusPanel.BringToFront
+	ViewSessionAvatarPanel.BringToFront
+	HeatMapLabel.BringToFront
+	TapAndHoldLabel.BringToFront
+	
 End Sub
 
 

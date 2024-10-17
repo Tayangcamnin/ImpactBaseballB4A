@@ -44,6 +44,8 @@ Sub Process_Globals
 	'Private Const KEY_SESSION_EXPORT_AS_ZIP As String = "SessionExportAsZip"
 	Private Const KEY_RECORD_SESSION_SIMULATE_EMG As String = "SessionRecSimEmg"
 	Private Const KEY_ALLOW_SKIP_PAIRING As String = "AllowSkipPairing"
+	
+	Private Const KEY_VIEW_SESSION_BOTTOM_TRANSPARENT As String = "ViewSessionBottomTransparent"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -90,6 +92,8 @@ Private Sub SettingsDefaultMapInit
 	
 	SettingsDefaultMap.Put(KEY_RECORD_SESSION_SIMULATE_EMG, AppConsts.SESSION_RECORD_SIMULATE_EMG_DEFAULT)
 	SettingsDefaultMap.Put(KEY_ALLOW_SKIP_PAIRING, AppConsts.ALLOW_SKIP_PAIRING_DEFAULT)
+	SettingsDefaultMap.Put(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT, AppConsts.VIEW_SESSION_BOTTOM_TRANSPARENT_DEFAULT)
+
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -302,6 +306,20 @@ Public Sub SettingsSetAllowSkipPairing(NewVal As Boolean)
 	SettingsSetBoolean(KEY_ALLOW_SKIP_PAIRING, NewVal)
 End Sub
 
+
+''''
+
+' Gets and returns setting that specifies if session recording should simulate EMG data
+' instead of using the EMG sensors
+Public Sub SettingsGetViewSessionTransparent As Boolean
+	Return SettingsGetBoolean(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT)
+End Sub
+
+' Sets whether or not session recording should simulate EMG data
+' instead of using the EMG sensors
+Public Sub SettingsSetViewSessionTransparent(NewVal As Boolean)
+	SettingsSetBoolean(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT, NewVal)
+End Sub
 
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''
