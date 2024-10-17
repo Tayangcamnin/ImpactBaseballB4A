@@ -279,6 +279,8 @@ End Sub
 Sub ImportSessionContentChooser_Result (Success As Boolean, Dir As String, FileName As String)
 
 	If Success = True Then
+		ToastMessageShow("Preparing Session Import", False)
+
 		Dim Uri As String = FileName
 		Dim TempFileName As String = "TempImportSess.Zip"
 		Dim TempDir As String = FileHelper.GetTempDirPath
@@ -304,7 +306,6 @@ Sub ImportSessionContentChooser_Result (Success As Boolean, Dir As String, FileN
 			Return
 		End If
 	
-		ToastMessageShow("Starting Session Import", False)
 		ImpLog.LogInfo("AthleteEditPage- Chooser Result - Dir: " & Dir & "  Filename: " & FileName)
 		ImpLog.LogInfo("AthleteEditPage- Temp Dir: " & TempDir & "  Temp Filename: " & TempFileName)
 		
@@ -322,10 +323,14 @@ Sub ImportSessionContentChooser_Result (Success As Boolean, Dir As String, FileN
 
 				' now move the temporarily held video file to the correct spot in the data store for this athlete.
 				Utilities.SessionSaveVideoFile(ImpSess, HoldVidFileDirPath, ImpSess.GetVideoFileName, True)
+				
+				ToastMessageShow("Import Complete", False)
 			End If
 			
 			' clean up the temp file
 			File.Delete(TempDir, TempFileName)
+			
+
 		Else
 			ImpLog.LogInfo("AthleteEditPage- Import Session Failed - Invalid or no import file selected")
 			ToastMessageShow("Invalid or no import session file selected", False)
