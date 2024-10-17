@@ -940,7 +940,7 @@ Private Sub ViewSessionCameraPanel_Touch (Action As Int, X As Float, Y As Float)
 		End If
 		Dim DiffY As Int = CamViewLastY - Y
 		CamViewLastY = Y
-		ImpLog.LogDebug("camera panel touch MOVE- Y: " & Y & "  DiffY: " & DiffY)
+		'ImpLog.LogDebug("camera panel touch MOVE- Y: " & Y & "  DiffY: " & DiffY)
 		Dim NewTop As Int =  ViewSessionSimpleExoPlayerView.Top - DiffY
 		If ((NewTop + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top) Then
 			Return
