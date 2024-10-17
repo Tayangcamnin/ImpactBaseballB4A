@@ -8,7 +8,9 @@ Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
 	
-	Private CamViewLastY As Int = -1
+	' When the user touches the camera view we use the last Y position to determine if
+	' we need to drag the video player up or down.
+	Private CamViewLastY As Int = 0
 	
 	Private ViewSessionCameraPanel As Panel 'ignore
 	Private ViewSessionStatusPanel As Panel 'ignore
@@ -917,6 +919,9 @@ Private Sub DoAvatarLongClick
 	
 End Sub
 
+
+' The camera panel touch event is used to let the user position the video within the 
+' playback area by dragging up or down on the screen
 Private Sub ViewSessionCameraPanel_Touch (Action As Int, X As Float, Y As Float)
 	If (Action == ViewSessionCameraPanel.ACTION_DOWN) Then
 		'ImpLog.LogDebug("camera panel touch DOWN at Y: " & Y)
