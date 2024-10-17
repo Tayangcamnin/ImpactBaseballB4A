@@ -7,6 +7,9 @@ Version=12.8
 Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
+	
+	Private CamViewLastY As Int = -1
+	
 	Private ViewSessionCameraPanel As Panel 'ignore
 	Private ViewSessionStatusPanel As Panel 'ignore
 	Private ViewSessionAvatarPanel As Panel 'ignore
@@ -143,6 +146,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionVideoControlsPanel.Left = ViewSessionSimpleExoPlayerView.Left + 3
 	ViewSessionVideoControlsPanel.Width = ViewSessionSimpleExoPlayerView.Width - 6
 	ViewSessionVideoControlsPanel.Top = ViewSessionStatusPanel.Top - ViewSessionVideoControlsPanel.Height - AppConsts.DEFAULT_CONTROL_SPACING
+	
+	ViewSessionSimpleExoPlayerView.UseController = False
+	
 	
 	' Resize and center the seekbar scrubber within the video controls panel
 	ViewSessionVideoB4XSeekBar.Base_Resize(ViewSessionVideoControlsPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING), 20)
@@ -870,6 +876,7 @@ Private Sub ViewSessionAvitarPanel_Click
 End Sub
 
 Private Sub ViewSessionCameraPanel_Click
+	ImpLog.LogDebug("camera camera click")
 End Sub
 
 
@@ -908,4 +915,48 @@ Private Sub DoAvatarLongClick
 		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 	End If
 	
+End Sub
+
+Private Sub ViewSessionCameraPanel_Touch (Action As Int, X As Float, Y As Float)
+	If (Action == ViewSessionCameraPanel.ACTION_DOWN) Then
+		'ImpLog.LogDebug("camera panel touch DOWN at Y: " & Y)
+		CamViewLastY = Y
+
+	Else If (Action == ViewSessionCameraPanel.ACTION_UP) Then
+		'ImpLog.LogDebug("camera panel touch UP")
+		CamViewLastY = 0
+		
+	Else If (Action == ViewSessionCameraPanel.ACTION_MOVE) Then
+		'ImpLog.LogDebug("camera panel touch MOVE")
+		If (CamViewLastY == 0) Then
+			' We always set CamLastViewY in ACTION_DOWN so shouldn't get here, but just in case
+			CamViewLastY = Y
+			Return
+		End If
+		Dim DiffY As Int = CamViewLastY - Y
+		CamViewLastY = Y
+		ImpLog.LogDebug("camera panel touch MOVE- Y: " & Y & "  DiffY: " & DiffY)
+		Dim NewTop As Int =  ViewSessionSimpleExoPlayerView.Top - DiffY
+		If ((NewTop + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top) Then
+			Return
+		End If
+		If (NewTop > AppConsts.DEFAULT_CONTROL_SPACING) Then
+			Return
+		End If
+		ViewSessionSimpleExoPlayerView.Top = NewTop
+	End If
+End Sub
+
+
+Private Sub ViewSessionSimpleExoPlayerView_Touch(Action As Int, X As Float, Y As Float)
+	'ImpLog.LogDebug("exo tpicj")
+End Sub
+
+
+Private Sub ViewSessionSimpleExoPlayerView_Click
+	'ImpLog.LogDebug("exo click")
+End Sub
+
+Private Sub ViewSessionSimpleExoPlayerView_LongClick
+	'ImpLog.LogDebug("exo long click")
 End Sub
