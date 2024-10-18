@@ -946,15 +946,21 @@ Private Sub GoBottomTrans (StatusOnly As Boolean)
 	Dim NewBottom As Int
 	If (StatusOnly) Then
 		NewBottom = ViewSessionStatusPanel.Top + ViewSessionStatusPanel.Height + (AppConsts.DEFAULT_CONTROL_SPACING/2)
+
+		Dim BothAvatarDraw As ColorDrawable
+		BothAvatarDraw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
+		ViewSessionAvatarPanel.Background = BothAvatarDraw
+
 	Else
+		' not only bottom, the whole screen
 		NewBottom = 100%y
+
+		Dim BothAvatarDraw As ColorDrawable
+		BothAvatarDraw.Initialize(Colors.ARGB(160, 225, 225, 225), AppConsts.DEFAULT_BUTTON_RADIUS)
+		ViewSessionAvatarPanel.Background = BothAvatarDraw
 	End If
 		
 	ViewSessionCameraPanel.Height = NewBottom - ViewSessionCameraPanel.Top 
-			
-	Dim BothAvatarDraw As ColorDrawable
-	BothAvatarDraw.Initialize(Colors.ARGB(160, 225, 225, 225), AppConsts.DEFAULT_BUTTON_RADIUS)
-	ViewSessionAvatarPanel.Background = BothAvatarDraw
 	
 	HeatMapLabel.TextColor = Colors.Black
 	TapAndHoldLabel.TextColor = Colors.Black
