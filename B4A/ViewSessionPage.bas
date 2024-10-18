@@ -47,7 +47,10 @@ Sub Class_Globals
 	Private Const VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA As String = 	"Export Bottom Sensor Data"
 	Private Const VIEW_SESSION_MENU_RENAME_SESSION As String = 		"Rename Session"
 	Private Const VIEW_SESSION_MENU_DELETE_SESSION As String = 		"Delete Session"
-	Private Const VIEW_SESSION_MENU_TOGGLE_TRANS As STring =        "Toggle Transparency"
+	Private Const VIEW_SESSION_MENU_TOGGLE_TRANS As String =        "Toggle Transparency"
+	Private Const VIEW_SESSION_MENU_SET_TRANS_STATUS_ONLY As String =   "Set Transparent Status Bar Only"
+	Private Const VIEW_SESSION_MENU_SET_ALL_TRANS As String =           "Set Transparent All "
+	
 	
 	
 	
@@ -70,6 +73,12 @@ Sub Class_Globals
 	Private ViewSessionLungB4XImageView As B4XImageView 'ignore
 	Private HeatMapLabel As Label 'ignore
 	Private TapAndHoldLabel As Label 'ignore
+	Private ViewSessionShortForwardLabel As Label 'ignore
+	Private ViewSessionShortBackLabel As Label 'ignore
+	
+	' number of ticks to step forward or back for the short forward and short back label clicks
+	Private STEP_TICKS As Long
+	
 End Sub
 
 'You can add more parameters here.
@@ -81,8 +90,16 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 
+	Dim FramesPerSecond As Double = 24.0 ' just a guess at fps
+	Dim TicksPerFrame As Double = DateTime.TicksPerSecond / FramesPerSecond
+	STEP_TICKS = Round(TicksPerFrame)
+
+
 	'load the layout to Root
 	Root.LoadLayout(PageConsts.VIEW_SESSION_LAYOUT_NAME)
+	
+	ViewSessionShortForwardLabel.Text = "" 'font awesome step forward
+	ViewSessionShortBackLabel.Text = ""    'font awesome step backward
 	
 	' Set the page background color
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
@@ -159,6 +176,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Center pause/play button in middle of video controls panel
 	ViewSessionPlayPauseLabel.Left = (ViewSessionVideoControlsPanel.Width / 2) - (ViewSessionPlayPauseLabel.Width/2)
+	
+	ViewSessionShortBackLabel.Left = ViewSessionPlayPauseLabel.Left - (ViewSessionPlayPauseLabel.Width*2)
+	ViewSessionShortForwardLabel.Left = ViewSessionPlayPauseLabel.Left + (ViewSessionPlayPauseLabel.Width*2)
 	
 	' Set the colors Range and current value for the seekbar scrubber	
 	ViewSessionVideoB4XSeekBar.Color1 = Colors.LightGray ' left of current position indicator (already played area)
@@ -299,10 +319,35 @@ Sub b4xpage_MenuClick(Tag As String)
 		Else if (Tag == VIEW_SESSION_MENU_AVATARS_NONE) Then
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
-		
+			
+		Else If (Tag == VIEW_SESSION_MENU_SET_ALL_TRANS) Then
+			AppVars.SettingsSetViewSessionOnlyStatusTransparent(False)
+			SetMenuItems
+
+			If (AppVars.SettingsGetViewSessionTransparent) Then
+				GoBottomTrans(False)
+			Else
+				GoBottomOpaque
+			End If
+			
+		Else If (Tag == VIEW_SESSION_MENU_SET_TRANS_STATUS_ONLY) Then
+			AppVars.SettingsSetViewSessionOnlyStatusTransparent(True)
+			SetMenuItems
+			If (AppVars.SettingsGetViewSessionTransparent) Then
+				GoBottomTrans(True)
+			Else
+				GoBottomOpaque
+			End If
+
 		Else If (Tag == VIEW_SESSION_MENU_TOGGLE_TRANS) Then
 			Dim OldVal As Boolean = AppVars.SettingsGetViewSessionTransparent
-			AppVars.SettingsSetViewSessionTransparent(Not(OldVal))
+			Dim NewVal As Boolean = Not(OldVal)
+			AppVars.SettingsSetViewSessionTransparent(NewVal)
+			If (NewVal) Then
+				GoBottomTrans(AppVars.SettingsGetViewSessionOnlyStatusTransparent)
+			Else
+				GoBottomOpaque
+			End If
 		End If
 	End If
 End Sub
@@ -619,13 +664,8 @@ Private Sub SetTitleForSessToView
 
 End Sub
 
-' Called whenever the page appears.  Will restart the video player from the beginning for
-' the video in the session to view.  Also sets a developer menu up to test the avatar.
-Private Sub B4XPage_Appear
-	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
-	SetTitleForSessToView
-
+Private Sub SetMenuItems
 	If (AppVars.SettingsGetDevMode) Then
 		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_AVATARS
 		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_VERY_LOW
@@ -634,22 +674,47 @@ Private Sub B4XPage_Appear
 		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_AVATARS_HIGH
 		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_AVATARS_NONE
 		Dim ToggleTrans As String = VIEW_SESSION_MENU_TOGGLE_TRANS
+		Dim StatusOrAllTrans As String
+		If (AppVars.SettingsGetViewSessionOnlyStatusTransparent) Then
+			StatusOrAllTrans = VIEW_SESSION_MENU_SET_ALL_TRANS
+		Else
+			StatusOrAllTrans = VIEW_SESSION_MENU_SET_TRANS_STATUS_ONLY
+		End If
 		
 		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_EXPORT_TOP_DATA, VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA, _
 		                                                 VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
-		                                                 ToggleTrans, TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
+		                                                 ToggleTrans, StatusOrAllTrans, TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
 		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
 	
 		MenuHelper.ChangeItems(Root, NewMenuOptions)
 	Else
 		MenuHelper.ChangeItems(Root, VIEW_SESIONS_REGULAR_MENU_OPTIONS)
 	End If
+
+End Sub
+
+' Called whenever the page appears.  Will restart the video player from the beginning for
+' the video in the session to view.  Also sets a developer menu up to test the avatar.
+Private Sub B4XPage_Appear
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
+	SetTitleForSessToView
+
+	SetMenuItems
 	
 	If (SessToView.IsMotionHitting) Then
 		SessionHelper.SetDefaultMapsToHitting
 	Else
 		SessionHelper.SetDefaultMapsToPitching
 	End If
+	
+	If (AppVars.SettingsGetViewSessionTransparent) Then
+		GoBottomTrans(AppVars.SettingsGetViewSessionOnlyStatusTransparent)
+	Else
+		GoBottomOpaque
+	End If
+
+	
 	RestartVideoPlayer
 End Sub
 
@@ -846,10 +911,28 @@ End Sub
 ' where the user moved the bar and set the video player to 
 ' that new possition.
 Private Sub ViewSessionVideoB4XSeekBar_ValueChanged (Value As Int)
-	Dim NewVidPos As Long = (Value / 100) * VidPlayer.Duration
+	SetPlaybackPosition(Value / ViewSessionVideoB4XSeekBar.MaxValue, False)
+End Sub
+
+
+' Set the playback position for the entire session to some percentage factor.
+' All aspects of the session will be updated including both avatars, the video, and 
+' the seekbar (if SetSeekBar is true)
+' SessCompleteFactor is a double between 0 and 1 that specifies how far through the 
+'   session the new playback factor should be. to set session to middle of the session
+'   pass 0.5 for this parameter.
+' SetSeekBar specifies if the seekbar postion should be updated to match.
+Private Sub SetPlaybackPosition(SessCompleteFactor As Double, SetSeekBar As Boolean)
+	Dim NewVidPos As Long = (SessCompleteFactor) * VidPlayer.Duration
+	If ((NewVidPos < 0) Or (NewVidPos > VidPlayer.Duration)) Then
+		Return
+	End If
 	VidPlayer.Position = NewVidPos
 	UpdateAvatars(VidPlayer.Position / VidPlayer.Duration)
 	UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
+	If (SetSeekBar) Then
+		ViewSessionVideoB4XSeekBar.Value = SessCompleteFactor * ViewSessionVideoB4XSeekBar.MaxValue
+	End If
 End Sub
 
 
@@ -875,6 +958,12 @@ Private Sub GoBottomTrans (StatusOnly As Boolean)
 	
 	HeatMapLabel.TextColor = Colors.Black
 	TapAndHoldLabel.TextColor = Colors.Black
+	
+	ViewSessionStatusPanel.BringToFront
+	ViewSessionAvatarPanel.BringToFront
+	HeatMapLabel.BringToFront
+	TapAndHoldLabel.BringToFront
+
 	
 End Sub
 
@@ -904,14 +993,8 @@ Private Sub ViewSessionPlayPauseLabel_Click
 		' already playing so we'll pause and show the play icon
 		VidPlayer.Pause
 		ViewSessionPlayPauseLabel.Text = "" 'Play Icon from FontAwesome
-		GoBottomOpaque
-		
 	Else
 		' Not playing so we'll play and show the pause icon 
-		If (AppVars.SettingsGetViewSessionTransparent) Then
-			GoBottomTrans(False)
-		End If
-
 		If (VidPlayer.Position >= VidPlayer.Duration) Then
 			' Already at the end so reset to beginning before playing
 			ResetVideoPlayer
@@ -923,10 +1006,10 @@ Private Sub ViewSessionPlayPauseLabel_Click
 	ViewSessionSimpleExoPlayerView.BringToFront
 	ViewSessionVideoControlsPanel.BringToFront
 	
-	ViewSessionStatusPanel.BringToFront
-	ViewSessionAvatarPanel.BringToFront
-	HeatMapLabel.BringToFront
-	TapAndHoldLabel.BringToFront
+'	ViewSessionStatusPanel.BringToFront
+'	ViewSessionAvatarPanel.BringToFront
+'	HeatMapLabel.BringToFront
+'	TapAndHoldLabel.BringToFront
 	
 End Sub
 
@@ -939,7 +1022,7 @@ Private Sub ViewSessionAvitarPanel_Click
 End Sub
 
 Private Sub ViewSessionCameraPanel_Click
-	ImpLog.LogDebug("camera camera click")
+	'ImpLog.LogDebug("camera camera click")
 End Sub
 
 
@@ -1025,4 +1108,17 @@ End Sub
 
 Private Sub ViewSessionSimpleExoPlayerView_LongClick
 	'ImpLog.LogDebug("exo long click")
+End Sub
+
+
+Private Sub ViewSessionShortForwardLabel_Click
+	Dim NewPositionFactor As Double = (VidPlayer.Position + STEP_TICKS) / VidPlayer.Duration
+	SetPlaybackPosition(NewPositionFactor, True)
+	'ImpLog.LogDebug("short forward")
+End Sub
+
+Private Sub ViewSessionShortBackLabel_Click
+	Dim NewPositionFactor As Double = (VidPlayer.Position - STEP_TICKS) / VidPlayer.Duration
+	SetPlaybackPosition(NewPositionFactor, True)
+	'ImpLog.LogDebug("short back")
 End Sub
