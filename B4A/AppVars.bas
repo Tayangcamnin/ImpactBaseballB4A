@@ -46,6 +46,7 @@ Sub Process_Globals
 	Private Const KEY_ALLOW_SKIP_PAIRING As String = "AllowSkipPairing"
 	
 	Private Const KEY_VIEW_SESSION_BOTTOM_TRANSPARENT As String = "ViewSessionBottomTransparent"
+	Private Const KEY_VIEW_SESSION_ONLY_STATUS_TRANS As String = "ViewSessionOnlyStatusTransparent"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -93,6 +94,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_RECORD_SESSION_SIMULATE_EMG, AppConsts.SESSION_RECORD_SIMULATE_EMG_DEFAULT)
 	SettingsDefaultMap.Put(KEY_ALLOW_SKIP_PAIRING, AppConsts.ALLOW_SKIP_PAIRING_DEFAULT)
 	SettingsDefaultMap.Put(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT, AppConsts.VIEW_SESSION_BOTTOM_TRANSPARENT_DEFAULT)
+	SettingsDefaultMap.Put(KEY_VIEW_SESSION_ONLY_STATUS_TRANS, AppConsts.VIEW_SESSION_ONLY_STATUS_TRANS_DEFAULT)
 
 End Sub
 
@@ -294,14 +296,14 @@ End Sub
 
 ''''
 
-' Gets and returns setting that specifies if session recording should simulate EMG data
-' instead of using the EMG sensors
+' Gets and returns setting that specifies if the user should be allowed to
+' skip the pairing when recording a session
 Public Sub SettingsGetAllowSkipPairing As Boolean
 	Return SettingsGetBoolean(KEY_ALLOW_SKIP_PAIRING)
 End Sub
 
-' Sets whether or not session recording should simulate EMG data
-' instead of using the EMG sensors
+' Sets whether or not the user can skip pairing when recording
+' a session.
 Public Sub SettingsSetAllowSkipPairing(NewVal As Boolean)
 	SettingsSetBoolean(KEY_ALLOW_SKIP_PAIRING, NewVal)
 End Sub
@@ -309,17 +311,34 @@ End Sub
 
 ''''
 
-' Gets and returns setting that specifies if session recording should simulate EMG data
-' instead of using the EMG sensors
+' Gets and returns setting that specifies if sessions should be
+' viewed with semi transparency of page elements over video
 Public Sub SettingsGetViewSessionTransparent As Boolean
 	Return SettingsGetBoolean(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT)
 End Sub
 
-' Sets whether or not session recording should simulate EMG data
-' instead of using the EMG sensors
+' Sets whether or not session should be viewed with the other
+' page elements semi transparent
 Public Sub SettingsSetViewSessionTransparent(NewVal As Boolean)
 	SettingsSetBoolean(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT, NewVal)
 End Sub
+
+
+''''
+
+' Gets and returns setting that specifies if only the status bar should be 
+' transparent when view sessions transparency is on
+Public Sub SettingsGetViewSessionOnlyStatusTransparent As Boolean
+	Return SettingsGetBoolean(KEY_VIEW_SESSION_ONLY_STATUS_TRANS)
+End Sub
+
+' Sets whether or not only the status bar should be transparent when 
+' view session transparent is on
+Public Sub SettingsSetViewSessionOnlyStatusTransparent(NewVal As Boolean)
+	SettingsSetBoolean(KEY_VIEW_SESSION_ONLY_STATUS_TRANS, NewVal)
+End Sub
+
+
 
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''
