@@ -50,6 +50,8 @@ Sub Class_Globals
 	Private Const VIEW_SESSION_MENU_TOGGLE_TRANS As String =        "Toggle Transparency"
 	Private Const VIEW_SESSION_MENU_SET_TRANS_STATUS_ONLY As String =   "Set Transparent Status Bar Only"
 	Private Const VIEW_SESSION_MENU_SET_ALL_TRANS As String =           "Set Transparent All "
+	Private Const VIEW_SESSION_MENU_FORCE_PITCHING As String =          "Force Session to Pitching"
+	Private Const VIEW_SESSION_MENU_FORCE_HITTING As String =           "Force Session to Hitting"
 	
 	
 	
@@ -348,6 +350,13 @@ Sub b4xpage_MenuClick(Tag As String)
 			Else
 				GoBottomOpaque
 			End If
+			
+		Else If (Tag == VIEW_SESSION_MENU_FORCE_HITTING) Then
+			DoForceHitting
+			
+			
+		Else If (Tag == VIEW_SESSION_MENU_FORCE_PITCHING) Then
+			DoForcePitching
 		End If
 	End If
 End Sub
@@ -535,6 +544,37 @@ Private Sub DoRenameSession
 End Sub
 
 
+' Handle the Force Pitching Session menu item.
+' change the session type to pitching.  don't change the data.
+Private Sub DoForcePitching 
+	ImpLog.LogInfo("ViewSession- Froce to Pitching")
+	SessToView.SetMotionPitching
+	If (Utilities.SessionListUpdateSession(SessToView)) Then
+		ResetPage(True)
+		ToastMessageShow("Session Set to Pitching", False)
+	Else
+		ImpLog.LogError("ViewSession- force pitching- Could not set to Pitching")
+		ToastMessageShow("Error", False)
+	End If
+End Sub
+
+
+' Handle the Force Pitching Session menu item.
+' change the session type to pitching.  don't change the data.
+Private Sub DoForceHitting 
+	ImpLog.LogInfo("ViewSession- Froce to Hitting")
+	SessToView.SetMotionHitting
+	If (Utilities.SessionListUpdateSession(SessToView)) Then
+		ResetPage(True)
+		ToastMessageShow("Session set to hitting", False)
+	Else
+		ImpLog.LogError("ViewSession- force hitting- Could not set to Hitting")
+		ToastMessageShow("Error", False)
+	End If
+End Sub
+
+
+
 Private Sub GetSessionName(DefaultSessionName As String) As ResumableSub
 	Dim SaveNameDialog As B4XDialog
 	SaveNameDialog.Initialize(Root)
@@ -667,26 +707,38 @@ End Sub
 
 Private Sub SetMenuItems
 	If (AppVars.SettingsGetDevMode) Then
-		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_AVATARS
-		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_VERY_LOW
-		Dim FrontAvatarLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_LOW
-		Dim FrontAvatarMedMenuItem As String = VIEW_SESSION_MENU_AVATARS_MED
-		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_AVATARS_HIGH
-		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_AVATARS_NONE
-		Dim ToggleTrans As String = VIEW_SESSION_MENU_TOGGLE_TRANS
-		Dim StatusOrAllTrans As String
+		Dim MenuItemList As List
+		MenuItemList.Initialize
+		MenuItemList.Add(MenuHelper.MENU_BAR_HOME)
+		MenuItemList.Add(VIEW_SESSION_MENU_EXPORT_SESSION)
+		MenuItemList.Add(VIEW_SESSION_MENU_EXPORT_TOP_DATA)
+		MenuItemList.Add(VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA)
+		MenuItemList.Add(VIEW_SESSION_MENU_RENAME_SESSION)
+		MenuItemList.Add(VIEW_SESSION_MENU_DELETE_SESSION)
+		MenuItemList.Add(MenuHelper.MENU_ABOUT)
+
+		MenuItemList.Add(VIEW_SESSION_MENU_TOGGLE_TRANS)
 		If (AppVars.SettingsGetViewSessionOnlyStatusTransparent) Then
-			StatusOrAllTrans = VIEW_SESSION_MENU_SET_ALL_TRANS
+			MenuItemList.Add(VIEW_SESSION_MENU_SET_ALL_TRANS)
 		Else
-			StatusOrAllTrans = VIEW_SESSION_MENU_SET_TRANS_STATUS_ONLY
+			MenuItemList.Add(VIEW_SESSION_MENU_SET_TRANS_STATUS_ONLY)
+		End If
+		If (Not(SessToView.IsMotionHitting)) Then
+			MenuItemList.Add(VIEW_SESSION_MENU_FORCE_HITTING)
+		End If
+		If (Not(SessToView.IsMotionPitching)) Then
+			MenuItemList.Add(VIEW_SESSION_MENU_FORCE_PITCHING)
 		End If
 		
-		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_EXPORT_TOP_DATA, VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA, _
-		                                                 VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
-		                                                 ToggleTrans, StatusOrAllTrans, TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
-		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
-	
-		MenuHelper.ChangeItems(Root, NewMenuOptions)
+		MenuItemList.Add(VIEW_SESSION_MENU_TEST_AVATARS)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_VERY_LOW)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_LOW)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_MED)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_HIGH)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_NONE)
+		
+		MenuHelper.ChangeItemsFromList(Root, MenuItemList)
+
 	Else
 		MenuHelper.ChangeItems(Root, VIEW_SESIONS_REGULAR_MENU_OPTIONS)
 	End If
@@ -697,7 +749,22 @@ End Sub
 ' the video in the session to view.  Also sets a developer menu up to test the avatar.
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+	DoPageStart
+End Sub
 
+
+Private Sub ResetPage(StopFirst As Boolean)
+	If (StopFirst) Then
+		DoPageStop
+	End If
+	DoPageStart
+End Sub
+
+Private Sub DoPageStop
+	ForceStopVideoPlayer
+End Sub
+
+Private Sub DoPageStart
 	SetTitleForSessToView
 
 	SetMenuItems
@@ -714,18 +781,16 @@ Private Sub B4XPage_Appear
 		GoBottomOpaque
 	End If
 
-	
 	RestartVideoPlayer
+	
 End Sub
-
 
 ' When the page disappears this is called and it will force the 
 ' video player to stop playing a video if it is.  otherwise you still hear 
 ' it playing in the background and presumably its still taking resources to play
 Private Sub B4XPage_Disappear
 	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
-
-	ForceStopVideoPlayer
+	DoPageStop
 End Sub
 
 
