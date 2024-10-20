@@ -468,6 +468,8 @@ Private Sub DoStartRecordingButton
 		IsRecordingNow = True
 		CI_CoreInterface.EnableDataStreams(1)
 		CI_CoreInterface.EnableDataStreams(2)
+		Dev1SampList.Clear
+		Dev2SampList.Clear
 		CI_CoreInterface.StartRecordingSensorSampleData(Dev1SampList, Dev2SampList)
 		RecordingStartTicks = DateTime.Now
 		RecordingTimeoutTicks = AppVars.SettingsGetMaxSessionSeconds * DateTime.TicksPerSecond + RecordingStartTicks
