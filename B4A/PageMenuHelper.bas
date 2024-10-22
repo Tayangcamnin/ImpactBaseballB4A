@@ -99,7 +99,7 @@ End Sub
 
 ' Set all the items to see in the menu for this page.  Call this from B4XPage_Created after Initialize is called.
 ' ItemList is a list of strings.  
-Public Sub SetItemsFromList(ItemList As List)
+Private Sub SetItemsFromList(ItemList As List)
 	For index = 0 To ItemList.Size-1
 		AddOneMenuItem(ItemList.Get(index))
 	Next
