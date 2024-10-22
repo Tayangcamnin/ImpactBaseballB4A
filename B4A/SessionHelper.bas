@@ -164,7 +164,8 @@ Sub Process_Globals
 	Dim Const KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME As String = "ExportedBottomFileName"
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_DATE As String = "FormatedSessionDate"
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_TIME As String = "FormatedSessionTime"
-	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION As String = "SessionDuration"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_READABLE As String = "SessionDurationReadable"
+	
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
 	Dim Const KEY_SESS_EXP_EXTRA_APP_VER As String = "AppVersion"
 
@@ -1310,7 +1311,7 @@ Public Sub SessionExportGetZipFileName(BaseFileName As String) As String
 	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_SESS_SUFIX)
 End Sub
 
-
+' Create a text file that has all the info about the session besides the sampled data
 Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, BaseFileName As String)
 	Dim MapToWrite As Map
 	MapToWrite.Initialize
@@ -1342,7 +1343,9 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	DateTime.DateFormat = SaveDateFormat
 	DateTime.TimeFormat = SaveTimeFormat
 
-	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION, Sess.GetSessionDurationDisplayText)  'Sess.GetSessionDurationMinutes & " min " & Sess.GetSessionDurationSeconds & " seconds")
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION_READABLE, Sess.GetSessionDurationMinutes & " minutes and " & Round2((Sess.GetSessionDurationSeconds - (Sess.GetSessionDurationSeconds/60)), 0) & " seconds")
+	
+	  
 	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS, Sess.GetSessionDurationTicks)
 
 	Dim HeaderFileName As String = SessionExportGetHeaderFileName(BaseFileName)
@@ -1594,23 +1597,9 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 			Return False
 		End If
 
-'		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
-'		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
-'
-'		If (Sess.IsMotionHitting) Then
-'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
-'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
-'		Else If (Sess.IsMotionPitching) Then
-'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
-'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
-'		Else
-'			ImpLog.LogError("SessionHelper, SessionExportAsText: session was not hitting or pitching")
-'			Return False						
-'		End If
-		
 		' write the header file
 		CreateSessionHeaderTextFile(Sess, DirPath, BaseFileName)
-		'Dim IncludingVideo As Boolean = AppVars.SettingsGetSessionExportIncludeVideo
+
 		If (IncludeVideo) Then
 			' Need to copy the video file
 			Dim ExportVideoFileName As String = SessionExportGetVideoFileName(BaseFileName)
