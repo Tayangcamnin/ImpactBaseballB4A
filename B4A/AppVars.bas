@@ -62,7 +62,14 @@ Public Sub InitAppVars
 	If (File.Exists(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)) Then
 		' the settings file exists so read it into our map
 		ImpLog.LogInfo("AppVars, Reading settings file")
-		SettingsMap = File.ReadMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)
+		Try
+			SettingsMap = File.ReadMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)
+		Catch
+			FixSettingsMap
+			SettingsMap.Clear
+			SettingsMapToDefaults
+			SettingsSave
+		End Try
 		SettingsMapAddMissingDefaults
 	Else
 		' no setting file exists so set everything in map to default values
@@ -72,9 +79,61 @@ Public Sub InitAppVars
 		SettingsSave
 	End If
 	SettingsLog
-	
 End Sub
 
+' fixes the settingsmap in the case that it was improperly attempted to be 
+' populated via File.ReadMap but an exception occured
+Private Sub FixSettingsMap
+	Dim NewSettingsMap As Map
+	NewSettingsMap.Initialize
+	SettingsMap = NewSettingsMap
+End Sub
+
+' Reads the vars from the settings file.
+' Returns True if worked or False if there was any error
+Public Sub RefreshAppVarsFromFile(UseDefaultsForMissingFile As Boolean) As Boolean
+	Try 
+		Dim BackupSettingsMap As Map
+		BackupSettingsMap.Initialize
+		For Each OneKey In SettingsMap.Keys
+			BackupSettingsMap.Put(OneKey, SettingsMap.Get(OneKey))
+		Next
+		
+		If (File.Exists(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)) Then
+			' the settings file exists so read it into our map
+			ImpLog.LogInfo("AppVars, Refreshing settings from file")
+			If (Not(SettingsMap.IsInitialized)) Then 
+				SettingsMap.Initialize
+			End If
+			SettingsMap.Clear
+			SettingsMap = File.ReadMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)
+			SettingsMapAddMissingDefaults
+			SettingsSave
+			SettingsLog
+		Else 
+			' No file exists.
+			If (UseDefaultsForMissingFile) Then
+				If (Not(SettingsMap.IsInitialized)) Then
+					SettingsMap.Initialize
+				End If
+				SettingsMap.Clear
+				SettingsMapToDefaults
+				SettingsSave
+			Else
+				Return False
+			End If
+		End If
+	Catch
+		FixSettingsMap
+		For Each OneKey In BackupSettingsMap.Keys
+			SettingsMap.Put(OneKey, BackupSettingsMap.Get(OneKey))
+		Next
+		ImpLog.LogError("AppVars Exception refreshing vars from file: " & LastException.Message)
+		Return False
+	End Try
+	
+	Return True
+End Sub
 
 ' Initialize a map of all the default values for each setting.
 Private Sub SettingsDefaultMapInit
@@ -140,6 +199,17 @@ Public Sub SettingsSave
 	SettingsLog
 End Sub
 
+Public Sub SettingsGetDirPath As String
+	Return SETTINGS_DIR_PATH
+End Sub
+
+Public Sub SettingsGetFileName As String
+	Return SETTINGS_FILE_NAME
+End Sub
+
+Public Sub GetFileMime As String
+	Return "text/plain"
+End Sub
 
 ' Forces all settings to their default values.
 ' This will delete the and replace current settings file

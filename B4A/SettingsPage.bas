@@ -36,10 +36,17 @@ Sub Class_Globals
 	Private SettingsLogToFileLabel As Label 'ignore
 	Private SettingsLogEnabledB4XSwitch As B4XSwitch 'ignore
 	Private SettingsLogToFileB4XSwitch As B4XSwitch 'ignore
+	
+	Private Const SETTINGS_MENU_IMPORT_SETTINGS As String = "Import Settings"
+	Private Const SETTINGS_MENU_EXPORT_SETTINGS As String = "Export Settings"
+	Private Const SETTINGS_MENU_SET_TO_DEFAULTS As String = "Default Settings"
+	
+	Public ImportSettingsContentChooser As ContentChooser
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
+	ImportSettingsContentChooser.Initialize("ImportSettingsContentChooser")
 	Return Me
 End Sub
 
@@ -235,6 +242,17 @@ End Sub
 Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 	
+	Dim MenuItemList As List 
+	MenuItemList.Initialize
+	MenuItemList.Add(MenuHelper.MENU_BAR_HOME)
+	MenuItemList.Add(SETTINGS_MENU_IMPORT_SETTINGS)
+	If (AppVars.SettingsGetDevMode) Then
+		MenuItemList.Add(SETTINGS_MENU_EXPORT_SETTINGS)
+	End If
+	MenuItemList.Add(SETTINGS_MENU_SET_TO_DEFAULTS)
+	MenuItemList.Add(MenuHelper.MENU_ABOUT)
+	MenuHelper.ChangeItemsFromList(Root, MenuItemList)
+	
 	SettingsToPage
 	UpdatePageLogSettings
 End Sub
@@ -253,8 +271,98 @@ End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
 	If (Not(MenuHelper.HandleClick(Tag))) Then
-		ImpLog.LogError("SettingsPage, Menu item " & Tag & " not handled")
+		If (Tag == SETTINGS_MENU_IMPORT_SETTINGS) Then
+			ImpLog.LogInfo("Importing settings")
+			DoImportSettings
+		Else If (Tag == SETTINGS_MENU_EXPORT_SETTINGS) Then
+			ImpLog.LogInfo("Exporting settings")
+			DoExportSettings
+		Else If (Tag == SETTINGS_MENU_SET_TO_DEFAULTS) Then
+			AppVars.SettingsToDefaults
+			SettingsToPage
+		Else
+			ImpLog.LogError("SettingsPage, Menu item " & Tag & " not handled")
+		End If
 	End If
+End Sub
+
+
+Private Sub DoExportSettings
+	Dim SettingsSaver As Saver
+	SettingsSaver.Initialize
+	
+	Wait For (SettingsSaver.SaveAs(File.OpenInput(AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName), AppVars.GetFileMime, "ImpactBaseballSettings.txt")) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Could not export settings", False)
+		ImpLog.LogError("SettingsPage, SaveAs failed for: " & File.Combine(AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName))
+		Return
+	End If
+End Sub
+
+Private Sub DoImportSettings
+	' this will bring up the content chooser and when a file is selected the
+	' ImportContentChooser_Result sub will be called
+	ImportSettingsContentChooser.Show("*/*", "Select Settings File")
+	Return
+End Sub
+
+' Called after user selects or cancels the file selection from ImportContentChooser
+' Dir will be "ContentDir" and FileName will be the uri
+Sub ImportSettingsContentChooser_Result (Success As Boolean, Dir As String, FileName As String)
+
+	If Success = True Then
+		ToastMessageShow("Importing Settings", False)
+
+		' First backup old settings file
+		Dim TempDirPath As String = FileHelper.GetTempDirPath
+		Dim BackupSettingsFileName As String = "BackupSettingsFile.txt"
+		' just in case the temp backup settings file exists from previous import, we'll delete it
+		If (File.Exists(TempDirPath, BackupSettingsFileName)) Then
+			File.Delete(TempDirPath, BackupSettingsFileName)
+		End If
+		If (File.Exists(TempDirPath, BackupSettingsFileName)) Then
+			ImpLog.LogError("SettingsPage- Could not delete old backup settings file")
+			ToastMessageShow("Import Failed", False)
+			Return
+		End If
+		AppVars.SettingsSave
+		File.Copy(AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName, TempDirPath, BackupSettingsFileName)
+		If (Not(File.Exists(TempDirPath, BackupSettingsFileName))) Then
+			ImpLog.LogError("SettingsPage- Could not backup settings file")
+			ToastMessageShow("Import Failed", False)
+			Return
+		End If
+		
+		' Now we have backed up the old settings file.
+		' Copy the file chosen by user to replace it.
+
+		Dim Uri As String = FileName
+	
+  	    ' copy the session to import zip file to local directory so that we can unzip it.
+		' ContentDir is the Dir and Uri is the file name
+		File.Copy("ContentDir", Uri, AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName)
+		If (AppVars.RefreshAppVarsFromFile(False) == False) Then
+			' some error reading from the new file, revert to backup file.
+			ToastMessageShow("Import Failed", False)
+			ImpLog.LogError("SettingsPage- Import failed.  Missing or invalid file. Reverting to backup settings")
+			File.Copy(TempDirPath, BackupSettingsFileName, AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName)
+			If (AppVars.RefreshAppVarsFromFile(False) == False) Then
+				ImpLog.LogError("SettingsPage- Import failed.  Could not revert to backup settings.  Reverting to default settings.")
+				File.Delete(AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName)
+				AppVars.RefreshAppVarsFromFile(True)
+			End If
+		Else
+			ToastMessageShow("Import Complete", False)
+		End If
+		
+		' delete the backup settings file
+		File.Delete(TempDirPath, BackupSettingsFileName)
+		SettingsToPage
+		
+	Else
+		ToastMessageShow("No file selected", False)
+	End If
+	
 End Sub
 
 
