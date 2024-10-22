@@ -479,7 +479,7 @@ Private Sub DoExportSession
 		Return
 	End If
 	File.Delete(FileHelper.GetTempDirPath, SessZipFileName)
-	ToastMessageShow("Export complete for " & SessZipFileName, False)
+	ToastMessageShow("Export complete for session", False)
 
 End Sub
 
