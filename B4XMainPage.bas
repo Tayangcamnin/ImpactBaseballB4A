@@ -286,6 +286,8 @@ End Sub
 
 Private Sub SetupSessions
 	Utilities.SessionListLoadForCurrentAthleteFromDb(True)
+	Utilities.SessionBriefListLoadForCurrentAthleteFromDb(True)
+	
 	Dim LastSess As Session
 	LastSess.Initialize
 	If (Utilities.SessionListCopyMostRecent(LastSess)) Then

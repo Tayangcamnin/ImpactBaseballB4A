@@ -23,6 +23,13 @@ Sub Process_Globals
 	' list of SortableSessPair custom data types
 	Private CurSortSessList As List
 	
+	' This is a Map with keys that are SessionIds and values that are strings that can be converted to and from 
+	' SessionHeaderData instances
+	'Private CurSessBriefList As List
+	
+	' list of SortableSessPair custom data types
+	Private CurSortSessBriefList As List
+	
 	Private DATABASE_SNAPSHOT_NAME As String = "DataMgrSnapShot"
 	Type SessIdTicksPair (SessId As String, SessStartTicks As Long)
 	
@@ -38,6 +45,13 @@ Sub Process_Globals
 	' is desirable, but we'll use the athlete's display text initially
 	Type SortableAthPair(SortField As String, WrappedAthlete As Athlete)
 	
+	' In order to easily sort the session brief list we wrap each session brief in one of
+	' these custom types and sort this list of these things via the SortField.
+	' The SortField can hold anything in the future if sorting by some other field
+	' is desirable, but we'll use the date/time ticks initially
+	Type SortableSessBriefPair(SortField As String, WrappedSessionBrief As SessionBriefData)
+	
+	
 End Sub
 
 ' call one time before calling other functions in here
@@ -49,6 +63,9 @@ Public Sub InitUtilities
 	
 	'CurSessList.Initialize
 	CurSortSessList.Initialize
+	
+	'CurSessBriefList.Initialize
+	CurSortSessBriefList.Initialize
 	
 	CurAthlete.Initialize
 	CurSortAthleteList.Initialize
@@ -66,6 +83,7 @@ Public Sub InitUtilities
 			End If
 		End If
 		SessionListLoadForCurrentAthleteFromDb(True)
+		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 	
 	' picked a seed that is a relatively large number but somewhat arbitrary
@@ -307,6 +325,7 @@ Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
 		CurAthlete.AssignFrom(Src)
 		AppVars.SettingsSetCurrentAthleteId(CurAthlete.GetAthleteId)
 		SessionListLoadForCurrentAthleteFromDb(True)
+		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 	Return True
 End Sub
@@ -366,6 +385,7 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 		TempAth.AssignFrom(CurAthlete)
 		AthleteListAddAthlete(TempAth, True)
 		SessionListLoadForCurrentAthleteFromDb(True)
+		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	Else
 		' this Athlete already in DB, so its an update
 		' set the athlete in the list with same id with intenral values to match the current athlete.
@@ -655,6 +675,7 @@ Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 	
 	If (RetVal) Then
 		SessionListLoadForCurrentAthleteFromDb(True)
+		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 
 	Return RetVal
@@ -877,7 +898,6 @@ Private Sub SessionListAddSession(SessToAdd As Session, SortIt As Boolean)
 	End If
 End Sub
 
-
 ' Sort the current sortable session list of SortableSessPair instances
 ' This is the only way we should be sorting the list
 Private Sub SessionListSortIt
@@ -919,3 +939,83 @@ Public Sub SessionListCopyMostRecent(DestSess As Session) As Boolean
 	Return RetVal
 	
 End Sub
+
+
+' Finds and returns a full session object in database for the passed session brief
+' SessBrief is the session brief for which the new session that represents it will be 
+' created.
+' Returns the session from the DB or Null if no session found or an error occurs.
+Public Sub SessionGetFromDbForSessionBrief(SessBrief As SessionBriefData) As Session
+	Return DataFactory.GetDataManager.SessionGetForAthleteAndSessionId(SessBrief.SessionId, SessBrief.AthleteId)
+End Sub
+
+
+''''''''''' Session Brief subroutines below here
+
+
+
+' Loads a list of SessionBriefData instances for the current athlete from the data store
+' returns the number of sessions loaded from DB
+Public Sub SessionBriefListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int
+	' First Clear all athletes from the list
+	If (ClearListFirst) Then
+		CurSortSessBriefList.Clear()
+	End If
+
+	' Get All Sessions from the persistent storage into the current sessions list
+	Dim AthSessBriefList As List
+	AthSessBriefList.Initialize
+	If (Not(CurAthlete.GetAthleteId == AppConsts.ATHLETE_INVALID_ID)) Then
+		' we have a real ID so load sessions
+		DataFactory.GetDataManager().SessionBriefGetAllForAthlete(CurAthlete, AthSessBriefList)
+		ImpLog.LogInfo("Loaded " & AthSessBriefList.Size & " sessions briefs for athlete " & CurAthlete.GetAthleteId)
+		
+		For Each OneSessBrief As SessionBriefData In AthSessBriefList
+			SessionBriefListAddSessionBrief(OneSessBrief, False)
+		Next
+		SessionBriefListSortIt
+	End If
+	
+	' return the size of the list (the number of athletes that were retrieved)
+	Return CurSortSessBriefList.Size
+
+End Sub
+
+
+' Return a list of SessionBriefData instances that are sorted in the internal order we 
+' maintain in the CurSortSessBriefList List
+' The caller should not modify the SessionBriefData instances as they are not copies
+' but are the actual instances in the internal current list.
+Public Sub SessionBriefListGetSortedSessionBriefs As List
+	Dim SortedSessBriefList As List
+	SortedSessBriefList.Initialize
+	
+	For Each OnePair As SortableSessBriefPair In CurSortSessBriefList
+		SortedSessBriefList.Add(OnePair.WrappedSessionBrief)
+	Next
+	
+	Return SortedSessBriefList
+End Sub
+
+
+Private Sub SessionBriefListAddSessionBrief(SessBriefToAdd As SessionBriefData, SortIt As Boolean)
+	Dim OnePair As SortableSessBriefPair
+	OnePair.Initialize
+	OnePair.WrappedSessionBrief = SessBriefToAdd
+	OnePair.SortField = SessBriefToAdd.SessionDateTimeTicks
+	CurSortSessBriefList.Add(OnePair)
+	
+	If (SortIt) Then
+		SessionBriefListSortIt
+	End If
+	
+End Sub
+
+
+' Sort the current sortable session brief list of SortableSessBriefPair instances
+' This is the only way we should be sorting the list
+Private Sub SessionBriefListSortIt
+	CurSortSessBriefList.SortType("SortField", False)
+End Sub
+
+

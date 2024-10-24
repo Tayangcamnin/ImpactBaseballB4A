@@ -35,6 +35,7 @@ Sub Class_Globals
 	' Set a somewhat arbitrary limit to the number of athletes allowed
 	Dim Const MAX_ATHLETES As Int = 200
 	
+	Dim Const SESSION_BRIEF_FILE_NAME As String = "SessionBriefs.txt"
 End Sub
 
 '''' Subroutines for the DataManager in general
@@ -1075,6 +1076,23 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 	' Keep a paralell copy of the session as text files to allow for easy human readability.  The text files are never read back in to the app.
 	SessionHelper.SessionExportAsText(SessionToStore, SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), AthId & "_" & SessionToStore.GetSessionId, False, False)
 	
+	' Read the map of session briefs
+	Dim BriefMapDirPath As String = AthleteGetDirFullPathForId(AthId)
+	Dim BriefMap As Map
+	If (File.Exists(BriefMapDirPath, SESSION_BRIEF_FILE_NAME)) Then
+		BriefMap = File.ReadMap(BriefMapDirPath, SESSION_BRIEF_FILE_NAME)
+	Else
+		BriefMap.Initialize
+	End If
+	If (BriefMap.ContainsKey(SessionToStore.GetSessionId)) Then
+		BriefMap.Remove(SessionToStore.GetSessionId)
+	End If
+	Dim SessBrief As SessionBriefData = SessionBriefHelper.CreateSessionBriefForSession(SessionToStore)
+	Dim BriefStr As String = SessionBriefHelper.SessionBriefToString(SessBrief)
+	BriefMap.Put(SessionToStore.GetSessionId, BriefStr)
+	File.WriteMap(BriefMapDirPath, SESSION_BRIEF_FILE_NAME, BriefMap)
+	
+	
 	' Write top sensor sample data to separate file
 '	Dim Serializer2 As B4XSerializator
 '	Dim ByteArr2() As Byte = Serializer2.ConvertObjectToBytes(SessionToStore.GetTopSensorSampleList)
@@ -1341,3 +1359,47 @@ Public Sub SessionDeleteForId(SessId As String, AthId As String) As Boolean
 	
 	Return RetVal
 End Sub
+
+
+
+
+' Get all Session Briefs for an athlete
+' Ath is the athlete for whice all session briefs will be retrieved 
+' ListToFile is a list that will be filled with SessionBriefData instances
+' Returns True if worked or false if encountered an error or invalide athlete ID passed.
+' Note if the athlete doesn't exist in the data store then True will 
+'      be returned and the list to fill will be unchanged.
+Public Sub SessionBriefGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
+	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
+		Return False
+	End If
+	
+	Dim AthId As String = Ath.GetAthleteId
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		Return False
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	If (Not(File.Exists(AthDirFullPath, ""))) Then
+		Return True
+	End If
+	
+	
+	Dim BriefMap As Map
+	If (File.Exists(AthDirFullPath, SESSION_BRIEF_FILE_NAME)) Then
+		BriefMap = File.ReadMap(AthDirFullPath, SESSION_BRIEF_FILE_NAME)
+	Else
+		BriefMap.Initialize
+	End If
+	
+	For Each OneKey As String In BriefMap.Keys
+		Dim BriefStr As String = BriefMap.Get(OneKey)
+		Dim OneBrief As SessionBriefData = SessionBriefHelper.CreateSessionBriefFromString(BriefStr)
+		ListToFill.Add(OneBrief)
+	Next
+
+	Return True
+	
+End Sub
+
+

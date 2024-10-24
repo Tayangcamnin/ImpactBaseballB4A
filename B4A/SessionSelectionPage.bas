@@ -11,7 +11,9 @@ Sub Class_Globals
 	Private MultiSelectionMode As Boolean
 	
 	Private MenuHelper As PageMenuHelper
-	Private SelectedSessionList As List
+	
+	' List of SessionBriefData representing the SessionBriefData instances
+	Private SelectedSessionBriefList As List
 	
 	Private SessionSelectionSubmitButton As Button 'ignore
 End Sub
@@ -19,7 +21,7 @@ End Sub
 'You can add more parameters here.
 Public Sub Initialize As Object
 	MultiSelectionMode = False
-	SelectedSessionList.Initialize
+	SelectedSessionBriefList.Initialize
 	
 	Return Me
 End Sub
@@ -76,18 +78,18 @@ Private Sub B4XPage_Appear
 		B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE & " for " & CurAth.GetDisplayText)
 	End If
 
-	Dim SessList As List = Utilities.SessionListGetSortedSessions
+	Dim SessBriefList As List = Utilities.SessionBriefListGetSortedSessionBriefs
 	SessionSelectionCustomListView.Clear
 
-	SelectedSessionList.Clear
+	SelectedSessionBriefList.Clear
 
 
-	If (SessList.Size <= 0) Then
+	If (SessBriefList.Size <= 0) Then
 		ToastMessageShow("No Sessions recorded for currently selected athlete.", True)
 	Else
-		For Each Sess As Session In SessList
-			Dim csb As CSBuilder = GetCSBuilderForSessList(Sess)
-			SessionSelectionCustomListView.AddTextItem(csb, Sess)
+		For Each SessBrief As SessionBriefData In SessBriefList
+			Dim csb As CSBuilder = GetCSBuilderForSessBriefList(SessBrief)
+			SessionSelectionCustomListView.AddTextItem(csb, SessBrief)
 		Next
 		
 	End If
@@ -102,14 +104,14 @@ End Sub
 
 ' Create and return a CSBuilder for a single session that can then be added to 
 ' a custom list view
-Private Sub GetCSBuilderForSessList(Sess As Session) As CSBuilder
+Private Sub GetCSBuilderForSessBriefList(SessBrief As SessionBriefData) As CSBuilder
 
 	Dim Const SessNameTextSize As Int = 30
 	Dim Const OtherSessTextSize As Int = 28
 	
 	Dim csb As CSBuilder
 	Dim SessDateTime As String
-	SessDateTime = DateTime.Date(Sess.GetDateTimeTicks) & "  " & DateTime.Time(Sess.GetDateTimeTicks)
+	SessDateTime = DateTime.Date(SessBrief.SessionDateTimeTicks) & "  " & DateTime.Time(SessBrief.SessionDateTimeTicks)
 	csb = csb.Initialize
 
 	Dim MinFact As Double = AppVars.GetMinFactorPages
@@ -120,16 +122,16 @@ Private Sub GetCSBuilderForSessList(Sess As Session) As CSBuilder
 	Dim ImgHeight As Int = 60dip * MinFact
 	
 	Dim AssetsImageFileName As String
-	If Sess.IsMotionPitching Then
+	If (SessionBriefHelper.SessionBriefIsMotionPitching(SessBrief)) Then
 		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
 	Else
 		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
 	End If
 	csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, ImgWidth, ImgHeight, True), ImgWidth, ImgHeight, True)
 	csb.Append("   ").VerticalAlign(-15dip * HeightFact).Alignment("ALIGN_CENTER")
-	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(Sess.GetName).Alignment("ALIGN_LEFT"). _
+	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(SessBrief.SessionName & " brief").Alignment("ALIGN_LEFT"). _
 		                              Size(OtherSessTextSize).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
-									  Append("   -   Duration: " & Sess.GetSessionDurationDisplayText).PopAll
+									  Append("   -   Duration: " & SessionBriefHelper.SessionBriefGetDurationDisplayText(SessBrief)).PopAll
 	Return csb	
 End Sub
 
@@ -141,12 +143,12 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 	
 	If (MultiSelectionMode) Then
 		' keep track of items selected and update list UI to match
-		Dim SelSess As Session = Value
-		If (SelectedSessionList.Size > 0) Then
+		Dim SelSessBrief As SessionBriefData = Value
+		If (SelectedSessionBriefList.Size > 0) Then
 			' Make sure selected session is of same type as those in the list
-			Dim ListIsHitting As Boolean
-			ListIsHitting = SelectedSessionList.Get(0).As(Session).IsMotionHitting
-			If (ListIsHitting <> SelSess.IsMotionHitting) Then
+			Dim ListIsHitting As Boolean = SessionBriefHelper.SessionBriefIsMotionHitting(SelectedSessionBriefList.Get(0))
+			Dim SelBriefIsHitting As Boolean = SessionBriefHelper.SessionBriefIsMotionHitting(SelSessBrief)
+			If (ListIsHitting <> SelBriefIsHitting) Then
 				' selected session doesn't match with the rest of the selected sessions
 				ToastMessageShow("Select all hitting or all pitching sessions", False)
 				Return
@@ -154,19 +156,19 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 			
 		End If
 		
-		Dim IndexOfSession As Int = SelectedSessionList.IndexOf(Value)
-		If (IndexOfSession == -1) Then
+		Dim IndexOfSessionBrief As Int = SelectedSessionBriefList.IndexOf(Value)
+		If (IndexOfSessionBrief == -1) Then
 			' not in list yet, check if room for it and if so then put it in list and change panel color
-			If (SelectedSessionList.Size < AppConsts.MAX_METRICS_SESSIONS) Then
+			If (SelectedSessionBriefList.Size < AppConsts.MAX_METRICS_SESSIONS) Then
 				SelectedPanel.Color = AppConsts.List_ITEM_SELECTED_ARGB
 				SelectedPanel.Invalidate
-				SelectedSessionList.Add(Value)
+				SelectedSessionBriefList.Add(Value)
 			Else
 				ToastMessageShow("Session limit reached.  Unselect a session to try again.", False)				
 			End If
 		Else
 			' in list already so remove it
-			SelectedSessionList.RemoveAt(IndexOfSession)
+			SelectedSessionBriefList.RemoveAt(IndexOfSessionBrief)
 			SelectedPanel.Color = SessionSelectionCustomListView.DefaultTextBackgroundColor 'AppConsts.List_ITEM_SELECTED_ARGB
 			SelectedPanel.Invalidate
 		End If
@@ -177,9 +179,16 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 		Sleep(0)
 		
 		' Show the view session page
-		Dim ViewSess As ViewSessionPage = B4XPages.GetPage(PageConsts.VIEW_SESSION_PAGE_ID)
-		ViewSess.SessionToViewAssignFrom(Value.As(Session))
-		B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
+		Dim ViewSessPage As ViewSessionPage = B4XPages.GetPage(PageConsts.VIEW_SESSION_PAGE_ID)
+		Dim SessBrief As SessionBriefData = Value
+		Dim TempSess As Session = Utilities.SessionGetFromDbForSessionBrief(SessBrief)
+		If (Not(TempSess == Null)) Then
+			ViewSessPage.SessionToViewAssignFrom(TempSess)
+			B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
+		Else
+			ImpLog.LogError("SessionSelectionPage- could not read session from DB")
+			ToastMessageShow("Error viewing session", False)
+		End If
 		
 		SelectedPanel.Color = AppConsts.List_ITEM_UNSELECTED_ARGB
 	End If
@@ -194,11 +203,20 @@ End Sub
 
 
 Private Sub SessionSelectionSubmitButton_Click
-	If (SelectedSessionList.Size < 1) Then
+	If (SelectedSessionBriefList.Size < 1) Then
 		ToastMessageShow("Select at least one session", False)
 	Else
 		Dim MetPg As MetricsPage = B4XPages.GetPage(PageConsts.METRICS_PAGE_ID)
-		MetPg.SetSessionList(SelectedSessionList)
+		Dim SessList As List
+		SessList.Initialize
+		For Each OneBrief As SessionBriefData In SelectedSessionBriefList
+			Dim OneSess As Session = Utilities.SessionGetFromDbForSessionBrief(OneBrief)
+			If (Not(OneSess == Null)) Then
+				SessList.Add(OneSess)
+			End If
+		Next
+		
+		MetPg.SetSessionList(SessList)
 		B4XPages.ShowPage(PageConsts.METRICS_PAGE_ID)
 	End If
 End Sub
