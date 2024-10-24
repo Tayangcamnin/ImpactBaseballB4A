@@ -512,7 +512,8 @@ Private Sub DoDeleteSession
 		Return
 	End If
 
-	Utilities.SessionListDeleteSession(SessToView)
+	'Utilities.SessionListDeleteSession(SessToView)
+	Utilities.SessionBriefListDeleteByIds(SessToView.GetSessionAthleteId, SessToView.GetSessionId)
 	ToastMessageShow("Session deleted", False)
 	ImpLog.LogInfo("ViewSessionPage, deleted session " & SessToView.GetSessionId & " for Athlete: " & SessToView.GetSessionAthleteId)
 
@@ -534,7 +535,7 @@ Private Sub DoRenameSession
 
 	ImpLog.LogInfo("ViewSession, DoRenameSession: New Session Name is: " & NewSessName)
 	SessToView.SetName(NewSessName)
-	If (Utilities.SessionListUpdateSession(SessToView)) Then
+	If (Utilities.SessionBriefListUpdateSession(SessToView)) Then
 		SetTitleForSessToView
 		ToastMessageShow("Session Renamed", False)
 	Else
@@ -549,7 +550,7 @@ End Sub
 Private Sub DoForcePitching 
 	ImpLog.LogInfo("ViewSession- Froce to Pitching")
 	SessToView.SetMotionPitching
-	If (Utilities.SessionListUpdateSession(SessToView)) Then
+	If (Utilities.SessionBriefListUpdateSession(SessToView)) Then
 		ResetPage(True)
 		ToastMessageShow("Session Set to Pitching", False)
 	Else
@@ -564,7 +565,7 @@ End Sub
 Private Sub DoForceHitting 
 	ImpLog.LogInfo("ViewSession- Froce to Hitting")
 	SessToView.SetMotionHitting
-	If (Utilities.SessionListUpdateSession(SessToView)) Then
+	If (Utilities.SessionBriefListUpdateSession(SessToView)) Then
 		ResetPage(True)
 		ToastMessageShow("Session set to hitting", False)
 	Else

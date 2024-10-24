@@ -82,7 +82,7 @@ Public Sub InitUtilities
 				AthleteCurrentAssignFrom(TempAth)
 			End If
 		End If
-		SessionListLoadForCurrentAthleteFromDb(True)
+		'SessionListLoadForCurrentAthleteFromDb(True)
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 	
@@ -324,7 +324,7 @@ Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
 	Else 
 		CurAthlete.AssignFrom(Src)
 		AppVars.SettingsSetCurrentAthleteId(CurAthlete.GetAthleteId)
-		SessionListLoadForCurrentAthleteFromDb(True)
+		'SessionListLoadForCurrentAthleteFromDb(True)
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 	Return True
@@ -384,7 +384,7 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 		TempAth.Initialize
 		TempAth.AssignFrom(CurAthlete)
 		AthleteListAddAthlete(TempAth, True)
-		SessionListLoadForCurrentAthleteFromDb(True)
+		'SessionListLoadForCurrentAthleteFromDb(True)
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	Else
 		' this Athlete already in DB, so its an update
@@ -674,14 +674,14 @@ Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 	Dim RetVal As Boolean = DataFactory.GetDataManager().SessionCreate(NewSess, True, True)
 	
 	If (RetVal) Then
-		SessionListLoadForCurrentAthleteFromDb(True)
+		'SessionListLoadForCurrentAthleteFromDb(True)
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 
 	Return RetVal
 End Sub
 
-Public Sub SessionListUpdateSession(SessToUpdate As Session) As Boolean
+Private Sub SessionListUpdateSession(SessToUpdate As Session) As Boolean 'ignore
 	Dim FoundInList As Boolean = False
 	For Each OnePair As SortableSessPair In CurSortSessList
 		Dim OneSess As Session = OnePair.WrappedSession
@@ -711,7 +711,7 @@ Public Sub SessionListUpdateSession(SessToUpdate As Session) As Boolean
 End Sub
 
 ' Delete a Session from the list of current sessions and also delete it from the persistent storage
-Public Sub SessionListDeleteSession(SessToDelete As Session) As Boolean
+Private Sub SessionListDeleteSession(SessToDelete As Session) As Boolean 'ignore
 	Dim FoundInList As Boolean = False
 	Dim SessIndex As Int = 0
 	For SessIndex = 0 To CurSortSessList.Size-1
@@ -793,7 +793,7 @@ End Sub
 ' sorted in different ways in the future and it won't affect this subroutine.
 ' Returns -1 if error prevented any sessions from being deleted
 ' or the number of sessions that were deleted
-Public Sub SessionListDeleteOldest(NumSessionsToDelete As Int) As Int
+Private Sub SessionListDeleteOldest(NumSessionsToDelete As Int) As Int 'ignore
 	ImpLog.LogInfo("Utilities, SessionListDeleteOldest deleting " & NumSessionsToDelete)
 	Dim SortedPairList As List = SessionListGetSortedPairList(True)
 	ImpLog.LogInfo("After SessionListGetSortedPairList:")
@@ -847,6 +847,13 @@ Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFi
 	Return True
 End Sub
 
+
+' Saves a video file for session and athlete IDs
+' SessId is the session id for the video
+' AthId is the athletes id for the athlete that owns the session
+' SrcDirFullPath is the full path to the directory in which the video to be copied exists
+' SrcFileName is the file name of the video file to copy 
+' DestFileName is the name that should be used for the video file in its final resting directory for the session.
 Public Sub SessionSaveVideoFileForId(SessId As String, AthId As String, SrcDirFullPath As String, SrcFileName As String, DestFileName As String) As Boolean
 	If (SessId == AppConsts.SESSION_INVALID_ID) Then 
 		Return False
@@ -858,7 +865,7 @@ End Sub
 
 ' Loads a list of sessions for the current athlete from the data store
 ' returns the number of sessions loaded from DB
-Public Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int
+Private Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int 'ignore
 
 	' First Clear all athletes from the list
 	If (ClearListFirst) Then
@@ -905,15 +912,15 @@ Private Sub SessionListSortIt
 End Sub
 
 
+Private Sub SessionListGetSize As Int 'ignore
 ' Gets the number of sessions in the list
-Public Sub SessionListGetSize As Int
 	Return CurSortSessList.Size
 End Sub
 
 
 ' Return a list of sessions that are sorted in the internal order we 
 ' maintain in the CurSortSessList List
-Public Sub SessionListGetSortedSessions As List
+Private Sub SessionListGetSortedSessions As List 'ignore
 	Dim SortedSessList As List
 	SortedSessList.Initialize
 	
@@ -928,7 +935,7 @@ End Sub
 ' The destination session (DestSess)
 ' If it works return true.  
 ' If There are no sessions in the current session list or if an error occurs return False
-Public Sub SessionListCopyMostRecent(DestSess As Session) As Boolean
+Private Sub SessionListCopyMostRecent(DestSess As Session) As Boolean 'ignore
 	
 	If ((DestSess == Null) Or (Not(DestSess.IsInitialized)) Or (CurSortSessList.Size <= 0)) Then
 		Return False
@@ -953,6 +960,173 @@ End Sub
 ''''''''''' Session Brief subroutines below here
 
 
+' Updates a session in the persistant data storage and also updates the current Session Brief List
+Public Sub SessionBriefListUpdateSession(SessToUpdate As Session) As Boolean
+	Dim FoundInList As Boolean = False
+	For Each OneBriefPair As SortableSessBriefPair In CurSortSessBriefList
+		Dim OneSessBrief As SessionBriefData = OneBriefPair.WrappedSessionBrief
+		If ((OneSessBrief.SessionId == SessToUpdate.GetSessionId) And (OneSessBrief.AthleteId == SessToUpdate.GetSessionAthleteId)) Then
+			FoundInList = True
+			Exit
+		End If
+	Next
+	If (Not(FoundInList)) Then
+		' not in cur session list
+		Return False
+	End If
+	
+	Dim ExistingSess As Session
+	ExistingSess = DataFactory.GetDataManager.SessionGetForAthleteAndSessionId(SessToUpdate.GetSessionId, SessToUpdate.GetSessionAthleteId)
+	If (ExistingSess == Null) Then 
+		Return False
+	End If
+
+	If (Not(DataFactory.GetDataManager.SessionCreate(SessToUpdate, True, False))) Then 
+		Return False
+	End If
+
+	SessionBriefHelper.SessionBriefCopyFromSession(SessToUpdate, OneSessBrief)
+	Return True
+	
+End Sub
+
+
+
+' Delete a Session from the list of current sessions and also delete it from the persistent storage
+Public Sub SessionBriefListDeleteByIds(AthId As String, SessId As String) As Boolean
+	Dim FoundInList As Boolean = False
+	Dim SessBriefIndex As Int = 0
+	For SessBriefIndex = 0 To CurSortSessBriefList.Size-1
+		Dim OneBriefPair As SortableSessBriefPair =  CurSortSessBriefList.Get(SessBriefIndex)
+		Dim OneSessBrief As SessionBriefData = OneBriefPair.WrappedSessionBrief
+		If ((OneSessBrief.SessionId == SessId) And (OneSessBrief.AthleteId == AthId)) Then
+			FoundInList = True
+			Exit
+		End If
+	Next
+	If (Not(FoundInList)) Then
+		' not in cur session list
+		Return False
+	End If
+	
+	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessId, AthId))) Then
+		Return False
+	End If
+
+	CurSortSessBriefList.RemoveAt(SessBriefIndex)
+	
+	Return True
+	
+End Sub
+
+
+' Delete a Session from the list of current sessions and also delete it from the persistent storage
+Public Sub SessionBriefListDeleteSession(SessBriefToDelete As SessionBriefData) As Boolean
+	If (SessBriefToDelete == Null) Then
+		Return False
+	End If
+	Return SessionBriefListDeleteByIds(SessBriefToDelete.AthleteId, SessBriefToDelete.SessionId)
+End Sub
+
+
+' Create a list of SessIdTicksPair and returns it
+' If SortAssending is True then sort the list by date assending
+' If SortAssending is False then sort in descending order
+Private Sub SessionBriefListGetSortedPairList(SortAscending As Boolean) As List
+	Dim PairList As List
+	PairList.Initialize
+	
+	For Each SortBriefPair As SortableSessBriefPair In CurSortSessBriefList
+		Dim Pair As SessIdTicksPair
+		Pair.Initialize
+		Pair.SessId = SortBriefPair.WrappedSessionBrief.SessionId
+		Pair.SessStartTicks = SortBriefPair.WrappedSessionBrief.SessionDateTimeTicks
+		PairList.Add(Pair)
+	Next
+	
+	PairList.SortType("SessStartTicks", SortAscending)
+	Return PairList
+End Sub
+
+
+' Delete a session brief from the current list of session briefs and also from persistant storage
+' AthId must be the athlete that owns the session in the current session list.
+' Returns true if works or false if doesn't work (for example ath id in session 
+' doesn't match the athid passed.
+Private Sub SessionBriefListDeleteSessionById(SessId As String, AthId As String) As Boolean
+	Dim FoundInList As Boolean = False
+	Dim SessBriefIndex As Int = 0
+	For SessBriefIndex = 0 To CurSortSessBriefList.Size-1
+		Dim OnePair As SortableSessBriefPair = CurSortSessBriefList.Get(SessBriefIndex)
+		Dim OneSessBrief As SessionBriefData = OnePair.WrappedSessionBrief
+		If ((OneSessBrief.SessionId == SessId) And (OneSessBrief.AthleteId == AthId)) Then
+			FoundInList = True
+			Exit
+		End If
+	Next
+	If (Not(FoundInList)) Then
+		' not in cur session list
+		Return False
+	End If
+	
+	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessId, AthId))) Then
+		Return False
+	End If
+
+	CurSortSessBriefList.RemoveAt(SessBriefIndex)
+	Return True
+End Sub
+
+
+
+' finds the NumSessionsToDelete oldest sessions and deletes them from the sessionbrieflist and 
+' also deletes them from persistent storage.  Note this method does not depend
+' on the internal order that is maintained by the CurSortSessBriefList so that list can be
+' sorted in different ways in the future and it won't affect this subroutine.
+' Returns -1 if error prevented any sessions from being deleted
+' or the number of sessions that were deleted
+Public Sub SessionBriefListDeleteOldest(NumSessionsToDelete As Int) As Int
+	ImpLog.LogInfo("Utilities- SessionBriefListDeleteOldest deleting " & NumSessionsToDelete)
+	Dim SortedBriefPairList As List = SessionBriefListGetSortedPairList(True)
+	ImpLog.LogInfo("After SessionBriefListGetSortedPairList:")
+	ImpLog.LogInfo("first element: " & SortedBriefPairList.Get(0).As(SessIdTicksPair).SessStartTicks)
+	ImpLog.LogInfo("Last  element: " & SortedBriefPairList.Get(SortedBriefPairList.Size - 1).As(SessIdTicksPair).SessStartTicks)
+	
+	Dim AthId As String = CurAthlete.GetAthleteId
+	If ((ImpStr.StrNullOrEmpty(AthId)) Or (AthId == AppConsts.ATHLETE_INVALID_ID)) Then
+		Return -1
+	End If
+	
+	Dim RealNumberSessionsToDelete As Int = Min(NumSessionsToDelete, CurSortSessBriefList.Size)
+	Dim DeletedCount As Int = 0
+	Dim ListIndex As Int
+	For ListIndex = 0 To (RealNumberSessionsToDelete - 1)
+		Dim Pair As SessIdTicksPair
+		Pair = SortedBriefPairList.Get(ListIndex)
+		If (SessionBriefListDeleteSessionById(Pair.SessId, AthId)) Then
+			DeletedCount = DeletedCount + 1
+		End If
+	Next
+	
+	Return DeletedCount
+End Sub
+
+
+Public Sub SessionBriefListGetSize As Int
+	Return CurSortSessBriefList.Size
+End Sub
+
+' clone and return a new SessionBriefData for the most recent session
+' If it works return the newly created SessionBriefData
+' If There are no session briefs in the list or some other error occurs return Null
+Public Sub SessionBriefListCloneMostRecent As SessionBriefData
+	
+	If (CurSortSessBriefList.Size <= 1) Then
+		Return Null
+	End If
+	Return CurSortSessBriefList.Get(0).As(SortableSessBriefPair).WrappedSessionBrief
+
+End Sub
 
 ' Loads a list of SessionBriefData instances for the current athlete from the data store
 ' returns the number of sessions loaded from DB

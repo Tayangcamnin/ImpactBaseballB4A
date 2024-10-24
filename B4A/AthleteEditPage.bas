@@ -380,7 +380,7 @@ Private Sub B4XPage_Appear
 
 	Else
 		' Editting athlete mode
-		AthleteEditNumSessionsLabel.Text = "Number of Sessions: " & Utilities.SessionListGetSize
+		AthleteEditNumSessionsLabel.Text = "Number of Sessions: " & Utilities.SessionBriefListGetSize
 
 		If (AppVars.SettingsGetDevMode And CurPageMode == PAGE_MODE_EDIT) Then
 			Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, ATHLETE_EDIT_MENU_IMPORT_SESSION)

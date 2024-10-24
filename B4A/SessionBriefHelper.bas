@@ -41,6 +41,31 @@ Public Sub CloneSessionBrief(SessBrief As SessionBriefData) As SessionBriefData
 End Sub
 
 
+' Copies internal values from source to destination session brief instances
+' both instances must already be initialized
+Public Sub SessionBriefCopy(SrcSessBrief As SessionBriefData, DestSessBrief As SessionBriefData)
+	DestSessBrief.SessionId = SrcSessBrief.SessionId
+	DestSessBrief.AthleteId = SrcSessBrief.AthleteId
+	DestSessBrief.SessionDateTimeTicks = SrcSessBrief.SessionDateTimeTicks
+	DestSessBrief.SessionDurationTicks = SrcSessBrief.SessionDurationTicks
+	DestSessBrief.SessionMotion = SrcSessBrief.SessionMotion
+	DestSessBrief.SessionHanded = SrcSessBrief.SessionHanded
+	DestSessBrief.SessionName = SrcSessBrief.SessionName
+End Sub
+
+
+' Copies values from source Session to destination SessionBriefData instances
+' both instances must already be initialized
+Public Sub SessionBriefCopyFromSession(SrcSess As Session, DestSessBrief As SessionBriefData)
+	DestSessBrief.SessionId = SrcSess.GetSessionId
+	DestSessBrief.AthleteId = SrcSess.GetSessionAthleteId
+	DestSessBrief.SessionDateTimeTicks = SrcSess.GetDateTimeTicks
+	DestSessBrief.SessionDurationTicks = SrcSess.GetSessionDurationTicks
+	DestSessBrief.SessionMotion = SrcSess.GetMotion
+	DestSessBrief.SessionHanded = SrcSess.GetHanded
+	DestSessBrief.SessionName = SrcSess.GetName
+End Sub
+
 ' Creates and returns a string that has all the info in the sesson brief encoded
 ' into it.  The string can be used to create a session brief via the
 ' SessionBriefCreateFromString subroutine
@@ -128,15 +153,7 @@ End Sub
 Public Sub CreateSessionBriefForSession(Sess As Session) As SessionBriefData
 	Dim NewBrief As SessionBriefData
 	NewBrief.Initialize
-	
-	NewBrief.SessionId = Sess.GetSessionId
-	NewBrief.AthleteId = Sess.GetSessionAthleteId
-	NewBrief.SessionDateTimeTicks = Sess.GetDateTimeTicks
-	NewBrief.SessionDurationTicks = Sess.GetSessionDurationTicks
-	NewBrief.SessionMotion = Sess.GetMotion
-	NewBrief.SessionHanded = Sess.GetHanded
-	NewBrief.SessionName = Sess.GetName
-	
+	SessionBriefCopyFromSession(Sess, NewBrief)
 	Return NewBrief
 End Sub
 
