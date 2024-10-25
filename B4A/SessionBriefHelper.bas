@@ -150,6 +150,10 @@ Public Sub CreateSessionBriefFromString(BriefStr As String) As SessionBriefData
 	End Try	
 End Sub
 
+
+' Creates a new SessionBriefData instance that represents a Session and returns it.
+' Sess is the session for which a SessionBriefData will be created
+' Returns the newly created SessionBriefData that represents the passed session
 Public Sub CreateSessionBriefForSession(Sess As Session) As SessionBriefData
 	Dim NewBrief As SessionBriefData
 	NewBrief.Initialize

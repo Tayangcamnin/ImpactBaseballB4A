@@ -30,6 +30,11 @@ Sub Process_Globals
 	Private CurLogLevel As Int = LOG_LEVEL_ERROR
 
 	' Logging categories that can be enabled or disabled individually
+	' To add a new category:
+	'   - create the const for it here
+	'   - increment LOG_CAT_LAST to the last category
+	'   - Add a name for the category in LOG_CAT_NAMES array
+	' 
 	Public Const LOG_CAT_FIRST As Int = 0
 	Public Const LOG_CAT_GENERAL As Int     	= LOG_CAT_FIRST + 0
 	Public Const LOG_CAT_DEBUG As Int       	= LOG_CAT_FIRST + 1
@@ -39,12 +44,13 @@ Sub Process_Globals
 	Public Const LOG_CAT_BLE_TESTING As Int 	= LOG_CAT_FIRST + 5
 	Public Const LOG_CAT_BLE_RECORD As Int  	= LOG_CAT_FIRST + 6
 	Public Const LOG_CAT_PAGE_NAVIGATION As Int = LOG_CAT_FIRST + 7
-	Public Const LOG_CAT_LAST As Int        	= LOG_CAT_PAGE_NAVIGATION
+	Public Const LOG_CAT_DATA_MGR As Int        = LOG_CAT_FIRST + 8
+	Public Const LOG_CAT_LAST As Int        	= LOG_CAT_DATA_MGR
 	
 	Private Const LOG_CAT_BLE_FIRST As Int = LOG_CAT_BLE_CORE
 	Private Const LOG_CAT_BLE_LAST As Int = LOG_CAT_BLE_RECORD
 	
-	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE-REC", "PG-NAV")
+	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE-REC", "PG-NAV", "DATA-MGR")
 	Public Const LOG_LEVEL_NAMES() As String = Array As String("Verbose", "Info", "Warning", "Error", "Fatal", "Critical")
 
 	Private CurCatLogMap As Map
@@ -395,3 +401,27 @@ End Sub
 Public Sub LogPageDisappear(PageId As String)
 	LogMsg("Page: " & PageId & " Disappeared", LOG_LEVEL_INFO, LOG_CAT_PAGE_NAVIGATION)
 End Sub
+
+
+Public Sub LogFatalDataMgr(Msg As String)
+	LogMsg(Msg, LOG_LEVEL_FATAL, LOG_CAT_DATA_MGR)
+End Sub
+
+
+Public Sub LogErrorDataMgr(Msg As String)
+	LogCatError(Msg, LOG_CAT_DATA_MGR)
+End Sub
+
+Public Sub LogWarnDataMgr(Msg As String)
+	LogCatWarn(Msg, LOG_CAT_DATA_MGR)
+End Sub
+
+Public Sub LogInfoDataMgr(Msg As String)
+	LogCatInfo(Msg, LOG_CAT_DATA_MGR)
+End Sub
+
+Public Sub LogVerboseDataMgr(Msg As String)
+	LogCatVerbose(Msg, LOG_CAT_DATA_MGR)
+End Sub
+
+
