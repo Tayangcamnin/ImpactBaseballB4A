@@ -35,6 +35,7 @@ Sub Class_Globals
 	' Set a somewhat arbitrary limit to the number of athletes allowed
 	Dim Const MAX_ATHLETES As Int = 200
 	
+	Dim Const SESSION_BRIEF_FILE_NAME As String = "SessionBriefs.txt"
 End Sub
 
 '''' Subroutines for the DataManager in general
@@ -42,7 +43,7 @@ End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
-	ImpLog.LogInfo("DataManager starting initialization")
+	ImpLog.LogInfoDataMgr("DataManager starting initialization")
     APP_BASE_DIR_FULL_PATH = File.DirInternal
 	DM_BASE_DIR_FULL_PATH = APP_BASE_DIR_FULL_PATH & "/" & DmDirName
 	DM_TEMP_DIR_FULL_PATH = DM_BASE_DIR_FULL_PATH & "/" & DmTempDirName
@@ -52,13 +53,13 @@ Public Sub Initialize
 	SESSION_FILENAME_POSTFIX = ".v" & AppConsts.SESSION_DATA_VERSION & ".ibsd"  ' Impact Baseball Session Data file
 
 	
-	ImpLog.LogInfo("Data manager directory is: " & DM_BASE_DIR_FULL_PATH)
+	ImpLog.LogInfoDataMgr("Data manager directory is: " & DM_BASE_DIR_FULL_PATH)
 	
 	' make sure the DataMgr directory exists and is writable
 	If (VerifyDataManagerDir == False) Then
 		File.MakeDir(APP_BASE_DIR_FULL_PATH, DmDirName)
 		If (VerifyDataManagerDir == False) Then
-			ImpLog.LogFatal("Data manager directory does not exist and couldn't be created")
+			ImpLog.LogFatalDataMgr("Data manager directory does not exist and couldn't be created")
 			ExitApplication
 		End If
 	End If
@@ -66,16 +67,16 @@ Public Sub Initialize
 	File.MakeDir(DM_BASE_DIR_FULL_PATH, DmTempDirName)
 	
 	If (Not(AthleteIdIsWellFormed(AppConsts.ATHLETE_INVALID_ID))) Then
-		ImpLog.LogFatal("The Invalid Athlete ID was malformed")
+		ImpLog.LogFatalDataMgr("The Invalid Athlete ID was malformed")
 		ExitApplication
 	End If
 
 	If (Not(CoachIdIsWellFormed(AppConsts.COACH_INVALID_ID))) Then
-		ImpLog.LogFatal("The Invalid Coach ID was malformed")
+		ImpLog.LogFatalDataMgr("The Invalid Coach ID was malformed")
 		ExitApplication
 	End If
 	
-	ImpLog.LogInfo("DataManager Class Initialized")
+	ImpLog.LogInfoDataMgr("DataManager Class Initialized")
 	
 End Sub
 
@@ -84,15 +85,15 @@ End Sub
 Private Sub VerifyDataManagerDir As Boolean
 	Dim RetValue As Boolean = True
 	If (File.Exists(APP_BASE_DIR_FULL_PATH, DmDirName)) Then
-		ImpLog.LogInfo("Data Manager Dir exists")
+		ImpLog.LogInfoDataMgr("Data Manager Dir exists")
 		If (File.IsDirectory(APP_BASE_DIR_FULL_PATH, DmDirName)) Then
-			ImpLog.LogInfo("Data Manager Dir is in fact a directory")
+			ImpLog.LogInfoDataMgr("Data Manager Dir is in fact a directory")
 		Else
-			ImpLog.LogError("Data Manager Dir is NOT a directory")
+			ImpLog.LogErrorDataMgr("Data Manager Dir is NOT a directory")
 			RetValue = False
 		End If
 	Else
-		ImpLog.LogInfo("Data Manager Dir does not exist")
+		ImpLog.LogInfoDataMgr("Data Manager Dir does not exist")
 		RetValue = False
 	End If
 	
@@ -108,16 +109,16 @@ End Sub
 Public Sub ClearDataStore() As Boolean
 
 	If (File.Exists(APP_BASE_DIR_FULL_PATH, DmDirName)) Then
-		ImpLog.LogInfo("ClearDataStore, DataManager directory does exist.  Deleting it.")
+		ImpLog.LogInfoDataMgr("ClearDataStore, DataManager directory does exist.  Deleting it.")
 		FileHelper.DeleteDir(File.Combine(APP_BASE_DIR_FULL_PATH, DmDirName))
 	End If
 	
 	' datamanager base directory does not exist at this point.  create it.
-	ImpLog.LogInfo("ClearDataStore, Creating new DataManager directory.")
+	ImpLog.LogInfoDataMgr("ClearDataStore, Creating new DataManager directory.")
 	File.MakeDir(APP_BASE_DIR_FULL_PATH, DmDirName)
 	
 	If (VerifyDataManagerDir == False) Then
-		ImpLog.LogFatal("ClearDataStore, new DataManager directory could not be created")
+		ImpLog.LogFatalDataMgr("ClearDataStore, new DataManager directory could not be created")
 		ExitApplication
 	End If
 	
@@ -195,7 +196,7 @@ Public Sub ImportDataStore(ImportDir As String, ImportFileName As String) As Int
 		For Each Key As String In ZipEnteries.Keys
 			If (Key.StartsWith(DmDirName) == False) Then
 				' This entry doesn't start with the name of the data store directory.  Every entry should
-				ImpLog.LogError("DataManager, ImportDataStore failed, invalid zip file, Invalid Entry:  " & Key)
+				ImpLog.LogErrorDataMgr("DataManager, ImportDataStore failed, invalid zip file, Invalid Entry:  " & Key)
 				Return -1
 			End If
 		Next
@@ -214,11 +215,11 @@ End Sub
 
 
 Sub Export_ZipProgression(Count As Int, Filename As String)
-	ImpLog.LogVerbose("In ZipProgression, Count: " & Count & " File: " & Filename)
+	ImpLog.LogVerboseDataMgr("In ZipProgression, Count: " & Count & " File: " & Filename)
 End Sub
 
 Sub Import_UnZipProgression(Count As Int, Filename As String)
-	ImpLog.LogVerbose("In UnZipProgression, Count: " & Count & " File: " & Filename)
+	ImpLog.LogVerboseDataMgr("In UnZipProgression, Count: " & Count & " File: " & Filename)
 End Sub
 
 '''''' Subroutines that are not data type (Coach/Athlete/etc) specific
@@ -374,18 +375,18 @@ End Sub
 ' if it stores successfully then it will return True
 Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
 	If ((CoachToStore == Null) Or (Not(CoachToStore.IsInitialized))) Then
-		ImpLog.LogError("CoachCreate was passed a Null or uninitialized Coach")
+		ImpLog.LogErrorDataMgr("CoachCreate was passed a Null or uninitialized Coach")
 		Return False
 	End If
 
 	If (Not(CoachIdIsWellFormed(CoachToStore.GetCoachId))) Then
-		ImpLog.LogError("CoachCreate was passed coach with malformed CoachId")
+		ImpLog.LogErrorDataMgr("CoachCreate was passed coach with malformed CoachId")
 		Return False
 	End If
 	
 	' Do a check to make sure there isn't a rogue coach id set by caller.
 	If ((Not(CoachToStore.GetCoachId() == AppConsts.COACH_SINGLE_ID)) And (Not(CreateNewId))) Then
-		ImpLog.LogError("CoachCreate attempt to create coach with wrong ID")
+		ImpLog.LogErrorDataMgr("CoachCreate attempt to create coach with wrong ID")
 		Return False
 	End If
 	
@@ -419,11 +420,11 @@ Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 		' Directory doesn't exist so try to create it
 		File.MakeDir(DM_BASE_DIR_FULL_PATH, ThisCoachDir)
 		If (Not(File.Exists(DM_BASE_DIR_FULL_PATH, ThisCoachDir))) Then
-			ImpLog.LogError("CoachCreate could not create dir: " & ThisCoachDir)
+			ImpLog.LogErrorDataMgr("CoachCreate could not create dir: " & ThisCoachDir)
 			Return False
 		End If
 		If (Not(File.IsDirectory(DM_BASE_DIR_FULL_PATH, ThisCoachDir))) Then
-			ImpLog.LogError("CoachCreate did not properly create directory: " & ThisCoachDir)
+			ImpLog.LogErrorDataMgr("CoachCreate did not properly create directory: " & ThisCoachDir)
 			Return False
 		End If
 	End If
@@ -433,7 +434,7 @@ Public Sub CoachCreate(CoachToStore As Coach, Overwrite As Boolean, CreateNewId 
 
 	Dim FileName As String = CoachGetFileNameForId(CoachToStore.GetCoachId)
 	If (ImpStr.StrNullOrEmpty(FileName)) Then
-		ImpLog.LogError("CoachCreate passed a coach with bad CoachId")
+		ImpLog.LogErrorDataMgr("CoachCreate passed a coach with bad CoachId")
 		Return False
 	End If
 	
@@ -450,7 +451,7 @@ End Sub
 Public Sub CoachExistsForId(CoachId As String) As Boolean
 
 	If (Not(CoachIdIsWellFormed(CoachId))) Then
-		ImpLog.LogError("CoachExistsForId was passed malformed CoachId")
+		ImpLog.LogErrorDataMgr("CoachExistsForId was passed malformed CoachId")
 		Return False
 	End If
 
@@ -474,17 +475,17 @@ End Sub
 ' if no such id exists in persistent storage then return false
 Public Sub CoachUpdate(CoachToUpdate As Coach) As Boolean
 	If (CoachToUpdate == Null Or (Not(CoachToUpdate.IsInitialized))) Then
-		ImpLog.LogError("CoachUpdate was passed Null or uninitialized Coach")
+		ImpLog.LogErrorDataMgr("CoachUpdate was passed Null or uninitialized Coach")
 		Return False
 	End If
 	
 	If Not((CoachToUpdate.GetCoachId == AppConsts.COACH_SINGLE_ID)) Then
-		ImpLog.LogError("CoachUpdate was passed Coach with wrong coach ID")
+		ImpLog.LogErrorDataMgr("CoachUpdate was passed Coach with wrong coach ID")
 		Return False
 	End If
 	
 	If (Not(CoachIdIsWellFormed(CoachToUpdate.GetCoachId))) Then
-		ImpLog.LogError("CoachUpdate was passed malformed CoachId")
+		ImpLog.LogErrorDataMgr("CoachUpdate was passed malformed CoachId")
 		Return False
 	End If
 	
@@ -495,12 +496,12 @@ End Sub
 ' if no coach with passed Id exists then return Null
 Public Sub CoachGetForId(CoachId As String) As Coach
 	If (Not(CoachIdIsWellFormed(CoachId))) Then
-		ImpLog.LogError("CoachGetForId passed malformed ID")
+		ImpLog.LogErrorDataMgr("CoachGetForId passed malformed ID")
 		Return Null
 	End If
 	
 	If Not((CoachId == AppConsts.COACH_SINGLE_ID)) Then
-		ImpLog.LogError("CoachGetForId passed wrong ID")
+		ImpLog.LogErrorDataMgr("CoachGetForId passed wrong ID")
 		Return Null
 	End If
 	
@@ -636,7 +637,7 @@ Private Sub AthleteGetNextId() As String
 	Loop
 	
 	If (IdNum > MAX_ATHLETES) Then
-		ImpLog.LogError("AthleteGetNextId found too many athletes, can't add any more")
+		ImpLog.LogErrorDataMgr("AthleteGetNextId found too many athletes, can't add any more")
 	Else
 		NextId = ATHLETE_ID_PREFIX & IdNum.As(String)
 		AthleteLastIdNumSaved = IdNum
@@ -669,7 +670,7 @@ End Sub
 ' if it stores successfully then it will return True
 Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
 	If ((AthleteToStore == Null) Or (Not(AthleteToStore.IsInitialized))) Then
-		ImpLog.LogError("AthleteCreate was passed a Null or uninitialized Object")
+		ImpLog.LogErrorDataMgr("AthleteCreate was passed a Null or uninitialized Object")
 		Return False
 	End If
 	
@@ -679,7 +680,7 @@ Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, Create
 	
 	' Do a check to make sure there isn't a rogue id set by caller.
 	If ((AthleteToStore.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) And (Not(CreateNewId))) Then
-		ImpLog.LogError("AthleteCreate found uninitialized or bad ID")
+		ImpLog.LogErrorDataMgr("AthleteCreate found uninitialized or bad ID")
 		Return False
 	End If
 	
@@ -687,7 +688,7 @@ Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, Create
 		' Find the next available athlete ID and set it to the athlete to store
 		AthleteToStore.SetAthleteId(AthleteGetNextId)
 		If (ImpStr.StrNullOrEmpty(AthleteToStore.GetAthleteId)) Then
-			ImpLog.LogError("AthleteCreate could not get next athlete ID")
+			ImpLog.LogErrorDataMgr("AthleteCreate could not get next athlete ID")
 			Return False
 		End If
 	End If
@@ -716,11 +717,11 @@ Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, Create
 		' Directory doesn't exist so try to create it
 		File.MakeDir(DM_BASE_DIR_FULL_PATH, DestDirName)
 		If (Not(File.Exists(DM_BASE_DIR_FULL_PATH, DestDirName))) Then
-			ImpLog.LogError("Could not create dir: " & DestDirName)
+			ImpLog.LogErrorDataMgr("Could not create dir: " & DestDirName)
 			Return False
 		End If
 		If (Not(File.IsDirectory(DM_BASE_DIR_FULL_PATH, DestDirName))) Then
-			ImpLog.LogError("Did not properly create directory: " & DestDirName)
+			ImpLog.LogErrorDataMgr("Did not properly create directory: " & DestDirName)
 			Return False
 		End If
 	End If
@@ -730,7 +731,7 @@ Public Sub AthleteCreate(AthleteToStore As Athlete, Overwrite As Boolean, Create
 
 	Dim FileName As String = AthleteGetFileNameForId(AthleteToStore.GetAthleteId)
 	If (ImpStr.StrNullOrEmpty(FileName)) Then
-		ImpLog.LogError("AthleteCreate was passed a an Athlete with bad ID")
+		ImpLog.LogErrorDataMgr("AthleteCreate was passed a an Athlete with bad ID")
 		Return False
 	End If
 	
@@ -811,17 +812,17 @@ End Sub
 ' if no such id exists in persistent storage then return false
 Public Sub AthleteUpdate(AthToUpdate As Athlete) As Boolean
 	If ((AthToUpdate == Null) Or (Not(AthToUpdate.IsInitialized))) Then
-		ImpLog.LogError("AthleteUpdate invalid Athlete")
+		ImpLog.LogErrorDataMgr("AthleteUpdate invalid Athlete")
 		Return False
 	End If
 	
 	If (AthToUpdate.GetAthleteId == AppConsts.ATHLETE_INVALID_ID) Then
-		ImpLog.LogError("AthleteUpdate Invalid Athlete ID")
+		ImpLog.LogErrorDataMgr("AthleteUpdate Invalid Athlete ID")
 		Return False
 	End If
 	
 	If (Not(AthleteIdIsWellFormed(AthToUpdate.GetAthleteId))) Then
-		ImpLog.LogError("AthleteUpdate encountered malformed ID")
+		ImpLog.LogErrorDataMgr("AthleteUpdate encountered malformed ID")
 		Return False
 	End If
 	
@@ -992,7 +993,7 @@ End Sub
 ' If it stores successfully then it will return True
 Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, CreateNewId As Boolean) As Boolean
 	If ((SessionToStore == Null) Or (Not(SessionToStore.IsInitialized))) Then
-		ImpLog.LogError("SessionCreate was passed a Null or uninitialized Object")
+		ImpLog.LogErrorDataMgr("SessionCreate was passed a Null or uninitialized Object")
 		Return False
 	End If
 	
@@ -1005,7 +1006,7 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 	
 	' Do a check to make sure there isn't a rogue id set by caller.
 	If ((SessionToStore.GetSessionId() == AppConsts.SESSION_INVALID_ID) And (Not(CreateNewId))) Then
-		ImpLog.LogError("SessionCreate found uninitialized or bad ID")
+		ImpLog.LogErrorDataMgr("SessionCreate found uninitialized or bad ID")
 		Return False
 	End If
 	
@@ -1017,7 +1018,7 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 		End If
 		SessionToStore.SetSessionId(NextSessId)
 		If (ImpStr.StrNullOrEmpty(SessionToStore.GetSessionId)) Then
-			ImpLog.LogError("SessionCreate could not get next Session ID")
+			ImpLog.LogErrorDataMgr("SessionCreate could not get next Session ID")
 			Return False
 		End If
 	End If
@@ -1048,11 +1049,11 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 		Dim BasePath As String = AthleteGetDirFullPathForId(AthId)
 		File.MakeDir(BasePath, DestDirName)
 		If (Not(File.Exists(BasePath, DestDirName))) Then
-			ImpLog.LogError("Could not create dir: " & DestDirName)
+			ImpLog.LogErrorDataMgr("Could not create dir: " & DestDirName)
 			Return False
 		End If
 		If (Not(File.IsDirectory(BasePath, DestDirName))) Then
-			ImpLog.LogError("Did not properly create directory: " & DestDirName)
+			ImpLog.LogErrorDataMgr("Did not properly create directory: " & DestDirName)
 			Return False
 		End If
 	End If
@@ -1062,7 +1063,7 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 
 	Dim FileName As String = SessionGetFileNameForId(SessionToStore.GetSessionId)
 	If (ImpStr.StrNullOrEmpty(FileName)) Then
-		ImpLog.LogError("SessionCreate was passed a an object with bad ID")
+		ImpLog.LogErrorDataMgr("SessionCreate was passed a an object with bad ID")
 		Return False
 	End If
 	
@@ -1074,6 +1075,23 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 	
 	' Keep a paralell copy of the session as text files to allow for easy human readability.  The text files are never read back in to the app.
 	SessionHelper.SessionExportAsText(SessionToStore, SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), AthId & "_" & SessionToStore.GetSessionId, False, False)
+	
+	' Read the map of session briefs
+	Dim BriefMapDirPath As String = AthleteGetDirFullPathForId(AthId)
+	Dim BriefMap As Map
+	If (File.Exists(BriefMapDirPath, SESSION_BRIEF_FILE_NAME)) Then
+		BriefMap = File.ReadMap(BriefMapDirPath, SESSION_BRIEF_FILE_NAME)
+	Else
+		BriefMap.Initialize
+	End If
+	If (BriefMap.ContainsKey(SessionToStore.GetSessionId)) Then
+		BriefMap.Remove(SessionToStore.GetSessionId)
+	End If
+	Dim SessBrief As SessionBriefData = SessionBriefHelper.CreateSessionBriefForSession(SessionToStore)
+	Dim BriefStr As String = SessionBriefHelper.SessionBriefToString(SessBrief)
+	BriefMap.Put(SessionToStore.GetSessionId, BriefStr)
+	File.WriteMap(BriefMapDirPath, SESSION_BRIEF_FILE_NAME, BriefMap)
+	
 	
 	' Write top sensor sample data to separate file
 '	Dim Serializer2 As B4XSerializator
@@ -1112,7 +1130,7 @@ Public Sub SessionGetNextIdForAthlete(AthId As String) As String
 	Loop
 	
 	If (IdNum > MAX_SESSIONS_PER_ATHLETE) Then
-		ImpLog.LogError("SessionGetNextIdForAthlete found too many sessions, can't add any more")
+		ImpLog.LogErrorDataMgr("SessionGetNextIdForAthlete found too many sessions, can't add any more")
 		Return Null
 	Else
 		NextId = SESSION_ID_PREFIX & IdNum.As(String)
@@ -1126,7 +1144,7 @@ End Sub
 Public Sub SessionCopyVideoFile(Sess As Session, DestDirPath As String, DestFileName As String) As Boolean
 	Dim VidDbDir As String = SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
 	If (ImpStr.StrNullOrEmpty(VidDbDir)) Then
-		ImpLog.LogError("DataManager, SessionCopyVideoFile could not get session full path")
+		ImpLog.LogErrorDataMgr("DataManager, SessionCopyVideoFile could not get session full path")
 		Return False
 	End If
 	Dim VidDbFileName As String = Sess.GetVideoFileName
@@ -1215,6 +1233,11 @@ Public Sub SessionGetSessionIdNumber(SessId As String) As Int
 End Sub
 
 
+' Fill a list with all the full sessions for an athlete
+' Ath is the Athlete to get sessions for.
+' ListToFile is the list which will have all the sessions added to it.  
+'            the caller must initialize this list prior to calling this sub
+' Returns True if works or False if bad parameters or any other error occurs
 Public Sub SessionGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
 	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
 		Return False
@@ -1341,3 +1364,92 @@ Public Sub SessionDeleteForId(SessId As String, AthId As String) As Boolean
 	
 	Return RetVal
 End Sub
+
+
+' Builds the session Brief file for an athlete by reading every 
+' session for that athlete and creating the brief file from scratch.
+' This may be time consuming.  Its main use is to create session brief
+' files when the app is upgraded and the previous version of the 
+' data manager did not utilize session brief files..
+Private Sub BuildSessionBriefFileForAthlete(Ath As Athlete) As Boolean
+	Try
+		Dim SessList As List
+		SessList.Initialize
+		Dim RetVal As Boolean = SessionGetAllForAthlete(Ath, SessList)
+		
+		If (Not(RetVal)) Then
+			ImpLog.LogErrorDataMgr("DataManager- could not get all sessions for Athlete " & Ath.GetAthleteId)
+			Return False
+		End If
+		
+		Dim SessBriefMap As Map
+		SessBriefMap.Initialize
+		For Each OneSess As Session In SessList
+			Dim SessBrief As SessionBriefData
+			SessBrief = SessionBriefHelper.CreateSessionBriefForSession(OneSess)
+			SessBriefMap.Put(SessBrief.SessionId, SessionBriefHelper.SessionBriefToString(SessBrief))
+		Next
+		
+		File.WriteMap(AthleteGetDirFullPathForId(Ath.GetAthleteId), SESSION_BRIEF_FILE_NAME, SessBriefMap)
+	Catch
+		ImpLog.LogErrorDataMgr("DataManager- Exception creating Session Brief File for Athlete: " & Ath.GetAthleteId)
+		If (File.Exists(AthleteGetDirFullPathForId(Ath.GetAthleteId), SESSION_BRIEF_FILE_NAME)) Then
+			File.Delete(AthleteGetDirFullPathForId(Ath.GetAthleteId), SESSION_BRIEF_FILE_NAME)
+		End If
+	End Try	
+	Return RetVal
+End Sub
+
+' Get all Session Briefs for an athlete
+' Ath is the athlete for whice all session briefs will be retrieved 
+' ListToFile is a list that will be filled with SessionBriefData instances
+' Returns True if worked or false if encountered an error or invalide athlete ID passed.
+' Note if the athlete doesn't exist in the data store then True will 
+'      be returned and the list to fill will be unchanged.
+Public Sub SessionBriefGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
+	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
+		Return False
+	End If
+	
+	Dim AthId As String = Ath.GetAthleteId
+	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
+		Return False
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	If (Not(File.Exists(AthDirFullPath, ""))) Then
+		Return True
+	End If
+	
+	If (Not(File.Exists(AthDirFullPath, SESSION_BRIEF_FILE_NAME))) Then
+		BuildSessionBriefFileForAthlete(Ath)
+	End If
+	
+	Dim BriefMap As Map
+	If (File.Exists(AthDirFullPath, SESSION_BRIEF_FILE_NAME)) Then
+		Try
+			BriefMap = File.ReadMap(AthDirFullPath, SESSION_BRIEF_FILE_NAME)
+		Catch
+			ImpLog.LogErrorDataMgr("DataManager- Could not read session brief map file for " & AthId)
+			Dim NewMap As Map
+			NewMap.Initialize
+			BriefMap = NewMap
+		End Try
+	Else
+		' Session Brief file still doesn't exist in this case
+		' we'll just create an empty map
+		ImpLog.LogErrorDataMgr("DataManager- No Session Brief File for " & AthId)
+		BriefMap.Initialize
+	End If
+	
+	For Each OneKey As String In BriefMap.Keys
+		Dim BriefStr As String = BriefMap.Get(OneKey)
+		Dim OneBrief As SessionBriefData = SessionBriefHelper.CreateSessionBriefFromString(BriefStr)
+		ListToFill.Add(OneBrief)
+	Next
+
+	Return True
+	
+End Sub
+
+

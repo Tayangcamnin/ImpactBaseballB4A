@@ -250,7 +250,7 @@ Private Sub DashboardRecordSessionPanel_Click
 		If (Result <= 0) Then
 			Return
 		Else 
-			If (Utilities.SessionListDeleteOldest(Result) == -1) Then
+			If (Utilities.SessionBriefListDeleteOldest(Result) == -1) Then
 				Return
 			End If
 		End If
@@ -261,7 +261,7 @@ End Sub
 
 Private Sub DashboardViewSessionsPanel_Click
 	ImpLog.LogInfo("B4XMainPage, View Session button clicked")
-	If (Utilities.AthleteCurrentGetSessionCount <= 0) Then
+	If (Utilities.SessionBriefListGetSize <= 0) Then
 		ToastMessageShow("No Sessions recorded to view for current athlete", False)
 	Else
 		' make sure the session selection page is set to single selectiong mode
@@ -274,7 +274,7 @@ End Sub
 
 Private Sub DashboardMetricsPanel_Click
 	ImpLog.LogInfo("B4XMainPage, Metrics button clicked")
-	If (Utilities.AthleteCurrentGetSessionCount <= 0) Then
+	If (Utilities.SessionBriefListGetSize <= 0) Then
 		ToastMessageShow("No Sessions recorded for metrics for current athlete", False)
 	Else
 		' make sure the session selection page is set to single selectiong mode
@@ -284,16 +284,20 @@ Private Sub DashboardMetricsPanel_Click
 	End If
 End Sub
 
+
 Private Sub SetupSessions
-	Utilities.SessionListLoadForCurrentAthleteFromDb(True)
-	Dim LastSess As Session
-	LastSess.Initialize
-	If (Utilities.SessionListCopyMostRecent(LastSess)) Then
-		Dim DateOfLast As String = DateTime.Date(LastSess.GetDateTimeTicks)
-		LastRecordedSessionButton.Text = "Last Session" & CRLF & DateOfLast
-	Else
+	'Utilities.SessionListLoadForCurrentAthleteFromDb(True)
+	Utilities.SessionBriefListLoadForCurrentAthleteFromDb(True)
+	
+	Dim LastSessBrief As SessionBriefData
+	LastSessBrief = Utilities.SessionBriefListCloneMostRecent
+	If (LastSessBrief == Null) Then
 		LastRecordedSessionButton.Text = "Last Session"
+	Else
+		Dim DateOfLast As String = DateTime.Date(LastSessBrief.SessionDateTimeTicks)
+		LastRecordedSessionButton.Text = "Last Session" & CRLF & DateOfLast
 	End If
+
 End Sub
 
 
@@ -302,14 +306,15 @@ Private Sub LastRecordedSessionButton_Click
 	ImpLog.LogInfo("B4XMainPage, Last Session button clicked")
 	' Assume that the sessions for the current athlete have been
 	'Utilities.SessionListLoadForCurrentAthleteFromDb(True)
-	Dim LastSess As Session 
-	LastSess.Initialize
-	If (Utilities.SessionListCopyMostRecent(LastSess)) Then
+	Dim LastSessBrief As SessionBriefData
+	LastSessBrief = Utilities.SessionBriefListCloneMostRecent
+	If (LastSessBrief == Null) Then
+		ToastMessageShow("No Sessions recorded for current athlete", False)
+	Else
 		Dim viewSessPg As ViewSessionPage = B4XPages.GetPage(PageConsts.VIEW_SESSION_PAGE_ID)
+		Dim LastSess As Session = Utilities.SessionGetFromDbForSessionBrief(LastSessBrief)
 		viewSessPg.SessionToViewAssignFrom(LastSess)
 		B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
-	Else
-		ToastMessageShow("No Sessions recorded for current athlete", False)
 	End If
 
 End Sub

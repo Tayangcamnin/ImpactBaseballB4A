@@ -399,6 +399,16 @@ Public Sub GetName() As String
 	Return Data.SessionName
 End Sub
 
+
+Public Sub  GetHanded As Int
+	Return Data.SessionHanded
+End Sub
+
+Public Sub SetHanded(NewHanded As Int)
+	Data.SessionHanded = NewHanded
+End Sub
+
+
 ' Right handednes get/set.  An athlete can only be right handed or left handed
 ' not both for now.
 Public Sub SetRightHanded()
@@ -419,6 +429,15 @@ Public Sub IsLeftHanded() As Boolean
 End Sub
 Public Sub ClearHandedNess()
 	Data.SessionHanded = SESSION_HANDED_NOT_SET
+End Sub
+
+
+Public Sub GetMotion As Int
+	Return Data.SessionMotion
+End Sub
+
+Public Sub SetMotion(NewMotion As Int)
+	Data.SessionMotion = NewMotion
 End Sub
 
 ' Motion Pitching get/set.  A session is either for pitching or hitting, not both 
