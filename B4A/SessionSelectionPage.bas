@@ -16,6 +16,12 @@ Sub Class_Globals
 	Private SelectedSessionBriefList As List
 	
 	Private SessionSelectionSubmitButton As Button 'ignore
+	
+	Private HittingBitmap As B4XBitmap
+	Private PitchingBitmap As B4XBitmap
+	Private ListItemImgWidth As Int			' width to size list item bitmap to
+	Private ListItemImgHeight As Int		' height to size list item bitmap to
+
 End Sub
 
 'You can add more parameters here.
@@ -59,6 +65,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
+	Dim MinFact As Double = AppVars.GetMinFactorPages
+	ListItemImgWidth = 60dip * MinFact
+	ListItemImgHeight = 60dip * MinFact
+	PitchingBitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME, ListItemImgWidth, ListItemImgHeight, True)
+	HittingBitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, ListItemImgWidth, ListItemImgHeight, True)
 
 End Sub
 
@@ -79,10 +91,9 @@ Private Sub B4XPage_Appear
 	End If
 
 	Dim SessBriefList As List = Utilities.SessionBriefListGetSortedSessionBriefs
+
 	SessionSelectionCustomListView.Clear
-
 	SelectedSessionBriefList.Clear
-
 
 	If (SessBriefList.Size <= 0) Then
 		ToastMessageShow("No Sessions recorded for currently selected athlete.", True)
@@ -91,8 +102,8 @@ Private Sub B4XPage_Appear
 			Dim csb As CSBuilder = GetCSBuilderForSessBriefList(SessBrief)
 			SessionSelectionCustomListView.AddTextItem(csb, SessBrief)
 		Next
-		
 	End If
+
 	SessionSelectionSubmitButton.Visible = MultiSelectionMode
 End Sub
 
@@ -114,20 +125,16 @@ Private Sub GetCSBuilderForSessBriefList(SessBrief As SessionBriefData) As CSBui
 	SessDateTime = DateTime.Date(SessBrief.SessionDateTimeTicks) & "  " & DateTime.Time(SessBrief.SessionDateTimeTicks)
 	csb = csb.Initialize
 
-	Dim MinFact As Double = AppVars.GetMinFactorPages
 	Dim HeightFact As Double = AppVars.GetHeightFactorPages
-	'Dim WidthFact As Double = AppVars.GetWidthFactorPages
 
-	Dim ImgWidth As Int = 60dip * MinFact
-	Dim ImgHeight As Int = 60dip * MinFact
-	
-	Dim AssetsImageFileName As String
+	Dim BitmapToUse As B4XBitmap
 	If (SessionBriefHelper.SessionBriefIsMotionPitching(SessBrief)) Then
-		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
+		BitmapToUse = PitchingBitmap
 	Else
-		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
+		BitmapToUse = HittingBitmap
 	End If
-	csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, ImgWidth, ImgHeight, True), ImgWidth, ImgHeight, True)
+
+	csb.Image(BitmapToUse, ListItemImgWidth, ListItemImgHeight, True)
 	csb.Append("   ").VerticalAlign(-15dip * HeightFact).Alignment("ALIGN_CENTER")
 	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(SessBrief.SessionName).Alignment("ALIGN_LEFT"). _
 		                              Size(OtherSessTextSize).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
