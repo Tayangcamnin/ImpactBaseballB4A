@@ -287,6 +287,7 @@ End Sub
 
 Private Sub SetupSessions
 	'Utilities.SessionListLoadForCurrentAthleteFromDb(True)
+	ImpLog.LogInfo("B4XMainPage- SetupSessions calling SessionBriefListLoadForCurrentAthleteFromDb")
 	Utilities.SessionBriefListLoadForCurrentAthleteFromDb(True)
 	
 	Dim LastSessBrief As SessionBriefData

@@ -82,8 +82,9 @@ Public Sub InitUtilities
 				AthleteCurrentAssignFrom(TempAth)
 			End If
 		End If
-		'SessionListLoadForCurrentAthleteFromDb(True)
-		SessionBriefListLoadForCurrentAthleteFromDb(True)
+		' Note the SessionBriefList is loaded for the current athlete when it is 
+		' set via AthleteCurrentAssignFrom called above
+		
 	End If
 	
 	' picked a seed that is a relatively large number but somewhat arbitrary
@@ -325,6 +326,7 @@ Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
 		CurAthlete.AssignFrom(Src)
 		AppVars.SettingsSetCurrentAthleteId(CurAthlete.GetAthleteId)
 		'SessionListLoadForCurrentAthleteFromDb(True)
+		ImpLog.LogInfo("Utilities- AthleteCurrentAssignFrom calling SessionBriefListLoadForCurrentAthleteFromDb")
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 	Return True
@@ -385,6 +387,7 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 		TempAth.AssignFrom(CurAthlete)
 		AthleteListAddAthlete(TempAth, True)
 		'SessionListLoadForCurrentAthleteFromDb(True)
+		ImpLog.LogInfo("Utilities- AthleteStoreCurrentToDb calling SessionBriefListLoadForCurrentAthleteFromDb")
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	Else
 		' this Athlete already in DB, so its an update
@@ -675,6 +678,7 @@ Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 	
 	If (RetVal) Then
 		'SessionListLoadForCurrentAthleteFromDb(True)
+		ImpLog.LogInfo("Utilities- SessionAddSessionForCurAthlete calling SessionBriefListLoadForCurrentAthleteFromDb")
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 

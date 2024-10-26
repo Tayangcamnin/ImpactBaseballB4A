@@ -377,6 +377,10 @@ Public Sub LogAlways(Msg As String)
 End Sub
 
 
+Public Sub LogCatFatal(Msg As String, Cat As Int)
+	LogMsg(Msg, LOG_LEVEL_FATAL, Cat)
+End Sub
+
 Public Sub LogCatError(Msg As String, Cat As Int)
 	LogMsg(Msg, LOG_LEVEL_ERROR, Cat)
 End Sub
@@ -403,25 +407,6 @@ Public Sub LogPageDisappear(PageId As String)
 End Sub
 
 
-Public Sub LogFatalDataMgr(Msg As String)
-	LogMsg(Msg, LOG_LEVEL_FATAL, LOG_CAT_DATA_MGR)
-End Sub
 
-
-Public Sub LogErrorDataMgr(Msg As String)
-	LogCatError(Msg, LOG_CAT_DATA_MGR)
-End Sub
-
-Public Sub LogWarnDataMgr(Msg As String)
-	LogCatWarn(Msg, LOG_CAT_DATA_MGR)
-End Sub
-
-Public Sub LogInfoDataMgr(Msg As String)
-	LogCatInfo(Msg, LOG_CAT_DATA_MGR)
-End Sub
-
-Public Sub LogVerboseDataMgr(Msg As String)
-	LogCatVerbose(Msg, LOG_CAT_DATA_MGR)
-End Sub
 
 
