@@ -45,12 +45,13 @@ Sub Process_Globals
 	Public Const LOG_CAT_BLE_RECORD As Int  	= LOG_CAT_FIRST + 6
 	Public Const LOG_CAT_PAGE_NAVIGATION As Int = LOG_CAT_FIRST + 7
 	Public Const LOG_CAT_DATA_MGR As Int        = LOG_CAT_FIRST + 8
-	Public Const LOG_CAT_LAST As Int        	= LOG_CAT_DATA_MGR
+	Public Const LOG_CAT_UTIL As Int			= LOG_CAT_FIRST + 9
+	Public Const LOG_CAT_LAST As Int        	= LOG_CAT_UTIL
 	
 	Private Const LOG_CAT_BLE_FIRST As Int = LOG_CAT_BLE_CORE
 	Private Const LOG_CAT_BLE_LAST As Int = LOG_CAT_BLE_RECORD
 	
-	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE-REC", "PG-NAV", "DATA-MGR")
+	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE-REC", "PG-NAV", "DATA-MGR", "UTIL")
 	Public Const LOG_LEVEL_NAMES() As String = Array As String("Verbose", "Info", "Warning", "Error", "Fatal", "Critical")
 
 	Private CurCatLogMap As Map
