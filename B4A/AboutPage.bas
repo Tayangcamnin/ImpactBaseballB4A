@@ -124,7 +124,7 @@ Private Sub DoLoadDemoDb
 		Return
 	End If
 
-	If (Utilities.LoadDemoDb) Then
+	If (Utilities.DbLoadDemo) Then
 		ToastMessageShow("Demo Database loaded.", False)
 	Else
 		ImpLog.LogError("About Page, Database could not be loaded.")
@@ -142,7 +142,7 @@ Private Sub DoSaveDb
 		Return
 	End If
 
-	If (Utilities.SaveCopyOfDb) Then
+	If (Utilities.DbSaveCopy) Then
 		ToastMessageShow("Database saved.", False)
 	Else
 		ImpLog.LogError("About Page, Database could not be saved.")
@@ -161,7 +161,7 @@ Private Sub DoRestoreDb
 		Return
 	End If
 
-	If (Utilities.RestoreFromCopyOfDb) Then
+	If (Utilities.DbRestoreFromCopy) Then
 		ToastMessageShow("Database restored.", False)
 	Else
 		ImpLog.LogError("About Page, Could not restore the database.  Database is in unknown state.")
@@ -179,7 +179,7 @@ Private Sub DoClearDb
 		Return
 	End If
 
-	If (Utilities.WipeDb) Then
+	If (Utilities.DbWipe) Then
 		ToastMessageShow("Database cleared.", False)
 	Else
 		ImpLog.LogError("About Page, Could not clear database.")

@@ -178,7 +178,7 @@ Sub CheckFirstSetup_Tick
 
 	
 	' try to load the current coach here, If it can't be loaded then prompt to create current and save.
-	If (Not(Utilities.CoachCheckForCurrentInDb)) Then
+	If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
 		xui.MsgboxAsync("Tap OK then update and save your coach profile", "Getting Started!")
 		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)	
 	End If

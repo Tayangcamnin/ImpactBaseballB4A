@@ -149,7 +149,7 @@ Private Sub DoSave As Boolean
 	TempCoach.Initialize
 	PageToCoach(TempCoach)
 	Utilities.CoachCurrentAssignFrom(TempCoach)
-	Utilities.CoachStoreCurrentToDb
+	Utilities.CoachCurrentStoreToDb
 	ToastMessageShow("Coach Saved", False)
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 	Return True

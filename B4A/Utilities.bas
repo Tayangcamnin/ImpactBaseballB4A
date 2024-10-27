@@ -6,6 +6,30 @@ Version=12.8
 @EndOfDesignText@
 'Code module
 'Subs in this code module will be accessible from all modules.
+
+' This module primarily exists to maintain the following for the lifetime of the app
+'  - A current Coach 
+'  - A current Athlete
+'  - A Current list of SessionBriefData instances that belong to the current Athlete
+' This module is also the module through which the rest of the app should 
+' access persistant storage for Coaches, Athletes, Sessions and SessionBriefData 
+' rather than calling data manager subroutines directly.  Although there may be a few 
+' times that DataManager is called directly those should be minimized.
+' 
+' Public Subroutines in this module are named with prefixes to indicate which of the current
+' data items, Coach, Athlete, SessionBriefData, or Session they are most closely related to.
+' The prefixes are as follows:
+'   - CoachCurrent: The subroutine is primarily for maintaining the current coach  
+'   - AthleteCurrent: The subroutine is primarily for maintaining the current athlete
+'   - AthleteList: The subroutine is primarily for maintaining the current list of athletes
+'   - SessionBriefList: The subroutine is primarily for maintaining the current list of
+'                       SessionBriefData instances for the current athlete.
+'   - Session: The subroutine is primarily for maintaining Sessions in the database
+'   - SessionList: The subroutine has been superceded by SessionBriefList subroutines.
+'                  These subroutines will likely be removed or made private in the near future.
+'   - Db: the subroutine is for general database maintenance
+
+
 Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
@@ -57,8 +81,8 @@ End Sub
 ' call one time before calling other functions in here
 Public Sub InitUtilities
 	CurCoach.Initialize
-	If (CoachLoadCurrentFromDb == False) Then
-		ImpLog.LogWarn("Could not load current coach")
+	If (CoachCurrentLoadFromDb == False) Then
+		LogWarnUtil("Could not load current coach")
 	End If
 	
 	'CurSessList.Initialize
@@ -83,17 +107,19 @@ Public Sub InitUtilities
 			End If
 		End If
 		' Note the SessionBriefList is loaded for the current athlete when it is 
-		' set via AthleteCurrentAssignFrom called above
+		' set via AthleteCurrentAssignFrom called above or else the list is left empty if 
+		' there is no current athlete
 		
 	End If
 	
 	' picked a seed that is a relatively large number but somewhat arbitrary
 	RndSeed(1257787)
 	
-	ImpLog.LogInfo("Utilities module initialized")
+	LogInfoUtil("Utilities module initialized")
 End Sub
 
-
+' Can call to reinitialize this module when the database has been changed out
+' after calling InitUtilities
 Public Sub ReInitUtilities
 	InitUtilities
 End Sub
@@ -127,7 +153,7 @@ End Sub
 
 ' Check if there is a current coach in the DB
 ' Return True if there is one or false if is not one persistent in DB
-Public Sub CoachCheckForCurrentInDb As Boolean
+Public Sub CoachCurrentCheckExistsInDb As Boolean
 	Return DataFactory.GetDataManager().CoachExistsForId(AppConsts.COACH_SINGLE_ID)
 End Sub
 
@@ -178,13 +204,13 @@ End Sub
 
 ' get the current coach from persistent storage.  If there is not a persistent
 ' coach in the database then this method will clear out the CurCoach
-Public Sub CoachLoadCurrentFromDb() As Boolean
+Private Sub CoachCurrentLoadFromDb() As Boolean
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	Dim TempCoach As Coach
 	TempCoach.Initialize
 	TempCoach = DataMgr.CoachGetForId(AppConsts.COACH_SINGLE_ID)
 	If (TempCoach == Null) Then
-		ImpLog.LogInfo("LoadCurrentCoachFromDb, No Current Coach found")
+		LogInfoUtil("LoadCurrentCoachFromDb, No Current Coach found")
 		Dim EmptyCoach As Coach
 		EmptyCoach.Initialize
 		CurCoach.AssignFrom(EmptyCoach)
@@ -202,7 +228,7 @@ End Sub
 ' persisted Coach with that ID then it will be created.
 ' Return True If saved the current coach Or False If there
 ' was an error saving the coach to persistent storage. 
-Public Sub CoachStoreCurrentToDb() As Boolean
+Public Sub CoachCurrentStoreToDb() As Boolean
 	Dim RetVal As Boolean = False
 	Dim DataMgr As DataManager = DataFactory.GetDataManager()
 	If (CurCoach.GetCoachId == AppConsts.COACH_INVALID_ID) Then
@@ -326,7 +352,7 @@ Public Sub AthleteCurrentAssignFrom(Src As Athlete) As Boolean
 		CurAthlete.AssignFrom(Src)
 		AppVars.SettingsSetCurrentAthleteId(CurAthlete.GetAthleteId)
 		'SessionListLoadForCurrentAthleteFromDb(True)
-		ImpLog.LogInfo("Utilities- AthleteCurrentAssignFrom calling SessionBriefListLoadForCurrentAthleteFromDb")
+		LogInfoUtil("Utilities- AthleteCurrentAssignFrom calling SessionBriefListLoadForCurrentAthleteFromDb")
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 	Return True
@@ -341,7 +367,7 @@ Public Sub AthleteCurrentAssignFromListIndex(Index As Int) As Boolean
 	End If
 	
 	If ((Index < 0) Or (Index > CurSortAthleteList.Size -1)) Then
-		ImpLog.LogWarn("AthleteCurrentAssignFromListIndex, index was out of range: " & Index.As(String))
+		LogWarnUtil("AthleteCurrentAssignFromListIndex, index was out of range: " & Index.As(String))
 		Return False
 	End If
 	AthleteCurrentAssignFrom(CurSortAthleteList.Get(Index).As(SortableAthPair).WrappedAthlete)
@@ -376,7 +402,7 @@ End Sub
 ' the athlete list.  If the athlete already had and ID then it
 ' won't be added to the list
 ' returns true if works or false if doesn't work
-Public Sub AthleteStoreCurrentToDb() As Boolean
+Public Sub AthleteCurrentStoreToDb() As Boolean
 	
 	' First update the in memory list
 	If (CurAthlete.GetAthleteId() == AppConsts.ATHLETE_INVALID_ID) Then
@@ -387,7 +413,7 @@ Public Sub AthleteStoreCurrentToDb() As Boolean
 		TempAth.AssignFrom(CurAthlete)
 		AthleteListAddAthlete(TempAth, True)
 		'SessionListLoadForCurrentAthleteFromDb(True)
-		ImpLog.LogInfo("Utilities- AthleteStoreCurrentToDb calling SessionBriefListLoadForCurrentAthleteFromDb")
+		LogInfoUtil("Utilities- AthleteStoreCurrentToDb calling SessionBriefListLoadForCurrentAthleteFromDb")
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	Else
 		' this Athlete already in DB, so its an update
@@ -456,7 +482,7 @@ Public Sub AthleteListDeleteAllFromDb() As Boolean
 	Dim DelAthRetVal As Boolean
 	DelAthRetVal = DataFactory.GetDataManager().AthleteDeleteAll()
 	If (Not(DelAthRetVal)) Then
-		ImpLog.LogError("AthleteListDeleteAllFromDb, Could not delete all athletes from database")
+		LogErrorUtil("AthleteListDeleteAllFromDb, Could not delete all athletes from database")
 	End If
 
 	' DB should be empty here unless there was an error above
@@ -480,7 +506,7 @@ End Sub
 ' Returns True if works and DB is wiped completely or False if 
 ' could not complete the operation for any reason in which case
 ' the database is in an unknown state
-Public Sub WipeDb() As Boolean
+Public Sub DbWipe As Boolean
 	Dim RetVal As Boolean
 	
 	' first clean out the DB
@@ -501,7 +527,7 @@ Public Sub WipeDb() As Boolean
 		CurAthlete.AssignFrom(CurSortAthleteList.Get(0).As(SortableAthPair).WrappedAthlete)
 	End If
 	
-	CoachLoadCurrentFromDb
+	CoachCurrentLoadFromDb
 	
 	Return RetVal
 End Sub
@@ -510,13 +536,13 @@ End Sub
 ' Save a persistent copy of the existing database 
 ' The existing database will remain unchanged.
 ' Return true if worked or false if did not.
-Public Sub SaveCopyOfDb() As Boolean
+Public Sub DbSaveCopy As Boolean
 	Dim RetVal As Boolean
 	RetVal = DataFactory.GetDataManager().MakeDataStoreSnapshot(DATABASE_SNAPSHOT_NAME)
 	If (RetVal) Then
-		ImpLog.LogInfo("SaveCopyOfDb successfully saved")
+		LogInfoUtil("DbSaveCopy successfully saved")
 	Else
-		ImpLog.LogInfo("SaveCopyOfDb could not save copy of DB")
+		LogErrorUtil("DbSaveCopy could not save copy of DB")
 	End If
 	
 	Return RetVal
@@ -526,13 +552,13 @@ End Sub
 ' This wipes out the current DB and replaces it with a saved copy. 
 ' Returns false if there is no saved copy of the db or if an error occurs
 ' Return true if the current db was successfully replaced with the saved copy.
-Public Sub RestoreFromCopyOfDb() As Boolean
+Public Sub DbRestoreFromCopy As Boolean
 	Dim RetVal As Boolean
 	RetVal = DataFactory.GetDataManager().RestoreDataStoreFromSnapshot(DATABASE_SNAPSHOT_NAME)
 	If (RetVal) Then
-		ImpLog.LogInfo("SaveCopyOfDb successfully saved")
+		LogInfoUtil("DbRestoreFromCopy successfully saved")
 	Else
-		ImpLog.LogInfo("SaveCopyOfDb could not save copy of DB")
+		LogErrorUtil("DbRestoreFromCopy could not save copy of DB")
 	End If
 
 	' DB should be restored to something new unless there was an error above
@@ -565,7 +591,7 @@ End Sub
 '     All values are strings (no commas in strings and no quotes needed) 
 ' return Null if error
 ' Return the newly created Object if worked.
-Private Sub CreateCoachFromCsvStr(CsvStr As String) As Coach
+Private Sub CoachCreateFromCsvStr(CsvStr As String) As Coach
 	Dim RetCoach As Coach
 	RetCoach.Initialize
 	Dim FieldArr() As String
@@ -589,7 +615,7 @@ End Sub
 '     Handedness and Motion which are Int.  See Athlete class for what ints
 ' return Null if error
 ' Return the newly created Object if worked.
-Private Sub CreateAthleteFromCsvStr(CsvStr As String) As Athlete
+Private Sub AthleteCreateFromCsvStr(CsvStr As String) As Athlete
 	Dim RetAth As Athlete
 	RetAth.Initialize
 	Dim FieldArr() As String
@@ -614,9 +640,9 @@ End Sub
 ' wipe out the extisting DB and overwrite it with the demo database
 ' returns true if worked or false if didn't
 ' If returns false then DB is in an unknown state.
-Public Sub LoadDemoDb() As Boolean
+Public Sub DbLoadDemo() As Boolean
 	
-	If (Not(WipeDb)) Then
+	If (Not(DbWipe)) Then
 		Return False
 	End If
 	
@@ -630,13 +656,13 @@ Public Sub LoadDemoDb() As Boolean
 	If ((Not(CoachFileList.IsInitialized)) Or (CoachFileList.Size < 2)) Then
 		Return False
 	Else
-		Dim TempCoach As Coach = CreateCoachFromCsvStr(CoachFileList.Get(1))
+		Dim TempCoach As Coach = CoachCreateFromCsvStr(CoachFileList.Get(1))
 		If (TempCoach == Null) Then
 			Return False
 		Else
 			CoachRetVal = CurCoach.AssignFrom(TempCoach)
 			If (CoachRetVal == True) Then
-				CoachRetVal = CoachStoreCurrentToDb
+				CoachRetVal = CoachCurrentStoreToDb
 			End If	
 		End If
 	End If
@@ -653,13 +679,13 @@ Public Sub LoadDemoDb() As Boolean
 	Else
 		Dim Index As Int = 1
 		For Index=1 To AthleteFileList.Size-1
-			Dim TempAthlete As Athlete = CreateAthleteFromCsvStr(AthleteFileList.Get(Index))
+			Dim TempAthlete As Athlete = AthleteCreateFromCsvStr(AthleteFileList.Get(Index))
 			If (TempAthlete == Null) Then
 				Continue
 			Else
 				AthleteCurrentAssignFrom(TempAthlete)
 				AthleteListAddAthlete(TempAthlete, False)
-				AthRetVal = AthleteStoreCurrentToDb
+				AthRetVal = AthleteCurrentStoreToDb
 				If (Not(AthRetVal)) Then
 					Return False
 				End If
@@ -671,171 +697,47 @@ Public Sub LoadDemoDb() As Boolean
 	Return (CoachRetVal And AthRetVal)
 End Sub
 
-
+' Create a new session for the current athlete.  If the new session is successfully added
+' the SessionBriefList will also be updated to include a session brief for the new session
+' NewSess is the session that will be added.   The SessionId be set to a new session Id for 
+'         the athlete and the SessionAthleteId will be set to the athlete id of the current 
+'         athlete. 
+' Returns True if works or false if doesn't
 Public Sub SessionAddSessionForCurAthlete(NewSess As Session) As Boolean
 	NewSess.SetSessionAthleteId(CurAthlete.GetAthleteId)
 	Dim RetVal As Boolean = DataFactory.GetDataManager().SessionCreate(NewSess, True, True)
 	
 	If (RetVal) Then
-		'SessionListLoadForCurrentAthleteFromDb(True)
-		ImpLog.LogInfo("Utilities- SessionAddSessionForCurAthlete calling SessionBriefListLoadForCurrentAthleteFromDb")
+		LogInfoUtil("Utilities- SessionAddSessionForCurAthlete calling SessionBriefListLoadForCurrentAthleteFromDb")
 		SessionBriefListLoadForCurrentAthleteFromDb(True)
 	End If
 
 	Return RetVal
 End Sub
 
-Private Sub SessionListUpdateSession(SessToUpdate As Session) As Boolean 'ignore
-	Dim FoundInList As Boolean = False
-	For Each OnePair As SortableSessPair In CurSortSessList
-		Dim OneSess As Session = OnePair.WrappedSession
-		If ((OneSess.GetSessionId == SessToUpdate.GetSessionId) And (OneSess.GetSessionAthleteId == SessToUpdate.GetSessionAthleteId)) Then
-			FoundInList = True
-			Exit
-		End If
-	Next
-	If (Not(FoundInList)) Then
-		' not in cur session list
-		Return False
-	End If
-	
-	Dim ExistingSess As Session
-	ExistingSess = DataFactory.GetDataManager.SessionGetForAthleteAndSessionId(SessToUpdate.GetSessionId, SessToUpdate.GetSessionAthleteId)
-	If (ExistingSess == Null) Then 
-		Return False
-	End If
-
-	If (Not(DataFactory.GetDataManager.SessionCreate(SessToUpdate, True, False))) Then 
-		Return False
-	End If
-
-	OneSess.AssignFrom(SessToUpdate)
-	Return True
-	
-End Sub
-
-' Delete a Session from the list of current sessions and also delete it from the persistent storage
-Private Sub SessionListDeleteSession(SessToDelete As Session) As Boolean 'ignore
-	Dim FoundInList As Boolean = False
-	Dim SessIndex As Int = 0
-	For SessIndex = 0 To CurSortSessList.Size-1
-		Dim OnePair As SortableSessPair =  CurSortSessList.Get(SessIndex)
-		Dim OneSess As Session = OnePair.WrappedSession
-		If ((OneSess.GetSessionId == SessToDelete.GetSessionId) And (OneSess.GetSessionAthleteId == SessToDelete.GetSessionAthleteId)) Then
-			FoundInList = True
-			Exit
-		End If
-	Next
-	If (Not(FoundInList)) Then
-		' not in cur session list
-		Return False
-	End If
-	
-	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessToDelete.GetSessionId, SessToDelete.GetSessionAthleteId))) Then
-		Return False
-	End If
-
-	CurSortSessList.RemoveAt(SessIndex)
-	
-	Return True
-	
-End Sub
-
-' Delete a session from the current list of sessions and form the persistant session storage
-' AthId must be the athlete that owns the session in the current session list.
-' Returns true if works or false if doesn't work (for example ath id in session 
-' doesn't match the athid passed.
-Private Sub SessionListDeleteSessionById(SessId As String, AthId As String) As Boolean
-	Dim FoundInList As Boolean = False
-	Dim SessIndex As Int = 0
-	For SessIndex = 0 To CurSortSessList.Size-1
-		Dim OnePair As SortableSessPair = CurSortSessList.Get(SessIndex)
-		Dim OneSess As Session = OnePair.WrappedSession
-		If ((OneSess.GetSessionId == SessId) And (OneSess.GetSessionAthleteId == AthId)) Then
-			FoundInList = True
-			Exit
-		End If
-	Next
-	If (Not(FoundInList)) Then
-		' not in cur session list
-		Return False
-	End If
-	
-	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessId, AthId))) Then
-		Return False
-	End If
-
-	CurSortSessList.RemoveAt(SessIndex)
-	Return True
-End Sub
 
 
-' Create a list of SessIdTicksPair and returns it
-' If SortAssending is True then sort the list by date assending
-' If SortAssending is False then sort in descending order
-Private Sub SessionListGetSortedPairList(SortAscending As Boolean) As List
-	Dim PairList As List
-	PairList.Initialize
-	
-	For Each SortPair As SortableSessPair In CurSortSessList
-		Dim Pair As SessIdTicksPair
-		Pair.Initialize
-		Pair.SessId = SortPair.WrappedSession.GetSessionId
-		Pair.SessStartTicks = SortPair.WrappedSession.GetDateTimeTicks
-		PairList.Add(Pair)
-	Next
-	
-	PairList.SortType("SessStartTicks", SortAscending)
-	Return PairList
-End Sub
-
-
-
-' finds the NumSessionsToDelete oldest sessions and deletes them from the list and 
-' also deletes them from persistent storage.  Note this method does not depend
-' on the internal order that is maintained by the CurSortSessList so that list can be
-' sorted in different ways in the future and it won't affect this subroutine.
-' Returns -1 if error prevented any sessions from being deleted
-' or the number of sessions that were deleted
-Private Sub SessionListDeleteOldest(NumSessionsToDelete As Int) As Int 'ignore
-	ImpLog.LogInfo("Utilities, SessionListDeleteOldest deleting " & NumSessionsToDelete)
-	Dim SortedPairList As List = SessionListGetSortedPairList(True)
-	ImpLog.LogInfo("After SessionListGetSortedPairList:")
-	ImpLog.LogInfo("first element: " & SortedPairList.Get(0).As(SessIdTicksPair).SessStartTicks)
-	ImpLog.LogInfo("Last  element: " & SortedPairList.Get(SortedPairList.Size - 1).As(SessIdTicksPair).SessStartTicks)
-	
-	Dim AthId As String = CurAthlete.GetAthleteId
-	If ((ImpStr.StrNullOrEmpty(AthId)) Or (AthId == AppConsts.ATHLETE_INVALID_ID)) Then
-		Return -1
-	End If
-	
-	Dim RealNumberSessionsToDelete As Int = Min(NumSessionsToDelete, CurSortSessList.Size)
-	Dim DeletedCount As Int = 0
-	Dim ListIndex As Int
-	For ListIndex = 0 To (RealNumberSessionsToDelete - 1)
-		Dim Pair As SessIdTicksPair
-		Pair = SortedPairList.Get(ListIndex)
-		If (SessionListDeleteSessionById(Pair.SessId, AthId)) Then
-			DeletedCount = DeletedCount + 1
-		End If
-	Next
-	
-	Return DeletedCount
-End Sub
-
-
+' Gets the full path to the directory that contains the video for a session.
+' Sess is the session for which the video directory path is being queried.
+' Returns the full path to the video direoctory or null if couldn't get it.
 Public Sub SessionGetVideoDirFullPath(Sess As Session) As String
 	Dim VidFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
 	Return VidFullPath
 End Sub
 
-' Saves the video file for a session.
+
+' Saves the video file for a session.  This needs to be a separate session because the video can't be 
+' saved to the filesystem until the session is created.  The filename for the video will is determined by 
+' calling Sess.GetVideoFileName so it must be set prior to calling.
 ' Sess is the Session, it must have Session ID, Athlete ID and video file name all set
+' Return True if worked or false if there was an error.
 Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFileName As String, MoveFile As Boolean) As Boolean
 	If (Sess.GetSessionId == AppConsts.SESSION_INVALID_ID) Then
+		LogErrorUtil("SessionSaveVideoFile- encountered invalid session ID")
 		Return False
 	End If
 	If (ImpStr.StrNullOrEmpty(SrcDirFullPath) Or ImpStr.StrNullOrEmpty(SrcFileName) Or ImpStr.StrNullOrEmpty(Sess.GetVideoFileName)) Then
+		LogErrorUtil("SessionSaveVideoFile- encountered invalid directory or invalid file name")
 		Return False
 	End If
 	
@@ -846,7 +748,6 @@ Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFi
 	Else
 		File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, Sess.GetVideoFileName)
 	End If
-	
 	
 	Return True
 End Sub
@@ -859,97 +760,25 @@ End Sub
 ' SrcFileName is the file name of the video file to copy 
 ' DestFileName is the name that should be used for the video file in its final resting directory for the session.
 Public Sub SessionSaveVideoFileForId(SessId As String, AthId As String, SrcDirFullPath As String, SrcFileName As String, DestFileName As String) As Boolean
-	If (SessId == AppConsts.SESSION_INVALID_ID) Then 
+	If ((SessId == AppConsts.SESSION_INVALID_ID) Or (AthId == AppConsts.ATHLETE_INVALID_ID)) Then
+		LogErrorUtil("SessionSaveVideoFileForId- encountered invalid Session or Athlete ID")
 		Return False
 	End If
+	
+	If (ImpStr.StrNullOrEmpty(SrcDirFullPath) Or ImpStr.StrNullOrEmpty(SrcFileName) Or ImpStr.StrNullOrEmpty(DestFileName)) Then
+		LogErrorUtil("SessionSaveVideoFileForId- encountered invalid directory or invalid file name")
+		Return False
+	End If
+	
 	Dim DestDirFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(SessId, AthId)
+	If (DestDirFullPath == Null) Then
+		LogErrorUtil("SessionSaveVideoFileForId- Could not get video file path")
+		Return False
+	End If
 	File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, DestFileName)
 	Return True
 End Sub
 
-' Loads a list of sessions for the current athlete from the data store
-' returns the number of sessions loaded from DB
-Private Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int 'ignore
-
-	' First Clear all athletes from the list
-	If (ClearListFirst) Then
-		CurSortSessList.Clear()
-	End If
-
-	' Get All Sessions from the persistent storage into the current sessions list
-	Dim AthSessList As List
-	AthSessList.Initialize
-	If (Not(CurAthlete.GetAthleteId == AppConsts.ATHLETE_INVALID_ID)) Then
-		' we have a real ID so load sessions
-		DataFactory.GetDataManager().SessionGetAllForAthlete(CurAthlete, AthSessList)
-		ImpLog.LogInfo("Loaded " & AthSessList.Size & " sessions for athlete " & CurAthlete.GetAthleteId)
-		
-		For Each OneSess As Session In AthSessList
-			SessionListAddSession(OneSess, False)
-		Next
-		SessionListSortIt
-	End If
-	
-	' return the size of the list (the number of athletes that were retrieved)
-	Return AthSessList.Size
-	
-End Sub
-
-' Add a session to the internal Sorted list of SortableSessPair instances
-' This is the only way a session should be added to the current session list
-Private Sub SessionListAddSession(SessToAdd As Session, SortIt As Boolean)
-	Dim OnePair As SortableSessPair
-	OnePair.Initialize
-	OnePair.WrappedSession = SessToAdd
-	OnePair.SortField = SessToAdd.GetDateTimeTicks
-	CurSortSessList.Add(OnePair)
-	
-	If (SortIt) Then
-		SessionListSortIt
-	End If
-End Sub
-
-' Sort the current sortable session list of SortableSessPair instances
-' This is the only way we should be sorting the list
-Private Sub SessionListSortIt
-	CurSortSessList.SortType("SortField", False)
-End Sub
-
-
-Private Sub SessionListGetSize As Int 'ignore
-' Gets the number of sessions in the list
-	Return CurSortSessList.Size
-End Sub
-
-
-' Return a list of sessions that are sorted in the internal order we 
-' maintain in the CurSortSessList List
-Private Sub SessionListGetSortedSessions As List 'ignore
-	Dim SortedSessList As List
-	SortedSessList.Initialize
-	
-	For Each OnePair As SortableSessPair In CurSortSessList
-		SortedSessList.Add(OnePair.WrappedSession)
-	Next
-	
-	Return SortedSessList
-End Sub
-
-' copy the most recent session in the current session list to 
-' The destination session (DestSess)
-' If it works return true.  
-' If There are no sessions in the current session list or if an error occurs return False
-Private Sub SessionListCopyMostRecent(DestSess As Session) As Boolean 'ignore
-	
-	If ((DestSess == Null) Or (Not(DestSess.IsInitialized)) Or (CurSortSessList.Size <= 0)) Then
-		Return False
-	End If
-
-	Dim RetVal As Boolean
-	RetVal = DestSess.AssignFrom(CurSortSessList.Get(0).As(SortableSessPair).WrappedSession)
-	Return RetVal
-	
-End Sub
 
 
 ' Finds and returns a full session object in database for the passed session brief
@@ -993,7 +822,6 @@ Public Sub SessionBriefListUpdateSession(SessToUpdate As Session) As Boolean
 	Return True
 	
 End Sub
-
 
 
 ' Delete a Session from the list of current sessions and also delete it from the persistent storage
@@ -1090,11 +918,8 @@ End Sub
 ' Returns -1 if error prevented any sessions from being deleted
 ' or the number of sessions that were deleted
 Public Sub SessionBriefListDeleteOldest(NumSessionsToDelete As Int) As Int
-	ImpLog.LogInfo("Utilities- SessionBriefListDeleteOldest deleting " & NumSessionsToDelete)
+	LogInfoUtil("Utilities- SessionBriefListDeleteOldest deleting " & NumSessionsToDelete)
 	Dim SortedBriefPairList As List = SessionBriefListGetSortedPairList(True)
-	ImpLog.LogInfo("After SessionBriefListGetSortedPairList:")
-	ImpLog.LogInfo("first element: " & SortedBriefPairList.Get(0).As(SessIdTicksPair).SessStartTicks)
-	ImpLog.LogInfo("Last  element: " & SortedBriefPairList.Get(SortedBriefPairList.Size - 1).As(SessIdTicksPair).SessStartTicks)
 	
 	Dim AthId As String = CurAthlete.GetAthleteId
 	If ((ImpStr.StrNullOrEmpty(AthId)) Or (AthId == AppConsts.ATHLETE_INVALID_ID)) Then
@@ -1146,7 +971,7 @@ Public Sub SessionBriefListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean
 	If (Not(CurAthlete.GetAthleteId == AppConsts.ATHLETE_INVALID_ID)) Then
 		' we have a real ID so load sessions
 		DataFactory.GetDataManager().SessionBriefGetAllForAthlete(CurAthlete, AthSessBriefList)
-		ImpLog.LogInfo("Loaded " & AthSessBriefList.Size & " sessions briefs for athlete " & CurAthlete.GetAthleteId)
+		LogInfoUtil("Loaded " & AthSessBriefList.Size & " sessions briefs for athlete " & CurAthlete.GetAthleteId)
 		
 		For Each OneSessBrief As SessionBriefData In AthSessBriefList
 			SessionBriefListAddSessionBrief(OneSessBrief, False)
@@ -1156,7 +981,6 @@ Public Sub SessionBriefListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean
 	
 	' return the size of the list (the number of athletes that were retrieved)
 	Return CurSortSessBriefList.Size
-
 End Sub
 
 
@@ -1195,5 +1019,265 @@ End Sub
 Private Sub SessionBriefListSortIt
 	CurSortSessBriefList.SortType("SortField", False)
 End Sub
+
+
+''''''''''''' Logging for utilities below
+
+Public Sub LogFatalUtil(Msg As String)
+	ImpLog.LogCatFatal(Msg, ImpLog.LOG_CAT_UTIL)
+End Sub
+
+
+Public Sub LogErrorUtil(Msg As String)
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_UTIL)
+End Sub
+
+Public Sub LogWarnUtil(Msg As String)
+	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_UTIL)
+End Sub
+
+Public Sub LogInfoUtil(Msg As String)
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_UTIL)
+End Sub
+
+Public Sub LogVerboseUtil(Msg As String)
+	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_UTIL)
+End Sub
+
+
+
+''''''''''''''' Deprecated SessionList subroutines
+'' Deprecated
+'Private Sub SessionListUpdateSession(SessToUpdate As Session) As Boolean 'ignore
+'	Dim FoundInList As Boolean = False
+'	For Each OnePair As SortableSessPair In CurSortSessList
+'		Dim OneSess As Session = OnePair.WrappedSession
+'		If ((OneSess.GetSessionId == SessToUpdate.GetSessionId) And (OneSess.GetSessionAthleteId == SessToUpdate.GetSessionAthleteId)) Then
+'			FoundInList = True
+'			Exit
+'		End If
+'	Next
+'	If (Not(FoundInList)) Then
+'		' not in cur session list
+'		Return False
+'	End If
+'	
+'	Dim ExistingSess As Session
+'	ExistingSess = DataFactory.GetDataManager.SessionGetForAthleteAndSessionId(SessToUpdate.GetSessionId, SessToUpdate.GetSessionAthleteId)
+'	If (ExistingSess == Null) Then
+'		Return False
+'	End If
+'
+'	If (Not(DataFactory.GetDataManager.SessionCreate(SessToUpdate, True, False))) Then
+'		Return False
+'	End If
+'
+'	OneSess.AssignFrom(SessToUpdate)
+'	Return True
+'	
+'End Sub
+'
+'' Delete a Session from the list of current sessions and also delete it from the persistent storage
+'' Deprecated
+'Private Sub SessionListDeleteSession(SessToDelete As Session) As Boolean 'ignore
+'	Dim FoundInList As Boolean = False
+'	Dim SessIndex As Int = 0
+'	For SessIndex = 0 To CurSortSessList.Size-1
+'		Dim OnePair As SortableSessPair =  CurSortSessList.Get(SessIndex)
+'		Dim OneSess As Session = OnePair.WrappedSession
+'		If ((OneSess.GetSessionId == SessToDelete.GetSessionId) And (OneSess.GetSessionAthleteId == SessToDelete.GetSessionAthleteId)) Then
+'			FoundInList = True
+'			Exit
+'		End If
+'	Next
+'	If (Not(FoundInList)) Then
+'		' not in cur session list
+'		Return False
+'	End If
+'	
+'	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessToDelete.GetSessionId, SessToDelete.GetSessionAthleteId))) Then
+'		Return False
+'	End If
+'
+'	CurSortSessList.RemoveAt(SessIndex)
+'	
+'	Return True
+'	
+'End Sub
+'
+'' Delete a session from the current list of sessions and form the persistant session storage
+'' AthId must be the athlete that owns the session in the current session list.
+'' Returns true if works or false if doesn't work (for example ath id in session 
+'' doesn't match the athid passed.
+'' Deprecated
+'Private Sub SessionListDeleteSessionById(SessId As String, AthId As String) As Boolean
+'	Dim FoundInList As Boolean = False
+'	Dim SessIndex As Int = 0
+'	For SessIndex = 0 To CurSortSessList.Size-1
+'		Dim OnePair As SortableSessPair = CurSortSessList.Get(SessIndex)
+'		Dim OneSess As Session = OnePair.WrappedSession
+'		If ((OneSess.GetSessionId == SessId) And (OneSess.GetSessionAthleteId == AthId)) Then
+'			FoundInList = True
+'			Exit
+'		End If
+'	Next
+'	If (Not(FoundInList)) Then
+'		' not in cur session list
+'		Return False
+'	End If
+'	
+'	If (Not(DataFactory.GetDataManager.SessionDeleteForId(SessId, AthId))) Then
+'		Return False
+'	End If
+'
+'	CurSortSessList.RemoveAt(SessIndex)
+'	Return True
+'End Sub
+'
+'
+'' Create a list of SessIdTicksPair and returns it
+'' If SortAssending is True then sort the list by date assending
+'' If SortAssending is False then sort in descending order
+'' Deprecated
+'Private Sub SessionListGetSortedPairList(SortAscending As Boolean) As List
+'	Dim PairList As List
+'	PairList.Initialize
+'	
+'	For Each SortPair As SortableSessPair In CurSortSessList
+'		Dim Pair As SessIdTicksPair
+'		Pair.Initialize
+'		Pair.SessId = SortPair.WrappedSession.GetSessionId
+'		Pair.SessStartTicks = SortPair.WrappedSession.GetDateTimeTicks
+'		PairList.Add(Pair)
+'	Next
+'	
+'	PairList.SortType("SessStartTicks", SortAscending)
+'	Return PairList
+'End Sub
+'
+'
+'
+'' finds the NumSessionsToDelete oldest sessions and deletes them from the list and 
+'' also deletes them from persistent storage.  Note this method does not depend
+'' on the internal order that is maintained by the CurSortSessList so that list can be
+'' sorted in different ways in the future and it won't affect this subroutine.
+'' Returns -1 if error prevented any sessions from being deleted
+'' or the number of sessions that were deleted
+'' Deprecated
+'Private Sub SessionListDeleteOldest(NumSessionsToDelete As Int) As Int 'ignore
+'	LogInfoUtil("Utilities, SessionListDeleteOldest deleting " & NumSessionsToDelete)
+'	Dim SortedPairList As List = SessionListGetSortedPairList(True)
+'	
+'	Dim AthId As String = CurAthlete.GetAthleteId
+'	If ((ImpStr.StrNullOrEmpty(AthId)) Or (AthId == AppConsts.ATHLETE_INVALID_ID)) Then
+'		Return -1
+'	End If
+'	
+'	Dim RealNumberSessionsToDelete As Int = Min(NumSessionsToDelete, CurSortSessList.Size)
+'	Dim DeletedCount As Int = 0
+'	Dim ListIndex As Int
+'	For ListIndex = 0 To (RealNumberSessionsToDelete - 1)
+'		Dim Pair As SessIdTicksPair
+'		Pair = SortedPairList.Get(ListIndex)
+'		If (SessionListDeleteSessionById(Pair.SessId, AthId)) Then
+'			DeletedCount = DeletedCount + 1
+'		End If
+'	Next
+'	
+'	Return DeletedCount
+'End Sub
+'
+'
+'' Loads a list of sessions for the current athlete from the data store
+'' returns the number of sessions loaded from DB
+'' Deprecated
+'Private Sub SessionListLoadForCurrentAthleteFromDb(ClearListFirst As Boolean) As Int 'ignore
+'
+'	' First Clear all athletes from the list
+'	If (ClearListFirst) Then
+'		CurSortSessList.Clear()
+'	End If
+'
+'	' Get All Sessions from the persistent storage into the current sessions list
+'	Dim AthSessList As List
+'	AthSessList.Initialize
+'	If (Not(CurAthlete.GetAthleteId == AppConsts.ATHLETE_INVALID_ID)) Then
+'		' we have a real ID so load sessions
+'		DataFactory.GetDataManager().SessionGetAllForAthlete(CurAthlete, AthSessList)
+'		LogInfoUtil("Loaded " & AthSessList.Size & " sessions for athlete " & CurAthlete.GetAthleteId)
+'		
+'		For Each OneSess As Session In AthSessList
+'			SessionListAddSession(OneSess, False)
+'		Next
+'		SessionListSortIt
+'	End If
+'	
+'	' return the size of the list (the number of athletes that were retrieved)
+'	Return AthSessList.Size
+'	
+'End Sub
+'
+'' Add a session to the internal Sorted list of SortableSessPair instances
+'' This is the only way a session should be added to the current session list
+'' Deprecated
+'Private Sub SessionListAddSession(SessToAdd As Session, SortIt As Boolean)
+'	Dim OnePair As SortableSessPair
+'	OnePair.Initialize
+'	OnePair.WrappedSession = SessToAdd
+'	OnePair.SortField = SessToAdd.GetDateTimeTicks
+'	CurSortSessList.Add(OnePair)
+'	
+'	If (SortIt) Then
+'		SessionListSortIt
+'	End If
+'End Sub
+'
+'' Sort the current sortable session list of SortableSessPair instances
+'' This is the only way we should be sorting the list
+'' Deprecated
+'Private Sub SessionListSortIt
+'	CurSortSessList.SortType("SortField", False)
+'End Sub
+'
+'' Returns the size of the current session list
+'' Deprecated
+'Private Sub SessionListGetSize As Int 'ignore
+'	' Gets the number of sessions in the list
+'	Return CurSortSessList.Size
+'End Sub
+'
+'
+'' Return a list of sessions that are sorted in the internal order we 
+'' maintain in the CurSortSessList List
+'' Deprecated
+'Private Sub SessionListGetSortedSessions As List 'ignore
+'	Dim SortedSessList As List
+'	SortedSessList.Initialize
+'	
+'	For Each OnePair As SortableSessPair In CurSortSessList
+'		SortedSessList.Add(OnePair.WrappedSession)
+'	Next
+'	
+'	Return SortedSessList
+'End Sub
+'
+'' copy the most recent session in the current session list to 
+'' The destination session (DestSess)
+'' If it works return true.  
+'' If There are no sessions in the current session list or if an error occurs return False
+'' Deprecated
+'Private Sub SessionListCopyMostRecent(DestSess As Session) As Boolean 'ignore
+'	
+'	If ((DestSess == Null) Or (Not(DestSess.IsInitialized)) Or (CurSortSessList.Size <= 0)) Then
+'		Return False
+'	End If
+'
+'	Dim RetVal As Boolean
+'	RetVal = DestSess.AssignFrom(CurSortSessList.Get(0).As(SortableSessPair).WrappedSession)
+'	Return RetVal
+'	
+'End Sub
+'
+
 
 

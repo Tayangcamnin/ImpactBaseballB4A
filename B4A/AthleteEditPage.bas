@@ -439,7 +439,7 @@ Private Sub DoSave As Boolean
 	PageToAthlete(AthleteToEdit)
 	Utilities.AthleteCurrentAssignFrom(AthleteToEdit)
 	
-	If (Utilities.AthleteStoreCurrentToDb() == False) Then
+	If (Utilities.AthleteCurrentStoreToDb() == False) Then
 		ImpLog.LogError("SaveCurrentAthleteToDb failed")
 		xui.MsgboxAsync("Error while saving.", "Error")
 	Else
