@@ -50,6 +50,7 @@ Sub Class_Globals
 	Private AthleteEditNicknameFloatText As B4XFloatTextField 'ignore
 	
 	Private ATHLETE_EDIT_MENU_IMPORT_SESSION As String = "Import Session"
+	Private ATHLETE_EDIT_MENU_REINDEX_SESSIONS As String = "Reindex Sessions"
 	Public ImportSessionContentChooser As ContentChooser
 
 End Sub
@@ -319,12 +320,19 @@ Sub ImportSessionContentChooser_Result (Success As Boolean, Dir As String, FileN
 				ToastMessageShow("Import Session failed.", False)
 			Else
 				' Add the session to the current athlete (Also the athlete we are editing)
-				Utilities.SessionAddSessionForCurAthlete(ImpSess)
+				If (Utilities.SessionAddSessionForCurAthlete(ImpSess)) Then
 
-				' now move the temporarily held video file to the correct spot in the data store for this athlete.
-				Utilities.SessionSaveVideoFile(ImpSess, HoldVidFileDirPath, ImpSess.GetVideoFileName, True)
-				
-				ToastMessageShow("Import Complete", False)
+					' now move the temporarily held video file to the correct spot in the data store for this athlete.
+					If (Utilities.SessionSaveVideoFileToDb(ImpSess, HoldVidFileDirPath, ImpSess.GetVideoFileName, True)) Then
+						ToastMessageShow("Import Complete", False)
+					Else 
+						ImpLog.LogError("AthleteEditPage- Could not save video file to DB during import")
+						ToastMessageShow("Import Session failed.", False)
+					End If
+				Else
+					ImpLog.LogError("AthleteEditPage- Could not add session during import")
+					ToastMessageShow("Import Session video failed.", False)
+				End If
 			End If
 			
 			' clean up the temp file
@@ -356,9 +364,11 @@ Sub b4xpage_MenuClick(Tag As String)
 		
 		If (Tag == ATHLETE_EDIT_MENU_IMPORT_SESSION) Then 
 			DoImportSession
+		Else if (Tag == ATHLETE_EDIT_MENU_REINDEX_SESSIONS) Then
+			ToastMessageShow("Reindexing sessions", False)
+			Utilities.AthleteReindexSessionsById(AthleteToEdit.GetAthleteId)
+			ToastMessageShow("Done reindexing sessions", False)
 		End If
-		
-		
 	End If
 End Sub
 
@@ -383,7 +393,7 @@ Private Sub B4XPage_Appear
 		AthleteEditNumSessionsLabel.Text = "Number of Sessions: " & Utilities.SessionBriefListGetSize
 
 		If (AppVars.SettingsGetDevMode And CurPageMode == PAGE_MODE_EDIT) Then
-			Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, ATHLETE_EDIT_MENU_IMPORT_SESSION)
+			Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, ATHLETE_EDIT_MENU_REINDEX_SESSIONS, ATHLETE_EDIT_MENU_IMPORT_SESSION)
 			MenuHelper.ChangeItems(Root, NewMenuOptions)
 		Else
 			Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT)

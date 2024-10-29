@@ -582,10 +582,10 @@ Private Sub DoStopRecordingButton
 		Dim SessSampPerSec As Int = 20
 		Dim NumSamples As Int = SessSampPerSec * SessDurSecs
 		Dim Sess As Session = SessionHelper.SessionCreateRandom2(Ath, NumSamples, 20)
-		Sess.SetVideoFileName("SessionVideo" & ".mp4")
+		'Sess.SetVideoFileName("SessionVideo" & ".mp4")
 		Sess.SetName(SessNameToUse)
 		Utilities.SessionAddSessionForCurAthlete(Sess)
-		Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
+		Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 		Return
 	End If
 		
@@ -604,8 +604,8 @@ Private Sub DoStopRecordingButton
 	Else
 		SessHanded = AppConsts.HANDED_RIGHT
 	End If
-	Dim SessVideoFilenameToUse As String = "SessionVideo" & ".mp4"
-	Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessNameToUse, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFilenameToUse, RecordingStartTicks)
+	'Dim SessVideoFilenameToUse As String = "SessionVideo" & ".mp4"
+	Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessNameToUse, SessHanded, SessMotion, Ath.GetAthleteId, RecordingStartTicks)
 		
 	' set top to an empty list in case no device was in a top
 	Dim EmptyListTop As List
@@ -635,7 +635,7 @@ Private Sub DoStopRecordingButton
 	End If
 		
 	Utilities.SessionAddSessionForCurAthlete(Sess)
-	Utilities.SessionSaveVideoFile(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
+	Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
 	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
 

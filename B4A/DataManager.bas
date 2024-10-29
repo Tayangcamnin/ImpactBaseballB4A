@@ -35,6 +35,9 @@ Sub Class_Globals
 	Dim Const MAX_ATHLETES As Int = 200
 	
 	Dim Const SESSION_BRIEF_FILE_NAME As String = "SessionBriefs.txt"
+	
+	' All Sessions will use this filename.
+	Dim Const SESSION_VIDEO_FILE_NAME As String = "SessionVideo.mp4"
 End Sub
 
 '''' Subroutines for the DataManager in general
@@ -1161,6 +1164,44 @@ Public Sub SessionCopyVideoFile(Sess As Session, DestDirPath As String, DestFile
 End Sub
 
 
+Public Sub SessionStoreVideoFile(Sess As Session, SrcVidDirPath As String, SrcVidFileName As String, MoveFile As Boolean) As Boolean
+	If (Sess == Null) Then
+		Return False
+	End If
+	Dim RetVal As Boolean 
+	RetVal = SessionStoreVideoForId(Sess.GetSessionId, Sess.GetSessionAthleteId, SrcVidDirPath, SrcVidFileName, MoveFile)
+	If (RetVal) Then
+		Sess.SetVideoFileName(SESSION_VIDEO_FILE_NAME)
+	End If
+	Return RetVal
+End Sub
+
+
+Private Sub SessionStoreVideoForId(SessId As String, AthId As String, SrcVidDirPath As String, SrcVidFileName As String, MoveFile As Boolean) As Boolean
+	Try
+		Dim DestDirPath As String
+		DestDirPath = SessionGetDirFullPathForId(SessId, AthId)
+		If (DestDirPath == Null) Then
+			Return Null
+		End If
+		Dim DestFileName As String = SESSION_VIDEO_FILE_NAME
+		
+		If (MoveFile) Then
+			' Move the video file instead of copying it
+			FileHelper.MoveFile(SrcVidDirPath, SrcVidFileName, DestDirPath, DestFileName)
+		Else
+			' Copy the video file
+			File.Copy(SrcVidDirPath, SrcVidFileName, DestDirPath, DestFileName)
+		End If
+		
+	Catch
+		LogErrorDataMgr("SessionStoreVideoForId encountered exception: " & LastException.Message)
+		Return False
+	End Try
+	Return True
+End Sub
+
+
 ' Get and return the number of sessions for an athlete
 ' if any error occurs return -1
 Public Sub SessionGetCountForAthlete(Ath As Athlete) As Int
@@ -1247,11 +1288,15 @@ End Sub
 '            the caller must initialize this list prior to calling this sub
 ' Returns True if works or False if bad parameters or any other error occurs
 Public Sub SessionGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
+	Return SessionGetAllForAthleteId(Ath.GetAthleteId, ListToFill)
+End Sub
+
+
+Private Sub SessionGetAllForAthleteId(AthId As String, ListToFill As List) As Boolean
 	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
 		Return False
 	End If
 	
-	Dim AthId As String = Ath.GetAthleteId
 	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
 		Return False
 	End If
@@ -1273,8 +1318,8 @@ Public Sub SessionGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolea
 	Next
 	
 	Return True
-	
 End Sub
+
 
 
 ' Create an instance of Session with specified ID from persistent storage for the specified athlete
@@ -1365,6 +1410,18 @@ Public Sub SessionDeleteForId(SessId As String, AthId As String) As Boolean
 		Dim SessFullPath As String = SessionGetDirFullPathForId(SessId, AthId)
 		If (Not(ImpStr.StrNullOrEmpty(SessFullPath))) Then
 			RetVal = FileHelper.DeleteDir(SessFullPath)
+			
+			' Read the map of session briefs and remove the session we are deleting
+			' then write it back.
+			Dim BriefMapDirPath As String = AthleteGetDirFullPathForId(AthId)
+			Dim BriefMap As Map
+			If (File.Exists(BriefMapDirPath, SESSION_BRIEF_FILE_NAME)) Then
+				BriefMap = File.ReadMap(BriefMapDirPath, SESSION_BRIEF_FILE_NAME)
+				If (BriefMap.ContainsKey(SessId)) Then
+					BriefMap.Remove(SessId)
+					File.WriteMap(BriefMapDirPath, SESSION_BRIEF_FILE_NAME, BriefMap)
+				End If
+			End If
 		End If
 	Else
 		RetVal = True
@@ -1374,19 +1431,33 @@ Public Sub SessionDeleteForId(SessId As String, AthId As String) As Boolean
 End Sub
 
 
+
+Public Sub AthleteVerifyIntegrity(AthId As String)
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
+		Return
+	End If
+	
+	BuildSessionBriefFileForAthleteId(AthId)
+End Sub
+
 ' Builds the session Brief file for an athlete by reading every 
 ' session for that athlete and creating the brief file from scratch.
 ' This may be time consuming.  Its main use is to create session brief
 ' files when the app is upgraded and the previous version of the 
-' data manager did not utilize session brief files..
+' data manager did not utilize session brief files.
 Private Sub BuildSessionBriefFileForAthlete(Ath As Athlete) As Boolean
+	Return BuildSessionBriefFileForAthleteId(Ath.GetAthleteId)
+End Sub
+
+
+Private Sub BuildSessionBriefFileForAthleteId(AthId As String) As Boolean
 	Try
 		Dim SessList As List
 		SessList.Initialize
-		Dim RetVal As Boolean = SessionGetAllForAthlete(Ath, SessList)
+		Dim RetVal As Boolean = SessionGetAllForAthleteId(AthId, SessList)
 		
 		If (Not(RetVal)) Then
-			LogErrorDataMgr("DataManager- could not get all sessions for Athlete " & Ath.GetAthleteId)
+			LogErrorDataMgr("DataManager- could not get all sessions for Athlete " & AthId)
 			Return False
 		End If
 		
@@ -1398,14 +1469,15 @@ Private Sub BuildSessionBriefFileForAthlete(Ath As Athlete) As Boolean
 			SessBriefMap.Put(SessBrief.SessionId, SessionBriefHelper.SessionBriefToString(SessBrief))
 		Next
 		
-		File.WriteMap(AthleteGetDirFullPathForId(Ath.GetAthleteId), SESSION_BRIEF_FILE_NAME, SessBriefMap)
+		File.WriteMap(AthleteGetDirFullPathForId(AthId), SESSION_BRIEF_FILE_NAME, SessBriefMap)
 	Catch
-		LogErrorDataMgr("DataManager- Exception creating Session Brief File for Athlete: " & Ath.GetAthleteId)
-		If (File.Exists(AthleteGetDirFullPathForId(Ath.GetAthleteId), SESSION_BRIEF_FILE_NAME)) Then
-			File.Delete(AthleteGetDirFullPathForId(Ath.GetAthleteId), SESSION_BRIEF_FILE_NAME)
+		LogErrorDataMgr("DataManager- Exception creating Session Brief File for Athlete: " & AthId)
+		If (File.Exists(AthleteGetDirFullPathForId(AthId), SESSION_BRIEF_FILE_NAME)) Then
+			File.Delete(AthleteGetDirFullPathForId(AthId), SESSION_BRIEF_FILE_NAME)
 		End If
-	End Try	
+	End Try
 	Return RetVal
+	
 End Sub
 
 ' Get all Session Briefs for an athlete

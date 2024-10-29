@@ -803,9 +803,9 @@ Public Sub SessionCreateRandom2(Ath As Athlete, NumSamples As Int, SamplesPerSec
 		SessMotion = AppConsts.MOTION_HITTING
 	End If
 	
-	Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
+	'Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
-	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFileName, SessDateTimeTicks)
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks)
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
@@ -937,9 +937,9 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 		SessMotion = AppConsts.MOTION_HITTING
 	End If
 	
-	Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
+	'Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
-	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFileName, SessDateTimeTicks) 
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks) 
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
@@ -1523,7 +1523,7 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim SessStartTicks As Long = HeaderMap.Get(KEY_SESS_EXP_TICKS)
 		Dim SessDbVidFileName As String = HeaderMap.Get(KEY_SESS_EXP_DB_VID_FILENAME)
 		
-		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessDbVidFileName, SessStartTicks)
+		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessStartTicks)
 		
 		' Now the new session is ready except we still need to populate the samples for the session
 		

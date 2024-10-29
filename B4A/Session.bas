@@ -236,14 +236,14 @@ End Sub
 ' Top and Bottom sensor sample lists will remain unchanged.
 ' Returns True if works or false if doesn't
 Public Sub SetAllExceptSamples (InSessionId As String, InSessionName As String, InSessionHanded As Int, InSessionMotion As Int, _
-	               				InAthleteId As String, InSessionVideoFileName As String, InSessionDateTimeTicks As Long) As Boolean
+	               				InAthleteId As String, InSessionDateTimeTicks As Long) As Boolean
 	Data.SessionDataVer = AppConsts.SESSION_DATA_VERSION
 	Data.SessionId = InSessionId
 	Data.SessionName = InSessionName
 	Data.SessionHanded = InSessionHanded
 	Data.SessionMotion = InSessionMotion
 	Data.AthleteId = InAthleteId
-	Data.SessionVideoFileName = InSessionVideoFileName
+	Data.SessionVideoFileName = SessionHelper.SESSION_DEFAULT_VIDEO_FILE_NAME
 	Data.SessionDateTimeTicks = InSessionDateTimeTicks
 	AnalyzeDone = False
 	Return True

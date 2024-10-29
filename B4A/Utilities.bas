@@ -252,6 +252,10 @@ Public Sub AthleteCurrentGetSessionCount As Int
 	Return DataFactory.GetDataManager.SessionGetCountForAthlete(CurAthlete)
 End Sub
 
+Public Sub AthleteReindexSessionsById(AthId As String)
+	DataFactory.GetDataManager.AthleteVerifyIntegrity(AthId)
+End Sub
+
 ' Get and return the number for the largest session id for the current athlete
 ' return 0 if there is an error or if there are no sessions for the current athlete
 Public Sub AthleteCurrentGetLargestSessionNumber As Int
@@ -729,28 +733,18 @@ End Sub
 ' Saves the video file for a session.  This needs to be a separate session because the video can't be 
 ' saved to the filesystem until the session is created.  The filename for the video will is determined by 
 ' calling Sess.GetVideoFileName so it must be set prior to calling.
-' Sess is the Session, it must have Session ID, Athlete ID and video file name all set
+' Sess is the Session, it must have Session ID, Athlete ID set. and the VideoFileName will be changed if 
+' the video file is saved to the db
 ' Return True if worked or false if there was an error.
-Public Sub SessionSaveVideoFile(Sess As Session, SrcDirFullPath As String, SrcFileName As String, MoveFile As Boolean) As Boolean
-	If (Sess.GetSessionId == AppConsts.SESSION_INVALID_ID) Then
-		LogErrorUtil("SessionSaveVideoFile- encountered invalid session ID")
-		Return False
-	End If
-	If (ImpStr.StrNullOrEmpty(SrcDirFullPath) Or ImpStr.StrNullOrEmpty(SrcFileName) Or ImpStr.StrNullOrEmpty(Sess.GetVideoFileName)) Then
-		LogErrorUtil("SessionSaveVideoFile- encountered invalid directory or invalid file name")
+Public Sub SessionSaveVideoFileToDb(Sess As Session, SrcDirFullPath As String, SrcFileName As String, MoveFile As Boolean) As Boolean
+	If (Sess == Null) Then
+		LogErrorUtil("SessionSaveVideoFile was passed Null Session")
 		Return False
 	End If
 	
-	Dim DestDirFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(Sess.GetSessionId, Sess.GetSessionAthleteId)
-	
-	If (MoveFile) Then
-		FileHelper.MoveFile(SrcDirFullPath, SrcFileName, DestDirFullPath, Sess.GetVideoFileName)
-	Else
-		File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, Sess.GetVideoFileName)
-	End If
-	
-	Return True
+	Return DataFactory.GetDataManager.SessionStoreVideoFile(Sess, SrcDirFullPath, SrcFileName, MoveFile)
 End Sub
+
 
 
 ' Saves a video file for session and athlete IDs
@@ -759,25 +753,25 @@ End Sub
 ' SrcDirFullPath is the full path to the directory in which the video to be copied exists
 ' SrcFileName is the file name of the video file to copy 
 ' DestFileName is the name that should be used for the video file in its final resting directory for the session.
-Public Sub SessionSaveVideoFileForId(SessId As String, AthId As String, SrcDirFullPath As String, SrcFileName As String, DestFileName As String) As Boolean
-	If ((SessId == AppConsts.SESSION_INVALID_ID) Or (AthId == AppConsts.ATHLETE_INVALID_ID)) Then
-		LogErrorUtil("SessionSaveVideoFileForId- encountered invalid Session or Athlete ID")
-		Return False
-	End If
-	
-	If (ImpStr.StrNullOrEmpty(SrcDirFullPath) Or ImpStr.StrNullOrEmpty(SrcFileName) Or ImpStr.StrNullOrEmpty(DestFileName)) Then
-		LogErrorUtil("SessionSaveVideoFileForId- encountered invalid directory or invalid file name")
-		Return False
-	End If
-	
-	Dim DestDirFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(SessId, AthId)
-	If (DestDirFullPath == Null) Then
-		LogErrorUtil("SessionSaveVideoFileForId- Could not get video file path")
-		Return False
-	End If
-	File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, DestFileName)
-	Return True
-End Sub
+'Public Sub SessionSaveVideoFileForId(SessId As String, AthId As String, SrcDirFullPath As String, SrcFileName As String, DestFileName As String, MoveFile As Boolean) As Boolean
+'	If ((SessId == AppConsts.SESSION_INVALID_ID) Or (AthId == AppConsts.ATHLETE_INVALID_ID)) Then
+'		LogErrorUtil("SessionSaveVideoFileForId- encountered invalid Session or Athlete ID")
+'		Return False
+'	End If
+'	
+'	If (ImpStr.StrNullOrEmpty(SrcDirFullPath) Or ImpStr.StrNullOrEmpty(SrcFileName) Or ImpStr.StrNullOrEmpty(DestFileName)) Then
+'		LogErrorUtil("SessionSaveVideoFileForId- encountered invalid directory or invalid file name")
+'		Return False
+'	End If
+'	
+'	Dim DestDirFullPath As String = DataFactory.GetDataManager.SessionGetDirFullPathForId(SessId, AthId)
+'	If (DestDirFullPath == Null) Then
+'		LogErrorUtil("SessionSaveVideoFileForId- Could not get video file path")
+'		Return False
+'	End If
+'	File.Copy(SrcDirFullPath, SrcFileName, DestDirFullPath, DestFileName)
+'	Return True
+'End Sub
 
 
 
