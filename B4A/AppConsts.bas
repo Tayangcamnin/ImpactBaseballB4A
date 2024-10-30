@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "242"
+	Public Const APP_BUILD_NUMBER As String = "243"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -69,6 +69,7 @@ Sub Process_Globals
 	Public Const ASSETS_DEFAULT_PROFILE_HITTING_FILENAME As String = "profile_default_pic_hitting.png"
 	Public Const ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME As String = "profile_default_pic_pitching.png"
 	Public Const ASSETS_ABOUT_LOGO_FILENAME As String = "about_logo.png"
+	Public Const ASSETS_ABOUT_APP_NAME_IMAGE_FILENAME As STring = "impact_baseball.png"
 	
 	'File names for the images to use on dashboard buttons
 	Public Const ASSETS_DASH_RECORD_SESSION_FILENAME As String = "dash_record_session.png"

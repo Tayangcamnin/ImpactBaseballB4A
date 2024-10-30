@@ -11,8 +11,10 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	
 	Private LogoB4XImageView As B4XImageView 'ignore
+	Private AboutAppNameB4XImageView As B4XImageView 'ignore
+
 	Private AboutVersionLabel As Label 'ignore
-	Private AboutAppNameLabel As Label 'ignore
+	Private AboutAppVerNum As Label 'ignore
 	
 	Private Const DEV_MODE_CLICKS As Int = 5
 	Private DevModeCounter As Int = 0
@@ -45,12 +47,22 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Set the page background color
 	Root.Color = AppConsts.CORE_IMPACT_GREEN_ARGB
 	
+
+	
+	UiHelper.HorizCenterAndSetWidthInParent(LogoB4XImageView.mBase, 100%x * 0.33)
 	Dim imgViewWidth As Int = LogoB4XImageView.mBase.Width
 	Dim imgViewHeight As Int = LogoB4XImageView.mBase.Height
 	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_ABOUT_LOGO_FILENAME, imgViewWidth, imgViewHeight, True)
+	'LogoB4XImageView.mBase.Left = AppConsts.DEFAULT_CONTROL_SPACING
 
+'	AboutVersionLabel.Top = 100%y - AboutVersionLabel.Height - AppConsts.DEFAULT_CONTROL_SPACING
+'	AboutVersionLabel.Left = 100%x - AboutVersionLabel.Width - AppConsts.DEFAULT_CONTROL_SPACING
+
+	AboutAppNameB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_ABOUT_APP_NAME_IMAGE_FILENAME, AboutAppNameB4XImageView.mBase.Width, AboutAppNameB4XImageView.mBase.Height, True)
+	AboutAppVerNum.Top = AboutAppNameB4XImageView.mBase.Top + AboutAppNameB4XImageView.mBase.Height
+	
 	SetVersion
-	SetAppName
+	SetAppVerNum
 	SetUrl
 	
 End Sub
@@ -79,12 +91,12 @@ Private Sub SetUrl()
 	
 End Sub
 
-Private Sub SetAppName()
+Private Sub SetAppVerNum()
 	Dim csb As CSBuilder
 	csb.Initialize
-	csb = csb.TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Color(Colors.Black).RelativeSize(2.0).Append(AppConsts.APP_NAME & CRLF) _
-	                   .RelativeSize(0.5).Typeface(Typeface.DEFAULT).Color(Colors.DarkGray).Append(AppConsts.APP_VERSION).PopAll
-	AboutAppNameLabel.Text = csb
+	csb = csb.TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Color(Colors.Black) _
+	                   .RelativeSize(0.5).Typeface(Typeface.DEFAULT).Color(Colors.DarkGray).Append(AppConsts.APP_VERSION & " ").PopAll
+	AboutAppVerNum.Text = csb
 End Sub
 
 Private Sub SetVersion()

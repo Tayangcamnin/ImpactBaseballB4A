@@ -1,88 +1,89 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
 File1=about_logo.png
 File10=back_left_forearm.png
-File100=left_peck_green.png
-File101=left_peck_orange.png
-File102=left_peck_red.png
-File103=left_peck_yellow.png
-File104=left_thigh.png
-File105=left_thigh_green.png
-File106=left_thigh_orange.png
-File107=left_thigh_red.png
-File108=left_thigh_yellow.png
-File109=left_tib.png
+File100=left_peck.png
+File101=left_peck_green.png
+File102=left_peck_orange.png
+File103=left_peck_red.png
+File104=left_peck_yellow.png
+File105=left_thigh.png
+File106=left_thigh_green.png
+File107=left_thigh_orange.png
+File108=left_thigh_red.png
+File109=left_thigh_yellow.png
 File11=back_left_forearm_green.png
-File110=left_tib_green.png
-File111=left_tib_orange.png
-File112=left_tib_red.png
-File113=left_tib_yellow.png
-File114=left_upper_ab.png
-File115=left_upper_ab_green.png
-File116=left_upper_ab_orange.png
-File117=left_upper_ab_red.png
-File118=left_upper_ab_yellow.png
-File119=lung.png
+File110=left_tib.png
+File111=left_tib_green.png
+File112=left_tib_orange.png
+File113=left_tib_red.png
+File114=left_tib_yellow.png
+File115=left_upper_ab.png
+File116=left_upper_ab_green.png
+File117=left_upper_ab_orange.png
+File118=left_upper_ab_red.png
+File119=left_upper_ab_yellow.png
 File12=back_left_forearm_orange.png
-File120=MainPage.bal
-File121=MetricsLayout.bal
-File122=PairingLayout.bal
-File123=profile_default_pic_general.png
-File124=profile_default_pic_hitting.png
-File125=profile_default_pic_pitching.png
-File126=RecordSessionLayout.bal
-File127=right_bicept.png
-File128=right_bicept_green.png
-File129=right_bicept_orange.png
+File120=lung.png
+File121=MainPage.bal
+File122=MetricsLayout.bal
+File123=PairingLayout.bal
+File124=profile_default_pic_general.png
+File125=profile_default_pic_hitting.png
+File126=profile_default_pic_pitching.png
+File127=RecordSessionLayout.bal
+File128=right_bicept.png
+File129=right_bicept_green.png
 File13=back_left_forearm_red.png
-File130=right_bicept_red.png
-File131=right_bicept_yellow.png
-File132=right_deltoid.png
-File133=right_deltoid_green.png
-File134=right_deltoid_orange.png
-File135=right_deltoid_red.png
-File136=right_deltoid_yellow.png
-File137=right_forearm.png
-File138=right_forearm_green.png
-File139=right_forearm_orange.png
+File130=right_bicept_orange.png
+File131=right_bicept_red.png
+File132=right_bicept_yellow.png
+File133=right_deltoid.png
+File134=right_deltoid_green.png
+File135=right_deltoid_orange.png
+File136=right_deltoid_red.png
+File137=right_deltoid_yellow.png
+File138=right_forearm.png
+File139=right_forearm_green.png
 File14=back_left_forearm_yellow.png
-File140=right_forearm_red.png
-File141=right_forearm_yellow.png
-File142=right_lower_ab.png
-File143=right_lower_ab_green.png
-File144=right_lower_ab_orange.png
-File145=right_lower_ab_red.png
-File146=right_lower_ab_yellow.png
-File147=right_peck.png
-File148=right_peck_green.png
-File149=right_peck_orange.png
+File140=right_forearm_orange.png
+File141=right_forearm_red.png
+File142=right_forearm_yellow.png
+File143=right_lower_ab.png
+File144=right_lower_ab_green.png
+File145=right_lower_ab_orange.png
+File146=right_lower_ab_red.png
+File147=right_lower_ab_yellow.png
+File148=right_peck.png
+File149=right_peck_green.png
 File15=back_left_glute.png
-File150=right_peck_red.png
-File151=right_peck_yellow.png
-File152=right_thigh.png
-File153=right_thigh_green.png
-File154=right_thigh_orange.png
-File155=right_thigh_red.png
-File156=right_thigh_yellow.png
-File157=right_tib.png
-File158=right_tib_green.png
-File159=right_tib_orange.png
+File150=right_peck_orange.png
+File151=right_peck_red.png
+File152=right_peck_yellow.png
+File153=right_thigh.png
+File154=right_thigh_green.png
+File155=right_thigh_orange.png
+File156=right_thigh_red.png
+File157=right_thigh_yellow.png
+File158=right_tib.png
+File159=right_tib_green.png
 File16=back_left_glute_green.png
-File160=right_tib_red.png
-File161=right_tib_yellow.png
-File162=right_upper_ab.png
-File163=right_upper_ab_green.png
-File164=right_upper_ab_orange.png
-File165=right_upper_ab_red.png
-File166=right_upper_ab_yellow.png
-File167=SessionSelectionLayout.bal
-File168=SettingsLayout.bal
-File169=SplashLayout.bal
+File160=right_tib_orange.png
+File161=right_tib_red.png
+File162=right_tib_yellow.png
+File163=right_upper_ab.png
+File164=right_upper_ab_green.png
+File165=right_upper_ab_orange.png
+File166=right_upper_ab_red.png
+File167=right_upper_ab_yellow.png
+File168=SessionSelectionLayout.bal
+File169=SettingsLayout.bal
 File17=back_left_glute_orange.png
-File170=SplashLogo.png
-File171=test_vid.mp4
-File172=TrainingLayout.bal
-File173=TrendsLayout.bal
-File174=ViewSessionLayout.bal
+File170=SplashLayout.bal
+File171=SplashLogo.png
+File172=test_vid.mp4
+File173=TrainingLayout.bal
+File174=TrendsLayout.bal
+File175=ViewSessionLayout.bal
 File18=back_left_glute_red.png
 File19=back_left_glute_yellow.png
 File2=AboutLayout.bal
@@ -150,29 +151,29 @@ File75=empty_file.txt
 File76=ExerListLayout.bal
 File77=heart_w_bolt.png
 File78=home.png
-File79=left_bicept.png
+File79=impact_baseball.png
 File8=back_left_calf_red.png
-File80=left_bicept_green.png
-File81=left_bicept_orange.png
-File82=left_bicept_red.png
-File83=left_bicept_yellow.png
-File84=left_deltoid.png
-File85=left_deltoid_green.png
-File86=left_deltoid_orange.png
-File87=left_deltoid_red.png
-File88=left_deltoid_yellow.png
-File89=left_forearm.png
+File80=left_bicept.png
+File81=left_bicept_green.png
+File82=left_bicept_orange.png
+File83=left_bicept_red.png
+File84=left_bicept_yellow.png
+File85=left_deltoid.png
+File86=left_deltoid_green.png
+File87=left_deltoid_orange.png
+File88=left_deltoid_red.png
+File89=left_deltoid_yellow.png
 File9=back_left_calf_yellow.png
-File90=left_forearm_green.png
-File91=left_forearm_orange.png
-File92=left_forearm_red.png
-File93=left_forearm_yellow.png
-File94=left_lower_ab.png
-File95=left_lower_ab_green.png
-File96=left_lower_ab_orange.png
-File97=left_lower_ab_red.png
-File98=left_lower_ab_yellow.png
-File99=left_peck.png
+File90=left_forearm.png
+File91=left_forearm_green.png
+File92=left_forearm_orange.png
+File93=left_forearm_red.png
+File94=left_forearm_yellow.png
+File95=left_lower_ab.png
+File96=left_lower_ab_green.png
+File97=left_lower_ab_orange.png
+File98=left_lower_ab_red.png
+File99=left_lower_ab_yellow.png
 FileGroup1=Default Group
 FileGroup10=Default Group
 FileGroup100=Default Group
@@ -257,6 +258,7 @@ FileGroup171=Default Group
 FileGroup172=Default Group
 FileGroup173=Default Group
 FileGroup174=Default Group
+FileGroup175=Default Group
 FileGroup18=Default Group
 FileGroup19=Default Group
 FileGroup2=Default Group
@@ -407,7 +409,7 @@ Module6=AthleteSelectionPage
 Module7=AvatarHelper
 Module8=|relative|..\B4XMainPage
 Module9=BackAvatar
-NumberOfFiles=174
+NumberOfFiles=175
 NumberOfLibraries=14
 NumberOfModules=44
 Version=12.8
@@ -448,8 +450,8 @@ Sub Activity_Create(FirstTime As Boolean)
 	SplashVersionLabel.Text = AppConsts.APP_VER_DISPLAY_STR
 
 	'Get the Splash image view width
-	Dim imgViewWidth As Int
-	imgViewWidth = SplashImageView.Width
+	Dim imgViewWidth As Int = SplashImageView.Width
+	Dim imgViewHeight As Int = SplashImageView.Height
 	
 	'Get the splash logo image actual width
 	Dim logo As Bitmap
@@ -459,9 +461,20 @@ Sub Activity_Create(FirstTime As Boolean)
 	'create a scale factor to make it fit
 	Dim scaleFactor As Float
 	scaleFactor = 1.0
-	If (logo.Width > imgViewWidth) Then
-		scaleFactor = imgViewWidth / logo.Width
+	
+	Dim WidthScaleFactor As Float = 1.0
+	Dim HeightScaleFactor As Float = 1.0
+	
+	WidthScaleFactor = imgViewWidth / logo.Width
+	HeightScaleFactor = imgViewHeight / logo.Height
+	If (WidthScaleFactor < HeightScaleFactor) Then
+		scaleFactor = WidthScaleFactor
+	Else 
+		scaleFactor = HeightScaleFactor
 	End If
+'	If (logo.Width > imgViewWidth) Then
+'		scaleFactor = imgViewWidth / logo.Width
+'	End If
 	
 	
 	'reload the bitmap into the image view and resize it with the
@@ -470,7 +483,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	SplashImageView.Gravity = Gravity.CENTER
 	SplashImageView.Top = (Activity.Height / 2.5) - (SplashImageView.Height / 2.0)
 	
-	Sleep(2500)
+	Sleep(2000)
 	StartActivity(SecondActivity)
 	Activity.Finish
 End Sub
