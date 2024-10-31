@@ -1,5 +1,5 @@
 ﻿Build1=Default,CoreImpactInc.ImpactBaseball
-File1=about_logo.png
+File1=AboutLayout.bal
 File10=back_left_forearm.png
 File100=left_peck.png
 File101=left_peck_green.png
@@ -86,7 +86,7 @@ File174=TrendsLayout.bal
 File175=ViewSessionLayout.bal
 File18=back_left_glute_red.png
 File19=back_left_glute_yellow.png
-File2=AboutLayout.bal
+File2=app_logo.png
 File20=back_left_thigh.png
 File21=back_left_thigh_green.png
 File22=back_left_thigh_orange.png
@@ -137,21 +137,21 @@ File62=back_right_tricept_orange.png
 File63=back_right_tricept_red.png
 File64=back_right_tricept_yellow.png
 File65=CoachProfileLayout.bal
-File66=core_device_connected.png
-File67=core_device_connecting.png
-File68=core_device_idle.png
-File69=dash_metrics.png
+File66=company_logo.png
+File67=core_device_connected.png
+File68=core_device_connecting.png
+File69=core_device_idle.png
 File7=back_left_calf_orange.png
-File70=dash_record_session.png
-File71=dash_view_sessions.png
-File72=demo_athletes.txt
-File73=demo_coaches.txt
-File74=DeviceTestLayout.bal
-File75=empty_file.txt
-File76=ExerListLayout.bal
-File77=heart_w_bolt.png
-File78=home.png
-File79=impact_baseball.png
+File70=dash_metrics.png
+File71=dash_record_session.png
+File72=dash_view_sessions.png
+File73=demo_athletes.txt
+File74=demo_coaches.txt
+File75=DeviceTestLayout.bal
+File76=empty_file.txt
+File77=ExerListLayout.bal
+File78=heart_w_bolt.png
+File79=home.png
 File8=back_left_calf_red.png
 File80=left_bicept.png
 File81=left_bicept_green.png
@@ -439,6 +439,7 @@ End Sub
 Sub Globals
 	Private SplashVersionLabel As Label
 	Private SplashImageView As ImageView
+	Private CompanyLogoImageView As ImageView
 End Sub
 
 
@@ -449,39 +450,14 @@ Sub Activity_Create(FirstTime As Boolean)
 
 	SplashVersionLabel.Text = AppConsts.APP_VER_DISPLAY_STR
 
-	'Get the Splash image view width
-	Dim imgViewWidth As Int = SplashImageView.Width
-	Dim imgViewHeight As Int = SplashImageView.Height
+	' The App Logo/Name (big image in center of page)
+	UiHelper.HorizCenterAndSetWidthInParent(SplashImageView, 100%x * 0.8)
+	SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_FILENAME, SplashImageView.Width, SplashImageView.Height, True)
 	
-	'Get the splash logo image actual width
-	Dim logo As Bitmap
-	logo = LoadBitmap(File.DirAssets, "SplashLogo.png")
-	
-	'If the actual image is wider than the image view then
-	'create a scale factor to make it fit
-	Dim scaleFactor As Float
-	scaleFactor = 1.0
-	
-	Dim WidthScaleFactor As Float = 1.0
-	Dim HeightScaleFactor As Float = 1.0
-	
-	WidthScaleFactor = imgViewWidth / logo.Width
-	HeightScaleFactor = imgViewHeight / logo.Height
-	If (WidthScaleFactor < HeightScaleFactor) Then
-		scaleFactor = WidthScaleFactor
-	Else 
-		scaleFactor = HeightScaleFactor
-	End If
-'	If (logo.Width > imgViewWidth) Then
-'		scaleFactor = imgViewWidth / logo.Width
-'	End If
-	
-	
-	'reload the bitmap into the image view and resize it with the
-	' scale factor created above
-	SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, "SplashLogo.png", logo.Width*scaleFactor, logo.Height*scaleFactor, True)
-	SplashImageView.Gravity = Gravity.CENTER
-	SplashImageView.Top = (Activity.Height / 2.5) - (SplashImageView.Height / 2.0)
+	' The small company logo at bottom of page
+	UiHelper.HorizCenterAndSetWidthInParent(CompanyLogoImageView, 100%x / 3.0)
+	CompanyLogoImageView.Bitmap = LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_LOGO_FILENAME, CompanyLogoImageView.Width, CompanyLogoImageView.Height, True)
+	CompanyLogoImageView.Top = 100%y - CompanyLogoImageView.Height - 100%y * 0.1
 	
 	Sleep(2000)
 	StartActivity(SecondActivity)

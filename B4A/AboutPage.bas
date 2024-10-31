@@ -40,25 +40,20 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_ONLY_ARR)
-	'MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
 	B4XPages.SetTitle(Me, PageConsts.ABOUT_PAGE_TITLE)
 	
 	' Set the page background color
 	Root.Color = AppConsts.CORE_IMPACT_GREEN_ARGB
 	
-
-	
+	' the company logo (smaller image at bottom of page)
 	UiHelper.HorizCenterAndSetWidthInParent(LogoB4XImageView.mBase, 100%x * 0.33)
 	Dim imgViewWidth As Int = LogoB4XImageView.mBase.Width
 	Dim imgViewHeight As Int = LogoB4XImageView.mBase.Height
-	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_ABOUT_LOGO_FILENAME, imgViewWidth, imgViewHeight, True)
-	'LogoB4XImageView.mBase.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_LOGO_FILENAME, imgViewWidth, imgViewHeight, True)
 
-'	AboutVersionLabel.Top = 100%y - AboutVersionLabel.Height - AppConsts.DEFAULT_CONTROL_SPACING
-'	AboutVersionLabel.Left = 100%x - AboutVersionLabel.Width - AppConsts.DEFAULT_CONTROL_SPACING
-
-	AboutAppNameB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_ABOUT_APP_NAME_IMAGE_FILENAME, AboutAppNameB4XImageView.mBase.Width, AboutAppNameB4XImageView.mBase.Height, True)
+	' The app logo (the big image in the middle of the page)
+	AboutAppNameB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_FILENAME, AboutAppNameB4XImageView.mBase.Width, AboutAppNameB4XImageView.mBase.Height, True)
 	AboutAppVerNum.Top = AboutAppNameB4XImageView.mBase.Top + AboutAppNameB4XImageView.mBase.Height
 	
 	SetVersion
