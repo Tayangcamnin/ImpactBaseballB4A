@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "242"
+	Public Const APP_BUILD_NUMBER As String = "244"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -68,17 +68,19 @@ Sub Process_Globals
 	Public Const ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME As String = "profile_default_pic_general.png"
 	Public Const ASSETS_DEFAULT_PROFILE_HITTING_FILENAME As String = "profile_default_pic_hitting.png"
 	Public Const ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME As String = "profile_default_pic_pitching.png"
-	Public Const ASSETS_ABOUT_LOGO_FILENAME As String = "about_logo.png"
+
+	Public Const ASSETS_COMPANY_LOGO_FILENAME As String = "company_logo.png"
+	Public Const ASSETS_APP_LOGO_FILENAME As String = "app_logo.png"
 	
 	'File names for the images to use on dashboard buttons
 	Public Const ASSETS_DASH_RECORD_SESSION_FILENAME As String = "dash_record_session.png"
 	Public Const ASSETS_DASH_VIEW_SESSIONS_FILENAME As String = "dash_view_sessions.png"
 	Public Const ASSETS_DASH_METRICS_FILENAME As String = "dash_metrics.png"
-	
+
+	' Filenames for the core device images to show during pairing	
 	Public Const ASSESTS_DEV_CORE_IMG_IDLE_FILENAME As String = "core_device_idle.png"
 	Public Const ASSESTS_DEV_CORE_IMG_CONNECTING_FILENAME As String = "core_device_connecting.png"
 	Public Const ASSESTS_DEV_CORE_IMG_CONNECTED_FILENAME As String = "core_device_connected.png"
-
 
 	
 	Public MAX_TICKS As Long = 9223372036854775807

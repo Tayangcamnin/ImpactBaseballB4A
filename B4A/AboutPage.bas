@@ -11,8 +11,10 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	
 	Private LogoB4XImageView As B4XImageView 'ignore
+	Private AboutAppNameB4XImageView As B4XImageView 'ignore
+
 	Private AboutVersionLabel As Label 'ignore
-	Private AboutAppNameLabel As Label 'ignore
+	Private AboutAppVerNum As Label 'ignore
 	
 	Private Const DEV_MODE_CLICKS As Int = 5
 	Private DevModeCounter As Int = 0
@@ -38,19 +40,24 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_ONLY_ARR)
-	'MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
 	B4XPages.SetTitle(Me, PageConsts.ABOUT_PAGE_TITLE)
 	
 	' Set the page background color
 	Root.Color = AppConsts.CORE_IMPACT_GREEN_ARGB
 	
+	' the company logo (smaller image at bottom of page)
+	UiHelper.HorizCenterAndSetWidthInParent(LogoB4XImageView.mBase, 100%x * 0.33)
 	Dim imgViewWidth As Int = LogoB4XImageView.mBase.Width
 	Dim imgViewHeight As Int = LogoB4XImageView.mBase.Height
-	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_ABOUT_LOGO_FILENAME, imgViewWidth, imgViewHeight, True)
+	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_LOGO_FILENAME, imgViewWidth, imgViewHeight, True)
 
+	' The app logo (the big image in the middle of the page)
+	AboutAppNameB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_FILENAME, AboutAppNameB4XImageView.mBase.Width, AboutAppNameB4XImageView.mBase.Height, True)
+	AboutAppVerNum.Top = AboutAppNameB4XImageView.mBase.Top + AboutAppNameB4XImageView.mBase.Height
+	
 	SetVersion
-	SetAppName
+	SetAppVerNum
 	SetUrl
 	
 End Sub
@@ -79,12 +86,12 @@ Private Sub SetUrl()
 	
 End Sub
 
-Private Sub SetAppName()
+Private Sub SetAppVerNum()
 	Dim csb As CSBuilder
 	csb.Initialize
-	csb = csb.TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Color(Colors.Black).RelativeSize(2.0).Append(AppConsts.APP_NAME & CRLF) _
-	                   .RelativeSize(0.5).Typeface(Typeface.DEFAULT).Color(Colors.DarkGray).Append(AppConsts.APP_VERSION).PopAll
-	AboutAppNameLabel.Text = csb
+	csb = csb.TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Color(Colors.Black) _
+	                   .RelativeSize(0.5).Typeface(Typeface.DEFAULT).Color(Colors.DarkGray).Append(AppConsts.APP_VERSION & " ").PopAll
+	AboutAppVerNum.Text = csb
 End Sub
 
 Private Sub SetVersion()
