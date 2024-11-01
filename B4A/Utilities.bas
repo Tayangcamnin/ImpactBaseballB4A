@@ -595,7 +595,7 @@ End Sub
 '     All values are strings (no commas in strings and no quotes needed) 
 ' return Null if error
 ' Return the newly created Object if worked.
-Private Sub CoachCreateFromCsvStr(CsvStr As String) As Coach
+Private Sub CoachCreateFromCsvStr(CsvStr As String) As Coach 'ignore
 	Dim RetCoach As Coach
 	RetCoach.Initialize
 	Dim FieldArr() As String
@@ -619,7 +619,7 @@ End Sub
 '     Handedness and Motion which are Int.  See Athlete class for what ints
 ' return Null if error
 ' Return the newly created Object if worked.
-Private Sub AthleteCreateFromCsvStr(CsvStr As String) As Athlete
+Private Sub AthleteCreateFromCsvStr(CsvStr As String) As Athlete 'ignore
 	Dim RetAth As Athlete
 	RetAth.Initialize
 	Dim FieldArr() As String
@@ -647,58 +647,44 @@ End Sub
 Public Sub DbLoadDemo() As Boolean
 	
 	If (Not(DbWipe)) Then
+		LogErrorUtil("DbLoadDemo- Could not wipe DB")
 		Return False
 	End If
 	
-	Dim CoachRetVal As Boolean = True
-	Dim CoachFileList As List
+	Dim DbSrcDirPath As String = File.DirAssets
+	Dim DbSrcFileName As String = AppConsts.ASSETS_DEMO_DB_FILENAME
 	
-	' Read the csv file with coaches.  it should have two lines
-	' first line is a header and the next line is the one coach we expect
-	CoachFileList = File.ReadList(File.DirAssets, "demo_coaches.txt")
+	Dim DbTempDirPath As String = FileHelper.GetTempDirPath
+	Dim DbTempFileName As String = AppConsts.ASSETS_DEMO_DB_FILENAME
 	
-	If ((Not(CoachFileList.IsInitialized)) Or (CoachFileList.Size < 2)) Then
+	If (File.Exists(DbTempDirPath, DbTempFileName)) Then
+		File.Delete(DbTempDirPath, DbTempFileName)
+	End If
+	If (File.Exists(DbTempDirPath, DbTempFileName)) Then
+		LogErrorUtil("DbLoadDemo- Could delete old demo db file")
 		Return False
-	Else
-		Dim TempCoach As Coach = CoachCreateFromCsvStr(CoachFileList.Get(1))
-		If (TempCoach == Null) Then
-			Return False
-		Else
-			CoachRetVal = CurCoach.AssignFrom(TempCoach)
-			If (CoachRetVal == True) Then
-				CoachRetVal = CoachCurrentStoreToDb
-			End If	
-		End If
+	End If	
+	
+	File.Copy(DbSrcDirPath, DbSrcFileName, DbTempDirPath, DbTempFileName)
+	If (Not(File.Exists(DbTempDirPath, DbTempFileName))) Then
+		LogErrorUtil("DbLoadDemo- Could copy temp file from assets dir to temp dir")
+		Return False
 	End If
 		
-			
-	Dim AthleteFileList As List
-	Dim AthRetVal As Boolean = True
-	' Read the csv file with coaches.  it should have two lines
-	' first line is a header and the next line is the one coach we expect
-	AthleteFileList = File.ReadList(File.DirAssets, "demo_athletes.txt")
-	
-	If ((Not(AthleteFileList.IsInitialized)) Or (AthleteFileList.Size < 2)) Then
+	Dim NumFiles As Int = DataFactory.GetDataManager.ImportDataStore(DbTempDirPath, DbTempFileName)
+	If (NumFiles == -1) Then
+		LogErrorUtil("DbLoadDemo- Import DB - Import failed. maybe invalid or corrupted file.")
+		File.Delete(DbTempDirPath, DbTempFileName)
+		DbWipe
 		Return False
 	Else
-		Dim Index As Int = 1
-		For Index=1 To AthleteFileList.Size-1
-			Dim TempAthlete As Athlete = AthleteCreateFromCsvStr(AthleteFileList.Get(Index))
-			If (TempAthlete == Null) Then
-				Continue
-			Else
-				AthleteCurrentAssignFrom(TempAthlete)
-				AthleteListAddAthlete(TempAthlete, False)
-				AthRetVal = AthleteCurrentStoreToDb
-				If (Not(AthRetVal)) Then
-					Return False
-				End If
-			End If
-		Next
-		AthleteListSortIt
+		ReInitUtilities
+		LogInfoUtil("DbLoadDemo- Import DB - Import Complete.")
 	End If
-	
-	Return (CoachRetVal And AthRetVal)
+
+	File.Delete(DbTempDirPath, DbTempFileName)
+	Return True
+
 End Sub
 
 ' Create a new session for the current athlete.  If the new session is successfully added
