@@ -135,7 +135,7 @@ Private Sub DoLoadDemoDb
 		ToastMessageShow("Demo Database loaded.", False)
 	Else
 		ImpLog.LogError("About Page, Database could not be loaded.")
-		ToastMessageShow("Database could not be loaded.", False)
+		ToastMessageShow("Demo Database could not be loaded.", False)
 	End If
 End Sub
 
