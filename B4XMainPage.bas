@@ -465,6 +465,10 @@ Private Sub LogBleMainError(Msg As String)
 	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_B4XMAIN)
 End Sub
 
+Private Sub LogBleMainWarn(Msg As String)
+	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_B4XMAIN)
+End Sub
+
 
 Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
 	LogBleMainVerbose("B4XMainPage Manager1 Device Found")
@@ -473,7 +477,7 @@ Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, 
 		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 		PairPg.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
 	Else
-		LogBleMainError("B4XMainPage Manager1_DeviceFound was called while PairingPage not on top")
+		LogBleMainWarn("B4XMainPage Manager1_DeviceFound was called while PairingPage not on top")
 		CI_CoreInterface.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
 	End If
 End Sub
@@ -486,7 +490,7 @@ Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, 
 		Dim PairPg As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 		PairPg.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
 	Else
-		LogBleMainError("B4XMainPage Manager2_DeviceFound was called while PairingPage not on top")
+		LogBleMainWarn("B4XMainPage Manager2_DeviceFound was called while PairingPage not on top")
 		CI_CoreInterface.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
 	End If
 End Sub

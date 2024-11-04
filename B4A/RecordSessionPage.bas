@@ -16,6 +16,8 @@ Sub Class_Globals
 	Private RecordSessionBackAvatarpanel As Panel 'ignore
 	Private RecordSessionObscureCameraPanel As Panel 'ignore
 	Private RecordSessionStartStopLabel As Label 'ignore
+	Private RecordSessionWaitingLabel As Label 'ignore
+
 	
 	Private RecordSessionHeartB4XImageView As B4XImageView 'ignore
 	Private RecordSessionHeartRateLabel As Label 'ignore
@@ -44,6 +46,8 @@ Sub Class_Globals
 	Private Dev2IsTop As Boolean
 	Private Dev1IsBottom As Boolean
 	Private Dev2IsBottom As Boolean
+	Private Dev1DataExpected As Boolean
+	Private Dev2DataExpected As Boolean
 	
 	Private Dev1SampList As List
 	Private Dev2SampList As List
@@ -58,6 +62,9 @@ Sub Class_Globals
 	
 	Private RECORDING_SESSION_MENU_SIMULATE_EMG As String = "Simulate EMG Data"
 	Private RECORDING_SESSION_MENU_REAL_EMG As String = "Use Sensor EMG Data"
+
+	Private HaveDev1Data As Boolean
+	Private HaveDev2Data As Boolean
 
 End Sub
 
@@ -88,6 +95,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	'Horizontally center the start recording button
 	UiHelper.HorizCenterViews(RecordSessionStartStopLabel, Root)
+	UiHelper.HorizCenterViews(RecordSessionWaitingLabel, Root)
 	
 	RecordSessionCameraPanel.Width = 100%x 
 	RecordSessionObscureCameraPanel.Width = 100%x
@@ -133,6 +141,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Record start/stop label position
 	RecordSessionStartStopLabel.Top = RecordSessionAvitarPanel.Top + RecordSessionAvitarPanel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	RecordSessionStartStopLabel.Width = RecordSessionStartStopLabel.Height
+	RecordSessionWaitingLabel.Top = RecordSessionStartStopLabel.Top
+	RecordSessionWaitingLabel.Height = RecordSessionStartStopLabel.Height
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -217,7 +227,22 @@ Private Sub SetupItemsInStatusPanel
 	
 End Sub
 
-
+Sub InitDataFlags
+	
+	HaveDev1Data = False
+	If (Not(Dev1DataExpected)) Then
+		' We don't expect Data from device 1 so just set it to true as though we got the data.
+		HaveDev1Data = True
+	End If
+	
+	HaveDev2Data = False
+	If (Not(Dev2DataExpected)) Then
+		' We don't expect Data from device 2 so just set it to true as though we got the data.
+		HaveDev2Data = True
+	End If
+	
+	
+End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
@@ -233,8 +258,18 @@ Sub b4xpage_MenuClick(Tag As String)
 		SetMenuItems
 		If (Not(AppVars.SettingsGetSessionRecordSimulateEmg)) Then
 			ToastMessageShow("Recording will use real EMG data", False)
+			RecordSessionStartStopLabel.Visible = False
+			RecordSessionWaitingLabel.Visible = True
+			InitDataFlags
+			CI_CoreInterface.EnableDataStreams(1)
+			CI_CoreInterface.EnableDataStreams(2)
 		Else
 			ToastMessageShow("Recording will use simulated EMG data", False)
+			RecordSessionStartStopLabel.Visible = True
+			RecordSessionWaitingLabel.Visible = False
+			InitDataFlags
+			CI_CoreInterface.DisableDataStreams(1)
+			CI_CoreInterface.DisableDataStreams(2)
 		End If
 	End If
 	
@@ -372,6 +407,16 @@ Sub B4XPage_Appear
 	Dev1IsBottom = CI_CoreInterface.IsDev1Pants
 	Dev2IsBottom = CI_CoreInterface.IsDev2Pants
 	
+	Dev1DataExpected = False
+	If (CI_CoreInterface.IsDev1Connected And (Dev1IsTop Or Dev1IsBottom)) Then 
+		Dev1DataExpected = True
+	End If
+
+	Dev2DataExpected = False
+	If (CI_CoreInterface.IsDev2Connected And (Dev2IsTop Or Dev2IsBottom)) Then
+		Dev2DataExpected = True
+	End If
+	
 	If (Dev1SampList == Null) Then 
 		Dim NewList1 As List
 		Dev1SampList = NewList1
@@ -425,8 +470,23 @@ Sub B4XPage_Appear
 	
 	SetMenuItems
 		
-	CI_CoreInterface.DisableDataStreams(1)
-	CI_CoreInterface.DisableDataStreams(2)
+	'CI_CoreInterface.DisableDataStreams(1)
+	'CI_CoreInterface.DisableDataStreams(2)
+	If (AppVars.SettingsGetSessionRecordSimulateEmg) Then
+		ImpLog.LogInfo("Setting start stop Visible true (Simulating EMG data)")
+		RecordSessionStartStopLabel.Visible = True
+		RecordSessionWaitingLabel.Visible = False
+	Else
+		ImpLog.LogInfo("Setting start stop Visible false")
+		RecordSessionStartStopLabel.Visible = False
+		RecordSessionWaitingLabel.Visible = True
+	End If
+
+	InitDataFlags	
+	
+	CI_CoreInterface.EnableDataStreams(1)
+	CI_CoreInterface.EnableDataStreams(2)
+	
 End Sub
 
 
@@ -463,15 +523,17 @@ End Sub
 
 
 Private Sub DoStartRecordingButton
+	RecordingStartTicks = DateTime.Now
+	ImpLog.LogInfo("Starting video recording: " & (DateTime.Now - RecordingStartTicks) & " Absolute Ticks: " & DateTime.Now)
 	StartVideoRecording
+	
 	If (Cam.RecordingVideo) Then
 		IsRecordingNow = True
-		CI_CoreInterface.EnableDataStreams(1)
-		CI_CoreInterface.EnableDataStreams(2)
 		Dev1SampList.Clear
 		Dev2SampList.Clear
+		ImpLog.LogInfo("Starting Sensor Sample recording "  & (DateTime.Now - RecordingStartTicks)& " Absolute Ticks: " & DateTime.Now)
 		CI_CoreInterface.StartRecordingSensorSampleData(Dev1SampList, Dev2SampList)
-		RecordingStartTicks = DateTime.Now
+		'RecordingStartTicks = DateTime.Now
 		RecordingTimeoutTicks = AppVars.SettingsGetMaxSessionSeconds * DateTime.TicksPerSecond + RecordingStartTicks
 		ToastMessageShow("Recording now", False)
 		RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
@@ -486,16 +548,17 @@ End Sub
 
 
 Private Sub DoStopRecordingButton
-	
+	ImpLog.LogInfo("Stopping video recording "   & (DateTime.Now - RecordingStartTicks) & " Absolute Ticks: " & DateTime.Now)
 	StopVideoRecording
 	IsRecordingNow = False
 		
 	' Done Recording Create a random session for the video for now.
 	RecordingEndTicks = DateTime.Now
 	UpdateAvatarTimer.Enabled = False
+	ImpLog.LogInfo("Stopping sensor sample recording "  & (DateTime.Now - RecordingStartTicks) & " Absolute Ticks: " & DateTime.Now)
 	CI_CoreInterface.StopRecordingSensorSampleData
-	CI_CoreInterface.DisableDataStreams(1)
-	CI_CoreInterface.DisableDataStreams(2)
+'	CI_CoreInterface.DisableDataStreams(1)
+'	CI_CoreInterface.DisableDataStreams(2)
 	Dim IntermediateFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".mp4")
 		
 	RecordSessionStartStopLabel.Text = "" ' Start recording Icon
@@ -828,6 +891,15 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	SaveLastSensorValues(CI_CoreInterface.muscleData1, Dev1LastValues, "Device 1")
 	Dev1LastHeartRate = CI_CoreInterface.hr1
 	Dev1LastRespRate = CI_CoreInterface.br1
+	If (Not(RecordSessionStartStopLabel.Visible)) Then
+		ImpLog.LogInfo("Manager1_DataAvailable Setting HaveDev1Data to true")
+		HaveDev1Data = True
+		If (HaveDev1Data And HaveDev2Data) Then
+			RecordSessionStartStopLabel.Visible = True
+			RecordSessionWaitingLabel.Visible = False
+			ImpLog.LogInfo("Manager1_DataAvailable Setting start stop Visible true")
+		End If
+	End If
 End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
@@ -836,5 +908,14 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	SaveLastSensorValues(CI_CoreInterface.muscleData2, Dev2LastValues, "Device 2")
 	Dev2LastHeartRate = CI_CoreInterface.hr2
 	Dev2LastRespRate = CI_CoreInterface.br2
+	If (Not(RecordSessionStartStopLabel.Visible)) Then
+		ImpLog.LogInfo("Manager2_DataAvailable Setting HaveDev2Data to true")
+		HaveDev2Data = True
+		If (HaveDev1Data And HaveDev2Data) Then
+			ImpLog.LogInfo("Manager2_DataAvailable Setting start stop Visible true")
+			RecordSessionStartStopLabel.Visible = True
+			RecordSessionWaitingLabel.Visible = False
+		End If
+	End If
 End Sub
 
