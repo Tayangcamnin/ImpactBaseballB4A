@@ -73,12 +73,21 @@ Sub Process_Globals
 	Private Const LOG_MSG_LIST_MAX As Int = 50
 	
 	Private LoggingIsInitialized As Boolean = False
+	
+	'Number formater with minimum of 2 chars, no commas, and no decimals.
+	Private TwoCharFormat As B4XFormatter
 
 End Sub
 
 
 ' Call once in app before calling any other methods
 Public Sub InitImpLog
+
+	TwoCharFormat.Initialize
+	TwoCharFormat.GetDefaultFormat.MaximumFractions = 0
+	TwoCharFormat.GetDefaultFormat.MinimumIntegers = 2
+	TwoCharFormat.GetDefaultFormat.GroupingCharacter = ""
+
 	' any initialization can be done here 
 	LogMsgFileName = "ImpactBaseballLog.csv"
 	LogMsgDirPath = File.DirInternal ' FileHelper.GetTempDirPath
@@ -240,7 +249,10 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	Dim MsgToLog As StringBuilder
 	MsgToLog.Initialize
 	Dim NowTicks As Long = DateTime.Now
-	MsgToLog.Append(DateTime.GetYear(NowTicks) & "-" & DateTime.GetMonth(NowTicks) & "-" & DateTime.GetDayOfMonth(NowTicks) & ", " & DateTime.GetHour(NowTicks) & ":" & DateTime.GetMinute(NowTicks) & ":" & DateTime.GetSecond(NowTicks))
+	'MsgToLog.Append(DateTime.GetYear(NowTicks) & "-" & DateTime.GetMonth(NowTicks) & "-" & DateTime.GetDayOfMonth(NowTicks) & ", " & DateTime.GetHour(NowTicks) & ":" & DateTime.GetMinute(NowTicks) & ":" & DateTime.GetSecond(NowTicks))
+	'MsgToLog.Append(NumberFormat(DateTime.GetYear(NowTicks), 2, 0) & "-" & NumberFormat(DateTime.GetMonth(NowTicks), 2, 0) & "-" & NumberFormat(DateTime.GetDayOfMonth(NowTicks), 2, 0) & ", " & NumberFormat(DateTime.GetHour(NowTicks), 2, 0) & ":" & NumberFormat(DateTime.GetMinute(NowTicks), 2, 0) & ":" & NumberFormat(DateTime.GetSecond(NowTicks), 2, 0))
+	MsgToLog.Append(TwoCharFormat.Format(DateTime.GetYear(NowTicks)) & "-" & TwoCharFormat.Format(DateTime.GetMonth(NowTicks)) & "-" & TwoCharFormat.Format(DateTime.GetDayOfMonth(NowTicks)) & ", " & TwoCharFormat.Format(DateTime.GetHour(NowTicks)) & ":" & TwoCharFormat.Format(DateTime.GetMinute(NowTicks)) & ":" & TwoCharFormat.Format(DateTime.GetSecond(NowTicks)))
+
 	MsgToLog.Append(", ")
 	Dim UseColor As Int = Colors.Black
 	
