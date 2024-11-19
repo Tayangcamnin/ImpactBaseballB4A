@@ -1227,7 +1227,7 @@ End Sub
 ' OutFileName is the name of the file to create it it should include the ".csv" extension if desired
 ' SensorSampleList is the list of SensorSampleData that will be written. 
 Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, SensorSampList As List, IsTop As Boolean, IsHitting As Boolean)
-	
+	Dim UNUSED_MUSCLE_NAME As String = "Unused"
 	Dim NameList As List
 	NameList.Initialize
 	Dim MuscleId As Int
@@ -1255,7 +1255,7 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 			MuscleNameObj = MuscleIdToNamePitchingMap.Get(UniversalMuscleId)
 		End If
 		If (MuscleNameObj == Null) Then
-			NameList.Add("Unused " & UnusedCount)
+			NameList.Add(UNUSED_MUSCLE_NAME & UnusedCount)
 			UnusedCount = UnusedCount + 1
 		Else
 			NameList.Add(MuscleNameObj)
@@ -1268,8 +1268,8 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 
 	For MuscleId = 0 To NumMuscleSensors - 1
 		WriterTop.Write(NameList.Get(MuscleId))
-		If (MuscleId < (SensorSampList.Size - 1)) Then
-			WriterTop.Write(", ")
+		If (MuscleId < (NumMuscleSensors - 1)) Then
+			WriterTop.Write(",")
 		End If
 	Next
 	WriterTop.WriteLine("")
@@ -1277,14 +1277,24 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 	'WriterTop.WriteLine("ts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
 	
 	For Each OneSamp As SensorSampleData In SensorSampList
-		WriterTop.Write(OneSamp.SampleDateTimeTick & ", ")		'timestamp
-		WriterTop.Write(OneSamp.HeartRate & ", ")		    	'heart rate
-		WriterTop.Write(OneSamp.RespitoryRate & ", ")			'respitory rate
+		WriterTop.Write(OneSamp.SampleDateTimeTick & ",")		'timestamp
+		WriterTop.Write(OneSamp.HeartRate & ",")		    	'heart rate
+		WriterTop.Write(OneSamp.RespitoryRate & ",")			'respitory rate
 		Dim SensorIndex As Int
 		For SensorIndex = 0 To OneSamp.SensorValList.Size - 2
-			WriterTop.Write(OneSamp.SensorValList.Get(SensorIndex) & ", ")	'sensor values
+			If ((NameList.Get(SensorIndex)).As(String).StartsWith(UNUSED_MUSCLE_NAME)) Then
+				' if its a muscle ID that is unused write a zero value even though
+				' the device may have erroneously reported a value for the muscle
+				WriterTop.Write("0,")
+			Else
+				WriterTop.Write(OneSamp.SensorValList.Get(SensorIndex) & ",")	'sensor values
+			End If
 		Next
-		WriterTop.WriteLine(OneSamp.SensorValList.Get(OneSamp.SensorValList.Size - 1))
+		If ((NameList.Get(OneSamp.SensorValList.Size - 1)).As(String).StartsWith(UNUSED_MUSCLE_NAME)) Then
+			WriterTop.WriteLine("0")
+		Else
+			WriterTop.WriteLine(OneSamp.SensorValList.Get(OneSamp.SensorValList.Size - 1))
+		End If
 	Next
 	WriterTop.Close
 
