@@ -26,6 +26,9 @@ Sub Class_Globals
 	
 	Type SensorSampleData (SampleDateTimeTick As Long, HeartRate As Int, RespitoryRate As Int, SensorValList As List)
 	
+	Private TopEnhancedSampleList As List
+	Private BottomEnhancedSampleList As List
+	
 	Private SESSION_MOTION_PITCHING As Int' = AppConsts.MOTION_PITCHING
 	Private SESSION_MOTION_HITTING As Int' = AppConsts.MOTION_HITTING
 	Private SESSION_MOTION_NOT_SET As Int' = AppConsts.MOTION_UNKNOWN
@@ -79,6 +82,9 @@ Public Sub Initialize
 	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
 	Data.SessionVideoFileName = SessionHelper.SESSION_DEFAULT_VIDEO_FILE_NAME
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
+	
+	TopEnhancedSampleList.Initialize
+	BottomEnhancedSampleList.Initialize
 	
 	Dim BottomList As List
 	BottomList.Initialize
@@ -153,6 +159,8 @@ Public Sub Clear
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
 	Data.BottomSensorSampleList.Clear
 	Data.TopSensorSampleList.Clear
+	TopEnhancedSampleList.Clear
+	BottomEnhancedSampleList.Clear
 	ClearMaxSensorSamples
 	ClearMinSensorSamples
 	ClearAvgSensorSamples
@@ -255,6 +263,7 @@ End Sub
 '      list pointer to point to the one passed in
 Public Sub SetTopSensorSampleList(NewList As List) 
 	Data.TopSensorSampleList = NewList
+	AnalyzeDone = False
 End Sub
 
 
@@ -271,6 +280,7 @@ End Sub
 '      list pointer to point to the one passed in
 Public Sub SetBottomSensorSampleList(NewList As List) 
 	Data.BottomSensorSampleList = NewList
+	AnalyzeDone = False
 End Sub
 
 ' Gets a pointer to the internal BottomSensorSampleList.
@@ -279,6 +289,32 @@ End Sub
 '       be modified, just read from
 Public Sub GetBottomSensorSampleList() As List
 	Return Data.BottomSensorSampleList
+End Sub
+
+
+' Gets a pointer to the internal TopEnhancedSampleList.
+' Note: this does not make a copy of the list, it returns a pointer to 
+'       the internal List.  For this reason the list that is returned shouldn't 
+'       be modified, just read from.
+'       If the session hasn't been analyzed before it will be in order to enhance the samples
+Public Sub GetTopEnhancedSampleList As List
+	If (Not(AnalyzeDone)) Then
+		Analyze
+	End If
+	Return TopEnhancedSampleList	
+End Sub
+
+
+' Gets a pointer to the internal BottomEnhancedSampleList.
+' Note: this does not make a copy of the list, it returns a pointer to 
+'       the internal List.  For this reason the list that is returned shouldn't 
+'       be modified, just read from.
+'       If the session hasn't been analyzed before it will be in order to enhance the samples
+Public Sub GetBottomEnhancedSampleList As List
+	If (Not(AnalyzeDone)) Then
+		Analyze
+	End If
+	Return BottomEnhancedSampleList
 End Sub
 
 ' Copy values from SrcSess to DestSess. 
@@ -334,11 +370,12 @@ Public Sub GetSessionData() As SessionData
 	Return RetData
 End Sub
 
-
+' Only public for setting after reading from file
 Public Sub SetSessionDataPtr(DataPtr As SessionData)
 	Data = DataPtr
 End Sub
 
+' Only public for saving to file.
 Public Sub GetSessionDataPtr() As SessionData
 	Return Data
 End Sub
@@ -493,15 +530,6 @@ Private Sub Analyze
 	Dim LatestTick As Long = AppConsts.MIN_TICKS
 	SessionDurationTicks = 0
 	
-'	For Each TopSamp As SensorSampleData In GetTopSensorSampleList
-'		If (TopSamp.SampleDateTimeTick < EarliestTick) Then
-'			EarliestTick = TopSamp.SampleDateTimeTick
-'		End If
-'		If (TopSamp.SampleDateTimeTick > LatestTick) Then
-'			LatestTick = TopSamp.SampleDateTimeTick
-'		End If
-'	Next
-	
 	' Start with a new TopMaxSensorSample and BottomMaxSensorSample that is zeroed out
 	ClearMaxSensorSamples
 	ClearMinSensorSamples
@@ -641,8 +669,140 @@ Private Sub Analyze
 	If ((Not(LatestTick == AppConsts.MIN_TICKS)) And (Not(EarliestTick == AppConsts.MAX_TICKS))) Then
 		SessionDurationTicks = LatestTick - EarliestTick
 	End If
+	
+	ImpLog.LogInfo("Session = Enhancing Samples")
+	FillEnhancedSampleList(GetTopSensorSampleList, TopEnhancedSampleList)
+	FillEnhancedSampleList(GetBottomSensorSampleList, BottomEnhancedSampleList)
+	
 	AnalyzeDone = True
 End Sub
+
+
+' Populate a list of SensorSampleData type instances such that there is an interpolated
+' value at regular intervals as well as the original data.  Also smooth and filter the 
+' sample data.
+' SampList is a List of SensorSampleData types to enhance
+' EnhSampList will be contain the enhanced samples upon successful return.
+' Return True if worked or False if did not.
+Private Sub FillEnhancedSampleList(SampList As List, EnhSampList As List) As Boolean
+
+	If (SampList.Size < 2) Then
+		' zero or 1 sample in the list, just copy all values from SampList to EnhSampList
+		For Each SampData As SensorSampleData In SampList
+			Dim NewSampData As SensorSampleData = SessionHelper.CloneSensorSampleData(SampData)
+			EnhSampList.Add(NewSampData)
+		Next
+		Return True
+	End If
+	
+	' we know there are at least 2 samples in the list if we get here.
+	
+	' how many ticks between enhanced samples do we want
+	Dim EnhancedSamplesPerSecond As Long = AppVars.SettingsGetEnhancedSamplesPerSecond
+	Dim TickFreq As Long = Round(DateTime.TicksPerSecond / EnhancedSamplesPerSecond)
+	
+	ImpLog.LogInfo("Session enhancing samples at " & EnhancedSamplesPerSecond & " samples per second. Tick frequency of " & TickFreq)
+	
+	Dim FirstSamp As SensorSampleData = SampList.Get(0)
+	Dim LastSamp As SensorSampleData = SampList.Get(SampList.Size - 1)
+	Dim EnhSampTick As Long
+	'ImpLog.LogDebug("------ Enhanced Samples Start First Samp: " & FirstSamp.SampleDateTimeTick & " -------")
+	Dim PrevSampIndex As Int = 0
+	Dim NextSampIndex As Int = 1
+	For EnhSampTick = (FirstSamp.SampleDateTimeTick + TickFreq) To LastSamp.SampleDateTimeTick Step TickFreq
+		'ImpLog.LogDebug("Enhanced tick here: " & EnhSampTick)
+		' Find the next sample index that occurs after EnhSampTick
+		Do While (True)
+			If (NextSampIndex == (SampList.Size - 1)) Then
+				' Already at the last sample
+				Exit
+			End If
+			Dim TempSamp As SensorSampleData = SampList.Get(NextSampIndex)
+			If (TempSamp.SampleDateTimeTick >= EnhSampTick) Then
+				Exit
+			End If
+
+			' Still not at a sample >= this enhnaced sample tick
+			NextSampIndex = NextSampIndex + 1
+		Loop
+		
+		' Now we know NextSampIndex is the index of the sample after EnhSampTick
+		' set the previous index and then we can interpolate to get the values at 
+		' EnhSampTick
+		PrevSampIndex = NextSampIndex - 1
+		
+		Dim PrevSamp As SensorSampleData = SampList.Get(PrevSampIndex)
+		Dim NextSamp As SensorSampleData = SampList.Get(NextSampIndex)
+		
+		Dim NewSamp As SensorSampleData = CreateInterpolatedSampleAtTick(PrevSamp, NextSamp, EnhSampTick)
+		EnhSampList.Add(NewSamp)
+
+		'ImpLog.LogDebug("Enhanced tick here: " & EnhSampTick & " HR: " &  NewSamp.HeartRate & " Prev Index: " & PrevSampIndex & " Next Index: " & NextSampIndex)
+		'ImpLog.LogDebug("Enhanced tick: " & EnhSampTick & " HR: " &  NewSamp.HeartRate & "    Prev HR: " & PrevSamp.HeartRate & " Next HR: " & NextSamp.HeartRate)
+		'ImpLog.LogDebug("Enhanced tick: " & EnhSampTick & " BR: " &  NewSamp.RespitoryRate & "    Prev BR: " & PrevSamp.RespitoryRate & " Next BR: " & NextSamp.RespitoryRate)
+		'ImpLog.LogDebug("Enhanced tick: " & EnhSampTick & "  R Ab: " &  NewSamp.SensorValList.Get(3) & "    R Ab: " & PrevSamp.SensorValList.Get(3) & " R Ab: " & NextSamp.SensorValList.Get(3))
+	
+	Next
+	'ImpLog.LogDebug("------ Enhanced Samples End Last Samp: " & LastSamp.SampleDateTimeTick & " -------")
+	
+	Return True
+End Sub
+
+
+Private Sub InterpolateLong(Val1 As Long, Val2 As Long, Percent1To2 As Double) As Long
+	Dim RetVal As Long = Val1 + Round((Val2 - Val1) * Percent1To2)
+	Return RetVal
+End Sub
+
+
+Private Sub InterpolateInt(Val1 As Int, Val2 As Int, Percent1To2 As Double) As Int
+	Dim RetVal As Int = Val1 + Round((Val2 - Val1) * Percent1To2)
+	Return RetVal
+End Sub
+
+
+
+Private Sub CreateInterpolatedSampleAtPercent(Samp1 As SensorSampleData, Samp2 As SensorSampleData, Percent1To2 As Double) As SensorSampleData
+	Dim NewSamp As SensorSampleData = SessionHelper.SensorSampleDataCreateAndInitialize
+	NewSamp.SampleDateTimeTick = InterpolateLong(Samp1.SampleDateTimeTick, Samp2.SampleDateTimeTick, Percent1To2)
+	NewSamp.HeartRate = InterpolateInt(Samp1.HeartRate, Samp2.HeartRate, Percent1To2)
+	NewSamp.RespitoryRate = InterpolateInt(Samp1.RespitoryRate, Samp2.RespitoryRate, Percent1To2)
+	
+	If (Not(Samp1.SensorValList.Size == Samp2.SensorValList.Size)) Then
+		ImpLog.LogError("Session CreateInterpolatedSample - diff sensor value list lengths")
+		Return Null
+	End If
+	
+	Dim SensorValIndex As Int
+	For SensorValIndex = 0 To Samp1.SensorValList.Size - 1
+		Dim NewSensorVal As Int = InterpolateInt(Samp1.SensorValList.Get(SensorValIndex), Samp2.SensorValList.Get(SensorValIndex), Percent1To2)
+		NewSamp.SensorValList.Add(NewSensorVal)
+	Next
+	Return NewSamp
+End Sub
+
+
+Private Sub CreateInterpolatedSampleAtTick(Samp1 As SensorSampleData, Samp2 As SensorSampleData, NewSampleTick As Long) As SensorSampleData
+	If ((NewSampleTick < Samp1.SampleDateTimeTick) Or (NewSampleTick > Samp2.SampleDateTimeTick)) Then
+		Return Null
+	End If
+	
+	Dim Percent1To2 As Double
+	Dim TickSpan As Long = Samp2.SampleDateTimeTick - Samp1.SampleDateTimeTick
+	If (TickSpan == 0) Then
+		' both samp1 and samp2 are from the same tick which is unlikely, but in this case we'll just use 50 percent
+		' even though it should be impossible to have two different sample values at the same instant
+		Percent1To2 = 0.5
+	Else
+		Percent1To2 = (NewSampleTick - Samp1.SampleDateTimeTick) / (Samp2.SampleDateTimeTick - Samp1.SampleDateTimeTick)
+	End If
+	
+	Dim NewSamp As SensorSampleData = CreateInterpolatedSampleAtPercent(Samp1, Samp2, Percent1To2)
+	NewSamp.SampleDateTimeTick = NewSampleTick
+	
+	Return NewSamp
+End Sub
+
 
 ' Makes a copy of the TopMaxSensorSampleData which Contains the Max values for 
 ' for each sensor during the session.

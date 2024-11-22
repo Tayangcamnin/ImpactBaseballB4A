@@ -47,6 +47,8 @@ Sub Process_Globals
 	
 	Private Const KEY_VIEW_SESSION_BOTTOM_TRANSPARENT As String = "ViewSessionBottomTransparent"
 	Private Const KEY_VIEW_SESSION_ONLY_STATUS_TRANS As String = "ViewSessionOnlyStatusTransparent"
+	Private Const KEY_VIEW_SESSION_ENHANCED_SAMPLES As String = "ViewSessionUsedEnhancedSamples"
+	Private Const KEY_ENHANCED_SAMPLES_PER_SECOND As String = "EnhancedSamplesPerSecond"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -154,7 +156,9 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_ALLOW_SKIP_PAIRING, AppConsts.ALLOW_SKIP_PAIRING_DEFAULT)
 	SettingsDefaultMap.Put(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT, AppConsts.VIEW_SESSION_BOTTOM_TRANSPARENT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_VIEW_SESSION_ONLY_STATUS_TRANS, AppConsts.VIEW_SESSION_ONLY_STATUS_TRANS_DEFAULT)
+	SettingsDefaultMap.Put(KEY_VIEW_SESSION_ENHANCED_SAMPLES, AppConsts.VIEW_SESSION_ENHANCED_SAMPLES_DEFAULT)
 
+	SettingsDefaultMap.Put(KEY_ENHANCED_SAMPLES_PER_SECOND, AppConsts.ENHANCED_SAMPLES_PER_SECOND_DEFAULT)
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -409,6 +413,31 @@ Public Sub SettingsSetViewSessionOnlyStatusTransparent(NewVal As Boolean)
 End Sub
 
 
+''''
+
+' Gets and returns setting that specifies if view sessions page
+' should use enhanced samples rather than raw
+Public Sub SettingsGetViewSessionEnhancedSamples As Boolean
+	Return SettingsGetBoolean(KEY_VIEW_SESSION_ENHANCED_SAMPLES)
+End Sub
+
+' Sets whether or not the view sessions page should use 
+' enhanced samples rather than raw
+Public Sub SettingsSetViewSessionEnhancedSamples(NewVal As Boolean)
+	SettingsSetBoolean(KEY_VIEW_SESSION_ENHANCED_SAMPLES, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the number of samples per second for enhanced samples
+Public Sub SettingsGetEnhancedSamplesPerSecond As Int
+	Return SettingsGetInt(KEY_ENHANCED_SAMPLES_PER_SECOND)
+End Sub
+
+' Sets the number of samples per second for enhanced samples
+Public Sub SettingsSetEnhancedSamplesPerSecond(NewVal As Int)
+	SettingsSetInt(KEY_ENHANCED_SAMPLES_PER_SECOND, NewVal)
+End Sub
 
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''
