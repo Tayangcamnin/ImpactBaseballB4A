@@ -26,8 +26,11 @@ Sub Class_Globals
 	
 	Type SensorSampleData (SampleDateTimeTick As Long, HeartRate As Int, RespitoryRate As Int, SensorValList As List)
 	
-	Private TopEnhancedSampleList As List
-	Private BottomEnhancedSampleList As List
+	Private TopConstRateSampleList As List
+	Private BottomConstRateSampleList As List
+	
+	Private TopMovingAvgSampleList As List
+	Private BottomMovingAvgSampleList As List
 	
 	Private SESSION_MOTION_PITCHING As Int' = AppConsts.MOTION_PITCHING
 	Private SESSION_MOTION_HITTING As Int' = AppConsts.MOTION_HITTING
@@ -83,8 +86,10 @@ Public Sub Initialize
 	Data.SessionVideoFileName = SessionHelper.SESSION_DEFAULT_VIDEO_FILE_NAME
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
 	
-	TopEnhancedSampleList.Initialize
-	BottomEnhancedSampleList.Initialize
+	TopConstRateSampleList.Initialize
+	BottomConstRateSampleList.Initialize
+	TopMovingAvgSampleList.Initialize
+	BottomMovingAvgSampleList.Initialize
 	
 	Dim BottomList As List
 	BottomList.Initialize
@@ -159,8 +164,11 @@ Public Sub Clear
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
 	Data.BottomSensorSampleList.Clear
 	Data.TopSensorSampleList.Clear
-	TopEnhancedSampleList.Clear
-	BottomEnhancedSampleList.Clear
+	TopConstRateSampleList.Clear
+	BottomConstRateSampleList.Clear
+	TopMovingAvgSampleList.Clear
+	BottomMovingAvgSampleList.Clear
+	
 	ClearMaxSensorSamples
 	ClearMinSensorSamples
 	ClearAvgSensorSamples
@@ -301,7 +309,8 @@ Public Sub GetTopEnhancedSampleList As List
 	If (Not(AnalyzeDone)) Then
 		Analyze
 	End If
-	Return TopEnhancedSampleList	
+	'Return TopConstRateSampleList
+	Return TopMovingAvgSampleList
 End Sub
 
 
@@ -314,7 +323,8 @@ Public Sub GetBottomEnhancedSampleList As List
 	If (Not(AnalyzeDone)) Then
 		Analyze
 	End If
-	Return BottomEnhancedSampleList
+	'Return BottomConstRateSampleList
+	Return BottomMovingAvgSampleList
 End Sub
 
 ' Copy values from SrcSess to DestSess. 
@@ -525,7 +535,7 @@ End Sub
 
 
 Private Sub Analyze
-	
+	ImpLog.LogInfo("Session - Analyzing")
 	Dim EarliestTick As Long = AppConsts.MAX_TICKS
 	Dim LatestTick As Long = AppConsts.MIN_TICKS
 	SessionDurationTicks = 0
@@ -670,27 +680,133 @@ Private Sub Analyze
 		SessionDurationTicks = LatestTick - EarliestTick
 	End If
 	
-	ImpLog.LogInfo("Session = Enhancing Samples")
-	FillEnhancedSampleList(GetTopSensorSampleList, TopEnhancedSampleList)
-	FillEnhancedSampleList(GetBottomSensorSampleList, BottomEnhancedSampleList)
+	ImpLog.LogInfo("Session - Enhancing Samples")
+	FillConstRateSampleList(GetTopSensorSampleList, TopConstRateSampleList)
+	FillConstRateSampleList(GetBottomSensorSampleList, BottomConstRateSampleList)
+	
+	FillMovingAvgSampleList(TopConstRateSampleList, TopMovingAvgSampleList)
+	FillMovingAvgSampleList(BottomConstRateSampleList, BottomMovingAvgSampleList)
 	
 	AnalyzeDone = True
+	ImpLog.LogInfo("Session - Finished Analyzing")
+
 End Sub
 
 
-' Populate a list of SensorSampleData type instances such that there is an interpolated
-' value at regular intervals as well as the original data.  Also smooth and filter the 
-' sample data.
-' SampList is a List of SensorSampleData types to enhance
-' EnhSampList will be contain the enhanced samples upon successful return.
+' Populate a list of SensorSampleData type instances such that each item in the list is a 
+' moving average.
+' SampList is a List of SensorSampleData types to for which the moving average will be calculated
+' ConstRateSampList will be contain the constant rate samples upon successful return.  It will
+'                   be cleared and any existing items in the list will be lost
+'                   Upon successful return this list will have the same number of samples as
+'                   SampList had
 ' Return True if worked or False if did not.
-Private Sub FillEnhancedSampleList(SampList As List, EnhSampList As List) As Boolean
+Private Sub FillMovingAvgSampleList(SampList As List, MovingAvgSampList As List) As Boolean
+	If (Not(MovingAvgSampList.IsInitialized)) Or (Not(SampList.IsInitialized)) Then
+		ImpLog.LogError("Session FillMovingAvgSampleList List not initialized")
+		Return False
+	End If
+	
+	MovingAvgSampList.Clear
+	If (SampList.Size < 1) Then
+		' no items to average, so return true and leave MovingAvgSampList empty.
+		Return True
+	End If
+	
+	' in seconds the amount of time that should be averaged for each value in the moving avg
+	Dim SecondsToAvg As Double = 0.2
+	
+	' The number of Samples to use for the moving average
+	Dim NumSamplesToAvg As Int = Round(AppVars.SettingsGetEnhancedSamplesPerSecond * SecondsToAvg)
+	Dim NumBackward As Int = NumSamplesToAvg / 2
+	Dim NumForward As Int = NumSamplesToAvg / 2
+	If (NumBackward + NumForward) < NumSamplesToAvg Then
+		NumForward = NumForward + 1
+	End If
+
+	ImpLog.LogInfo("Finding Moving Avg for " & SecondsToAvg & " seconds which is " & NumSamplesToAvg & " samples")
+
+	
+	Dim Index As Int
+	For Index = 0 To SampList.Size - 1
+		Dim StartAvgIndex As Int = Index - NumBackward
+		Dim EndAvgIndex As Int = Index + NumForward - 1
+		If (StartAvgIndex < 0) Then StartAvgIndex = 0
+		If (EndAvgIndex > (SampList.Size - 1)) Then EndAvgIndex = SampList.Size - 1
+		
+		' StartAvgIndex is the first index included in the average.
+		' EndAvgIndex is the last index included in the average
+		
+		Dim AvgSamp As SensorSampleData = CreateAvgSample(SampList, StartAvgIndex, EndAvgIndex)
+		MovingAvgSampList.Add(AvgSamp)
+	Next
+	
+	Return True
+End Sub
+
+
+' Create a single Sample that is the average of the samples in a subset of a list of SensorSampleData instances
+' Sample list the list with the samples to average
+' StartIndex the index of the first sample in the list to average
+' EndIndex the index of the last sample in the list to average
+' Returns the average sample
+Private Sub CreateAvgSample(SampList As List, StartIndex As Int, EndIndex As Int) As SensorSampleData
+	Dim Index As Int
+	
+	Dim SumHeartRate As Double = 0.0
+	Dim SumRespRate As Double = 0.0
+	Dim SumSensorVals As List 
+	SumSensorVals.Initialize
+	Dim ValIndex As Int
+	For ValIndex = 0 To SampList.Get(0).As(SensorSampleData).SensorValList.Size - 1
+		SumSensorVals.Add(0.0)
+	Next
+	For Index = StartIndex To EndIndex
+		Dim OneSamp As SensorSampleData = SampList.Get(Index)
+		SumHeartRate = SumHeartRate + OneSamp.HeartRate
+		SumRespRate = SumRespRate + OneSamp.RespitoryRate
+		Dim SensorValIndex As Int
+		For SensorValIndex = 0 To OneSamp.SensorValList.Size - 1
+			Dim CurSum As Double = SumSensorVals.Get(SensorValIndex)
+			CurSum = CurSum + OneSamp.SensorValList.Get(SensorValIndex)
+			SumSensorVals.Set(SensorValIndex, CurSum)
+		Next
+	Next
+	
+	Dim AvgSamp As SensorSampleData = SessionHelper.SensorSampleDataCreateAndInitialize
+	Dim NumSamples As Int = EndIndex - StartIndex + 1
+	AvgSamp.HeartRate = Round(SumHeartRate / NumSamples)
+	AvgSamp.RespitoryRate = Round(SumRespRate / NumSamples)
+	For Each OneVal As Double In SumSensorVals
+		AvgSamp.SensorValList.Add(Round(OneVal / NumSamples))
+	Next
+	
+	Return AvgSamp
+End Sub
+
+
+
+
+' Populate a list of SensorSampleData type instances such that there is an interpolated
+' value at regular intervals as well as the original data.  
+' SampList is a List of SensorSampleData types that will be interpolated for regular intervals
+' ConstRateSampList will be contain the constant rate samples upon successful return.  It will
+'                   be cleared and any existing items in the list will be lost
+' Return True if worked or False if did not.
+Private Sub FillConstRateSampleList(SampList As List, ConstRateSampList As List) As Boolean
+
+	If (Not(ConstRateSampList.IsInitialized)) Or (Not(SampList.IsInitialized)) Then
+		ImpLog.LogError("Session FillConstRateSampleList List not initialized")
+		Return False
+	End If
+
+	ConstRateSampList.Clear
 
 	If (SampList.Size < 2) Then
 		' zero or 1 sample in the list, just copy all values from SampList to EnhSampList
 		For Each SampData As SensorSampleData In SampList
 			Dim NewSampData As SensorSampleData = SessionHelper.CloneSensorSampleData(SampData)
-			EnhSampList.Add(NewSampData)
+			ConstRateSampList.Add(NewSampData)
 		Next
 		Return True
 	End If
@@ -735,7 +851,7 @@ Private Sub FillEnhancedSampleList(SampList As List, EnhSampList As List) As Boo
 		Dim NextSamp As SensorSampleData = SampList.Get(NextSampIndex)
 		
 		Dim NewSamp As SensorSampleData = CreateInterpolatedSampleAtTick(PrevSamp, NextSamp, EnhSampTick)
-		EnhSampList.Add(NewSamp)
+		ConstRateSampList.Add(NewSamp)
 
 		'ImpLog.LogDebug("Enhanced tick here: " & EnhSampTick & " HR: " &  NewSamp.HeartRate & " Prev Index: " & PrevSampIndex & " Next Index: " & NextSampIndex)
 		'ImpLog.LogDebug("Enhanced tick: " & EnhSampTick & " HR: " &  NewSamp.HeartRate & "    Prev HR: " & PrevSamp.HeartRate & " Next HR: " & NextSamp.HeartRate)
