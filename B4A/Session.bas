@@ -50,6 +50,8 @@ Sub Class_Globals
 	' Set to true after session has been analyzed
 	Private AnalyzeDone As Boolean = False
 	
+	Private AnalyzeEnhancedDone As Boolean = False
+	
 	' The number of ticks that the session lasted based on the
 	' time of the first and last sample.
 	Private SessionDurationTicks As Long = -1
@@ -66,11 +68,22 @@ Sub Class_Globals
 	Private TopAvgSensorSample As SensorSampleData
 	Private BottomAvgSensorSample As SensorSampleData
 	
+	
+	Private TopMaxSensorSampleEnhanced As SensorSampleData
+	Private BottomMaxSensorSampleEnhanced As SensorSampleData
+
+	Private TopMinSensorSampleEnhanced As SensorSampleData
+	Private BottomMinSensorSampleEnhanced As SensorSampleData
+	
+	Private TopAvgSensorSampleEnhanced As SensorSampleData
+	Private BottomAvgSensorSampleEnhanced As SensorSampleData
+
 
 End Sub
 
 'Initializes the object.
 Public Sub Initialize
+	
 	SESSION_MOTION_PITCHING = AppConsts.MOTION_PITCHING
 	SESSION_MOTION_HITTING = AppConsts.MOTION_HITTING
 	SESSION_MOTION_NOT_SET  = AppConsts.MOTION_UNKNOWN
@@ -104,55 +117,86 @@ Public Sub Initialize
 	TopList.Initialize
 	Data.TopSensorSampleList = TopList
 	
-	TopMaxSensorSample.Initialize
-	Dim TopEmptyValList As List
-	TopEmptyValList.Initialize
-	TopMaxSensorSample.SensorValList = TopEmptyValList
-	TopMaxSensorSample.HeartRate = 0
-	TopMaxSensorSample.RespitoryRate = 0
-	TopMaxSensorSample.SampleDateTimeTick = 0
 	
-	BottomMaxSensorSample.Initialize
-	Dim BottomEmptyValList As List
-	BottomEmptyValList.Initialize
-	BottomMaxSensorSample.SensorValList = BottomEmptyValList
-	BottomMaxSensorSample.HeartRate = 0
-	BottomMaxSensorSample.RespitoryRate = 0
-	BottomMaxSensorSample.SampleDateTimeTick = 0
+	TopMaxSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+	BottomMaxSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+	TopMinSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+	BottomMinSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+	TopAvgSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+	BottomAvgSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
 	
-	
-	TopMinSensorSample.Initialize
-	Dim TopMinEmptyValList As List
-	TopMinEmptyValList.Initialize
-	TopMinSensorSample.SensorValList = TopMinEmptyValList
-	TopMinSensorSample.HeartRate = 9999 		' start at arbitrary large number 
-	TopMinSensorSample.RespitoryRate = 9999     ' start at arbitrary large number
-	TopMinSensorSample.SampleDateTimeTick = 0
-	
-	BottomMinSensorSample.Initialize
-	Dim BotMinEmptyValList As List
-	BotMinEmptyValList.Initialize
-	BottomMinSensorSample.SensorValList = BotMinEmptyValList
-	BottomMinSensorSample.HeartRate = 9999 		' start at arbitrary large number
-	BottomMinSensorSample.RespitoryRate = 9999     ' start at arbitrary large number
-	BottomMinSensorSample.SampleDateTimeTick = 0
+	ClearSensorSample(TopMaxSensorSample, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+	ClearSensorSample(BottomMaxSensorSample, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
+	ClearSensorSample(TopMinSensorSample, SessionHelper.SESSION_TOP_NUM_SENSORS, True)
+	ClearSensorSample(BottomMinSensorSample, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, True)
+	ClearSensorSample(TopAvgSensorSample, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+	ClearSensorSample(BottomAvgSensorSample, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
 
 
-	TopAvgSensorSample.Initialize
-	Dim TopAvgEmptyValList As List
-	TopAvgEmptyValList.Initialize
-	TopAvgSensorSample.SensorValList = TopAvgEmptyValList
-	TopAvgSensorSample.HeartRate = 0 		' start at arbitrary large number
-	TopAvgSensorSample.RespitoryRate = 0     ' start at arbitrary large number
-	TopAvgSensorSample.SampleDateTimeTick = 0
+	TopMaxSensorSampleEnhanced = SessionHelper.SensorSampleDataCreateAndInitialize
+	BottomMaxSensorSampleEnhanced = SessionHelper.SensorSampleDataCreateAndInitialize
+	TopMinSensorSampleEnhanced = SessionHelper.SensorSampleDataCreateAndInitialize
+	BottomMinSensorSampleEnhanced = SessionHelper.SensorSampleDataCreateAndInitialize
+	TopAvgSensorSampleEnhanced = SessionHelper.SensorSampleDataCreateAndInitialize
+	BottomAvgSensorSampleEnhanced = SessionHelper.SensorSampleDataCreateAndInitialize
 
-	BottomAvgSensorSample.Initialize
-	Dim BotAvgEmptyValList As List
-	BotAvgEmptyValList.Initialize
-	BottomAvgSensorSample.SensorValList = BotAvgEmptyValList
-	BottomAvgSensorSample.HeartRate = 0 		' start at arbitrary large number
-	BottomAvgSensorSample.RespitoryRate = 0     ' start at arbitrary large number
-	BottomAvgSensorSample.SampleDateTimeTick = 0
+	ClearSensorSample(TopMaxSensorSampleEnhanced, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+	ClearSensorSample(BottomMaxSensorSampleEnhanced, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
+	ClearSensorSample(TopMinSensorSampleEnhanced, SessionHelper.SESSION_TOP_NUM_SENSORS, True)
+	ClearSensorSample(BottomMinSensorSampleEnhanced, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, True)
+	ClearSensorSample(TopAvgSensorSampleEnhanced, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+	ClearSensorSample(BottomAvgSensorSampleEnhanced, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
+	
+'	
+'	TopMaxSensorSample.Initialize
+'	Dim TopEmptyValList As List
+'	TopEmptyValList.Initialize
+'	TopMaxSensorSample.SensorValList = TopEmptyValList
+'	TopMaxSensorSample.HeartRate = 0
+'	TopMaxSensorSample.RespitoryRate = 0
+'	TopMaxSensorSample.SampleDateTimeTick = 0
+'	
+'	BottomMaxSensorSample.Initialize
+'	Dim BottomEmptyValList As List
+'	BottomEmptyValList.Initialize
+'	BottomMaxSensorSample.SensorValList = BottomEmptyValList
+'	BottomMaxSensorSample.HeartRate = 0
+'	BottomMaxSensorSample.RespitoryRate = 0
+'	BottomMaxSensorSample.SampleDateTimeTick = 0
+'	
+'	
+'	TopMinSensorSample.Initialize
+'	Dim TopMinEmptyValList As List
+'	TopMinEmptyValList.Initialize
+'	TopMinSensorSample.SensorValList = TopMinEmptyValList
+'	TopMinSensorSample.HeartRate = 9999 		' start at arbitrary large number 
+'	TopMinSensorSample.RespitoryRate = 9999     ' start at arbitrary large number
+'	TopMinSensorSample.SampleDateTimeTick = 0
+'	
+'	BottomMinSensorSample.Initialize
+'	Dim BotMinEmptyValList As List
+'	BotMinEmptyValList.Initialize
+'	BottomMinSensorSample.SensorValList = BotMinEmptyValList
+'	BottomMinSensorSample.HeartRate = 9999 		' start at arbitrary large number
+'	BottomMinSensorSample.RespitoryRate = 9999     ' start at arbitrary large number
+'	BottomMinSensorSample.SampleDateTimeTick = 0
+'
+'
+'	TopAvgSensorSample.Initialize
+'	Dim TopAvgEmptyValList As List
+'	TopAvgEmptyValList.Initialize
+'	TopAvgSensorSample.SensorValList = TopAvgEmptyValList
+'	TopAvgSensorSample.HeartRate = 0 		' start at arbitrary large number
+'	TopAvgSensorSample.RespitoryRate = 0     ' start at arbitrary large number
+'	TopAvgSensorSample.SampleDateTimeTick = 0
+'
+'	BottomAvgSensorSample.Initialize
+'	Dim BotAvgEmptyValList As List
+'	BotAvgEmptyValList.Initialize
+'	BottomAvgSensorSample.SensorValList = BotAvgEmptyValList
+'	BottomAvgSensorSample.HeartRate = 0 		' start at arbitrary large number
+'	BottomAvgSensorSample.RespitoryRate = 0     ' start at arbitrary large number
+'	BottomAvgSensorSample.SampleDateTimeTick = 0
 
 	
 End Sub
@@ -175,85 +219,59 @@ Public Sub Clear
 	BottomMovingAvgSampleList.Clear
 	TopDeclippedSampleList.Clear
 	BottomDeclippedSampleList.Clear
-
-
 	
-	ClearMaxSensorSamples
-	ClearMinSensorSamples
-	ClearAvgSensorSamples
+	'ClearMaxSensorSamples
+	'ClearMinSensorSamples
+	'ClearAvgSensorSamples
+	ClearSensorSample(TopMaxSensorSample, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+	ClearSensorSample(BottomMaxSensorSample, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
+	ClearSensorSample(TopMinSensorSample, SessionHelper.SESSION_TOP_NUM_SENSORS, True)
+	ClearSensorSample(BottomMinSensorSample, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, True)
+	ClearSensorSample(TopAvgSensorSample, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+	ClearSensorSample(BottomAvgSensorSample, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
+	
+	ClearSensorSample(TopMaxSensorSampleEnhanced, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+	ClearSensorSample(BottomMaxSensorSampleEnhanced, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
+	ClearSensorSample(TopMinSensorSampleEnhanced, SessionHelper.SESSION_TOP_NUM_SENSORS, True)
+	ClearSensorSample(BottomMinSensorSampleEnhanced, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, True)
+	ClearSensorSample(TopAvgSensorSampleEnhanced, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+	ClearSensorSample(BottomAvgSensorSampleEnhanced, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
+	
 	AnalyzeDone = False
-
+	AnalyzeEnhancedDone = False
 	
 End Sub
 
-Private Sub ClearMaxSensorSamples
-	TopMaxSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
-	TopMaxSensorSample.HeartRate = 0
-	TopMaxSensorSample.RespitoryRate = 0
-	TopMaxSensorSample.SampleDateTimeTick = 0
-	Dim SensorIndex As Int
-	For SensorIndex = 0 To SessionHelper.SESSION_TOP_NUM_SENSORS - 1
-		Dim ZeroVal As Int = 0
-		TopMaxSensorSample.SensorValList.Add(ZeroVal)
-	Next
-	
-	BottomMaxSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
-	BottomMaxSensorSample.HeartRate = 0
-	BottomMaxSensorSample.RespitoryRate = 0
-	BottomMaxSensorSample.SampleDateTimeTick = 0
-	For SensorIndex = 0 To SessionHelper.SESSION_BOTTOM_NUM_SENSORS - 1
-		Dim ZeroVal As Int = 0
-		BottomMaxSensorSample.SensorValList.Add(ZeroVal)
-	Next
-	
-	AnalyzeDone = False
-End Sub
 
-Private Sub ClearMinSensorSamples
-	TopMinSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
-	TopMinSensorSample.HeartRate = 9999
-	TopMinSensorSample.RespitoryRate = 9999
-	TopMinSensorSample.SampleDateTimeTick = 0
-	Dim SensorIndex As Int
-	For SensorIndex = 0 To SessionHelper.SESSION_TOP_NUM_SENSORS - 1
-		Dim Val As Int = 999
-		TopMinSensorSample.SensorValList.Add(Val)
-	Next
-	
-	BottomMinSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
-	BottomMinSensorSample.HeartRate = 9999
-	BottomMinSensorSample.RespitoryRate = 9999
-	BottomMinSensorSample.SampleDateTimeTick = 0
-	For SensorIndex = 0 To SessionHelper.SESSION_BOTTOM_NUM_SENSORS - 1
-		Dim Val As Int = 999
-		BottomMinSensorSample.SensorValList.Add(Val)
-	Next
-	
-	AnalyzeDone = False
-End Sub
-	
-Private Sub ClearAvgSensorSamples
-	TopAvgSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
-	TopAvgSensorSample.HeartRate = 0
-	TopAvgSensorSample.RespitoryRate = 0
-	TopAvgSensorSample.SampleDateTimeTick = 0
-	Dim SensorIndex As Int
-	For SensorIndex = 0 To SessionHelper.SESSION_TOP_NUM_SENSORS - 1
-		Dim Val As Int = 0
-		TopAvgSensorSample.SensorValList.Add(Val)
-	Next
-	
-	BottomAvgSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
-	BottomAvgSensorSample.HeartRate = 0
-	BottomAvgSensorSample.RespitoryRate = 0
-	BottomAvgSensorSample.SampleDateTimeTick = 0
-	For SensorIndex = 0 To SessionHelper.SESSION_BOTTOM_NUM_SENSORS - 1
-		Dim Val As Int = 0
-		BottomAvgSensorSample.SensorValList.Add(Val)
-	Next
-	
-	AnalyzeDone = False
-End Sub
+'Private Sub ClearMaxSensorSamples
+'	TopMaxSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+'	ClearSensorSample(TopMaxSensorSample, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+'	
+'	BottomMaxSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+'	ClearSensorSample(BottomMaxSensorSample, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
+'	
+'	AnalyzeDone = False
+'End Sub
+'
+'Private Sub ClearMinSensorSamples
+'	TopMinSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+'	ClearSensorSample(TopMinSensorSample, SessionHelper.SESSION_TOP_NUM_SENSORS, True)
+'	
+'	BottomMinSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+'	ClearSensorSample(BottomMinSensorSample, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, True)
+'	
+'	AnalyzeDone = False
+'End Sub
+'	
+'Private Sub ClearAvgSensorSamples
+'	TopAvgSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+'	ClearSensorSample(TopAvgSensorSample, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
+'	
+'	BottomAvgSensorSample = SessionHelper.SensorSampleDataCreateAndInitialize
+'	ClearSensorSample(BottomAvgSensorSample, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
+'	
+'	AnalyzeDone = False
+'End Sub
 
 
 
@@ -271,6 +289,7 @@ Public Sub SetAllExceptSamples (InSessionId As String, InSessionName As String, 
 	Data.SessionVideoFileName = SessionHelper.SESSION_DEFAULT_VIDEO_FILE_NAME
 	Data.SessionDateTimeTicks = InSessionDateTimeTicks
 	AnalyzeDone = False
+	AnalyzeEnhancedDone = False
 	Return True
 
 End Sub
@@ -298,6 +317,7 @@ End Sub
 Public Sub SetBottomSensorSampleList(NewList As List) 
 	Data.BottomSensorSampleList = NewList
 	AnalyzeDone = False
+	AnalyzeEnhancedDone = False
 End Sub
 
 ' Gets a pointer to the internal BottomSensorSampleList.
@@ -315,8 +335,8 @@ End Sub
 '       be modified, just read from.
 '       If the session hasn't been analyzed before it will be in order to enhance the samples
 Public Sub GetTopEnhancedSampleList As List
-	If (Not(AnalyzeDone)) Then
-		Analyze
+	If (Not(AnalyzeEnhancedDone)) Then
+		AnalyzeEnhanced
 	End If
 	'Return TopConstRateSampleList
 	'Return TopMovingAvgSampleList
@@ -330,8 +350,8 @@ End Sub
 '       be modified, just read from.
 '       If the session hasn't been analyzed before it will be in order to enhance the samples
 Public Sub GetBottomEnhancedSampleList As List
-	If (Not(AnalyzeDone)) Then
-		Analyze
+	If (Not(AnalyzeEnhancedDone)) Then
+		AnalyzeEnhanced
 	End If
 	'Return BottomConstRateSampleList
 	'Return BottomMovingAvgSampleList
@@ -359,7 +379,19 @@ Private Sub CopySession(SrcSess As Session, DestSess As Session) As Boolean
 	DestSess.TopAvgSensorSample = SessionHelper.CloneSensorSampleData(SrcSess.TopAvgSensorSample)
 	DestSess.BottomAvgSensorSample = SessionHelper.CloneSensorSampleData(SrcSess.BottomAvgSensorSample)
 
+
+
+	DestSess.TopMaxSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.TopMaxSensorSampleEnhanced)
+	DestSess.BottomMaxSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.BottomMaxSensorSampleEnhanced)
+
+	DestSess.TopMinSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.TopMinSensorSampleEnhanced)
+	DestSess.BottomMinSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.BottomMinSensorSampleEnhanced)
+
+	DestSess.TopAvgSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.TopAvgSensorSampleEnhanced)
+	DestSess.BottomAvgSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.BottomAvgSensorSampleEnhanced)
+
 	DestSess.AnalyzeDone = SrcSess.AnalyzeDone
+	DestSess.AnalyzeEnhancedDone = SrcSess.AnalyzeEnhancedDone
 	
 	Return True
 End Sub
@@ -708,30 +740,40 @@ End Sub
 Private Sub Analyze
 	ImpLog.LogInfo("Session - Analyzing")
 	
-	' Start with a new TopMaxSensorSample and BottomMaxSensorSample that is zeroed out
-	ClearMaxSensorSamples
-	ClearMinSensorSamples
-	ClearAvgSensorSamples
-	
 	AnalyzeForMinMaxAvg(GetTopSensorSampleList, SessionHelper.SESSION_TOP_NUM_SENSORS, TopMaxSensorSample, TopMinSensorSample, TopAvgSensorSample)
 	AnalyzeForMinMaxAvg(GetBottomSensorSampleList, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, BottomMaxSensorSample, BottomMinSensorSample, BottomAvgSensorSample)
 
 	SessionDurationTicks = AnalyzeForSessionDurationTicks(GetTopSensorSampleList, GetBottomSensorSampleList)	
 
-	ImpLog.LogInfo("Session - Enhancing Samples")
-	FillConstRateSampleList(GetTopSensorSampleList, TopConstRateSampleList)
-	FillConstRateSampleList(GetBottomSensorSampleList, BottomConstRateSampleList)
-	
-	FillMovingAvgSampleList(TopConstRateSampleList, TopMovingAvgSampleList)
-	FillMovingAvgSampleList(BottomConstRateSampleList, BottomMovingAvgSampleList)
-	
-	FillDeclippedSampleList(TopMovingAvgSampleList, TopDeclippedSampleList)
-	FillDeclippedSampleList(BottomMovingAvgSampleList, BottomDeclippedSampleList)
-	
 	AnalyzeDone = True
 	ImpLog.LogInfo("Session - Finished Analyzing")
 
 End Sub
+
+
+Private Sub AnalyzeEnhanced
+	ImpLog.LogInfo("Session - AnalyzeEnhanced")
+
+	ImpLog.LogInfo("Session - Const Rate Samples")
+	FillConstRateSampleList(GetTopSensorSampleList, TopConstRateSampleList)
+	FillConstRateSampleList(GetBottomSensorSampleList, BottomConstRateSampleList)
+	
+	ImpLog.LogInfo("Session - Moving Avg Samples")
+	FillMovingAvgSampleList(TopConstRateSampleList, TopMovingAvgSampleList)
+	FillMovingAvgSampleList(BottomConstRateSampleList, BottomMovingAvgSampleList)
+	
+	ImpLog.LogInfo("Session - Declipped Samples")
+	FillDeclippedSampleList(TopMovingAvgSampleList, TopDeclippedSampleList)
+	FillDeclippedSampleList(BottomMovingAvgSampleList, BottomDeclippedSampleList)
+
+	AnalyzeForMinMaxAvg(TopDeclippedSampleList, SessionHelper.SESSION_TOP_NUM_SENSORS, TopMaxSensorSampleEnhanced, TopMinSensorSampleEnhanced, TopAvgSensorSampleEnhanced)
+	AnalyzeForMinMaxAvg(BottomDeclippedSampleList, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, BottomMaxSensorSampleEnhanced, BottomMinSensorSampleEnhanced, BottomAvgSensorSampleEnhanced)
+
+	AnalyzeEnhancedDone = True
+	ImpLog.LogInfo("Session - Finished AnalyzeEnhanced")
+
+End Sub
+
 
 
 ' Populate a list of SensorSampleData type instances such that each item in the list is a 
