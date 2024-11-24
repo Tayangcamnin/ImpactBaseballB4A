@@ -32,6 +32,9 @@ Sub Class_Globals
 	Private TopMovingAvgSampleList As List
 	Private BottomMovingAvgSampleList As List
 	
+	Private TopDeclippedSampleList As List
+	Private BottomDeclippedSampleList As List
+	
 	Private SESSION_MOTION_PITCHING As Int' = AppConsts.MOTION_PITCHING
 	Private SESSION_MOTION_HITTING As Int' = AppConsts.MOTION_HITTING
 	Private SESSION_MOTION_NOT_SET As Int' = AppConsts.MOTION_UNKNOWN
@@ -90,6 +93,8 @@ Public Sub Initialize
 	BottomConstRateSampleList.Initialize
 	TopMovingAvgSampleList.Initialize
 	BottomMovingAvgSampleList.Initialize
+	TopDeclippedSampleList.Initialize
+	BottomDeclippedSampleList.Initialize
 	
 	Dim BottomList As List
 	BottomList.Initialize
@@ -168,6 +173,10 @@ Public Sub Clear
 	BottomConstRateSampleList.Clear
 	TopMovingAvgSampleList.Clear
 	BottomMovingAvgSampleList.Clear
+	TopDeclippedSampleList.Clear
+	BottomDeclippedSampleList.Clear
+
+
 	
 	ClearMaxSensorSamples
 	ClearMinSensorSamples
@@ -310,7 +319,8 @@ Public Sub GetTopEnhancedSampleList As List
 		Analyze
 	End If
 	'Return TopConstRateSampleList
-	Return TopMovingAvgSampleList
+	'Return TopMovingAvgSampleList
+	Return TopDeclippedSampleList
 End Sub
 
 
@@ -324,7 +334,8 @@ Public Sub GetBottomEnhancedSampleList As List
 		Analyze
 	End If
 	'Return BottomConstRateSampleList
-	Return BottomMovingAvgSampleList
+	'Return BottomMovingAvgSampleList
+	Return BottomDeclippedSampleList
 End Sub
 
 ' Copy values from SrcSess to DestSess. 
@@ -534,158 +545,188 @@ Public Sub GetSessionDataVersion() As Int
 End Sub
 
 
-Private Sub Analyze
-	ImpLog.LogInfo("Session - Analyzing")
+' Clear one SensorSampleData instance.  This may be preferable to creating a new cleared one.
+' Samp is the SensorSampleData instance to clear.  It must not be null.  If its not been initialized it will be.
+' NumSensorValues is the number of sensor values to expect in the Samp.SensorValList.  Caller should probably pass
+'                  one of SessionHelper.SESSION_TOP_NUM_SENSORS or SessionHelper.SESSION_BOTTOM_NUM_SENSORS depending
+'                  on if Samp is for a top or bottom sensor.
+' ClearForMinCheck can be set to True to set all the values to a high value such that all valid values would be less 
+'                  Than the value set here.  Applies to all sensor values as well as HR and RR
+' Return True if worked or false if didn't
+Private Sub ClearSensorSample(Samp As SensorSampleData, NumSensorValues As Int, ClearForMinCheck As Boolean) As Boolean
+	If (Samp == Null) Then
+		ImpLog.LogError("Session ClearSensorSample had null sample")
+		Return False
+	End If
+
+	If (Not(Samp.IsInitialized)) Then
+		Samp.Initialize
+	End If
+
+	If ((Samp.SensorValList == Null)) Then
+		Dim ValList As List 
+		ValList.Initialize
+		Samp.SensorValList = ValList
+	End If
+	
+	If (Not(Samp.SensorValList.IsInitialized)) Then
+		Samp.SensorValList.Initialize
+	End If
+	
+	Dim InitVal As Int = 0 
+	If (ClearForMinCheck) Then
+		InitVal = 9999
+	End If
+
+	Samp.HeartRate = InitVal
+	Samp.RespitoryRate = InitVal
+	Samp.SampleDateTimeTick = 0
+
+	Samp.SensorValList.Clear
+	Dim SensorIndex As Int
+	For SensorIndex = 0 To NumSensorValues - 1
+		Dim ZeroVal As Int = InitVal
+		Samp.SensorValList.Add(ZeroVal)
+	Next
+
+	Return True
+End Sub
+
+
+' Analyze a sample list to find Min, Max, and Average samples
+' SampList is the list of SensorSampleData instances to analyze
+' NumSensorValues is the number of sensor values to expect in each sample's SensorValList.  Caller should probably pass
+'                  one of SessionHelper.SESSION_TOP_NUM_SENSORS or SessionHelper.SESSION_BOTTOM_NUM_SENSORS depending
+'                  on if Samp is for a top or bottom sensor.
+' MaxSamp is a SensorSampleData instance that will be set to the max values found in SampList
+' MinSamp is a SensorSampleData instance that will be set to the min values found in SampList
+' AvgSamp is a SensorSampleData instance that will be set to the average values found in SampList
+Private Sub AnalyzeForMinMaxAvg(SampList As List, NumSensorValues As Int, MaxSamp As SensorSampleData, MinSamp As SensorSampleData, AvgSamp As SensorSampleData) As Boolean
+	Dim RetVal As Boolean = True
+
+	RetVal = ClearSensorSample(MaxSamp, NumSensorValues, False)
+	RetVal = RetVal And ClearSensorSample(MinSamp, NumSensorValues, True)
+	RetVal = RetVal And ClearSensorSample(AvgSamp, NumSensorValues, False)
+	
+	If (Not(RetVal)) Then
+		Return False
+	End If
+
+	' loop through all samples and save data like max values for the session
+	' get a new max sensor sample data
+	Dim SampleCounter As Int = 0
+	For Each SampData As SensorSampleData In SampList
+		
+		' Max samples HR and RR
+		If (SampData.HeartRate > MaxSamp.HeartRate) Then
+			' found a new max heart rate
+			MaxSamp.HeartRate = SampData.HeartRate
+		End If
+		If (SampData.RespitoryRate > MaxSamp.RespitoryRate) Then
+			' found a new max respitory rate
+			MaxSamp.RespitoryRate = SampData.RespitoryRate
+		End If
+
+		' Min Samples HH and RR
+		If (SampData.HeartRate < MinSamp.HeartRate) Then
+			' found a new min heart rate
+			MinSamp.HeartRate = SampData.HeartRate
+		End If
+		If (SampData.RespitoryRate < MinSamp.RespitoryRate) Then
+			' found a new min respitory rate
+			MinSamp.RespitoryRate = SampData.RespitoryRate
+		End If
+
+		AvgSamp.HeartRate = AvgSamp.HeartRate + SampData.HeartRate
+		AvgSamp.RespitoryRate = AvgSamp.RespitoryRate + SampData.RespitoryRate
+
+		' Now go through the EMG sensor activation values and check for min / max values
+		Dim ValIndex As Int = 0
+		For Each SensorVal As Int In SampData.SensorValList
+			
+			If (SensorVal > MaxSamp.SensorValList.Get(ValIndex)) Then
+				MaxSamp.SensorValList.Set(ValIndex, SensorVal)
+			End If
+			If (SensorVal < MinSamp.SensorValList.Get(ValIndex)) Then
+				MinSamp.SensorValList.Set(ValIndex, SensorVal)
+			End If
+			Dim CurSum As Int = AvgSamp.SensorValList.Get(ValIndex)
+			AvgSamp.SensorValList.Set(ValIndex, (SensorVal + CurSum))
+			ValIndex = ValIndex + 1
+		Next
+		SampleCounter = SampleCounter + 1
+	Next
+
+	'swap out the sum's for averages
+	AvgSamp.HeartRate = AvgSamp.HeartRate / SampleCounter
+	AvgSamp.RespitoryRate = AvgSamp.RespitoryRate / SampleCounter
+	Dim TempIndex As Int = 0
+	For Each SensorVal As Int In AvgSamp.SensorValList
+		Dim Sum As Int = AvgSamp.SensorValList.Get(TempIndex)
+		AvgSamp.SensorValList.Set(TempIndex, Sum / SampleCounter)
+		TempIndex = TempIndex + 1
+	Next
+	
+	Return True
+End Sub
+
+
+' Analyze two lists of SensorSampleData instances for the duration using the earliest and
+' latest time stamps in each list.
+' SampList1 is one list of SessionSampleData instances it must be in order earliest to latest
+' SampList2 is another list of SessionSampleData instances it must be in order earliest to latest
+' Returns the duration in ticks
+Private Sub AnalyzeForSessionDurationTicks(SampList1 As List, SampList2 As List) As Long
+	Dim RetDuration As Long = 0
 	Dim EarliestTick As Long = AppConsts.MAX_TICKS
 	Dim LatestTick As Long = AppConsts.MIN_TICKS
-	SessionDurationTicks = 0
+	
+	If (SampList1.Size > 0) Then 
+		EarliestTick = SampList1.Get(0).As(SensorSampleData).SampleDateTimeTick
+		LatestTick = SampList1.Get(SampList1.Size - 1).As(SensorSampleData).SampleDateTimeTick
+	End If
+	
+	If (SampList2.Size > 0) Then
+		If (SampList2.Get(0).As(SensorSampleData).SampleDateTimeTick < EarliestTick) Then
+			EarliestTick = SampList2.Get(0).As(SensorSampleData).SampleDateTimeTick
+		End If
+		
+		If (SampList2.Get(SampList2.Size - 1).As(SensorSampleData).SampleDateTimeTick > LatestTick) Then
+			LatestTick = SampList2.Get(SampList2.Size - 1).As(SensorSampleData).SampleDateTimeTick
+		End If
+	End If
+	
+	If ((Not(LatestTick == AppConsts.MIN_TICKS)) And (Not(EarliestTick == AppConsts.MAX_TICKS))) Then
+		RetDuration = LatestTick - EarliestTick
+	End If
+	
+	Return RetDuration
+End Sub
+
+
+
+Private Sub Analyze
+	ImpLog.LogInfo("Session - Analyzing")
 	
 	' Start with a new TopMaxSensorSample and BottomMaxSensorSample that is zeroed out
 	ClearMaxSensorSamples
 	ClearMinSensorSamples
 	ClearAvgSensorSamples
 	
-	' loop through all samples and save data like max values for the session
-	' get a new max sensor sample data
-	Dim TopSampleCounter As Int = 0
-	For Each TopSampData As SensorSampleData In GetTopSensorSampleList
-		
-		If (TopSampData.SampleDateTimeTick < EarliestTick) Then
-			EarliestTick = TopSampData.SampleDateTimeTick
-		End If
-		If (TopSampData.SampleDateTimeTick > LatestTick) Then
-			LatestTick = TopSampData.SampleDateTimeTick
-		End If
-		
-		' Top Max samples HR and RR
-		If (TopSampData.HeartRate > TopMaxSensorSample.HeartRate) Then
-			' found a new max heart rate
-			TopMaxSensorSample.HeartRate = TopSampData.HeartRate
-		End If
-		If (TopSampData.RespitoryRate > TopMaxSensorSample.RespitoryRate) Then
-			' found a new max respitory rate
-			TopMaxSensorSample.RespitoryRate = TopSampData.RespitoryRate
-		End If
+	AnalyzeForMinMaxAvg(GetTopSensorSampleList, SessionHelper.SESSION_TOP_NUM_SENSORS, TopMaxSensorSample, TopMinSensorSample, TopAvgSensorSample)
+	AnalyzeForMinMaxAvg(GetBottomSensorSampleList, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, BottomMaxSensorSample, BottomMinSensorSample, BottomAvgSensorSample)
 
-		' Top Min Samples HH and RR
-		If (TopSampData.HeartRate < TopMinSensorSample.HeartRate) Then
-			' found a new min heart rate
-			TopMinSensorSample.HeartRate = TopSampData.HeartRate
-		End If
-		If (TopSampData.RespitoryRate < TopMinSensorSample.RespitoryRate) Then
-			' found a new min respitory rate
-			TopMinSensorSample.RespitoryRate = TopSampData.RespitoryRate
-		End If
+	SessionDurationTicks = AnalyzeForSessionDurationTicks(GetTopSensorSampleList, GetBottomSensorSampleList)	
 
-		TopAvgSensorSample.HeartRate = TopAvgSensorSample.HeartRate + TopSampData.HeartRate
-		TopAvgSensorSample.RespitoryRate = TopAvgSensorSample.RespitoryRate + TopSampData.RespitoryRate
-
-		' Now go through the EMG activation values and check for min / max values
-	    Dim TopValIndex As Int = 0
-		For Each SensorVal As Int In TopSampData.SensorValList
-			
-			If (SensorVal > TopMaxSensorSample.SensorValList.Get(TopValIndex)) Then
-				TopMaxSensorSample.SensorValList.Set(TopValIndex, SensorVal)
-			End If
-			If (SensorVal < TopMinSensorSample.SensorValList.Get(TopValIndex)) Then
-				TopMinSensorSample.SensorValList.Set(TopValIndex, SensorVal)
-			End If
-			Dim CurSum As Int = TopAvgSensorSample.SensorValList.Get(TopValIndex)
-			TopAvgSensorSample.SensorValList.Set(TopValIndex, (SensorVal + CurSum))
-			TopValIndex = TopValIndex + 1
-		Next
-        TopSampleCounter = TopSampleCounter + 1
-	Next
-
-	'swap out the sum's for averages
-	TopAvgSensorSample.HeartRate = TopAvgSensorSample.HeartRate / TopSampleCounter
-	TopAvgSensorSample.RespitoryRate = TopAvgSensorSample.RespitoryRate / TopSampleCounter
-	Dim TempTopIndex As Int = 0
-	For Each SensorVal As Int In TopAvgSensorSample.SensorValList
-		Dim Sum As Int = TopAvgSensorSample.SensorValList.Get(TempTopIndex)
-		TopAvgSensorSample.SensorValList.Set(TempTopIndex, Sum / TopSampleCounter)
-		TempTopIndex = TempTopIndex + 1
-	Next
-
-
-	' loop through all samples and save data like max values for the session
-	' get a new max sensor sample data
-	Dim BotSampleCounter As Int = 0
-	For Each BotSampData As SensorSampleData In GetBottomSensorSampleList
-		
-		If (BotSampData.SampleDateTimeTick < EarliestTick) Then
-			EarliestTick = BotSampData.SampleDateTimeTick
-		End If
-		If (BotSampData.SampleDateTimeTick > LatestTick) Then
-			LatestTick = BotSampData.SampleDateTimeTick
-		End If
-		
-		' Bot max HR and RR
-		If (BotSampData.HeartRate > BottomMaxSensorSample.HeartRate) Then
-			' found a new max heart rate
-			BottomMaxSensorSample.HeartRate = BotSampData.HeartRate
-		End If
-		If (BotSampData.RespitoryRate > BottomMaxSensorSample.RespitoryRate) Then
-			' found a new max respitory rate
-			BottomMaxSensorSample.RespitoryRate = BotSampData.RespitoryRate
-		End If
-		
-		' Bot min HR and RR
-		If (BotSampData.HeartRate < BottomMinSensorSample.HeartRate) Then
-			' found a new min heart rate
-			BottomMinSensorSample.HeartRate = BotSampData.HeartRate
-		End If
-		If (BotSampData.RespitoryRate < BottomMinSensorSample.RespitoryRate) Then
-			' found a new min respitory rate
-			BottomMinSensorSample.RespitoryRate = BotSampData.RespitoryRate
-		End If
-		
-		BottomAvgSensorSample.HeartRate = BottomAvgSensorSample.HeartRate + BotSampData.HeartRate
-		BottomAvgSensorSample.RespitoryRate = BottomAvgSensorSample.RespitoryRate + BotSampData.RespitoryRate
-		
-		' Now go through the EMG activation values
-		Dim BotValIndex As Int = 0
-		For Each SensorVal As Int In BotSampData.SensorValList
-
-			' check for new max value 
-			If (SensorVal > BottomMaxSensorSample.SensorValList.Get(BotValIndex)) Then
-				BottomMaxSensorSample.SensorValList.Set(BotValIndex, SensorVal)
-			End If
-			
-			' check for new min value
-			If (SensorVal < BottomMinSensorSample.SensorValList.Get(BotValIndex)) Then
-				BottomMinSensorSample.SensorValList.Set(BotValIndex, SensorVal)
-			End If
-			
-			' sum all the values
-			Dim CurSum As Int = BottomAvgSensorSample.SensorValList.Get(BotValIndex)
-			BottomAvgSensorSample.SensorValList.Set(BotValIndex, (SensorVal + CurSum))
-			
-			BotValIndex = BotValIndex + 1
-		Next
-		BotSampleCounter = BotSampleCounter + 1
-	Next
-	
-	'swap out the sum's for averages
-	BottomAvgSensorSample.HeartRate = BottomAvgSensorSample.HeartRate / BotSampleCounter
-	BottomAvgSensorSample.RespitoryRate = BottomAvgSensorSample.RespitoryRate / BotSampleCounter
-	Dim TempBotIndex As Int = 0
-	For Each SensorVal As Int In BottomAvgSensorSample.SensorValList
-		Dim Sum As Int = BottomAvgSensorSample.SensorValList.Get(TempBotIndex)
-		BottomAvgSensorSample.SensorValList.Set(TempBotIndex, Sum / BotSampleCounter)
-		TempBotIndex = TempBotIndex + 1
-	Next
-
-	If ((Not(LatestTick == AppConsts.MIN_TICKS)) And (Not(EarliestTick == AppConsts.MAX_TICKS))) Then
-		SessionDurationTicks = LatestTick - EarliestTick
-	End If
-	
 	ImpLog.LogInfo("Session - Enhancing Samples")
 	FillConstRateSampleList(GetTopSensorSampleList, TopConstRateSampleList)
 	FillConstRateSampleList(GetBottomSensorSampleList, BottomConstRateSampleList)
 	
 	FillMovingAvgSampleList(TopConstRateSampleList, TopMovingAvgSampleList)
 	FillMovingAvgSampleList(BottomConstRateSampleList, BottomMovingAvgSampleList)
+	
+	FillDeclippedSampleList(TopMovingAvgSampleList, TopDeclippedSampleList)
+	FillDeclippedSampleList(BottomMovingAvgSampleList, BottomDeclippedSampleList)
 	
 	AnalyzeDone = True
 	ImpLog.LogInfo("Session - Finished Analyzing")
@@ -694,9 +735,136 @@ End Sub
 
 
 ' Populate a list of SensorSampleData type instances such that each item in the list is a 
+' declipped. 
+' SampList is a List of SensorSampleData types to for which the declipped data will be created
+' DeclippedSampList will be contain the declipped samples upon successful return.  It will
+'                   be cleared and any existing items in the list will be lost
+'                   Upon successful return this list will have the same number of samples as
+'                   SampList had
+' Return True if worked or False if did not.
+Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List) As Boolean
+	If (Not(DeclippedSampList.IsInitialized)) Or (Not(SampList.IsInitialized)) Then
+		ImpLog.LogError("Session FillDeclippedSampleList List not initialized")
+		Return False
+	End If
+
+	DeclippedSampList.Clear
+	If (SampList.Size < 1) Then
+		' no items to declip, so return true and leave DeclippedSampList empty.
+		Return True
+	End If
+	
+	Dim ClipMax As Int = 100
+	
+	' List of Sample indexes for each sensor to mark the start of a run of clipped values
+	Dim FirstIndexList As List
+	FirstIndexList.Initialize
+	
+	' List of Sample indexes for each sensor to mark the end of a run of clipped values
+	Dim LastIndexList As List
+	LastIndexList.Initialize
+
+	Dim NumValsClippedList As List
+	NumValsClippedList.Initialize
+	Dim ValIndex As Int
+	For ValIndex = 0 To SampList.Get(0).As(SensorSampleData).SensorValList.Size - 1
+		NumValsClippedList.Add(0)
+		FirstIndexList.Add(-1)
+		LastIndexList.Add(-1)
+	Next
+	
+	Dim SampIndex As Int
+	For SampIndex = 0 To SampList.Size - 1
+		Dim OneSamp As SensorSampleData = SampList.Get(SampIndex)
+		
+		' clone the sample and put it in the declipped list, we'll adjust if needed below
+		DeclippedSampList.Add(SessionHelper.CloneSensorSampleData(OneSamp))
+		
+		Dim SensorValIndex As Int
+		For SensorValIndex = 0 To OneSamp.SensorValList.Size -1 
+			Dim OneVal As Int = OneSamp.SensorValList.Get(SensorValIndex)
+			
+			If (OneVal >= ClipMax) Then
+				' Found a clipped value if its the first then set the first index
+				' also set the last index as this is so far the last in the run of clipped values
+				If (FirstIndexList.Get(SensorValIndex).As(Int) < 0) Then
+					' first index wasn't set so this is the first clipped in the run
+					FirstIndexList.Set(SensorValIndex, SampIndex)
+				End If
+				' always set the last index for the clipped run of values as this is 
+				' currently the last index we know of
+				LastIndexList.Set(SensorValIndex, SampIndex)
+			Else
+				' not a clipped value, if first and last are set then declip that run 
+				' if first and last are not set then just copy the value.
+				Dim FirstIndex As Int = FirstIndexList.Get(SensorValIndex)
+				If (FirstIndex >= 0) Then
+					' we have a run of clipped values that just ended.
+					Dim LastIndex As Int = LastIndexList.Get(SensorValIndex)
+					AdjustClippedSamples(DeclippedSampList, FirstIndex, LastIndex, SensorValIndex, ClipMax)
+					FirstIndexList.Set(SensorValIndex, -1)
+					LastIndexList.Set(SensorValIndex, -1)
+				End If
+			End If
+		Next
+	Next
+	
+	Dim SensorIdx As Int 
+	For SensorIdx = 0 To FirstIndexList.Size - 1
+		Dim FirstSampleIdx As Int = FirstIndexList.Get(SensorIdx)
+		If (FirstSampleIdx >= 0) Then
+			' the samples ended with a run of clipped data for this sensor index
+			Dim LastSampleIdx As Int = LastIndexList.Get(SensorIdx)
+			AdjustClippedSamples(DeclippedSampList, FirstSampleIdx, LastSampleIdx, SensorIdx, ClipMax)
+			FirstIndexList.Set(SensorIdx, -1)
+			LastIndexList.Set(SensorIdx, -1)
+		End If
+		
+	Next
+	
+	' now we need to normalize the declipped sample because we adjusted them to be above the clip max above
+	' normalize samples in DeclippedSampleList here
+	
+	Return True
+End Sub
+
+' Adjust the clipped samples to values above the clipping max such that they 
+' peak at the middle of the clipped values and the rest of the values 
+' are interpolated up to the max value.  When we return the values will be above the clipping threshold
+' Returns the adjusted max value for the set of samples
+Private Sub AdjustClippedSamples(SampList As List, FirstIndex As Int, LastIndex As Int, SensorValIndex As Int, ClippingMax As Int) As Int
+	Dim NumClippedValues As Int = LastIndex - FirstIndex + 1
+	Dim MidIndex As Int = FirstIndex + Round((LastIndex - FirstIndex)/2)
+	
+	Dim SamplesPerSecond As Int = AppVars.SettingsGetEnhancedSamplesPerSecond
+	Dim ClippedSeconds As Double = NumClippedValues / SamplesPerSecond
+	
+	' This is somewhat arbitrary.  For each second of clipped values we'll adjust to 
+	' add half of the clipping max at the peak.  
+	Dim PeakValue As Double = ClippingMax + (ClippedSeconds * (ClippingMax/2))  
+	
+	Dim AdjustDelta As Double = (PeakValue - ClippingMax) / NumClippedValues
+	Dim Adjustment As Double = 0.0
+	Dim SampIndex As Int
+	For SampIndex = FirstIndex To LastIndex
+		If (SampIndex < MidIndex) Then
+			Adjustment = Adjustment + AdjustDelta
+		Else
+			Adjustment = Adjustment - AdjustDelta
+		End If
+		Dim OneSamp As SensorSampleData = SampList.Get(SampIndex)
+		Dim CurSensorVal As Int = OneSamp.SensorValList.Get(SensorValIndex)
+		Dim NewSensorVal As Int = Round(CurSensorVal + Adjustment)
+		OneSamp.SensorValList.Set(SensorValIndex, NewSensorVal)
+	Next
+	
+	Return Round(PeakValue)
+End Sub
+
+' Populate a list of SensorSampleData type instances such that each item in the list is a 
 ' moving average.
 ' SampList is a List of SensorSampleData types to for which the moving average will be calculated
-' ConstRateSampList will be contain the constant rate samples upon successful return.  It will
+' MovingAvgSampList will be contain the moving average samples upon successful return.  It will
 '                   be cleared and any existing items in the list will be lost
 '                   Upon successful return this list will have the same number of samples as
 '                   SampList had
