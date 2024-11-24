@@ -48,7 +48,7 @@ Sub Class_Globals
 	
 	'''''''  These items are calculated During Analysis
 	' Set to true after session has been analyzed
-	Private AnalyzeDone As Boolean = False
+	Private AnalyzeRawDone As Boolean = False
 	
 	Private AnalyzeEnhancedDone As Boolean = False
 	
@@ -237,7 +237,7 @@ Public Sub Clear
 	ClearSensorSample(TopAvgSensorSampleEnhanced, SessionHelper.SESSION_TOP_NUM_SENSORS, False)
 	ClearSensorSample(BottomAvgSensorSampleEnhanced, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, False)
 	
-	AnalyzeDone = False
+	AnalyzeRawDone = False
 	AnalyzeEnhancedDone = False
 	
 End Sub
@@ -288,7 +288,7 @@ Public Sub SetAllExceptSamples (InSessionId As String, InSessionName As String, 
 	Data.AthleteId = InAthleteId
 	Data.SessionVideoFileName = SessionHelper.SESSION_DEFAULT_VIDEO_FILE_NAME
 	Data.SessionDateTimeTicks = InSessionDateTimeTicks
-	AnalyzeDone = False
+	AnalyzeRawDone = False
 	AnalyzeEnhancedDone = False
 	Return True
 
@@ -299,7 +299,8 @@ End Sub
 '      list pointer to point to the one passed in
 Public Sub SetTopSensorSampleList(NewList As List) 
 	Data.TopSensorSampleList = NewList
-	AnalyzeDone = False
+	AnalyzeRawDone = False
+	AnalyzeEnhancedDone = False
 End Sub
 
 
@@ -316,7 +317,7 @@ End Sub
 '      list pointer to point to the one passed in
 Public Sub SetBottomSensorSampleList(NewList As List) 
 	Data.BottomSensorSampleList = NewList
-	AnalyzeDone = False
+	AnalyzeRawDone = False
 	AnalyzeEnhancedDone = False
 End Sub
 
@@ -390,7 +391,7 @@ Private Sub CopySession(SrcSess As Session, DestSess As Session) As Boolean
 	DestSess.TopAvgSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.TopAvgSensorSampleEnhanced)
 	DestSess.BottomAvgSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.BottomAvgSensorSampleEnhanced)
 
-	DestSess.AnalyzeDone = SrcSess.AnalyzeDone
+	DestSess.AnalyzeRawDone = SrcSess.AnalyzeRawDone
 	DestSess.AnalyzeEnhancedDone = SrcSess.AnalyzeEnhancedDone
 	
 	Return True
@@ -736,21 +737,24 @@ Private Sub AnalyzeForSessionDurationTicks(SampList1 As List, SampList2 As List)
 End Sub
 
 
-
-Private Sub Analyze
-	ImpLog.LogInfo("Session - Analyzing")
+' Analyze the Raw Session data and save analysis results such as
+' Minimum, maximum and average values for samples of each muscle and HR,RR, session duration
+Private Sub AnalyzeRaw
+	ImpLog.LogInfo("Session - Analyzing Raw Data")
 	
 	AnalyzeForMinMaxAvg(GetTopSensorSampleList, SessionHelper.SESSION_TOP_NUM_SENSORS, TopMaxSensorSample, TopMinSensorSample, TopAvgSensorSample)
 	AnalyzeForMinMaxAvg(GetBottomSensorSampleList, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, BottomMaxSensorSample, BottomMinSensorSample, BottomAvgSensorSample)
 
 	SessionDurationTicks = AnalyzeForSessionDurationTicks(GetTopSensorSampleList, GetBottomSensorSampleList)	
 
-	AnalyzeDone = True
-	ImpLog.LogInfo("Session - Finished Analyzing")
+	AnalyzeRawDone = True
+	ImpLog.LogInfo("Session - Finished Analyzing Raw Data")
 
 End Sub
 
 
+' Analyze the Enhanced Session data and save analysis results such as
+' Minimum, maximum and average values for samples of each muscle and HR,RR, session duration
 Private Sub AnalyzeEnhanced
 	ImpLog.LogInfo("Session - AnalyzeEnhanced")
 
@@ -865,7 +869,44 @@ Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List)
 	Next
 	
 	' now we need to normalize the declipped sample because we adjusted them to be above the clip max above
-	' normalize samples in DeclippedSampleList here
+	' normalize samples in DeclippedSampleList here.  If we saved the return value from AdjustClippedSamples
+	' then we wouldn't need to calculate the max, that could be a future optimization, but for now
+	' just calc the max samples
+	
+	Dim NumSensorValues As Int = DeclippedSampList.Get(0).As(SensorSampleData).SensorValList.Size
+	
+	Dim AdjustedMaxSamp As SensorSampleData
+	AdjustedMaxSamp.Initialize
+	ClearSensorSample(AdjustedMaxSamp, NumSensorValues, False)
+	
+	Dim AdjustedMinSamp As SensorSampleData
+	AdjustedMinSamp.Initialize
+	ClearSensorSample(AdjustedMinSamp, NumSensorValues, True)
+
+	Dim AdjustedAvgSamp As SensorSampleData
+	AdjustedAvgSamp.Initialize
+	ClearSensorSample(AdjustedAvgSamp, NumSensorValues, False)
+	
+	AnalyzeForMinMaxAvg(DeclippedSampList, NumSensorValues, AdjustedMaxSamp, AdjustedMinSamp, AdjustedAvgSamp)
+
+	' List of Doubles to multiply each value by so that nothing is greater than ClipMax
+	Dim SensorMultList As List
+	SensorMultList.Initialize
+	For Each OneMaxSensorVal As Int In AdjustedMaxSamp.SensorValList
+		If (OneMaxSensorVal < ClipMax) Then
+			SensorMultList.Add(1.0)
+		Else 
+			SensorMultList.Add((ClipMax -1) / OneMaxSensorVal)
+		End If
+	Next
+
+	For Each OneSamp As SensorSampleData In DeclippedSampList
+		Dim ValIndex As Int
+		For ValIndex = 0 To OneSamp.SensorValList.Size - 1
+			Dim CurVal As Int = OneSamp.SensorValList.Get(ValIndex)
+			OneSamp.SensorValList.Set(ValIndex, Round(CurVal * SensorMultList.Get(ValIndex)))
+		Next
+	Next
 	
 	Return True
 End Sub
@@ -1135,8 +1176,8 @@ End Sub
 ' This method will call Analyze if the session has not been analyzed yet which 
 ' could be a lenghty operation depending on the duration of the session
 Public Sub GetCopyOfTopMaxSensorSampleData As SensorSampleData
-	If (Not(AnalyzeDone)) Then
-		Analyze
+	If (Not(AnalyzeRawDone)) Then
+		AnalyzeRaw
 	End If
 	
 	Return SessionHelper.CloneSensorSampleData(TopMaxSensorSample)
@@ -1147,8 +1188,8 @@ End Sub
 ' This method will call Analyze if the session has not been analyzed yet which 
 ' could be a lenghty operation depending on the duration of the session
 Public Sub GetCopyOfBottomMaxSensorSampleData As SensorSampleData
-	If (Not(AnalyzeDone)) Then
-		Analyze
+	If (Not(AnalyzeRawDone)) Then
+		AnalyzeRaw
 	End If
 	
 	Return SessionHelper.CloneSensorSampleData(BottomMaxSensorSample)
@@ -1159,8 +1200,8 @@ End Sub
 ' This method will call Analyze if the session has not been analyzed yet which 
 ' could be a lenghty operation depending on the duration of the session
 Public Sub GetCopyOfTopMinSensorSampleData As SensorSampleData
-	If (Not(AnalyzeDone)) Then
-		Analyze
+	If (Not(AnalyzeRawDone)) Then
+		AnalyzeRaw
 	End If
 	
 	Return SessionHelper.CloneSensorSampleData(TopMinSensorSample)
@@ -1171,8 +1212,8 @@ End Sub
 ' This method will call Analyze if the session has not been analyzed yet which 
 ' could be a lenghty operation depending on the duration of the session
 Public Sub GetCopyOfBottomMinSensorSampleData As SensorSampleData
-	If (Not(AnalyzeDone)) Then
-		Analyze
+	If (Not(AnalyzeRawDone)) Then
+		AnalyzeRaw
 	End If
 	
 	Return SessionHelper.CloneSensorSampleData(BottomMinSensorSample)
@@ -1183,8 +1224,8 @@ End Sub
 ' This method will call Analyze if the session has not been analyzed yet which 
 ' could be a lenghty operation depending on the duration of the session
 Public Sub GetCopyOfTopAvgSensorSampleData As SensorSampleData
-	If (Not(AnalyzeDone)) Then
-		Analyze
+	If (Not(AnalyzeRawDone)) Then
+		AnalyzeRaw
 	End If
 	
 	Return SessionHelper.CloneSensorSampleData(TopAvgSensorSample)
@@ -1195,18 +1236,91 @@ End Sub
 ' This method will call Analyze if the session has not been analyzed yet which 
 ' could be a lenghty operation depending on the duration of the session
 Public Sub GetCopyOfBottomAvgSensorSampleData As SensorSampleData
-	If (Not(AnalyzeDone)) Then
-		Analyze
+	If (Not(AnalyzeRawDone)) Then
+		AnalyzeRaw
 	End If
 	
 	Return SessionHelper.CloneSensorSampleData(BottomAvgSensorSample)
 End Sub
 
 
+' Makes a copy of the TopMaxSensorSampleData which Contains the Max values for 
+' for each sensor during the session.
+' This method will call Analyze if the session has not been analyzed yet which 
+' could be a lenghty operation depending on the duration of the session
+Public Sub GetCopyOfTopEnhancedMaxSensorSampleData As SensorSampleData
+	If (Not(AnalyzeEnhancedDone)) Then
+		AnalyzeEnhanced
+	End If
+	
+	Return SessionHelper.CloneSensorSampleData(TopMaxSensorSampleEnhanced)
+End Sub
+
+' Makes a copy of the BottomMaxSensorSampleData which Contains the Max values for 
+' for each sensor during the session.
+' This method will call Analyze if the session has not been analyzed yet which 
+' could be a lenghty operation depending on the duration of the session
+Public Sub GetCopyOfBottomEnhancedMaxSensorSampleData As SensorSampleData
+	If (Not(AnalyzeEnhancedDone)) Then
+		AnalyzeEnhanced
+	End If
+	
+	Return SessionHelper.CloneSensorSampleData(BottomMaxSensorSampleEnhanced)
+End Sub
+
+' Makes a copy of the TopMinSensorSampleData which Contains the Min values for 
+' for each sensor during the session.
+' This method will call Analyze if the session has not been analyzed yet which 
+' could be a lenghty operation depending on the duration of the session
+Public Sub GetCopyOfTopEnhancedMinSensorSampleData As SensorSampleData
+	If (Not(AnalyzeEnhancedDone)) Then
+		AnalyzeEnhanced
+	End If
+	
+	Return SessionHelper.CloneSensorSampleData(TopMinSensorSampleEnhanced)
+End Sub
+
+' Makes a copy of the BottomMinSensorSampleData which Contains the Min values for 
+' for each sensor during the session.
+' This method will call Analyze if the session has not been analyzed yet which 
+' could be a lenghty operation depending on the duration of the session
+Public Sub GetCopyOfBottomEnhancedMinSensorSampleData As SensorSampleData
+	If (Not(AnalyzeEnhancedDone)) Then
+		AnalyzeEnhanced
+	End If
+	
+	Return SessionHelper.CloneSensorSampleData(BottomMinSensorSampleEnhanced)
+End Sub
+
+' Makes a copy of the TopAvgSensorSampleData which Contains the average values for 
+' for each sensor during the session.
+' This method will call Analyze if the session has not been analyzed yet which 
+' could be a lenghty operation depending on the duration of the session
+Public Sub GetCopyOfTopEnhancedAvgSensorSampleData As SensorSampleData
+	If (Not(AnalyzeEnhancedDone)) Then
+		AnalyzeEnhanced
+	End If
+	
+	Return SessionHelper.CloneSensorSampleData(TopAvgSensorSampleEnhanced)
+End Sub
+
+' Makes a copy of the BottomAvgSensorSampleData which Contains the average values for 
+' for each sensor during the session.
+' This method will call Analyze if the session has not been analyzed yet which 
+' could be a lenghty operation depending on the duration of the session
+Public Sub GetCopyOfBottomEnhancedAvgSensorSampleData As SensorSampleData
+	If (Not(AnalyzeEnhancedDone)) Then
+		AnalyzeEnhanced
+	End If
+	
+	Return SessionHelper.CloneSensorSampleData(BottomAvgSensorSampleEnhanced)
+End Sub
+
+
 
 Public Sub GetSessionDurationTicks As Long
-	If (SessionDurationTicks < 1) Then 
-		Analyze
+	If ((SessionDurationTicks < 1) Or (Not(AnalyzeRawDone))) Then 
+		AnalyzeRaw
 	End If
 	
 	Return SessionDurationTicks
