@@ -15,12 +15,17 @@ Sub Class_Globals
 	Private SettingsBigPanel As Panel 'ignore
 	Private SettingsSaveButton As Button 'ignore
 	
-	Private SettingsExportLabel As Label 'ignore
-	Private SettingsExportPanel As Panel 'ignore
+	Private SettingsSessionsLabel As Label 'ignore
+	Private SettingsSessionsPanel As Panel 'ignore
+	
 	Private SettingsExportIncludeVideoLabel As Label 'ignore
 	Private SettingsExportIncludeVideoB4XSwitch As B4XSwitch 'ignore
+	
 	Private SettingsExportAsZipLabel As Label 'ignore
 	Private SettingsExportAsZipB4XSwitch As B4XSwitch 'ignore
+	
+	Private SettingsEnhancedSamplesB4XSwitch As B4XSwitch 'ignore
+	Private SettingsEnhancedSamplesLabel As Label 'ignore
 	
 	Private SettingsLogPanel As Panel 'ignore
 	Private SettingsLogLabel As Label 'ignore
@@ -42,6 +47,7 @@ Sub Class_Globals
 	Private Const SETTINGS_MENU_SET_TO_DEFAULTS As String = "Default Settings"
 	
 	Public ImportSettingsContentChooser As ContentChooser
+
 End Sub
 
 'You can add more parameters here.
@@ -74,9 +80,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsSaveButton.Background = SaveButDraw
 	UiHelper.HorizCenterAndSetWidthInParent(SettingsSaveButton, 100%x * .70)
 
-	'setup SettingsExportPanel
-	SettingsExportPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
-	UiHelper.HorizCenterInParent(SettingsExportPanel)
+	'setup Session Settings Panel
+	SettingsSessionsPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterInParent(SettingsSessionsPanel)
 
 	'setup SettingsLogPanel
 	SettingsLogPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
@@ -101,6 +107,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	UiHelper.HorizCenterTwoInParent(SettingsExportIncludeVideoLabel, SettingsExportIncludeVideoB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsExportAsZipLabel, SettingsExportAsZipB4XSwitch.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsEnhancedSamplesLabel, SettingsEnhancedSamplesB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogLevelLabel, SettingsLogLevelB4XComboBox.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogEnabledLabel, SettingsLogEnabledB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogToFileLabel, SettingsLogToFileB4XSwitch.mBase)
@@ -130,6 +137,9 @@ Private Sub SettingsToPage
 	
 	' Session export include video
 	SettingsExportIncludeVideoB4XSwitch.Value = AppVars.SettingsGetSessionExportIncludeVideo
+	
+	' Enhanced Samples
+	SettingsEnhancedSamplesB4XSwitch.Value = AppVars.SettingsGetUseEnhancedSamples
 	
 	' Session Export as zip file
 	'SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
@@ -161,6 +171,9 @@ Private Sub PageToSettings
 	
 	' Session export include video
 	AppVars.SettingsSetSessionExportIncludeVideo(SettingsExportIncludeVideoB4XSwitch.Value)
+	
+	' use enhanced samples
+	AppVars.SettingsSetUseEnhancedSamples(SettingsEnhancedSamplesB4XSwitch.Value)
 	
 	' Session Export as zip file
 	'AppVars.SettingsSetSessionExportAsZip(SettingsExportAsZipB4XSwitch.Value)

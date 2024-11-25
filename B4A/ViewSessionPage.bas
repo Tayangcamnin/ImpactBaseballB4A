@@ -773,7 +773,7 @@ End Sub
 Private Sub DoPageStart
 	'AppVars.SettingsSetViewSessionEnhancedSamples(False)
 
-	If (AppVars.SettingsGetViewSessionEnhancedSamples) Then
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
 		' use the enhanced sample lists
 		ImpLog.LogInfo("ViewSessionPage using enhanced samples")
 		TopSampleList = SessToView.GetTopEnhancedSampleList
@@ -909,7 +909,7 @@ Private Sub SetAvatarAndStatusToMaxSensorValues
 	Dim TopMaxSample As SensorSampleData
 	Dim BotMaxSample As SensorSampleData
 	
-	If (AppVars.SettingsGetViewSessionEnhancedSamples) Then
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
 		TopMaxSample = SessToView.GetCopyOfTopEnhancedMaxSensorSampleData
 		BotMaxSample = SessToView.GetCopyOfBottomEnhancedMaxSensorSampleData
 	Else

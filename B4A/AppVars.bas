@@ -47,8 +47,11 @@ Sub Process_Globals
 	
 	Private Const KEY_VIEW_SESSION_BOTTOM_TRANSPARENT As String = "ViewSessionBottomTransparent"
 	Private Const KEY_VIEW_SESSION_ONLY_STATUS_TRANS As String = "ViewSessionOnlyStatusTransparent"
-	Private Const KEY_VIEW_SESSION_ENHANCED_SAMPLES As String = "ViewSessionUsedEnhancedSamples"
 	Private Const KEY_ENHANCED_SAMPLES_PER_SECOND As String = "EnhancedSamplesPerSecond"
+	
+	Private Const KEY_VIEW_USE_ENHANCED_SAMPLES As String = "UseEnhancedSamples"
+
+
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -156,7 +159,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_ALLOW_SKIP_PAIRING, AppConsts.ALLOW_SKIP_PAIRING_DEFAULT)
 	SettingsDefaultMap.Put(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT, AppConsts.VIEW_SESSION_BOTTOM_TRANSPARENT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_VIEW_SESSION_ONLY_STATUS_TRANS, AppConsts.VIEW_SESSION_ONLY_STATUS_TRANS_DEFAULT)
-	SettingsDefaultMap.Put(KEY_VIEW_SESSION_ENHANCED_SAMPLES, AppConsts.VIEW_SESSION_ENHANCED_SAMPLES_DEFAULT)
+	SettingsDefaultMap.Put(KEY_VIEW_USE_ENHANCED_SAMPLES, AppConsts.USE_ENHANCED_SAMPLES_DEFAULT)
 
 	SettingsDefaultMap.Put(KEY_ENHANCED_SAMPLES_PER_SECOND, AppConsts.ENHANCED_SAMPLES_PER_SECOND_DEFAULT)
 End Sub
@@ -417,14 +420,14 @@ End Sub
 
 ' Gets and returns setting that specifies if view sessions page
 ' should use enhanced samples rather than raw
-Public Sub SettingsGetViewSessionEnhancedSamples As Boolean
-	Return SettingsGetBoolean(KEY_VIEW_SESSION_ENHANCED_SAMPLES)
+Public Sub SettingsGetUseEnhancedSamples As Boolean
+	Return SettingsGetBoolean(KEY_VIEW_USE_ENHANCED_SAMPLES)
 End Sub
 
 ' Sets whether or not the view sessions page should use 
 ' enhanced samples rather than raw
-Public Sub SettingsSetViewSessionEnhancedSamples(NewVal As Boolean)
-	SettingsSetBoolean(KEY_VIEW_SESSION_ENHANCED_SAMPLES, NewVal)
+Public Sub SettingsSetUseEnhancedSamples(NewVal As Boolean)
+	SettingsSetBoolean(KEY_VIEW_USE_ENHANCED_SAMPLES, NewVal)
 End Sub
 
 ''''

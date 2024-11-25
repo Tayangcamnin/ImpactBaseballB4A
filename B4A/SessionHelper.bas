@@ -170,7 +170,6 @@ Sub Process_Globals
 	
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
 	Dim Const KEY_SESS_EXP_EXTRA_APP_VER As String = "AppVersion"
-
 	
 End Sub
 

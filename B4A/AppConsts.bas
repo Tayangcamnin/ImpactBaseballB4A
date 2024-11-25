@@ -171,7 +171,7 @@ Sub Process_Globals
 	Public Const LOG_TO_FILE_DEFAULT As Boolean = True						' Default setting for logging to a file rather than the b4a Logs tab
 	Public Const VIEW_SESSION_BOTTOM_TRANSPARENT_DEFAULT As Boolean = False	' Default setting for viewing sessions with bottom of screen transparent
 	Public Const VIEW_SESSION_ONLY_STATUS_TRANS_DEFAULT As Boolean = False  ' Default setting for only status bar transparent when bottom view session is transparent
-	Public Const VIEW_SESSION_ENHANCED_SAMPLES_DEFAULT As Boolean = True	' Default setting for viewing sessions with enhanced samples rather than raw samples.
+	Public Const USE_ENHANCED_SAMPLES_DEFAULT As Boolean = True				' Default setting for viewing sessions with enhanced samples rather than raw samples.
 	
 	Public Const ENHANCED_SAMPLES_PER_SECOND_DEFAULT As Int = 50			' Default number of samples per second for the enhanced samples.
 End Sub
