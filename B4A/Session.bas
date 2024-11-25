@@ -308,7 +308,7 @@ End Sub
 ' Note: this does not make a copy of the list, it returns a pointer to 
 '       the internal List.  For this reason the list that is returned shouldn't 
 '       be modified, just read from
-Public Sub GetTopSensorSampleList() As List
+Public Sub GetTopSensorSampleList As List
 	Return Data.TopSensorSampleList
 End Sub
 
@@ -325,7 +325,7 @@ End Sub
 ' Note: this does not make a copy of the list, it returns a pointer to 
 '       the internal List.  For this reason the list that is returned shouldn't 
 '       be modified, just read from
-Public Sub GetBottomSensorSampleList() As List
+Public Sub GetBottomSensorSampleList As List
 	Return Data.BottomSensorSampleList
 End Sub
 
