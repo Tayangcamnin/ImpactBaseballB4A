@@ -139,9 +139,9 @@ Sub Process_Globals
 	' the base file name when importing and exporting a session
 	Private SESS_EXP_HEAD_SUFIX As String = "_header.txt"
 	Private SESS_EXP_TOP_SUFIX As String = "_top.csv"
-	Private SESS_EXP_TOP_ENHANCED_SUFIX As String = "_enh_top.csv"
+	Private SESS_EXP_TOP_ENHANCED_SUFIX As String = "_top_enh.csv"
 	Private SESS_EXP_BOT_SUFIX As String = "_bottom.csv"
-	Private SESS_EXP_BOT_ENHANCED_SUFIX As String = "_enh_bottom.csv"
+	Private SESS_EXP_BOT_ENHANCED_SUFIX As String = "_bottom_enh.csv"
 	Private SESS_EXP_VID_SUFIX As String = "_vid.mp4"
 	Private SESS_EXP_SESS_SUFIX As String = "_all.zip"
 	
@@ -1445,9 +1445,18 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim Arc As Archiver
 		
 		Dim HeadFileName As String = Null
+		Dim FoundHeader As Boolean = False
+		
 		Dim TopFileName As String = Null
+		Dim FoundTop As Boolean = False
+		
 		Dim BotFileName As String = Null
+		Dim FoundBot As Boolean = False
+		
 		Dim VidFileName As String = Null
+		Dim FoundVid As Boolean = False
+		
+		Dim EnhancedFilesFound As Int = 0
 		
 		' Check validity of the zip file by making sure every entry is under DmDirName directory
 		Dim ZipEnteries As Map = Arc.ListZipEntries(ImportDir, ImportFileName)
@@ -1455,15 +1464,25 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 			If (Key.EndsWith(SESS_EXP_HEAD_SUFIX)) Then
 				' Found Header file
 				HeadFileName = Key
+				FoundHeader = True
 			Else If (Key.EndsWith(SESS_EXP_TOP_SUFIX)) Then 
 				' Found Top sensor file
 				TopFileName = Key
+				FoundTop = True
 			Else If (Key.EndsWith(SESS_EXP_BOT_SUFIX)) Then
 				' Found Bottom sensor file
 				BotFileName = Key
+				FoundBot = True
+			Else If (Key.EndsWith(SESS_EXP_TOP_ENHANCED_SUFIX)) Then
+				' Found Top enhanced sensor file
+				EnhancedFilesFound = EnhancedFilesFound + 1
+			Else If (Key.EndsWith(SESS_EXP_BOT_ENHANCED_SUFIX)) Then
+				' Found Bottom enhanced sensor fil
+				EnhancedFilesFound = EnhancedFilesFound + 1
 			Else If (Key.EndsWith(SESS_EXP_VID_SUFIX)) Then
 				' Found video sensor file
 				VidFileName = Key
+				FoundVid = True
 			Else
 				' Unexpected file encountered
 				ToastMessageShow("Could not Import Session", False)
@@ -1472,26 +1491,26 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 			End If
 		Next
 
-		If (HeadFileName == Null) Then
+		If (Not(FoundHeader)) Then
 			ToastMessageShow("Could not Import Session, missing header", False)
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing header file")			
 			Return Null
 		End If
 
-		If (TopFileName == Null) Then
+		If (Not(FoundTop)) Then
 			ToastMessageShow("Could not Import Session, missing top sensor data", False)
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing top sensor data file")
 
 			Return Null
 		End If
 
-		If (BotFileName == Null) Then
+		If (Not(FoundBot)) Then
 			ToastMessageShow("Could not Import Session, mission bottom sensor data", False)
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing bottom sensor data file")
 			Return Null
 		End If
 		
-		If (VidFileName == Null) Then
+		If (Not(FoundVid)) Then
 			ToastMessageShow("Could not Import Session, missing video", False)
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing video file")
 			Return Null
@@ -1519,11 +1538,13 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 			Return Null
 		End If
 		
-		Dim Const EXPECT_NUM_FILES_IN_SESSION_ZIP As Int = 4
+		' we expect a top, bottom, video, and header file plus any enhanced files
+		Dim ExpectedNumberOfFilesInZip As Int = 4 + EnhancedFilesFound
+		
 		NumFiles = Arc.UnZip(ImportDir, ImportFileName, UnzipDirPath, "ImportSess")
-		If (Not(NumFiles == EXPECT_NUM_FILES_IN_SESSION_ZIP)) Then
+		If (Not(NumFiles == ExpectedNumberOfFilesInZip)) Then
 			ToastMessageShow("Could not import session. Zip file incorrect.", False)
-			ImpLog.LogError("Could not import session. Zip file incorrect. Expected: " & EXPECT_NUM_FILES_IN_SESSION_ZIP & " files but got: " & NumFiles)
+			ImpLog.LogError("Could not import session. Zip file incorrect. Expected: " & ExpectedNumberOfFilesInZip & " files but got: " & NumFiles)
 			Return Null
 		End If
 		
