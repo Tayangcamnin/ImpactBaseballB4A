@@ -988,7 +988,7 @@ Private Sub FillMovingAvgSampleList(SampList As List, MovingAvgSampList As List)
 		' StartAvgIndex is the first index included in the average.
 		' EndAvgIndex is the last index included in the average
 		
-		Dim AvgSamp As SensorSampleData = CreateAvgSample(SampList, StartAvgIndex, EndAvgIndex)
+		Dim AvgSamp As SensorSampleData = CreateAvgSample(SampList, StartAvgIndex, EndAvgIndex, SampList.Get(Index).As(SensorSampleData).SampleDateTimeTick)
 		MovingAvgSampList.Add(AvgSamp)
 	Next
 	
@@ -1000,8 +1000,9 @@ End Sub
 ' Sample list the list with the samples to average
 ' StartIndex the index of the first sample in the list to average
 ' EndIndex the index of the last sample in the list to average
+' AvgSampTick is the datetimetick to use for the returned sample
 ' Returns the average sample
-Private Sub CreateAvgSample(SampList As List, StartIndex As Int, EndIndex As Int) As SensorSampleData
+Private Sub CreateAvgSample(SampList As List, StartIndex As Int, EndIndex As Int, AvgSampTick As Long) As SensorSampleData
 	Dim Index As Int
 	
 	Dim SumHeartRate As Double = 0.0
@@ -1031,7 +1032,7 @@ Private Sub CreateAvgSample(SampList As List, StartIndex As Int, EndIndex As Int
 	For Each OneVal As Double In SumSensorVals
 		AvgSamp.SensorValList.Add(Round(OneVal / NumSamples))
 	Next
-	
+	AvgSamp.SampleDateTimeTick = AvgSampTick
 	Return AvgSamp
 End Sub
 

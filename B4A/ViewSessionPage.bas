@@ -367,8 +367,10 @@ End Sub
 Private Sub DoExportTop
 	ImpLog.LogInfo("ViewSessionPage, Exporting top sensor data")
 	
+	Dim IncludeEnhancedSamples As Boolean = False
+	
 	Dim BaseFileName As String = GetBaseFileName
-	SessionHelper.SessionExportTopSensorDataAsCsv(SessToView, FileHelper.GetTempDirPath, BaseFileName)
+	SessionHelper.SessionExportTopSensorDataAsCsv(SessToView, FileHelper.GetTempDirPath, BaseFileName, IncludeEnhancedSamples)
 	
 	Dim FileName As String = SessionHelper.SessionExportGetTopSamplesFileName(BaseFileName)
 	
@@ -396,9 +398,10 @@ End Sub
 Private Sub DoExportBottom
 	ImpLog.LogInfo("ViewSessionPage, Exporting bottom sensor data")
 	
+	Dim IncludeEnhancedSamples As Boolean = False
 	Dim BaseFileName As String = GetBaseFileName
 
-	SessionHelper.SessionExportBottomSensorDataAsCsv(SessToView, FileHelper.GetTempDirPath, BaseFileName)
+	SessionHelper.SessionExportBottomSensorDataAsCsv(SessToView, FileHelper.GetTempDirPath, BaseFileName, IncludeEnhancedSamples)
 	
 	Dim FileName As String = SessionHelper.SessionExportGetBottomSamplesFileName(BaseFileName)
 	
@@ -473,7 +476,7 @@ Private Sub DoExportSession
 	Dim SessExportSaver As Saver
 	SessExportSaver.Initialize
 	
-	' now we have a temp zip file of the db that we can copy to where the user wants it.
+	' now we have a temp zip file of the session that we can copy to where the user wants it.
 	Wait For (SessExportSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, SessZipFileName), "application/zip", SessZipFileName)) Complete (Success As Boolean)
 	If (Not(Success)) Then
 		ToastMessageShow("Export session failed", False)
