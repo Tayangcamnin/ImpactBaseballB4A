@@ -174,4 +174,5 @@ Sub Process_Globals
 	Public Const USE_ENHANCED_SAMPLES_DEFAULT As Boolean = True				' Default setting for viewing sessions with enhanced samples rather than raw samples.
 	
 	Public Const ENHANCED_SAMPLES_PER_SECOND_DEFAULT As Int = 50			' Default number of samples per second for the enhanced samples.
+	Public Const USE_MOVING_AVG_FOR_ENHANCED_SAMPLES_DEFAULT As Boolean = True ' Default setting for using moving avg when enhancing samples.
 End Sub

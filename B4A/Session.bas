@@ -32,8 +32,8 @@ Sub Class_Globals
 	Private TopMovingAvgSampleList As List
 	Private BottomMovingAvgSampleList As List
 	
-	Private TopDeclippedSampleList As List
-	Private BottomDeclippedSampleList As List
+	Private TopEnhancedSampleList As List
+	Private BottomEnhancedSampleList As List
 	
 	Private SESSION_MOTION_PITCHING As Int' = AppConsts.MOTION_PITCHING
 	Private SESSION_MOTION_HITTING As Int' = AppConsts.MOTION_HITTING
@@ -106,8 +106,8 @@ Public Sub Initialize
 	BottomConstRateSampleList.Initialize
 	TopMovingAvgSampleList.Initialize
 	BottomMovingAvgSampleList.Initialize
-	TopDeclippedSampleList.Initialize
-	BottomDeclippedSampleList.Initialize
+	TopEnhancedSampleList.Initialize
+	BottomEnhancedSampleList.Initialize
 	
 	Dim BottomList As List
 	BottomList.Initialize
@@ -217,8 +217,8 @@ Public Sub Clear
 	BottomConstRateSampleList.Clear
 	TopMovingAvgSampleList.Clear
 	BottomMovingAvgSampleList.Clear
-	TopDeclippedSampleList.Clear
-	BottomDeclippedSampleList.Clear
+	TopEnhancedSampleList.Clear
+	BottomEnhancedSampleList.Clear
 	
 	'ClearMaxSensorSamples
 	'ClearMinSensorSamples
@@ -341,7 +341,7 @@ Public Sub GetTopEnhancedSampleList As List
 	End If
 	'Return TopConstRateSampleList
 	'Return TopMovingAvgSampleList
-	Return TopDeclippedSampleList
+	Return TopEnhancedSampleList
 End Sub
 
 
@@ -356,7 +356,7 @@ Public Sub GetBottomEnhancedSampleList As List
 	End If
 	'Return BottomConstRateSampleList
 	'Return BottomMovingAvgSampleList
-	Return BottomDeclippedSampleList
+	Return BottomEnhancedSampleList
 End Sub
 
 ' Copy values from SrcSess to DestSess. 
@@ -762,16 +762,24 @@ Private Sub AnalyzeEnhanced
 	FillConstRateSampleList(GetTopSensorSampleList, TopConstRateSampleList)
 	FillConstRateSampleList(GetBottomSensorSampleList, BottomConstRateSampleList)
 	
-	ImpLog.LogInfo("Session - Moving Avg Samples")
-	FillMovingAvgSampleList(TopConstRateSampleList, TopMovingAvgSampleList)
-	FillMovingAvgSampleList(BottomConstRateSampleList, BottomMovingAvgSampleList)
+	Dim UseMovingAvg As Boolean = AppVars.SettingsGetUseMovingAvgForEnhancedSamples
 	
-	ImpLog.LogInfo("Session - Declipped Samples")
-	FillDeclippedSampleList(TopMovingAvgSampleList, TopDeclippedSampleList)
-	FillDeclippedSampleList(BottomMovingAvgSampleList, BottomDeclippedSampleList)
+	If (UseMovingAvg) Then
+		ImpLog.LogInfo("Session - Moving Avg Samples")
+		FillMovingAvgSampleList(TopConstRateSampleList, TopMovingAvgSampleList)
+		FillMovingAvgSampleList(BottomConstRateSampleList, BottomMovingAvgSampleList)
 
-	AnalyzeForMinMaxAvg(TopDeclippedSampleList, SessionHelper.SESSION_TOP_NUM_SENSORS, TopMaxSensorSampleEnhanced, TopMinSensorSampleEnhanced, TopAvgSensorSampleEnhanced)
-	AnalyzeForMinMaxAvg(BottomDeclippedSampleList, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, BottomMaxSensorSampleEnhanced, BottomMinSensorSampleEnhanced, BottomAvgSensorSampleEnhanced)
+		ImpLog.LogInfo("Session - Declipped Samples")
+		FillDeclippedSampleList(TopMovingAvgSampleList, TopEnhancedSampleList)
+		FillDeclippedSampleList(BottomMovingAvgSampleList, BottomEnhancedSampleList)
+	Else
+		ImpLog.LogInfo("Session - Declipped Samples")
+		FillDeclippedSampleList(TopConstRateSampleList, TopEnhancedSampleList)
+		FillDeclippedSampleList(BottomConstRateSampleList, BottomEnhancedSampleList)
+	End If
+
+	AnalyzeForMinMaxAvg(TopEnhancedSampleList, SessionHelper.SESSION_TOP_NUM_SENSORS, TopMaxSensorSampleEnhanced, TopMinSensorSampleEnhanced, TopAvgSensorSampleEnhanced)
+	AnalyzeForMinMaxAvg(BottomEnhancedSampleList, SessionHelper.SESSION_BOTTOM_NUM_SENSORS, BottomMaxSensorSampleEnhanced, BottomMinSensorSampleEnhanced, BottomAvgSensorSampleEnhanced)
 
 	AnalyzeEnhancedDone = True
 	ImpLog.LogInfo("Session - Finished AnalyzeEnhanced")
@@ -967,7 +975,9 @@ Private Sub FillMovingAvgSampleList(SampList As List, MovingAvgSampList As List)
 	' in seconds the amount of time that should be averaged for each value in the moving avg
 	Dim SecondsToAvg As Double = 0.2
 	
-	' The number of Samples to use for the moving average
+	' The number of Samples to use for the moving average.
+	' we assume the samples in Sample list are already at a constant interval
+	' And that interval is AppVars.SettingsGetEnhancedSamplesPerSecond
 	Dim NumSamplesToAvg As Int = Round(AppVars.SettingsGetEnhancedSamplesPerSecond * SecondsToAvg)
 	Dim NumBackward As Int = NumSamplesToAvg / 2
 	Dim NumForward As Int = NumSamplesToAvg / 2

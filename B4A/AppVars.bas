@@ -49,7 +49,8 @@ Sub Process_Globals
 	Private Const KEY_VIEW_SESSION_ONLY_STATUS_TRANS As String = "ViewSessionOnlyStatusTransparent"
 	Private Const KEY_ENHANCED_SAMPLES_PER_SECOND As String = "EnhancedSamplesPerSecond"
 	
-	Private Const KEY_VIEW_USE_ENHANCED_SAMPLES As String = "UseEnhancedSamples"
+	Private Const KEY_USE_ENHANCED_SAMPLES As String = "UseEnhancedSamples"
+	Private Const KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES As String = "UseMovingAvgForEnhancedSamples"
 
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -159,9 +160,10 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_ALLOW_SKIP_PAIRING, AppConsts.ALLOW_SKIP_PAIRING_DEFAULT)
 	SettingsDefaultMap.Put(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT, AppConsts.VIEW_SESSION_BOTTOM_TRANSPARENT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_VIEW_SESSION_ONLY_STATUS_TRANS, AppConsts.VIEW_SESSION_ONLY_STATUS_TRANS_DEFAULT)
-	SettingsDefaultMap.Put(KEY_VIEW_USE_ENHANCED_SAMPLES, AppConsts.USE_ENHANCED_SAMPLES_DEFAULT)
+	SettingsDefaultMap.Put(KEY_USE_ENHANCED_SAMPLES, AppConsts.USE_ENHANCED_SAMPLES_DEFAULT)
 
 	SettingsDefaultMap.Put(KEY_ENHANCED_SAMPLES_PER_SECOND, AppConsts.ENHANCED_SAMPLES_PER_SECOND_DEFAULT)
+	SettingsDefaultMap.Put(KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES, AppConsts.USE_MOVING_AVG_FOR_ENHANCED_SAMPLES_DEFAULT)
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -418,16 +420,16 @@ End Sub
 
 ''''
 
-' Gets and returns setting that specifies if view sessions page
-' should use enhanced samples rather than raw
+' Gets and returns setting that specifies if we 
+' should use enhanced samples rather than raw when visualizing sessions
 Public Sub SettingsGetUseEnhancedSamples As Boolean
-	Return SettingsGetBoolean(KEY_VIEW_USE_ENHANCED_SAMPLES)
+	Return SettingsGetBoolean(KEY_USE_ENHANCED_SAMPLES)
 End Sub
 
-' Sets whether or not the view sessions page should use 
+' Sets whether or not sessions visualizations should use 
 ' enhanced samples rather than raw
 Public Sub SettingsSetUseEnhancedSamples(NewVal As Boolean)
-	SettingsSetBoolean(KEY_VIEW_USE_ENHANCED_SAMPLES, NewVal)
+	SettingsSetBoolean(KEY_USE_ENHANCED_SAMPLES, NewVal)
 End Sub
 
 ''''
@@ -441,6 +443,23 @@ End Sub
 Public Sub SettingsSetEnhancedSamplesPerSecond(NewVal As Int)
 	SettingsSetInt(KEY_ENHANCED_SAMPLES_PER_SECOND, NewVal)
 End Sub
+
+''''
+
+' Gets and returns setting that specifies if we should use moving avg 
+' when enhancing samples
+Public Sub SettingsGetUseMovingAvgForEnhancedSamples As Boolean
+	Return SettingsGetBoolean(KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES)
+End Sub
+
+' Sets whether or not a moving avg is used when enhancing samples
+Public Sub SettingsSetUseMovingAvgForEnhancedSamples(NewVal As Boolean)
+	SettingsSetBoolean(KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES, NewVal)
+End Sub
+
+''''
+
+
 
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''

@@ -26,7 +26,10 @@ Sub Class_Globals
 	
 	Private SettingsEnhancedSamplesB4XSwitch As B4XSwitch 'ignore
 	Private SettingsEnhancedSamplesLabel As Label 'ignore
-	
+
+	Private SettingsEnhancedMovingAvgLabel As Label 'ignore
+	Private SettingsEnhancedMovingAvgB4XSwitch As B4XSwitch 'ignore
+
 	Private SettingsLogPanel As Panel 'ignore
 	Private SettingsLogLabel As Label 'ignore
 	Private SettingsLogLevelLabel As Label 'ignore
@@ -108,10 +111,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsExportIncludeVideoLabel, SettingsExportIncludeVideoB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsExportAsZipLabel, SettingsExportAsZipB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsEnhancedSamplesLabel, SettingsEnhancedSamplesB4XSwitch.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsEnhancedMovingAvgLabel, SettingsEnhancedMovingAvgB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogLevelLabel, SettingsLogLevelB4XComboBox.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogEnabledLabel, SettingsLogEnabledB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogToFileLabel, SettingsLogToFileB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
+
 
 	' Populate log level combo box
 	Dim LogLevelsList As List
@@ -140,7 +145,10 @@ Private Sub SettingsToPage
 	
 	' Enhanced Samples
 	SettingsEnhancedSamplesB4XSwitch.Value = AppVars.SettingsGetUseEnhancedSamples
-	
+
+	' Enhanced Samples with moving avg
+	SettingsEnhancedMovingAvgB4XSwitch.Value = AppVars.SettingsGetUseMovingAvgForEnhancedSamples
+
 	' Session Export as zip file
 	'SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
 	
@@ -174,6 +182,9 @@ Private Sub PageToSettings
 	
 	' use enhanced samples
 	AppVars.SettingsSetUseEnhancedSamples(SettingsEnhancedSamplesB4XSwitch.Value)
+	
+	' use moving avg for enhanced samples
+	AppVars.SettingsSetUseMovingAvgForEnhancedSamples(SettingsEnhancedMovingAvgB4XSwitch.Value)
 	
 	' Session Export as zip file
 	'AppVars.SettingsSetSessionExportAsZip(SettingsExportAsZipB4XSwitch.Value)
