@@ -139,7 +139,9 @@ Sub Process_Globals
 	' the base file name when importing and exporting a session
 	Private SESS_EXP_HEAD_SUFIX As String = "_header.txt"
 	Private SESS_EXP_TOP_SUFIX As String = "_top.csv"
+	Private SESS_EXP_TOP_ENHANCED_SUFIX As String = "_top_enh.csv"
 	Private SESS_EXP_BOT_SUFIX As String = "_bottom.csv"
+	Private SESS_EXP_BOT_ENHANCED_SUFIX As String = "_bottom_enh.csv"
 	Private SESS_EXP_VID_SUFIX As String = "_vid.mp4"
 	Private SESS_EXP_SESS_SUFIX As String = "_all.zip"
 	
@@ -168,7 +170,6 @@ Sub Process_Globals
 	
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
 	Dim Const KEY_SESS_EXP_EXTRA_APP_VER As String = "AppVersion"
-
 	
 End Sub
 
@@ -1309,9 +1310,18 @@ Public Sub SessionExportGetTopSamplesFileName(BaseFileName As String) As String
 	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_TOP_SUFIX)
 End Sub
 
+Public Sub SessionExportGetTopEnhancedSamplesFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_TOP_ENHANCED_SUFIX)
+End Sub
+
 Public Sub SessionExportGetBottomSamplesFileName(BaseFileName As String) As String
 	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_BOT_SUFIX)
 End Sub
+
+Public Sub SessionExportGetBottomEnhancedSamplesFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_BOT_ENHANCED_SUFIX)
+End Sub
+
 
 Private Sub SessionExportGetVideoFileName(BaseFileName As String) As String
 	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_VID_SUFIX)
@@ -1365,15 +1375,23 @@ End Sub
 
 
 
-Public Sub SessionExportTopSensorDataAsCsv(Sess As Session, DirPath As String, BaseFileName As String) As Boolean
+Public Sub SessionExportTopSensorDataAsCsv(Sess As Session, DirPath As String, BaseFileName As String, IncludeEnhancedSamples As Boolean) As Boolean
 	Dim ExportTopFileName As String = SessionExportGetTopSamplesFileName(BaseFileName)
-
 	ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
 
 	If (Sess.IsMotionHitting) Then
 		CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
+		If (IncludeEnhancedSamples) Then
+			Dim ExportTopEnhancedFileName As String = SessionExportGetTopEnhancedSamplesFileName(BaseFileName)
+			CreateSessionCsv(DirPath, ExportTopEnhancedFileName, Sess.GetTopEnhancedSampleList, True, True)
+		End If
 	Else If (Sess.IsMotionPitching) Then
 		CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
+		If (IncludeEnhancedSamples) Then
+			Dim ExportTopEnhancedFileName As String = SessionExportGetTopEnhancedSamplesFileName(BaseFileName)
+			CreateSessionCsv(DirPath, ExportTopEnhancedFileName, Sess.GetTopEnhancedSampleList, True, False)
+		End If
+
 	Else
 		ImpLog.LogError("SessionHelper, SessionExportTopSensorDataAsCsv: session was not hitting or pitching")
 		Return False
@@ -1383,14 +1401,23 @@ Public Sub SessionExportTopSensorDataAsCsv(Sess As Session, DirPath As String, B
 End Sub
 
 
-Public Sub SessionExportBottomSensorDataAsCsv(Sess As Session, DirPath As String, BaseFileName As String) As Boolean
+Public Sub SessionExportBottomSensorDataAsCsv(Sess As Session, DirPath As String, BaseFileName As String, IncludeEnhancedSamples As Boolean) As Boolean
 	Dim ExportBotFileName As String = SessionExportGetBottomSamplesFileName(BaseFileName)
 	ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
 
 	If (Sess.IsMotionHitting) Then
 		CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
+		If (IncludeEnhancedSamples) Then
+			Dim ExportBotEnhancedFileName As String = SessionExportGetBottomEnhancedSamplesFileName(BaseFileName)
+			CreateSessionCsv(DirPath, ExportBotEnhancedFileName, Sess.GetBottomEnhancedSampleList, False, True)
+		End If
+		
 	Else If (Sess.IsMotionPitching) Then
 		CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
+		If (IncludeEnhancedSamples) Then
+			Dim ExportBotEnhancedFileName As String = SessionExportGetBottomEnhancedSamplesFileName(BaseFileName)
+			CreateSessionCsv(DirPath, ExportBotEnhancedFileName, Sess.GetBottomSensorSampleList, False, False)
+		End If
 	Else
 		ImpLog.LogError("SessionHelper, SessionExportAsText: session was not hitting or pitching")
 		Return False
@@ -1417,9 +1444,18 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim Arc As Archiver
 		
 		Dim HeadFileName As String = Null
+		Dim FoundHeader As Boolean = False
+		
 		Dim TopFileName As String = Null
+		Dim FoundTop As Boolean = False
+		
 		Dim BotFileName As String = Null
+		Dim FoundBot As Boolean = False
+		
 		Dim VidFileName As String = Null
+		Dim FoundVid As Boolean = False
+		
+		Dim EnhancedFilesFound As Int = 0
 		
 		' Check validity of the zip file by making sure every entry is under DmDirName directory
 		Dim ZipEnteries As Map = Arc.ListZipEntries(ImportDir, ImportFileName)
@@ -1427,15 +1463,25 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 			If (Key.EndsWith(SESS_EXP_HEAD_SUFIX)) Then
 				' Found Header file
 				HeadFileName = Key
+				FoundHeader = True
 			Else If (Key.EndsWith(SESS_EXP_TOP_SUFIX)) Then 
 				' Found Top sensor file
 				TopFileName = Key
+				FoundTop = True
 			Else If (Key.EndsWith(SESS_EXP_BOT_SUFIX)) Then
 				' Found Bottom sensor file
 				BotFileName = Key
+				FoundBot = True
+			Else If (Key.EndsWith(SESS_EXP_TOP_ENHANCED_SUFIX)) Then
+				' Found Top enhanced sensor file
+				EnhancedFilesFound = EnhancedFilesFound + 1
+			Else If (Key.EndsWith(SESS_EXP_BOT_ENHANCED_SUFIX)) Then
+				' Found Bottom enhanced sensor fil
+				EnhancedFilesFound = EnhancedFilesFound + 1
 			Else If (Key.EndsWith(SESS_EXP_VID_SUFIX)) Then
 				' Found video sensor file
 				VidFileName = Key
+				FoundVid = True
 			Else
 				' Unexpected file encountered
 				ToastMessageShow("Could not Import Session", False)
@@ -1444,26 +1490,26 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 			End If
 		Next
 
-		If (HeadFileName == Null) Then
+		If (Not(FoundHeader)) Then
 			ToastMessageShow("Could not Import Session, missing header", False)
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing header file")			
 			Return Null
 		End If
 
-		If (TopFileName == Null) Then
+		If (Not(FoundTop)) Then
 			ToastMessageShow("Could not Import Session, missing top sensor data", False)
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing top sensor data file")
 
 			Return Null
 		End If
 
-		If (BotFileName == Null) Then
+		If (Not(FoundBot)) Then
 			ToastMessageShow("Could not Import Session, mission bottom sensor data", False)
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing bottom sensor data file")
 			Return Null
 		End If
 		
-		If (VidFileName == Null) Then
+		If (Not(FoundVid)) Then
 			ToastMessageShow("Could not Import Session, missing video", False)
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing video file")
 			Return Null
@@ -1491,11 +1537,13 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 			Return Null
 		End If
 		
-		Dim Const EXPECT_NUM_FILES_IN_SESSION_ZIP As Int = 4
+		' we expect a top, bottom, video, and header file plus any enhanced files
+		Dim ExpectedNumberOfFilesInZip As Int = 4 + EnhancedFilesFound
+		
 		NumFiles = Arc.UnZip(ImportDir, ImportFileName, UnzipDirPath, "ImportSess")
-		If (Not(NumFiles == EXPECT_NUM_FILES_IN_SESSION_ZIP)) Then
+		If (Not(NumFiles == ExpectedNumberOfFilesInZip)) Then
 			ToastMessageShow("Could not import session. Zip file incorrect.", False)
-			ImpLog.LogError("Could not import session. Zip file incorrect. Expected: " & EXPECT_NUM_FILES_IN_SESSION_ZIP & " files but got: " & NumFiles)
+			ImpLog.LogError("Could not import session. Zip file incorrect. Expected: " & ExpectedNumberOfFilesInZip & " files but got: " & NumFiles)
 			Return Null
 		End If
 		
@@ -1596,13 +1644,15 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 		
 		Dim ExportTopFileName As String = SessionExportGetTopSamplesFileName(BaseFileName)
 		Dim ExportBotFileName As String = SessionExportGetBottomSamplesFileName(BaseFileName)
+		
+		Dim IncludeEnhancedSamples As Boolean = True
 
-		If (Not(SessionExportTopSensorDataAsCsv(Sess, DirPath, BaseFileName))) Then
+		If (Not(SessionExportTopSensorDataAsCsv(Sess, DirPath, BaseFileName, IncludeEnhancedSamples))) Then
 			ImpLog.LogError("SessionHelper, SessionExportAsText could not create top sensor data CSV file")
 			Return False
 		End If
 
-		If (Not(SessionExportBottomSensorDataAsCsv(Sess, DirPath, BaseFileName))) Then
+		If (Not(SessionExportBottomSensorDataAsCsv(Sess, DirPath, BaseFileName, IncludeEnhancedSamples))) Then
 			ImpLog.LogError("SessionHelper, SessionExportAsText could not create bottom sensor data CSV file")
 			Return False
 		End If
@@ -1623,10 +1673,24 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 			Dim ZipFileName As String = SessionExportGetZipFileName(BaseFileName)
 			Dim Arc As Archiver
 			If (IncludeVideo) Then
-				ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName, SessionExportGetVideoFileName(BaseFileName))
+				' include video file name
+				If (IncludeEnhancedSamples) Then
+					' Include enhanced top and bottom file names
+					ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, SessionExportGetTopEnhancedSamplesFileName(BaseFileName), _
+					                             ExportBotFileName, SessionExportGetBottomEnhancedSamplesFileName(BaseFileName), SessionExportGetVideoFileName(BaseFileName))
+				Else
+					ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName, SessionExportGetVideoFileName(BaseFileName))
+				End If
 			Else
-				ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName)
+				If (IncludeEnhancedSamples) Then
+					' Include enhanced top and bottom file names
+					ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, SessionExportGetTopEnhancedSamplesFileName(BaseFileName), _
+					                             ExportBotFileName, SessionExportGetBottomEnhancedSamplesFileName(BaseFileName))
+				Else
+					ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName)
+				End If
 			End If
+
 			Dim NumZipped As Int = Arc.ZipFiles(DirPath, ZipFileArr, DirPathIn, ZipFileName, "ExportZip")
 			If (Not(NumZipped == ZipFileArr.Length)) Then
 				Return False

@@ -386,8 +386,8 @@ Private Sub DrawMaxBars(DoInvalidate As Boolean)
 
 	
 	For Each OneSess As Session In SessionList
-		BotMaxSensorSample = OneSess.GetCopyOfBottomMaxSensorSampleData
-		TopMaxSensorSample = OneSess.GetCopyOfTopMaxSensorSampleData
+		BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
+		TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
 
 '		BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
 '		TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
@@ -452,14 +452,14 @@ Private Sub DrawMarkersMinMaxAvg(DoInvalidate As Boolean) 'ignore
 
 	
 	For Each OneSess As Session In SessionList
-		BotMaxSensorSample = OneSess.GetCopyOfBottomMaxSensorSampleData
-		TopMaxSensorSample = OneSess.GetCopyOfTopMaxSensorSampleData
+		BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
+		TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
 
-		BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
-		TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
+		BotMinSensorSample = GetBotMinSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMinSensorSampleData
+		TopMinSensorSample = GetTopMinSampleForSession(OneSess) ' OneSess.GetCopyOfTopMinSensorSampleData
 		
-		TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
-		BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
+		TopAvgSensorSample = GetTopAvgSampleForSession(OneSess) ' OneSess.GetCopyOfTopAvgSensorSampleData
+		BotAvgSensorSample = GetBotAvgSampleForSession(OneSess) ' OneSess.GetCopyOfBottomAvgSensorSampleData
 		
 		If (ChartMode == CHART_MODE_HEART_RATE) Then
 			
@@ -532,14 +532,14 @@ Private Sub DrawMuscleMarkersMinMaxAvg(Col As Int, OneSess As Session)
 	Dim BotAvgSensorSample As SensorSampleData
 	
 	
-	BotMaxSensorSample = OneSess.GetCopyOfBottomMaxSensorSampleData
-	TopMaxSensorSample = OneSess.GetCopyOfTopMaxSensorSampleData
+	BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
+	TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
 
-	BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
-	TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
+	BotMinSensorSample = GetBotMinSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMinSensorSampleData
+	TopMinSensorSample = GetTopMinSampleForSession(OneSess) ' OneSess.GetCopyOfTopMinSensorSampleData
 		
-	TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
-	BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
+	TopAvgSensorSample = GetTopAvgSampleForSession(OneSess) ' OneSess.GetCopyOfTopAvgSensorSampleData
+	BotAvgSensorSample = GetBotAvgSampleForSession(OneSess) ' OneSess.GetCopyOfBottomAvgSensorSampleData
 	
 	Dim MaxMuscleAct As Int = -1
 	Dim MinMuscleAct As Int = 9999
@@ -710,14 +710,14 @@ Private Sub DrawMuscleBars(Col As Int, OneSess As Session)
 	Dim BotAvgSensorSample As SensorSampleData
 	
 	
-	BotMaxSensorSample = OneSess.GetCopyOfBottomMaxSensorSampleData
-	TopMaxSensorSample = OneSess.GetCopyOfTopMaxSensorSampleData
+	BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
+	TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
 
-	BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
-	TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
+	BotMinSensorSample = GetBotMinSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMinSensorSampleData
+	TopMinSensorSample = GetTopMinSampleForSession(OneSess) ' OneSess.GetCopyOfTopMinSensorSampleData
 		
-	TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
-	BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
+	TopAvgSensorSample = GetTopAvgSampleForSession(OneSess) ' OneSess.GetCopyOfTopAvgSensorSampleData
+	BotAvgSensorSample = GetBotAvgSampleForSession(OneSess) ' OneSess.GetCopyOfBottomAvgSensorSampleData
 	
 	Dim MaxMuscleAct As Int = -1
 	Dim MinMuscleAct As Int = 9999
@@ -845,4 +845,56 @@ Public Sub ConfigureForMuscleActivation(NewUniversalMuscleIdList As List)
 		Dim NewVal As Int = OneUnivId
 		UniversalMuscleIdsList.Add(NewVal)
 	Next
+End Sub
+
+
+Private Sub GetTopMaxSampleForSession(Sess As Session) As SensorSampleData
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		Return Sess.GetCopyOfTopEnhancedMaxSensorSampleData
+	Else
+		Return Sess.GetCopyOfTopMaxSensorSampleData
+	End If
+End Sub
+
+
+Private Sub GetTopMinSampleForSession(Sess As Session) As SensorSampleData
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		Return Sess.GetCopyOfTopEnhancedMinSensorSampleData
+	Else
+		Return Sess.GetCopyOfTopMinSensorSampleData
+	End If
+End Sub
+
+Private Sub GetTopAvgSampleForSession(Sess As Session) As SensorSampleData
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		Return Sess.GetCopyOfTopEnhancedAvgSensorSampleData
+	Else
+		Return Sess.GetCopyOfTopAvgSensorSampleData
+	End If
+End Sub
+
+
+Private Sub GetBotMaxSampleForSession(Sess As Session) As SensorSampleData
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		Return Sess.GetCopyOfBottomEnhancedMaxSensorSampleData
+	Else
+		Return Sess.GetCopyOfBottomMaxSensorSampleData
+	End If
+End Sub
+
+
+Private Sub GetBotMinSampleForSession(Sess As Session) As SensorSampleData
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		Return Sess.GetCopyOfBottomEnhancedMinSensorSampleData
+	Else
+		Return Sess.GetCopyOfBottomMinSensorSampleData
+	End If
+End Sub
+
+Private Sub GetBotAvgSampleForSession(Sess As Session) As SensorSampleData
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		Return Sess.GetCopyOfBottomEnhancedAvgSensorSampleData
+	Else
+		Return Sess.GetCopyOfBottomAvgSensorSampleData
+	End If
 End Sub
