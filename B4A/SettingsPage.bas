@@ -148,6 +148,8 @@ Private Sub SettingsToPage
 
 	' Enhanced Samples with moving avg
 	SettingsEnhancedMovingAvgB4XSwitch.Value = AppVars.SettingsGetUseMovingAvgForEnhancedSamples
+	' only enable the moving avg switch when enhanced samples are enabled
+	SettingsEnhancedMovingAvgB4XSwitch.Enabled = SettingsEnhancedSamplesB4XSwitch.Value
 
 	' Session Export as zip file
 	'SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
@@ -444,6 +446,18 @@ Private Sub SettingsLogEnabledB4XSwitch_ValueChanged (Value As Boolean)
 	If (Value) Then
 		Wait For (ShowWarning("Enabling Logging can affect performance.  You should probably only enable logging to capture log files requested by Core Impact", "Warning")) Complete (Result As Boolean)
 	End If
+	
+	
 End Sub
 
 
+Private Sub SettingsEnhancedSamplesB4XSwitch_ValueChanged (Value As Boolean)
+	PageHasChanged = True
+	
+	' only enable the moving avg switch when enhanced samples are enabled
+	SettingsEnhancedMovingAvgB4XSwitch.Enabled = Value
+End Sub
+
+Private Sub SettingsEnhancedMovingAvgB4XSwitch_ValueChanged (Value As Boolean)
+	PageHasChanged = True
+End Sub
