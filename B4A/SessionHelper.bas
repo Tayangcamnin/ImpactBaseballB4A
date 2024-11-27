@@ -171,6 +171,10 @@ Sub Process_Globals
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
 	Dim Const KEY_SESS_EXP_EXTRA_APP_VER As String = "AppVersion"
 	
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_ENHANCED_USE_MOVING_AVG As String = "EnhancedSamplesUseMovingAvg"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_ENHANCED_MOVING_AVG_SECS As String = "EnhancedSamplesMovingAvgSeconds"
+
+	
 End Sub
 
 Public Sub InitSessionHelper
@@ -1364,9 +1368,10 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	DateTime.TimeFormat = SaveTimeFormat
 
 	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION_READABLE, Sess.GetSessionDurationMinutes & " minutes and " & Round2((Sess.GetSessionDurationSeconds - (Sess.GetSessionDurationSeconds/60)), 0) & " seconds")
-	
 	  
 	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS, Sess.GetSessionDurationTicks)
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_ENHANCED_USE_MOVING_AVG, AppVars.SettingsGetUseMovingAvgForEnhancedSamples)
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_ENHANCED_MOVING_AVG_SECS, AppVars.SettingsGetEnhancedSamplesMovingAvgSecs)
 
 	Dim HeaderFileName As String = SessionExportGetHeaderFileName(BaseFileName)
 	File.WriteMap(DirPath, HeaderFileName, MapToWrite)
