@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "256"
+	Public Const APP_BUILD_NUMBER As String = "257"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -173,6 +173,7 @@ Sub Process_Globals
 	Public Const VIEW_SESSION_ONLY_STATUS_TRANS_DEFAULT As Boolean = False  ' Default setting for only status bar transparent when bottom view session is transparent
 	Public Const USE_ENHANCED_SAMPLES_DEFAULT As Boolean = True				' Default setting for viewing sessions with enhanced samples rather than raw samples.
 	
-	Public Const ENHANCED_SAMPLES_PER_SECOND_DEFAULT As Int = 50			' Default number of samples per second for the enhanced samples.
+	Public Const ENHANCED_SAMPLES_PER_SECOND_DEFAULT As Int = 50.0			' Default number of samples per second for the enhanced samples.
 	Public Const USE_MOVING_AVG_FOR_ENHANCED_SAMPLES_DEFAULT As Boolean = True ' Default setting for using moving avg when enhancing samples.
+	Public Const ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT As Double = 0.1   ' Default number of seconds to average when calculating moving average for enhanced samples'
 End Sub

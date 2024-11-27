@@ -51,7 +51,9 @@ Sub Process_Globals
 	
 	Private Const KEY_USE_ENHANCED_SAMPLES As String = "UseEnhancedSamples"
 	Private Const KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES As String = "UseMovingAvgForEnhancedSamples"
-
+	Private Const KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS As String = "EnhancedSamplesMovingAvgSeconds"
+	
+	
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -164,6 +166,7 @@ Private Sub SettingsDefaultMapInit
 
 	SettingsDefaultMap.Put(KEY_ENHANCED_SAMPLES_PER_SECOND, AppConsts.ENHANCED_SAMPLES_PER_SECOND_DEFAULT)
 	SettingsDefaultMap.Put(KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES, AppConsts.USE_MOVING_AVG_FOR_ENHANCED_SAMPLES_DEFAULT)
+	SettingsDefaultMap.Put(KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS, AppConsts.ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT)
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -435,13 +438,13 @@ End Sub
 ''''
 
 ' Gets and returns the number of samples per second for enhanced samples
-Public Sub SettingsGetEnhancedSamplesPerSecond As Int
-	Return SettingsGetInt(KEY_ENHANCED_SAMPLES_PER_SECOND)
+Public Sub SettingsGetEnhancedSamplesPerSecond As Double
+	Return SettingsGetDouble(KEY_ENHANCED_SAMPLES_PER_SECOND)
 End Sub
 
 ' Sets the number of samples per second for enhanced samples
-Public Sub SettingsSetEnhancedSamplesPerSecond(NewVal As Int)
-	SettingsSetInt(KEY_ENHANCED_SAMPLES_PER_SECOND, NewVal)
+Public Sub SettingsSetEnhancedSamplesPerSecond(NewVal As Double)
+	SettingsSetDouble(KEY_ENHANCED_SAMPLES_PER_SECOND, NewVal)
 End Sub
 
 ''''
@@ -459,6 +462,19 @@ End Sub
 
 ''''
 
+' Gets and returns the number of seconds to average when calculating
+' the moving average
+Public Sub SettingsGetEnhancedSamplesMovingAvgSecs As Double
+	Return SettingsGetDouble(KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS)
+End Sub
+
+' Sets the number of seconds to average when calculating
+' the moving average
+Public Sub SettingsSetEnhancedSamplesMovingAvgSecs(NewVal As Double)
+	SettingsSetDouble(KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS, NewVal)
+End Sub
+
+''''
 
 
 
@@ -506,6 +522,23 @@ Private Sub SettingsGetBoolean(SettingKey As String) As Boolean
 	Return Val
 End Sub
 
+
+''''
+
+' Set a int setting with a settings key and new value
+Private Sub SettingsSetDouble(SettingKey As String, NewVal As Double)
+	ImpLog.LogInfo("AppVars, setting Double " & SettingKey & " to " & NewVal)
+	SettingsMap.Put(SettingKey, NewVal)
+End Sub
+
+
+' Get a int setting for a key
+Private Sub SettingsGetDouble(SettingKey As String) As Double
+	Dim Val As Double = SettingsMap.Get(SettingKey)
+	Return Val
+End Sub
+
+''''
 
 ''''''''''''''''''' Non-settings app vars below here  '''''''''''''''''''''''''
 

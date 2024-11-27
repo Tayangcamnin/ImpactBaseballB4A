@@ -927,7 +927,7 @@ Private Sub AdjustClippedSamples(SampList As List, FirstIndex As Int, LastIndex 
 	Dim NumClippedValues As Int = LastIndex - FirstIndex + 1
 	Dim MidIndex As Int = FirstIndex + Round((LastIndex - FirstIndex)/2)
 	
-	Dim SamplesPerSecond As Int = AppVars.SettingsGetEnhancedSamplesPerSecond
+	Dim SamplesPerSecond As Double = AppVars.SettingsGetEnhancedSamplesPerSecond
 	Dim ClippedSeconds As Double = NumClippedValues / SamplesPerSecond
 	
 	' This is somewhat arbitrary.  For each second of clipped values we'll adjust to 
@@ -973,19 +973,21 @@ Private Sub FillMovingAvgSampleList(SampList As List, MovingAvgSampList As List)
 	End If
 	
 	' in seconds the amount of time that should be averaged for each value in the moving avg
-	Dim SecondsToAvg As Double = 0.2
+	'AppVars.SettingsSetEnhancedSamplesMovingAvgSecs(0.1)
+	Dim SecondsToAvg As Double = AppVars.SettingsGetEnhancedSamplesMovingAvgSecs
 	
 	' The number of Samples to use for the moving average.
 	' we assume the samples in Sample list are already at a constant interval
 	' And that interval is AppVars.SettingsGetEnhancedSamplesPerSecond
 	Dim NumSamplesToAvg As Int = Round(AppVars.SettingsGetEnhancedSamplesPerSecond * SecondsToAvg)
-	Dim NumBackward As Int = NumSamplesToAvg / 2
-	Dim NumForward As Int = NumSamplesToAvg / 2
-	If (NumBackward + NumForward) < NumSamplesToAvg Then
-		NumForward = NumForward + 1
-	End If
+	Dim NumBackward As Int = Round((NumSamplesToAvg-1) / 2)
+	Dim NumForward As Int = Round((NumSamplesToAvg-1) / 2)
+'	If (NumBackward + NumForward + 1) > Round(NumSamplesToAvg) Then
+'		NumBackward = NumBackward -1 
+'	End If
 
 	ImpLog.LogInfo("Finding Moving Avg for " & SecondsToAvg & " seconds which is " & NumSamplesToAvg & " samples")
+	ImpLog.LogInfo("Num samples backwards is: " & NumBackward & " Num Samples Forward is: " & NumForward)
 
 	
 	Dim Index As Int
@@ -1076,18 +1078,18 @@ Private Sub FillConstRateSampleList(SampList As List, ConstRateSampList As List)
 	' we know there are at least 2 samples in the list if we get here.
 	
 	' how many ticks between enhanced samples do we want
-	Dim EnhancedSamplesPerSecond As Long = AppVars.SettingsGetEnhancedSamplesPerSecond
-	Dim TickFreq As Long = Round(DateTime.TicksPerSecond / EnhancedSamplesPerSecond)
+	Dim EnhancedSamplesPerSecond As Double = AppVars.SettingsGetEnhancedSamplesPerSecond
+	Dim TickFreqDbl As Double = Round(DateTime.TicksPerSecond / EnhancedSamplesPerSecond)
 	
-	ImpLog.LogInfo("Session enhancing samples at " & EnhancedSamplesPerSecond & " samples per second. Tick frequency of " & TickFreq)
+	ImpLog.LogInfo("Session enhancing samples at " & EnhancedSamplesPerSecond & " samples per second. Tick frequency of " & TickFreqDbl)
 	
 	Dim FirstSamp As SensorSampleData = SampList.Get(0)
 	Dim LastSamp As SensorSampleData = SampList.Get(SampList.Size - 1)
-	Dim EnhSampTick As Long
+	Dim EnhSampTickDbl As Double
 	'ImpLog.LogDebug("------ Enhanced Samples Start First Samp: " & FirstSamp.SampleDateTimeTick & " -------")
 	Dim PrevSampIndex As Int = 0
 	Dim NextSampIndex As Int = 1
-	For EnhSampTick = (FirstSamp.SampleDateTimeTick + TickFreq) To LastSamp.SampleDateTimeTick Step TickFreq
+	For EnhSampTickDbl = (FirstSamp.SampleDateTimeTick + TickFreqDbl) To LastSamp.SampleDateTimeTick Step TickFreqDbl
 		'ImpLog.LogDebug("Enhanced tick here: " & EnhSampTick)
 		' Find the next sample index that occurs after EnhSampTick
 		Do While (True)
@@ -1096,7 +1098,7 @@ Private Sub FillConstRateSampleList(SampList As List, ConstRateSampList As List)
 				Exit
 			End If
 			Dim TempSamp As SensorSampleData = SampList.Get(NextSampIndex)
-			If (TempSamp.SampleDateTimeTick >= EnhSampTick) Then
+			If (TempSamp.SampleDateTimeTick >= EnhSampTickDbl) Then
 				Exit
 			End If
 
@@ -1112,7 +1114,7 @@ Private Sub FillConstRateSampleList(SampList As List, ConstRateSampList As List)
 		Dim PrevSamp As SensorSampleData = SampList.Get(PrevSampIndex)
 		Dim NextSamp As SensorSampleData = SampList.Get(NextSampIndex)
 		
-		Dim NewSamp As SensorSampleData = CreateInterpolatedSampleAtTick(PrevSamp, NextSamp, EnhSampTick)
+		Dim NewSamp As SensorSampleData = CreateInterpolatedSampleAtTick(PrevSamp, NextSamp, Round(EnhSampTickDbl))
 		ConstRateSampList.Add(NewSamp)
 
 		'ImpLog.LogDebug("Enhanced tick here: " & EnhSampTick & " HR: " &  NewSamp.HeartRate & " Prev Index: " & PrevSampIndex & " Next Index: " & NextSampIndex)
