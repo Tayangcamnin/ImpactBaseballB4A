@@ -52,6 +52,7 @@ Sub Process_Globals
 	Private Const KEY_USE_ENHANCED_SAMPLES As String = "UseEnhancedSamples"
 	Private Const KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES As String = "UseMovingAvgForEnhancedSamples"
 	Private Const KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS As String = "EnhancedSamplesMovingAvgSeconds"
+	Private Const KEY_USE_ENHANCED_SINGLE_MAX As String = "UseEnhancedSingleMax"
 	
 	
 
@@ -167,6 +168,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_ENHANCED_SAMPLES_PER_SECOND, AppConsts.ENHANCED_SAMPLES_PER_SECOND_DEFAULT)
 	SettingsDefaultMap.Put(KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES, AppConsts.USE_MOVING_AVG_FOR_ENHANCED_SAMPLES_DEFAULT)
 	SettingsDefaultMap.Put(KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS, AppConsts.ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT)
+	SettingsDefaultMap.Put(KEY_USE_ENHANCED_SINGLE_MAX, AppConsts.USE_ENHANCED_SINGLE_MAX_DEFAULT)
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -476,6 +478,19 @@ End Sub
 
 ''''
 
+' Gets and returns setting that specifies if we should use a single 
+' max muscle value when scaling enhanced samples
+Public Sub SettingsGetUseEnhancedSingleMax As Boolean
+	Return SettingsGetBoolean(KEY_USE_ENHANCED_SINGLE_MAX)
+End Sub
+
+' Sets whether or not we should use a single 
+' max muscle value when scaling enhanced samples
+Public Sub SettingsSetUseEnhancedSingleMax(NewVal As Boolean)
+	SettingsSetBoolean(KEY_USE_ENHANCED_SINGLE_MAX, NewVal)
+End Sub
+
+''''
 
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''

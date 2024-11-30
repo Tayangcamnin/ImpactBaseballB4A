@@ -789,7 +789,14 @@ End Sub
 
 
 ' Populate a list of SensorSampleData type instances such that each item in the list is a 
-' declipped. 
+' declipped. There are two steps to declipping.
+'  1. Reconstructing the clipped samples.  This is done by identifying multiple samples
+'     in a row that are the max value and making a guess as to what the values might have 
+'     been if not clipped.  The guess is based on how many clipped samples exist in a row.
+'     The more samples in a row at the max the higher the guessed peak is.  This will 
+'     result in samples above the max value
+'  2. Scaling all samples down so that the new reconstructed samples are not above the 
+'     max value
 ' SampList is a List of SensorSampleData types to for which the declipped data will be created
 ' DeclippedSampList will be contain the declipped samples upon successful return.  It will
 '                   be cleared and any existing items in the list will be lost
@@ -855,7 +862,7 @@ Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List)
 				If (FirstIndex >= 0) Then
 					' we have a run of clipped values that just ended.
 					Dim LastIndex As Int = LastIndexList.Get(SensorValIndex)
-					AdjustClippedSamples(DeclippedSampList, FirstIndex, LastIndex, SensorValIndex, ClipMax)
+					ReconstructClippedSamples(DeclippedSampList, FirstIndex, LastIndex, SensorValIndex, ClipMax)
 					FirstIndexList.Set(SensorValIndex, -1)
 					LastIndexList.Set(SensorValIndex, -1)
 				End If
@@ -869,17 +876,17 @@ Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List)
 		If (FirstSampleIdx >= 0) Then
 			' the samples ended with a run of clipped data for this sensor index
 			Dim LastSampleIdx As Int = LastIndexList.Get(SensorIdx)
-			AdjustClippedSamples(DeclippedSampList, FirstSampleIdx, LastSampleIdx, SensorIdx, ClipMax)
+			ReconstructClippedSamples(DeclippedSampList, FirstSampleIdx, LastSampleIdx, SensorIdx, ClipMax)
 			FirstIndexList.Set(SensorIdx, -1)
 			LastIndexList.Set(SensorIdx, -1)
 		End If
 		
 	Next
 	
-	' now we need to normalize the declipped sample because we adjusted them to be above the clip max above
-	' normalize samples in DeclippedSampleList here.  If we saved the return value from AdjustClippedSamples
-	' then we wouldn't need to calculate the max, that could be a future optimization, but for now
-	' just calc the max samples
+	' now we need to scale the declipped sample because we reconstructed them to values above the clip max. 
+	' If we would have saved the return value from AdjustClippedSamples then we wouldn't need to calculate 
+	' the max, that could be a future optimization, but for now we'll just calc the max samples by running
+	' through all samples'
 	
 	Dim NumSensorValues As Int = DeclippedSampList.Get(0).As(SensorSampleData).SensorValList.Size
 	
@@ -897,16 +904,42 @@ Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List)
 	
 	AnalyzeForMinMaxAvg(DeclippedSampList, NumSensorValues, AdjustedMaxSamp, AdjustedMinSamp, AdjustedAvgSamp)
 
+
+
 	' List of Doubles to multiply each value by so that nothing is greater than ClipMax
 	Dim SensorMultList As List
 	SensorMultList.Initialize
-	For Each OneMaxSensorVal As Int In AdjustedMaxSamp.SensorValList
-		If (OneMaxSensorVal < ClipMax) Then
-			SensorMultList.Add(1.0)
-		Else 
-			SensorMultList.Add((ClipMax -1) / OneMaxSensorVal)
+
+	Dim UseOneMax As Boolean = AppVars.SettingsGetUseEnhancedSingleMax
+	If (UseOneMax) Then
+		' use a single max value for all sensors when we scale
+		ImpLog.LogInfo("Session FillDeclippedSampleList- using one max value for all muscles to scale")
+		Dim MaxOfMaxes As Int = 0
+		For Each OneMaxVal As Int In AdjustedMaxSamp.SensorValList
+			If (OneMaxVal > MaxOfMaxes) Then
+				MaxOfMaxes = OneMaxVal
+			End If
+		Next
+		If (MaxOfMaxes < ClipMax) Then
+			MaxOfMaxes = 1.0
 		End If
-	Next
+		ImpLog.LogInfo("Session FillDeclippedSampleList- Max of Maxes is: " & MaxOfMaxes)
+		ImpLog.LogInfo("Session FillDeclippedSampleList- Scale value is: " & ((ClipMax -1) / MaxOfMaxes))
+		Dim SensorIndex As Int 
+		For SensorIndex = 0 To AdjustedMaxSamp.SensorValList.Size - 1
+			SensorMultList.Add((ClipMax -1) / MaxOfMaxes)
+		Next
+	Else
+		ImpLog.LogInfo("Session FillDeclippedSampleList- using indivual max values for muscles to scale")
+
+		For Each OneMaxSensorVal As Int In AdjustedMaxSamp.SensorValList
+			If (OneMaxSensorVal < ClipMax) Then
+				SensorMultList.Add(1.0)
+			Else
+				SensorMultList.Add((ClipMax -1) / OneMaxSensorVal)
+			End If
+		Next
+	End If
 
 	For Each OneSamp As SensorSampleData In DeclippedSampList
 		Dim ValIndex As Int
@@ -919,11 +952,11 @@ Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List)
 	Return True
 End Sub
 
-' Adjust the clipped samples to values above the clipping max such that they 
+' Reconstruct the clipped samples by adjusting them to values above the clipping max such that they 
 ' peak at the middle of the clipped values and the rest of the values 
 ' are interpolated up to the max value.  When we return the values will be above the clipping threshold
 ' Returns the adjusted max value for the set of samples
-Private Sub AdjustClippedSamples(SampList As List, FirstIndex As Int, LastIndex As Int, SensorValIndex As Int, ClippingMax As Int) As Int
+Private Sub ReconstructClippedSamples(SampList As List, FirstIndex As Int, LastIndex As Int, SensorValIndex As Int, ClippingMax As Int) As Int
 	Dim NumClippedValues As Int = LastIndex - FirstIndex + 1
 	Dim MidIndex As Int = FirstIndex + Round((LastIndex - FirstIndex)/2)
 	
