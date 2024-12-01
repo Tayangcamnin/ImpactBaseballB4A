@@ -888,23 +888,42 @@ Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List)
 	' the max, that could be a future optimization, but for now we'll just calc the max samples by running
 	' through all samples'
 	
-	Dim NumSensorValues As Int = DeclippedSampList.Get(0).As(SensorSampleData).SensorValList.Size
+	ScaleSensorSamples(DeclippedSampList, ClipMax, Null)
 	
+	
+	Return True
+End Sub
+
+
+' Scale all sensor samples in a list so that there are no sensor values greater than
+' ClipMax
+' SampList is a list of SensorSampleData instances will be scaled
+' ClipMax is the max value that all sensor values will be scaled to 
+' MaxSample is the max sample for all samples in SampList.  Pass Null if this is not known
+'           and it will figured out within the subroutine.
+' Return true if works or false if not
+Private Sub ScaleSensorSamples(SampList As List, ClipMax As Int, MaxSample As SensorSampleData) As Boolean
+	Dim NumSensorValues As Int = SampList.Get(0).As(SensorSampleData).SensorValList.Size
 	Dim AdjustedMaxSamp As SensorSampleData
-	AdjustedMaxSamp.Initialize
-	ClearSensorSample(AdjustedMaxSamp, NumSensorValues, False)
 	
-	Dim AdjustedMinSamp As SensorSampleData
-	AdjustedMinSamp.Initialize
-	ClearSensorSample(AdjustedMinSamp, NumSensorValues, True)
+	If (MaxSample == Null) Then
+		ImpLog.LogInfo("Session ScaleSensorSamples- Searching for max sensor values")
+		AdjustedMaxSamp.Initialize
+		ClearSensorSample(AdjustedMaxSamp, NumSensorValues, False)
+		
+		Dim AdjustedMinSamp As SensorSampleData
+		AdjustedMinSamp.Initialize
+		ClearSensorSample(AdjustedMinSamp, NumSensorValues, True)
 
-	Dim AdjustedAvgSamp As SensorSampleData
-	AdjustedAvgSamp.Initialize
-	ClearSensorSample(AdjustedAvgSamp, NumSensorValues, False)
-	
-	AnalyzeForMinMaxAvg(DeclippedSampList, NumSensorValues, AdjustedMaxSamp, AdjustedMinSamp, AdjustedAvgSamp)
-
-
+		Dim AdjustedAvgSamp As SensorSampleData
+		AdjustedAvgSamp.Initialize
+		ClearSensorSample(AdjustedAvgSamp, NumSensorValues, False)
+		
+		AnalyzeForMinMaxAvg(SampList, NumSensorValues, AdjustedMaxSamp, AdjustedMinSamp, AdjustedAvgSamp)
+	Else
+		ImpLog.LogInfo("Session ScaleSensorSamples- using passed max sensor values")
+		AdjustedMaxSamp = MaxSample
+	End If
 
 	' List of Doubles to multiply each value by so that nothing is greater than ClipMax
 	Dim SensorMultList As List
@@ -913,7 +932,7 @@ Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List)
 	Dim UseOneMax As Boolean = AppVars.SettingsGetUseEnhancedSingleMax
 	If (UseOneMax) Then
 		' use a single max value for all sensors when we scale
-		ImpLog.LogInfo("Session FillDeclippedSampleList- using one max value for all muscles to scale")
+		ImpLog.LogInfo("Session ScaleSensorSamples- using one max value for all muscles to scale")
 		Dim MaxOfMaxes As Int = 0
 		For Each OneMaxVal As Int In AdjustedMaxSamp.SensorValList
 			If (OneMaxVal > MaxOfMaxes) Then
@@ -923,14 +942,14 @@ Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List)
 		If (MaxOfMaxes < ClipMax) Then
 			MaxOfMaxes = 1.0
 		End If
-		ImpLog.LogInfo("Session FillDeclippedSampleList- Max of Maxes is: " & MaxOfMaxes)
-		ImpLog.LogInfo("Session FillDeclippedSampleList- Scale value is: " & ((ClipMax -1) / MaxOfMaxes))
-		Dim SensorIndex As Int 
+		ImpLog.LogInfo("Session ScaleSensorSamples- Max of Maxes is: " & MaxOfMaxes)
+		ImpLog.LogInfo("Session ScaleSensorSamples- Scale value is: " & ((ClipMax -1) / MaxOfMaxes))
+		Dim SensorIndex As Int
 		For SensorIndex = 0 To AdjustedMaxSamp.SensorValList.Size - 1
 			SensorMultList.Add((ClipMax -1) / MaxOfMaxes)
 		Next
 	Else
-		ImpLog.LogInfo("Session FillDeclippedSampleList- using indivual max values for muscles to scale")
+		ImpLog.LogInfo("Session ScaleSensorSamples- using indivual max values for muscles to scale")
 
 		For Each OneMaxSensorVal As Int In AdjustedMaxSamp.SensorValList
 			If (OneMaxSensorVal < ClipMax) Then
@@ -941,16 +960,40 @@ Private Sub FillDeclippedSampleList(SampList As List, DeclippedSampList As List)
 		Next
 	End If
 
-	For Each OneSamp As SensorSampleData In DeclippedSampList
-		Dim ValIndex As Int
-		For ValIndex = 0 To OneSamp.SensorValList.Size - 1
-			Dim CurVal As Int = OneSamp.SensorValList.Get(ValIndex)
-			OneSamp.SensorValList.Set(ValIndex, Round(CurVal * SensorMultList.Get(ValIndex)))
+	Dim UseAdaptiveScaling As Boolean = AppVars.SettingsGetUseEnhancedAdaptiveScale
+
+	If (UseAdaptiveScaling) Then
+		' use adaptive scaling so the larger the current value is the more its scaled
+		' the lower the current value is the less its scaled
+		ImpLog.LogInfo("Session ScaleSensorSamples- Using Adaptive Scaling")
+		For Each OneSamp As SensorSampleData In SampList
+			Dim ValIndex As Int
+			For ValIndex = 0 To OneSamp.SensorValList.Size - 1
+				Dim CurVal As Int = OneSamp.SensorValList.Get(ValIndex)
+				Dim RegularScale As Double = SensorMultList.Get(ValIndex)
+				Dim AdaptiveScale As Double = (1.0 - RegularScale) * (1.0 - (Min(CurVal, ClipMax) / ClipMax))
+				Dim ScaleToUse As Double = RegularScale + AdaptiveScale
+'				If (ValIndex == 3) Then
+'					ImpLog.LogInfo("CurVal: " & CurVal & " RegularScale: " & RegularScale & "  ScaleToUse: " & ScaleToUse & "  ScaledValue: " & (Round(CurVal * ScaleToUse)))
+'				End If
+				OneSamp.SensorValList.Set(ValIndex, Round(CurVal * ScaleToUse))
+			Next
 		Next
-	Next
-	
+	Else
+		' Don't use adaptive scaling, scale every value the same regarless of its current value.
+		ImpLog.LogInfo("Session ScaleSensorSamples- Using Constant Scaling")
+		For Each OneSamp As SensorSampleData In SampList
+			Dim ValIndex As Int
+			For ValIndex = 0 To OneSamp.SensorValList.Size - 1
+				Dim CurVal As Int = OneSamp.SensorValList.Get(ValIndex)
+				OneSamp.SensorValList.Set(ValIndex, Round(CurVal * SensorMultList.Get(ValIndex)))
+			Next
+		Next
+	End If
+
 	Return True
 End Sub
+
 
 ' Reconstruct the clipped samples by adjusting them to values above the clipping max such that they 
 ' peak at the middle of the clipped values and the rest of the values 
