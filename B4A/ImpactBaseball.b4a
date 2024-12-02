@@ -447,13 +447,17 @@ End Sub
 Sub Activity_Create(FirstTime As Boolean)
 	Activity.LoadLayout("SplashLayout")
 
+	' Set the page background color
+	Dim ActDrawable As ColorDrawable
+	ActDrawable.Initialize(Colors.Black, 0)
+	Activity.Background = ActDrawable
 
 	SplashVersionLabel.Text = AppConsts.APP_VER_DISPLAY_STR
 
 	' The App Logo/Name (big image in center of page)
 	UiHelper.HorizCenterAndSetWidthInParent(SplashImageView, 100%x * 0.8)
 	'SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_FILENAME, SplashImageView.Width, SplashImageView.Height, True)
-	SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_LOGO_FILENAME, SplashImageView.Width, SplashImageView.Height, True)
+	SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_FILENAME, SplashImageView.Width, SplashImageView.Height, True)
 	
 	' The small company logo at bottom of page
 	UiHelper.HorizCenterAndSetWidthInParent(CompanyLogoImageView, 100%x / 3.0)
