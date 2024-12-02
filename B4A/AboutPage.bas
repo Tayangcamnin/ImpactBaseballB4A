@@ -50,12 +50,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterAndSetWidthInParent(LogoB4XImageView.mBase, 100%x * 0.33)
 	Dim imgViewWidth As Int = LogoB4XImageView.mBase.Width
 	Dim imgViewHeight As Int = LogoB4XImageView.mBase.Height
-	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_LOGO_FILENAME, imgViewWidth, imgViewHeight, True)
+	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_NAME_LOGO_BLACK_FILENAME, imgViewWidth, imgViewHeight, True)
 
 	' The app logo (the big image in the middle of the page)
-	AboutAppNameB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_FILENAME, AboutAppNameB4XImageView.mBase.Width, AboutAppNameB4XImageView.mBase.Height, True)
+	AboutAppNameB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_BLACK_FILENAME, AboutAppNameB4XImageView.mBase.Width, AboutAppNameB4XImageView.mBase.Height, True)
 	AboutAppVerNum.Top = AboutAppNameB4XImageView.mBase.Top + AboutAppNameB4XImageView.mBase.Height
-	
+
+
 	SetVersion
 	SetAppVerNum
 	SetUrl

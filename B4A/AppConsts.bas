@@ -69,8 +69,10 @@ Sub Process_Globals
 	Public Const ASSETS_DEFAULT_PROFILE_HITTING_FILENAME As String = "profile_default_pic_hitting.png"
 	Public Const ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME As String = "profile_default_pic_pitching.png"
 
-	Public Const ASSETS_COMPANY_LOGO_FILENAME As String = "company_logo.png"
-	Public Const ASSETS_APP_LOGO_FILENAME As String = "app_logo.png"
+	Public Const ASSETS_COMPANY_NAME_LOGO_BLACK_FILENAME As String = "company_name_logo_black.png"
+	Public Const ASSETS_COMPANY_NAME_LOGO_WHITE_FILENAME As String = "company_name_logo_white.png"
+	Public Const ASSETS_APP_LOGO_BLACK_FILENAME As String = "app_logo_black.png"
+	Public Const ASSETS_APP_LOGO_WHITE_FILENAME As String = "app_logo_white.png"
 	
 	'File names for the images to use on dashboard buttons
 	Public Const ASSETS_DASH_RECORD_SESSION_FILENAME As String = "dash_record_session.png"
