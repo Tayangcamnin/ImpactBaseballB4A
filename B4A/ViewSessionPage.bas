@@ -802,6 +802,7 @@ Private Sub DoPageStart
 	End If
 
 	RestartVideoPlayer
+	SetShowAvatarMaxValues(False)
 	
 End Sub
 
