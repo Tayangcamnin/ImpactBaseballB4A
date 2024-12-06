@@ -11,8 +11,10 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	
 	Private LogoB4XImageView As B4XImageView 'ignore
+	Private AboutAppNameB4XImageView As B4XImageView 'ignore
+
 	Private AboutVersionLabel As Label 'ignore
-	Private AboutAppNameLabel As Label 'ignore
+	Private AboutAppVerNum As Label 'ignore
 	
 	Private Const DEV_MODE_CLICKS As Int = 5
 	Private DevModeCounter As Int = 0
@@ -38,28 +40,41 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_ONLY_ARR)
-	'MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
 	B4XPages.SetTitle(Me, PageConsts.ABOUT_PAGE_TITLE)
 	
 	' Set the page background color
 	Root.Color = AppConsts.CORE_IMPACT_GREEN_ARGB
 	
+	' the company logo (smaller image at bottom of page)
+	UiHelper.HorizCenterAndSetWidthInParent(LogoB4XImageView.mBase, 100%x * 0.33)
 	Dim imgViewWidth As Int = LogoB4XImageView.mBase.Width
 	Dim imgViewHeight As Int = LogoB4XImageView.mBase.Height
-	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_ABOUT_LOGO_FILENAME, imgViewWidth, imgViewHeight, True)
+	LogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_NAME_LOGO_BLACK_FILENAME, imgViewWidth, imgViewHeight, True)
+
+	' The app logo (the big image in the middle of the page)
+	AboutAppNameB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_BLACK_FILENAME, AboutAppNameB4XImageView.mBase.Width, AboutAppNameB4XImageView.mBase.Height, True)
+	AboutAppVerNum.Top = AboutAppNameB4XImageView.mBase.Top + AboutAppNameB4XImageView.mBase.Height
+
 
 	SetVersion
-	SetAppName
+	SetAppVerNum
 	SetUrl
 	
 End Sub
 
 Public Sub B4XPage_Appear
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
 	If (AppVars.SettingsGetDevMode) Then
 		MenuHelper.SetDevMode(True)
 		MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
 	End If
+End Sub
+
+
+Private Sub B4XPage_Disappear
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub
 
 
@@ -72,12 +87,12 @@ Private Sub SetUrl()
 	
 End Sub
 
-Private Sub SetAppName()
+Private Sub SetAppVerNum()
 	Dim csb As CSBuilder
 	csb.Initialize
-	csb = csb.TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Color(Colors.Black).RelativeSize(2.0).Append(AppConsts.APP_NAME & CRLF) _
-	                   .RelativeSize(0.5).Typeface(Typeface.DEFAULT).Color(Colors.DarkGray).Append(AppConsts.APP_VERSION).PopAll
-	AboutAppNameLabel.Text = csb
+	csb = csb.TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Color(Colors.Black) _
+	                   .RelativeSize(0.5).Typeface(Typeface.DEFAULT).Color(Colors.DarkGray).Append(AppConsts.APP_VERSION & " ").PopAll
+	AboutAppVerNum.Text = csb
 End Sub
 
 Private Sub SetVersion()
@@ -117,11 +132,11 @@ Private Sub DoLoadDemoDb
 		Return
 	End If
 
-	If (Utilities.LoadDemoDb) Then
+	If (Utilities.DbLoadDemo) Then
 		ToastMessageShow("Demo Database loaded.", False)
 	Else
 		ImpLog.LogError("About Page, Database could not be loaded.")
-		ToastMessageShow("Database could not be loaded.", False)
+		ToastMessageShow("Demo Database could not be loaded.", False)
 	End If
 End Sub
 
@@ -135,7 +150,7 @@ Private Sub DoSaveDb
 		Return
 	End If
 
-	If (Utilities.SaveCopyOfDb) Then
+	If (Utilities.DbSaveCopy) Then
 		ToastMessageShow("Database saved.", False)
 	Else
 		ImpLog.LogError("About Page, Database could not be saved.")
@@ -154,7 +169,7 @@ Private Sub DoRestoreDb
 		Return
 	End If
 
-	If (Utilities.RestoreFromCopyOfDb) Then
+	If (Utilities.DbRestoreFromCopy) Then
 		ToastMessageShow("Database restored.", False)
 	Else
 		ImpLog.LogError("About Page, Could not restore the database.  Database is in unknown state.")
@@ -172,7 +187,7 @@ Private Sub DoClearDb
 		Return
 	End If
 
-	If (Utilities.WipeDb) Then
+	If (Utilities.DbWipe) Then
 		ToastMessageShow("Database cleared.", False)
 	Else
 		ImpLog.LogError("About Page, Could not clear database.")
@@ -198,10 +213,35 @@ Private Sub DoDeleteAllAthletes
 	End If
 End Sub
 
-' Export the data base to a predetermined filename in the documents directory
-Private Sub DoExportDb
-	ToastMessageShow("Exporting DB to Documents folder", False)
-	Dim DbExportDir As String = File.DirRootExternal & "/Documents/"
+' Export the data base to a predetermined filename in the documents directory.
+' This works ok but no longer allowed to use this if you want to be in the Play Store
+'Private Sub DoExportDb
+'	ToastMessageShow("Exporting DB to Documents folder", False)
+'	Dim DbExportDir As String = File.DirRootExternal & "/Documents/"
+'	
+'	Dim NowTicks As Long = DateTime.Now
+'	Dim SaveDateFormat As String = DateTime.DateFormat
+'	Dim SaveTimeFormat As String = DateTime.TimeFormat
+'	DateTime.DateFormat = "yyyy-MM-dd"
+'	DateTime.TimeFormat = "HH-mm-ss"
+'	Dim DateTimeStr As String = DateTime.Date(NowTicks) & "_" &DateTime.Time(NowTicks)
+'	DateTime.DateFormat = SaveDateFormat
+'	DateTime.TimeFormat = SaveTimeFormat
+'	
+'	Dim DbExportFileName As String = "ImpactBaseballDb_" & DateTimeStr & ".zip"
+'	Dim NumFiles As Int = DataFactory.GetDataManager.ExportDataStore(DbExportDir, DbExportFileName)
+'	ToastMessageShow("Finished Exporting " & NumFiles & " files to: " & DbExportFileName, False)
+'End Sub
+
+
+' Bring up a save as type of screen which the user can select a directory and
+' also a file name.  If the picked file name already exists then the new file
+' will be created with (x) at the end where x is increased for every file saved
+' with that name.
+Private Sub DoExportDbWithSaveAs As ResumableSub
+	ImpLog.LogInfo("DoExportDbWithSaveAs, starting export")
+	ToastMessageShow("Preparing DB for export", False)
+	Dim DbExportDir As String = FileHelper.GetTempDirPath
 	
 	Dim NowTicks As Long = DateTime.Now
 	Dim SaveDateFormat As String = DateTime.DateFormat
@@ -214,7 +254,24 @@ Private Sub DoExportDb
 	
 	Dim DbExportFileName As String = "ImpactBaseballDb_" & DateTimeStr & ".zip"
 	Dim NumFiles As Int = DataFactory.GetDataManager.ExportDataStore(DbExportDir, DbExportFileName)
-	ToastMessageShow("Finished Exporting " & NumFiles & " files to: " & DbExportFileName, False)
+	ImpLog.LogInfo("DoExportDbWithSaveAs, zipped " & NumFiles & " files for export")
+	If (NumFiles < 1) Then
+		Return False
+	End If
+	
+	Dim ExportSaver As Saver
+	ExportSaver.Initialize
+	
+	' now we have a temp zip file of the db that we can copy to where the user wants it.
+	Wait For (ExportSaver.SaveAs(File.OpenInput(DbExportDir, DbExportFileName), "application/zip", DbExportFileName)) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Export canceled", False)
+	    Return False	
+	End If
+	File.Delete(DbExportDir, DbExportFileName)
+	ToastMessageShow("Export Completed Successfully", False)
+	Return True
+	
 End Sub
 
 
@@ -306,7 +363,8 @@ Sub b4xpage_MenuClick(Tag As String)
 		DoClearDb
 
 	Else If (Tag == MenuHelper.MENU_DEV_EXPORT_DB) Then
-		DoExportDb
+		' DoExportDb
+		DoExportDbWithSaveAs
 
 	Else If (Tag == MenuHelper.MENU_DEV_IMPORT_DB) Then
 		DoImportDb

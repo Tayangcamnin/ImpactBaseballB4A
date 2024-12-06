@@ -43,6 +43,11 @@ Sub Process_Globals
 	Public TRENDS_PAGE_ID As String = "TrendsPage"         ' use for AddPage, ShowPage etc
 	Public TRENDS_LAYOUT_NAME As String = "TrendsLayout"   ' use for LoadLayout
 	Public TRENDS_PAGE_TITLE As String = "Trends"      	   ' use for SetTitle
+	
+	'Training Page Globals
+	Public TRAINING_PAGE_ID As String = "TrainingPage"         ' use for AddPage, ShowPage etc
+	Public TRAINING_LAYOUT_NAME As String = "TrainingLayout"   ' use for LoadLayout
+	Public TRAINING_PAGE_TITLE As String = "Training"      	   ' use for SetTitle
 
 	'Coach Profile Page Globals
 	Public COACH_PROFILE_PAGE_ID As String = "CoachProfilePage"         ' use for AddPage, ShowPage etc

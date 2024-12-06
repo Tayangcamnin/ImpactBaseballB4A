@@ -16,6 +16,7 @@ Sub Class_Globals
 	Private MuscleActivationPanelPlus As Panel 'ignore
 
 	Private ViewTrendsButton As Button 'ignore
+	Private TrainingButton As Button 'ignore
 	
 	' Panel to show which muscle is selected.
 	Private MetricsBackAvatarPanel As Panel 'ignore
@@ -51,6 +52,7 @@ Sub Class_Globals
 
 	Private METRICS_REGULAR_MENU_OPTIONS_ARR() As String
 	Private Const METRICS_MENU_TRENDS As String = "Trends"
+
 
 End Sub
 
@@ -145,7 +147,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Dim ButDraw As ColorDrawable
 	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	ViewTrendsButton.Background = ButDraw
-	UiHelper.HorizCenterAndSetWidthInParent(ViewTrendsButton, MuscleActivationPanelPlus.Width * 0.4)
+
+	' Setup training button
+	Dim TrainingButDraw As ColorDrawable
+	TrainingButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	TrainingButton.Background = TrainingButDraw
+	
+	' Position trends and training button
+	UiHelper.HorizCenterAndSetWidthTwoInParent(ViewTrendsButton, TrainingButton, MuscleActivationPanelPlus.Width * 0.3, AppConsts.DEFAULT_CONTROL_SPACING)
 
 	ExpandAvatarPanels 'expand panels so the avatars are scaled larger and dont look pixelated when expanded
 	MetricsFrontAvatar.Initialize(MetricsFrontAvatarPanel)
@@ -181,7 +190,17 @@ Private Sub DoShowTrendsPage
 	B4XPages.ShowPage(PageConsts.TRENDS_PAGE_ID)
 End Sub
 
+Private Sub DoShowTrainingPage
+	'ToastMessageShow("TBD Training", False)
+	Dim TrainPage As TrainingPage = B4XPages.GetPage(PageConsts.TRAINING_PAGE_ID)
+	TrainPage.SetSessionList(SessionList)
+	B4XPages.ShowPage(PageConsts.TRAINING_PAGE_ID)
+End Sub
+
+
 Sub B4XPage_Appear
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
 	SetupMuscleCombo
 
 	HeartRateChart.SetSessionList(SessionList)
@@ -203,7 +222,7 @@ End Sub
 
 
 Sub B4XPage_Disappear
-	
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub
 
 ' This should be called before the page is opened.
@@ -381,4 +400,8 @@ End Sub
 
 Private Sub ViewTrendsButton_Click
 	DoShowTrendsPage
+End Sub
+
+Private Sub TrainingButton_Click
+	DoShowTrainingPage
 End Sub

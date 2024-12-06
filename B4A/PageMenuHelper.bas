@@ -29,7 +29,7 @@ Sub Class_Globals
 	Public Const MENU_DEV_CLEAR_DB As String	         = "Clear DB"
 	Public Const MENU_DEV_EXPORT_DB As String 			 = "Export DB"
 	Public Const MENU_DEV_IMPORT_DB As String 			 = "Import DB"
-	
+	Public Const MENU_DEV_IMPORT_SESSION As String       = "Import Session"
 	Public Const MENU_DEV_DELETE_ALL_ATHLETES As String  = "Delete All Athletes"
 '	Public Const MENU_DEV_LOG_MORE As String = "Log More"
 '	Public Const MENU_DEV_LOG_LESS As String = "Log Less"
@@ -70,29 +70,50 @@ Public Sub GetDevMode As Boolean
 End Sub
 
 
+' Add a single menu item
+Private Sub AddOneMenuItem(MenuItem As String)
+	If (MenuItem == MENU_BAR_HOME) Then
+		Dim HomeMenuItem As B4AMenuItem = B4XPages.AddMenuItem(B4XPage, MENU_BAR_HOME)
+		HomeMenuItem.AddToBar = True
+		HomeMenuItem.Bitmap = xui.LoadBitmapResize(File.DirAssets, MENU_BAR_HOME_IMAGE_FILE, 64dip, 64dip, True)
+	Else
+		B4XPages.AddMenuItem(B4XPage, MenuItem)
+	End If
+	
+End Sub
+
+
+
 ' Set all the items to see in the menu for this page.  Call this from B4XPage_Created after Initialize is called.
 ' Items is an array of strings.  The elements of the array should be from this class such as MENU_ABOUT etc.
 Public Sub SetItems(Items() As String)
 	For index = 0 To Items.Length-1
-		If (Items(index) == MENU_BAR_HOME) Then
-			Dim HomeMenuItem As B4AMenuItem = B4XPages.AddMenuItem(B4XPage, MENU_BAR_HOME)
-			HomeMenuItem.AddToBar = True
-			HomeMenuItem.Bitmap = xui.LoadBitmapResize(File.DirAssets, MENU_BAR_HOME_IMAGE_FILE, 64dip, 64dip, True)
-		Else
-			B4XPages.AddMenuItem(B4XPage, Items(index))
-		End If
+		AddOneMenuItem(Items(index))
 	Next
 	
 	If (DevMode == True) Then
 		SetDevItems
 	End If
-
 End Sub
+
+
+' Set all the items to see in the menu for this page.  Call this from B4XPage_Created after Initialize is called.
+' ItemList is a list of strings.  
+Private Sub SetItemsFromList(ItemList As List)
+	For index = 0 To ItemList.Size-1
+		AddOneMenuItem(ItemList.Get(index))
+	Next
+	
+	If (DevMode == True) Then
+		SetDevItems
+	End If
+End Sub
+
 
 ' Called by SetItems to add developer items to the menu
 Private Sub SetDevItems()
 	For index = 0 To MENU_DEV_ALL_ARR.Length-1
-			B4XPages.AddMenuItem(B4XPage, MENU_DEV_ALL_ARR(index))
+		AddOneMenuItem(MENU_DEV_ALL_ARR(index))
 	Next
 End Sub
 
@@ -106,6 +127,22 @@ Public Sub ChangeItems(Root As B4XView, Items() As String)
 	MenuS.Clear
 
 	SetItems(Items)
+
+	Dim ctxt As JavaObject
+	ctxt.InitializeContext
+	ctxt.RunMethod("invalidateOptionsMenu", Null)
+End Sub
+
+
+' Call to change the current menu on the current page.
+' Any existing menu items will be cleared and menu built from the list
+' Root is the B4XView from the page globals
+' ItemList is the List of menu item strings to change to
+Public Sub ChangeItemsFromList(Root As B4XView, ItemList As List)
+	Dim MenuS As List = B4XPages.GetManager.GetPageInfoFromRoot(Root).Parent.MenuItems
+	MenuS.Clear
+
+	SetItemsFromList(ItemList)
 
 	Dim ctxt As JavaObject
 	ctxt.InitializeContext

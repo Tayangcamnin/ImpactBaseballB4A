@@ -7,6 +7,11 @@ Version=12.8
 Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
+	
+	' When the user touches the camera view we use the last Y position to determine if
+	' we need to drag the video player up or down.
+	Private CamViewLastY As Int = 0
+	
 	Private ViewSessionCameraPanel As Panel 'ignore
 	Private ViewSessionStatusPanel As Panel 'ignore
 	Private ViewSessionAvatarPanel As Panel 'ignore
@@ -32,14 +37,23 @@ Sub Class_Globals
 	
 	''''''''''''''' Developer mode stuff below here
 	Private Const VIEW_SESSION_MENU_TEST_AVATARS As String = "Test Avatars"
-	Private Const VIEW_SESSION_MENU_AVATARS_VERY_LOW As String = "Set Avatars Very Low"
-	Private Const VIEW_SESSION_MENU_AVATARS_LOW As String = "Set Avatars Low"
-	Private Const VIEW_SESSION_MENU_AVATARS_MED As String = "Set Avatars Med"
-	Private Const VIEW_SESSION_MENU_AVATARS_HIGH As String = "Set Avatars High"
-	Private Const VIEW_SESSION_MENU_AVATARS_NONE As String = "Clear Avatars"
-	Private Const VIEW_SESSION_MENU_EXPORT_SESSION As String = "Export Session"
-	Private Const VIEW_SESSION_MENU_RENAME_SESSION As String = "Rename Session"
-	Private Const VIEW_SESSION_MENU_DELETE_SESSION As String = "Delete Session"
+	Private Const VIEW_SESSION_MENU_AVATARS_VERY_LOW As String = 	"Set Avatars Very Low"
+	Private Const VIEW_SESSION_MENU_AVATARS_LOW As String = 		"Set Avatars Low"
+	Private Const VIEW_SESSION_MENU_AVATARS_MED As String = 		"Set Avatars Med"
+	Private Const VIEW_SESSION_MENU_AVATARS_HIGH As String = 		"Set Avatars High"
+	Private Const VIEW_SESSION_MENU_AVATARS_NONE As String = 		"Clear Avatars"
+	Private Const VIEW_SESSION_MENU_EXPORT_SESSION As String = 		"Export Full Session"
+	Private Const VIEW_SESSION_MENU_EXPORT_TOP_DATA As String = 	"Export Top Sensor Data"
+	Private Const VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA As String = 	"Export Bottom Sensor Data"
+	Private Const VIEW_SESSION_MENU_RENAME_SESSION As String = 		"Rename Session"
+	Private Const VIEW_SESSION_MENU_DELETE_SESSION As String = 		"Delete Session"
+	Private Const VIEW_SESSION_MENU_TOGGLE_TRANS As String =        "Toggle Transparency"
+	Private Const VIEW_SESSION_MENU_SET_TRANS_STATUS_ONLY As String =   "Set Transparent Status Bar Only"
+	Private Const VIEW_SESSION_MENU_SET_ALL_TRANS As String =           "Set Transparent All "
+	Private Const VIEW_SESSION_MENU_FORCE_PITCHING As String =          "Force Session to Pitching"
+	Private Const VIEW_SESSION_MENU_FORCE_HITTING As String =           "Force Session to Hitting"
+	
+	
 	
 	
 	Private VIEW_SESIONS_DEV_MENU_OPTIONS() As String' = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
@@ -61,6 +75,14 @@ Sub Class_Globals
 	Private ViewSessionLungB4XImageView As B4XImageView 'ignore
 	Private HeatMapLabel As Label 'ignore
 	Private TapAndHoldLabel As Label 'ignore
+	Private ViewSessionShortForwardLabel As Label 'ignore
+	Private ViewSessionShortBackLabel As Label 'ignore
+	
+	' number of ticks to step forward or back for the short forward and short back label clicks
+	Private STEP_TICKS As Long
+	Private TopSampleList As List = Null
+	Private BottomSampleList As List = Null
+	
 End Sub
 
 'You can add more parameters here.
@@ -72,8 +94,16 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 
+	Dim FramesPerSecond As Double = 24.0 ' just a guess at fps
+	Dim TicksPerFrame As Double = DateTime.TicksPerSecond / FramesPerSecond
+	STEP_TICKS = Round(TicksPerFrame)
+
+
 	'load the layout to Root
 	Root.LoadLayout(PageConsts.VIEW_SESSION_LAYOUT_NAME)
+	
+	ViewSessionShortForwardLabel.Text = "" 'font awesome step forward
+	ViewSessionShortBackLabel.Text = ""    'font awesome step backward
 	
 	' Set the page background color
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
@@ -115,12 +145,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
-	VIEW_SESIONS_DEV_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, _
+	VIEW_SESIONS_DEV_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_EXPORT_TOP_DATA, VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA, _
+																			  VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, _
 	                                                                          MenuHelper.MENU_ABOUT, VIEW_SESSION_MENU_TEST_AVATARS, _
-	                                                                           VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
-																			   VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
-																			   VIEW_SESSION_MENU_AVATARS_NONE)
-	VIEW_SESIONS_REGULAR_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, _
+	                                                                          VIEW_SESSION_MENU_AVATARS_VERY_LOW, VIEW_SESSION_MENU_AVATARS_LOW, _
+																			  VIEW_SESSION_MENU_AVATARS_MED, VIEW_SESSION_MENU_AVATARS_HIGH, _
+																			  VIEW_SESSION_MENU_AVATARS_NONE)
+	VIEW_SESIONS_REGULAR_MENU_OPTIONS = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_EXPORT_TOP_DATA, VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA, VIEW_SESSION_MENU_RENAME_SESSION, _
 	                                                    VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT)
 
 	If (AppVars.SettingsGetDevMode) Then
@@ -140,12 +171,18 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionVideoControlsPanel.Width = ViewSessionSimpleExoPlayerView.Width - 6
 	ViewSessionVideoControlsPanel.Top = ViewSessionStatusPanel.Top - ViewSessionVideoControlsPanel.Height - AppConsts.DEFAULT_CONTROL_SPACING
 	
+	ViewSessionSimpleExoPlayerView.UseController = False
+	
+	
 	' Resize and center the seekbar scrubber within the video controls panel
 	ViewSessionVideoB4XSeekBar.Base_Resize(ViewSessionVideoControlsPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING), 20)
 	ViewSessionVideoB4XSeekBar.mBase.Left = AppConsts.DEFAULT_CONTROL_SPACING
 	
 	' Center pause/play button in middle of video controls panel
 	ViewSessionPlayPauseLabel.Left = (ViewSessionVideoControlsPanel.Width / 2) - (ViewSessionPlayPauseLabel.Width/2)
+	
+	ViewSessionShortBackLabel.Left = ViewSessionPlayPauseLabel.Left - (ViewSessionPlayPauseLabel.Width*2)
+	ViewSessionShortForwardLabel.Left = ViewSessionPlayPauseLabel.Left + (ViewSessionPlayPauseLabel.Width*2)
 	
 	' Set the colors Range and current value for the seekbar scrubber	
 	ViewSessionVideoB4XSeekBar.Color1 = Colors.LightGray ' left of current position indicator (already played area)
@@ -251,10 +288,16 @@ Sub b4xpage_MenuClick(Tag As String)
 		If (Tag == VIEW_SESSION_MENU_RENAME_SESSION) Then
 			DoRenameSession
 			
-		Else If (Tag = VIEW_SESSION_MENU_DELETE_SESSION) Then
+		Else If (Tag == VIEW_SESSION_MENU_DELETE_SESSION) Then
 			DoDeleteSession
 			
-		Else If (Tag = VIEW_SESSION_MENU_EXPORT_SESSION) Then
+		Else If (Tag == VIEW_SESSION_MENU_EXPORT_TOP_DATA) Then
+			DoExportTop
+			
+		Else If (Tag == VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA) Then
+			DoExportBottom
+		
+		Else If (Tag == VIEW_SESSION_MENU_EXPORT_SESSION) Then
 			DoExportSession
 			
 		Else If (Tag == VIEW_SESSION_MENU_TEST_AVATARS) Then
@@ -281,11 +324,119 @@ Sub b4xpage_MenuClick(Tag As String)
 			SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 			SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 			
+		Else If (Tag == VIEW_SESSION_MENU_SET_ALL_TRANS) Then
+			AppVars.SettingsSetViewSessionOnlyStatusTransparent(False)
+			SetMenuItems
+
+			If (AppVars.SettingsGetViewSessionTransparent) Then
+				GoBottomTrans(False)
+			Else
+				GoBottomOpaque
+			End If
+			
+		Else If (Tag == VIEW_SESSION_MENU_SET_TRANS_STATUS_ONLY) Then
+			AppVars.SettingsSetViewSessionOnlyStatusTransparent(True)
+			SetMenuItems
+			If (AppVars.SettingsGetViewSessionTransparent) Then
+				GoBottomTrans(True)
+			Else
+				GoBottomOpaque
+			End If
+
+		Else If (Tag == VIEW_SESSION_MENU_TOGGLE_TRANS) Then
+			Dim OldVal As Boolean = AppVars.SettingsGetViewSessionTransparent
+			Dim NewVal As Boolean = Not(OldVal)
+			AppVars.SettingsSetViewSessionTransparent(NewVal)
+			If (NewVal) Then
+				GoBottomTrans(AppVars.SettingsGetViewSessionOnlyStatusTransparent)
+			Else
+				GoBottomOpaque
+			End If
+			
+		Else If (Tag == VIEW_SESSION_MENU_FORCE_HITTING) Then
+			DoForceHitting
+			
+			
+		Else If (Tag == VIEW_SESSION_MENU_FORCE_PITCHING) Then
+			DoForcePitching
 		End If
 	End If
 End Sub
 
 
+Private Sub DoExportTop
+	ImpLog.LogInfo("ViewSessionPage, Exporting top sensor data")
+	
+	Dim IncludeEnhancedSamples As Boolean = False
+	
+	Dim BaseFileName As String = GetBaseFileName
+	SessionHelper.SessionExportTopSensorDataAsCsv(SessToView, FileHelper.GetTempDirPath, BaseFileName, IncludeEnhancedSamples)
+	
+	Dim FileName As String = SessionHelper.SessionExportGetTopSamplesFileName(BaseFileName)
+	
+	If (Not(File.Exists(FileHelper.GetTempDirPath, FileName))) Then
+		ToastMessageShow("Could not export top sensor data.", False)
+		ImpLog.LogError("ViewSessionPage, DoExportTop - No csv file created here: " & File.Combine(FileHelper.GetTempDirPath, FileName))
+		Return
+	End If
+	
+	Dim SessTopSaver As Saver
+	SessTopSaver.Initialize
+	
+	' now we have a temp zip file of the db that we can copy to where the user wants it.
+	Wait For (SessTopSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, FileName), "text/csv", FileName)) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Could not export top sensor data", False)
+		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, FileName))
+		Return
+	End If
+	File.Delete(FileHelper.GetTempDirPath, FileName)
+	ToastMessageShow("Export complete for top sensor " & FileName, False)
+End Sub
+
+
+Private Sub DoExportBottom
+	ImpLog.LogInfo("ViewSessionPage, Exporting bottom sensor data")
+	
+	Dim IncludeEnhancedSamples As Boolean = False
+	Dim BaseFileName As String = GetBaseFileName
+
+	SessionHelper.SessionExportBottomSensorDataAsCsv(SessToView, FileHelper.GetTempDirPath, BaseFileName, IncludeEnhancedSamples)
+	
+	Dim FileName As String = SessionHelper.SessionExportGetBottomSamplesFileName(BaseFileName)
+	
+	If (Not(File.Exists(FileHelper.GetTempDirPath, FileName))) Then
+		ToastMessageShow("Could not export bottom sensor data.", False)
+		ImpLog.LogError("ViewSessionPage, DoExportBottom - No csv file created here: " & File.Combine(FileHelper.GetTempDirPath, FileName))
+		Return
+	End If
+	
+	Dim SessBotSaver As Saver
+	SessBotSaver.Initialize
+	
+	' now we have a temp zip file of the db that we can copy to where the user wants it.
+	Wait For (SessBotSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, FileName), "text/csv", FileName)) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Could not export bottom sensor data", False)
+		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, FileName))
+		Return
+	End If
+	File.Delete(FileHelper.GetTempDirPath, FileName)
+	ToastMessageShow("Export complete for bottom sensor " & FileName, False)
+
+End Sub
+
+
+Private Sub GetBaseFileName As String
+	Dim Ath As Athlete
+	Ath.Initialize
+	Utilities.AthleteCurrentCopyTo(Ath)
+	
+	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
+	Dim BaseFileName As String = AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_")
+	Return BaseFileName
+	
+End Sub
 
 
 ' Export the Session to 2 .csv files for the top and bottom sensor
@@ -298,21 +449,42 @@ Private Sub DoExportSession
 	
 	ImpLog.LogInfo("ViewSessionPage, Exporting session")
 	
-	Dim Ath As Athlete
-	Ath.Initialize
-	Utilities.AthleteCurrentCopyTo(Ath)
-	
-	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
-	Dim BaseFileName As String = AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_")
+'	Dim Ath As Athlete
+'	Ath.Initialize
+'	Utilities.AthleteCurrentCopyTo(Ath)
+'	
+'	Dim AthName As String = Ath.GetDisplayText.Trim.Replace(" ", "_")
+'	Dim BaseFileName As String = AthName & "_" & SessToView.GetName.Trim.Replace(" ", "_").Replace(":", "_")
+
+	Dim BaseFileName As String = GetBaseFileName
 	
 	ImpLog.LogInfo("ViewSessionPage, Exporting session with base file name: " & BaseFileName)
 	
-	Dim ZipIt As Boolean = AppVars.SettingsGetSessionExportAsZip
+	Dim ZipIt As Boolean = True ' AppVars.SettingsGetSessionExportAsZip
 	Dim IncludeVid As Boolean = AppVars.SettingsGetSessionExportIncludeVideo
 	
-	SessionHelper.SessionExportAsText(SessToView, File.Combine(File.DirRootExternal, "Documents/"), BaseFileName, IncludeVid, ZipIt)
-
-	ToastMessageShow("Exported to Documents with file names: " & BaseFileName & "_xxx.xxx", True)
+	'Create a zip file in temp dir
+	SessionHelper.SessionExportAsText(SessToView, FileHelper.GetTempDirPath, BaseFileName, IncludeVid, ZipIt)
+	Dim SessZipFileName As String = SessionHelper.SessionExportGetZipFileName(BaseFileName)
+	
+	If (Not(File.Exists(FileHelper.GetTempDirPath, SessZipFileName))) Then
+		ToastMessageShow("Could not export session.", False)
+		ImpLog.LogError("ViewSessionPage, DoExportSession - No zip file created here: " & File.Combine(FileHelper.GetTempDirPath, SessZipFileName))
+		Return
+	End If
+	
+	Dim SessExportSaver As Saver
+	SessExportSaver.Initialize
+	
+	' now we have a temp zip file of the session that we can copy to where the user wants it.
+	Wait For (SessExportSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, SessZipFileName), "application/zip", SessZipFileName)) Complete (Success As Boolean)
+	If (Not(Success)) Then
+		ToastMessageShow("Export session failed", False)
+		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, SessZipFileName))
+		Return
+	End If
+	File.Delete(FileHelper.GetTempDirPath, SessZipFileName)
+	ToastMessageShow("Export complete for session", False)
 
 End Sub
 
@@ -345,7 +517,8 @@ Private Sub DoDeleteSession
 		Return
 	End If
 
-	Utilities.SessionListDeleteSession(SessToView)
+	'Utilities.SessionListDeleteSession(SessToView)
+	Utilities.SessionBriefListDeleteByIds(SessToView.GetSessionAthleteId, SessToView.GetSessionId)
 	ToastMessageShow("Session deleted", False)
 	ImpLog.LogInfo("ViewSessionPage, deleted session " & SessToView.GetSessionId & " for Athlete: " & SessToView.GetSessionAthleteId)
 
@@ -367,7 +540,7 @@ Private Sub DoRenameSession
 
 	ImpLog.LogInfo("ViewSession, DoRenameSession: New Session Name is: " & NewSessName)
 	SessToView.SetName(NewSessName)
-	If (Utilities.SessionListUpdateSession(SessToView)) Then
+	If (Utilities.SessionBriefListUpdateSession(SessToView)) Then
 		SetTitleForSessToView
 		ToastMessageShow("Session Renamed", False)
 	Else
@@ -375,6 +548,37 @@ Private Sub DoRenameSession
 	End If
 		
 End Sub
+
+
+' Handle the Force Pitching Session menu item.
+' change the session type to pitching.  don't change the data.
+Private Sub DoForcePitching 
+	ImpLog.LogInfo("ViewSession- Froce to Pitching")
+	SessToView.SetMotionPitching
+	If (Utilities.SessionBriefListUpdateSession(SessToView)) Then
+		ResetPage(True)
+		ToastMessageShow("Session Set to Pitching", False)
+	Else
+		ImpLog.LogError("ViewSession- force pitching- Could not set to Pitching")
+		ToastMessageShow("Error", False)
+	End If
+End Sub
+
+
+' Handle the Force Pitching Session menu item.
+' change the session type to pitching.  don't change the data.
+Private Sub DoForceHitting 
+	ImpLog.LogInfo("ViewSession- Froce to Hitting")
+	SessToView.SetMotionHitting
+	If (Utilities.SessionBriefListUpdateSession(SessToView)) Then
+		ResetPage(True)
+		ToastMessageShow("Session set to hitting", False)
+	Else
+		ImpLog.LogError("ViewSession- force hitting- Could not set to Hitting")
+		ToastMessageShow("Error", False)
+	End If
+End Sub
+
 
 
 Private Sub GetSessionName(DefaultSessionName As String) As ResumableSub
@@ -506,85 +710,156 @@ Private Sub SetTitleForSessToView
 
 End Sub
 
-' Called whenever the page appears.  Will restart the video player from the beginning for
-' the video in the session to view.  Also sets a developer menu up to test the avatar.
-Private Sub B4XPage_Appear
 
-	SetTitleForSessToView
-
+Private Sub SetMenuItems
 	If (AppVars.SettingsGetDevMode) Then
-		Dim TestFrontAvatarMenuItem As String = VIEW_SESSION_MENU_TEST_AVATARS
-		Dim FrontAvatarVeryLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_VERY_LOW
-		Dim FrontAvatarLowMenuItem As String = VIEW_SESSION_MENU_AVATARS_LOW
-		Dim FrontAvatarMedMenuItem As String = VIEW_SESSION_MENU_AVATARS_MED
-		Dim FrontAvatarHighMenuItem As String = VIEW_SESSION_MENU_AVATARS_HIGH
-		Dim FrontAvatarNoneMenuItem As String = VIEW_SESSION_MENU_AVATARS_NONE
+		Dim MenuItemList As List
+		MenuItemList.Initialize
+		MenuItemList.Add(MenuHelper.MENU_BAR_HOME)
+		MenuItemList.Add(VIEW_SESSION_MENU_EXPORT_SESSION)
+		MenuItemList.Add(VIEW_SESSION_MENU_EXPORT_TOP_DATA)
+		MenuItemList.Add(VIEW_SESSION_MENU_EXPORT_BOTTOM_DATA)
+		MenuItemList.Add(VIEW_SESSION_MENU_RENAME_SESSION)
+		MenuItemList.Add(VIEW_SESSION_MENU_DELETE_SESSION)
+		MenuItemList.Add(MenuHelper.MENU_ABOUT)
+
+		MenuItemList.Add(VIEW_SESSION_MENU_TOGGLE_TRANS)
+		If (AppVars.SettingsGetViewSessionOnlyStatusTransparent) Then
+			MenuItemList.Add(VIEW_SESSION_MENU_SET_ALL_TRANS)
+		Else
+			MenuItemList.Add(VIEW_SESSION_MENU_SET_TRANS_STATUS_ONLY)
+		End If
+		If (Not(SessToView.IsMotionHitting)) Then
+			MenuItemList.Add(VIEW_SESSION_MENU_FORCE_HITTING)
+		End If
+		If (Not(SessToView.IsMotionPitching)) Then
+			MenuItemList.Add(VIEW_SESSION_MENU_FORCE_PITCHING)
+		End If
 		
-		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, VIEW_SESSION_MENU_EXPORT_SESSION, VIEW_SESSION_MENU_RENAME_SESSION, VIEW_SESSION_MENU_DELETE_SESSION, MenuHelper.MENU_ABOUT, _
-		                                                 TestFrontAvatarMenuItem, FrontAvatarVeryLowMenuItem, _
-		                                                 FrontAvatarLowMenuItem, FrontAvatarMedMenuItem, FrontAvatarHighMenuItem, FrontAvatarNoneMenuItem)
-	
-		MenuHelper.ChangeItems(Root, NewMenuOptions)
+		MenuItemList.Add(VIEW_SESSION_MENU_TEST_AVATARS)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_VERY_LOW)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_LOW)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_MED)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_HIGH)
+		MenuItemList.Add(VIEW_SESSION_MENU_AVATARS_NONE)
+		
+		MenuHelper.ChangeItemsFromList(Root, MenuItemList)
+
 	Else
 		MenuHelper.ChangeItems(Root, VIEW_SESIONS_REGULAR_MENU_OPTIONS)
 	End If
+
+End Sub
+
+' Called whenever the page appears.  Will restart the video player from the beginning for
+' the video in the session to view.  Also sets a developer menu up to test the avatar.
+Private Sub B4XPage_Appear
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+	DoPageStart
+End Sub
+
+
+Private Sub ResetPage(StopFirst As Boolean)
+	If (StopFirst) Then
+		DoPageStop
+	End If
+	DoPageStart
+End Sub
+
+Private Sub DoPageStop
+	ForceStopVideoPlayer
+End Sub
+
+Private Sub DoPageStart
+	'AppVars.SettingsSetViewSessionEnhancedSamples(False)
+
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		' use the enhanced sample lists
+		ImpLog.LogInfo("ViewSessionPage using enhanced samples")
+		TopSampleList = SessToView.GetTopEnhancedSampleList
+		BottomSampleList = SessToView.GetBottomEnhancedSampleList	
+	Else
+		' use the raw sample lists
+		ImpLog.LogInfo("ViewSessionPage using raw samples")
+		TopSampleList = SessToView.GetTopSensorSampleList
+		BottomSampleList = SessToView.GetBottomSensorSampleList
+	End If
+
+	SetTitleForSessToView
+
+	SetMenuItems
 	
 	If (SessToView.IsMotionHitting) Then
 		SessionHelper.SetDefaultMapsToHitting
 	Else
 		SessionHelper.SetDefaultMapsToPitching
 	End If
-	RestartVideoPlayer
-End Sub
+	
+	If (AppVars.SettingsGetViewSessionTransparent) Then
+		GoBottomTrans(AppVars.SettingsGetViewSessionOnlyStatusTransparent)
+	Else
+		GoBottomOpaque
+	End If
 
+	RestartVideoPlayer
+	SetShowAvatarMaxValues(False)
+	
+End Sub
 
 ' When the page disappears this is called and it will force the 
 ' video player to stop playing a video if it is.  otherwise you still hear 
 ' it playing in the background and presumably its still taking resources to play
 Private Sub B4XPage_Disappear
-	ForceStopVideoPlayer
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+	DoPageStop
 End Sub
 
 
 Private Sub UpdateAvatarToTopSensor(UpdateSpot As Float)
-	Dim TopTotalSamples As Int = SessToView.GetTopSensorSampleList.Size
+	'Dim SampleList As List = SessToView.GetTopSensorSampleList
+	
+	Dim TopTotalSamples As Int = TopSampleList.Size
 	Dim TopSampleWanted As Int = TopTotalSamples * UpdateSpot
 
 	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
 	' at SessToView.GetTopSensorSampleList.Size-1
-	TopSampleWanted = Min(TopSampleWanted, 	SessToView.GetTopSensorSampleList.Size-1)
+	TopSampleWanted = Min(TopSampleWanted, 	TopSampleList.Size-1)
 	
 	If (TopSampleWanted >= 0) Then
-		Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
+		Dim TheTopSample As SensorSampleData = TopSampleList.Get(TopSampleWanted)
 		SetAvatarsToTopSample(TheTopSample)
 	End If	
 End Sub
 
 Private Sub UpdateAvatarToBottomSensor(UpdateSpot As Float)
-	Dim BotTotalSamples As Int = SessToView.GetBottomSensorSampleList.Size
+	'Dim SampleList As List = SessToView.GetBottomEnhancedSampleList
+	'Dim SampleList As List = SessToView.GetBottomSensorSampleList
+	
+	Dim BotTotalSamples As Int = BottomSampleList.Size
 	Dim BotSampleWanted As Int = BotTotalSamples * UpdateSpot
 
 	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
 	' at SessToView.GetBottomSensorSampleList.Size-1
-	BotSampleWanted = Min(BotSampleWanted, 	SessToView.GetBottomSensorSampleList.Size-1)
+	BotSampleWanted = Min(BotSampleWanted, 	BottomSampleList.Size-1)
 	
 	If (BotSampleWanted >= 0) Then
-		Dim TheBotSample As SensorSampleData = SessToView.GetBottomSensorSampleList.Get(BotSampleWanted)
+		Dim TheBotSample As SensorSampleData = BottomSampleList.Get(BotSampleWanted)
 		SetAvatarsToBottomSample(TheBotSample)
 	End If
 End Sub
 
 
 Private Sub UpdateStatusPanel(UpdateSpot As Float)
-	Dim TopTotalSamples As Int = SessToView.GetTopSensorSampleList.Size
+	'Dim SampleList As List = SessToView.GetTopEnhancedSampleList
+	Dim TopTotalSamples As Int = TopSampleList.Size
 	Dim TopSampleWanted As Int = TopTotalSamples * UpdateSpot
 
 	' if UpdateSpot were 1.0 then we'd try to access one sample beyond the last, so cap it
 	' at SessToView.GetTopSensorSampleList.Size-1
-	TopSampleWanted = Min(TopSampleWanted, 	SessToView.GetTopSensorSampleList.Size-1)
+	TopSampleWanted = Min(TopSampleWanted, 	TopSampleList.Size-1)
 	If (TopSampleWanted >= 0) Then
 		' NPS TODO: we could try to use the bottom core samples here
-		Dim TheTopSample As SensorSampleData = SessToView.GetTopSensorSampleList.Get(TopSampleWanted)
+		Dim TheTopSample As SensorSampleData = TopSampleList.Get(TopSampleWanted)
 		ViewSessionHeartRateLabel.Text = TheTopSample.HeartRate
 		ViewSessionRespitoryRateLabel.Text = TheTopSample.RespitoryRate
 	End If
@@ -632,14 +907,23 @@ End Sub
 
 
 Private Sub SetAvatarAndStatusToMaxSensorValues
-	Dim TopMaxSample As SensorSampleData =	SessToView.GetCopyOfTopMaxSensorSampleData()
+	Dim TopMaxSample As SensorSampleData
+	Dim BotMaxSample As SensorSampleData
+	
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		TopMaxSample = SessToView.GetCopyOfTopEnhancedMaxSensorSampleData
+		BotMaxSample = SessToView.GetCopyOfBottomEnhancedMaxSensorSampleData
+	Else
+		TopMaxSample = SessToView.GetCopyOfTopMaxSensorSampleData
+		BotMaxSample = SessToView.GetCopyOfBottomMaxSensorSampleData
+	End If
 	SetAvatarsToTopSample(TopMaxSample)
+
 	SessFrontAvatar.InvalidateAvatar
 	ViewSessionRespitoryRateLabel.Text = TopMaxSample.RespitoryRate
 	ViewSessionHeartRateLabel.Text = TopMaxSample.HeartRate
-	
-	Dim BotMaxSample As SensorSampleData =	SessToView.GetCopyOfBottomMaxSensorSampleData()
 	SetAvatarsToBottomSample(BotMaxSample)
+
 End Sub
 
 ' updates the avatar to match muscle levels at UpdateSpot where
@@ -728,11 +1012,85 @@ End Sub
 ' where the user moved the bar and set the video player to 
 ' that new possition.
 Private Sub ViewSessionVideoB4XSeekBar_ValueChanged (Value As Int)
-	Dim NewVidPos As Long = (Value / 100) * VidPlayer.Duration
+	SetPlaybackPosition(Value / ViewSessionVideoB4XSeekBar.MaxValue, False)
+End Sub
+
+
+' Set the playback position for the entire session to some percentage factor.
+' All aspects of the session will be updated including both avatars, the video, and 
+' the seekbar (if SetSeekBar is true)
+' SessCompleteFactor is a double between 0 and 1 that specifies how far through the 
+'   session the new playback factor should be. to set session to middle of the session
+'   pass 0.5 for this parameter.
+' SetSeekBar specifies if the seekbar postion should be updated to match.
+Private Sub SetPlaybackPosition(SessCompleteFactor As Double, SetSeekBar As Boolean)
+	Dim NewVidPos As Long = (SessCompleteFactor) * VidPlayer.Duration
+	If ((NewVidPos < 0) Or (NewVidPos > VidPlayer.Duration)) Then
+		Return
+	End If
 	VidPlayer.Position = NewVidPos
 	UpdateAvatars(VidPlayer.Position / VidPlayer.Duration)
 	UpdateStatusPanel(VidPlayer.Position / VidPlayer.Duration)
+	If (SetSeekBar) Then
+		ViewSessionVideoB4XSeekBar.Value = SessCompleteFactor * ViewSessionVideoB4XSeekBar.MaxValue
+	End If
 End Sub
+
+
+'Turns the bottom of the screen transparent
+Private Sub GoBottomTrans (StatusOnly As Boolean)
+	Dim StatusDraw As ColorDrawable
+	Dim SemiTrans As Int = Colors.ARGB(160, 204, 220, 72)
+	StatusDraw.Initialize(SemiTrans, AppConsts.DEFAULT_BUTTON_RADIUS)
+	ViewSessionStatusPanel.Background = StatusDraw
+		
+	Dim NewBottom As Int
+	If (StatusOnly) Then
+		NewBottom = ViewSessionStatusPanel.Top + ViewSessionStatusPanel.Height + (AppConsts.DEFAULT_CONTROL_SPACING/2)
+
+		Dim BothAvatarDraw As ColorDrawable
+		BothAvatarDraw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
+		ViewSessionAvatarPanel.Background = BothAvatarDraw
+
+	Else
+		' not only bottom, the whole screen
+		NewBottom = 100%y
+
+		Dim BothAvatarDraw As ColorDrawable
+		BothAvatarDraw.Initialize(Colors.ARGB(160, 225, 225, 225), AppConsts.DEFAULT_BUTTON_RADIUS)
+		ViewSessionAvatarPanel.Background = BothAvatarDraw
+	End If
+		
+	ViewSessionCameraPanel.Height = NewBottom - ViewSessionCameraPanel.Top 
+	
+	HeatMapLabel.TextColor = Colors.Black
+	TapAndHoldLabel.TextColor = Colors.Black
+	
+	ViewSessionStatusPanel.BringToFront
+	ViewSessionAvatarPanel.BringToFront
+	HeatMapLabel.BringToFront
+	TapAndHoldLabel.BringToFront
+
+	
+End Sub
+
+Private Sub GoBottomOpaque
+	Dim StatusDraw As ColorDrawable
+	StatusDraw.Initialize(AppConsts.CORE_IMPACT_GREEN_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	ViewSessionStatusPanel.Background = StatusDraw
+	
+	Dim NewBottom As Int = ViewSessionStatusPanel.Top - AppConsts.DEFAULT_CONTROL_SPACING
+	ViewSessionCameraPanel.Height = NewBottom - ViewSessionCameraPanel.Top 
+		
+	Dim BothAvatarDraw As ColorDrawable
+	BothAvatarDraw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
+	ViewSessionAvatarPanel.Background = BothAvatarDraw
+	
+	HeatMapLabel.TextColor = Colors.DarkGray
+	TapAndHoldLabel.TextColor = Colors.DarkGray
+	
+End Sub
+
 
 ' Called when the Play/Pause button (label) is tapped
 ' It will toggle the video player from playing to paused or paused
@@ -754,6 +1112,12 @@ Private Sub ViewSessionPlayPauseLabel_Click
 	End If
 	ViewSessionSimpleExoPlayerView.BringToFront
 	ViewSessionVideoControlsPanel.BringToFront
+	
+'	ViewSessionStatusPanel.BringToFront
+'	ViewSessionAvatarPanel.BringToFront
+'	HeatMapLabel.BringToFront
+'	TapAndHoldLabel.BringToFront
+	
 End Sub
 
 
@@ -765,6 +1129,7 @@ Private Sub ViewSessionAvitarPanel_Click
 End Sub
 
 Private Sub ViewSessionCameraPanel_Click
+	'ImpLog.LogDebug("camera camera click")
 End Sub
 
 
@@ -803,4 +1168,64 @@ Private Sub DoAvatarLongClick
 		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
 	End If
 	
+End Sub
+
+
+' The camera panel touch event is used to let the user position the video within the 
+' playback area by dragging up or down on the screen
+Private Sub ViewSessionCameraPanel_Touch (Action As Int, X As Float, Y As Float)
+	If (Action == ViewSessionCameraPanel.ACTION_DOWN) Then
+		'ImpLog.LogDebug("camera panel touch DOWN at Y: " & Y)
+		CamViewLastY = Y
+
+	Else If (Action == ViewSessionCameraPanel.ACTION_UP) Then
+		'ImpLog.LogDebug("camera panel touch UP")
+		CamViewLastY = 0
+		
+	Else If (Action == ViewSessionCameraPanel.ACTION_MOVE) Then
+		'ImpLog.LogDebug("camera panel touch MOVE")
+		If (CamViewLastY == 0) Then
+			' We always set CamLastViewY in ACTION_DOWN so shouldn't get here, but just in case
+			CamViewLastY = Y
+			Return
+		End If
+		Dim DiffY As Int = CamViewLastY - Y
+		CamViewLastY = Y
+		'ImpLog.LogDebug("camera panel touch MOVE- Y: " & Y & "  DiffY: " & DiffY)
+		Dim NewTop As Int =  ViewSessionSimpleExoPlayerView.Top - DiffY
+		If ((NewTop + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top) Then
+			Return
+		End If
+		If (NewTop > AppConsts.DEFAULT_CONTROL_SPACING) Then
+			Return
+		End If
+		ViewSessionSimpleExoPlayerView.Top = NewTop
+	End If
+End Sub
+
+
+Private Sub ViewSessionSimpleExoPlayerView_Touch(Action As Int, X As Float, Y As Float)
+	'ImpLog.LogDebug("exo tpicj")
+End Sub
+
+
+Private Sub ViewSessionSimpleExoPlayerView_Click
+	'ImpLog.LogDebug("exo click")
+End Sub
+
+Private Sub ViewSessionSimpleExoPlayerView_LongClick
+	'ImpLog.LogDebug("exo long click")
+End Sub
+
+
+Private Sub ViewSessionShortForwardLabel_Click
+	Dim NewPositionFactor As Double = (VidPlayer.Position + STEP_TICKS) / VidPlayer.Duration
+	SetPlaybackPosition(NewPositionFactor, True)
+	'ImpLog.LogDebug("short forward")
+End Sub
+
+Private Sub ViewSessionShortBackLabel_Click
+	Dim NewPositionFactor As Double = (VidPlayer.Position - STEP_TICKS) / VidPlayer.Duration
+	SetPlaybackPosition(NewPositionFactor, True)
+	'ImpLog.LogDebug("short back")
 End Sub

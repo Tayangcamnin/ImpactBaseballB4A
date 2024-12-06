@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "199"
+	Public Const APP_BUILD_NUMBER As String = "262"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -68,12 +68,23 @@ Sub Process_Globals
 	Public Const ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME As String = "profile_default_pic_general.png"
 	Public Const ASSETS_DEFAULT_PROFILE_HITTING_FILENAME As String = "profile_default_pic_hitting.png"
 	Public Const ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME As String = "profile_default_pic_pitching.png"
-	Public Const ASSETS_ABOUT_LOGO_FILENAME As String = "about_logo.png"
+
+	Public Const ASSETS_COMPANY_NAME_LOGO_BLACK_FILENAME As String = "company_name_logo_black.png"
+	Public Const ASSETS_COMPANY_NAME_LOGO_WHITE_FILENAME As String = "company_name_logo_white.png"
+	Public Const ASSETS_APP_LOGO_BLACK_FILENAME As String = "app_logo_black.png"
+	Public Const ASSETS_APP_LOGO_WHITE_FILENAME As String = "app_logo_white.png"
 	
 	'File names for the images to use on dashboard buttons
 	Public Const ASSETS_DASH_RECORD_SESSION_FILENAME As String = "dash_record_session.png"
 	Public Const ASSETS_DASH_VIEW_SESSIONS_FILENAME As String = "dash_view_sessions.png"
 	Public Const ASSETS_DASH_METRICS_FILENAME As String = "dash_metrics.png"
+
+	' Filenames for the core device images to show during pairing	
+	Public Const ASSESTS_DEV_CORE_IMG_IDLE_FILENAME As String = "core_device_idle.png"
+	Public Const ASSESTS_DEV_CORE_IMG_CONNECTING_FILENAME As String = "core_device_connecting.png"
+	Public Const ASSESTS_DEV_CORE_IMG_CONNECTED_FILENAME As String = "core_device_connected.png"
+
+	Public Const ASSETS_DEMO_DB_FILENAME As String = "demo_db.zip"
 	
 	Public MAX_TICKS As Long = 9223372036854775807
 	Public MIN_TICKS As Long = -9223372036854775808
@@ -88,6 +99,7 @@ Sub Process_Globals
 	Public DEFAULT_BUTTON_BG_RGB As Int = CORE_IMPACT_GREEN_RGB
 	Public DEFAULT_BUTTON_BG_ARGB As Int = CORE_IMPACT_GREEN_ARGB
 	Public DEFAULT_BUTTON_TEXT_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
+	Public DEFAULT_BUTTON_DISABLED_TEXT_ARGB As Int = Colors.ARGB(255, 200, 200, 200)
 	
 	Public DEFAULT_COMBO_BG_ARGB As Int = Colors.ARGB(255, 218, 218, 218)
 	Public DEFAULT_COMBO_RADIUS As Int = 10
@@ -124,6 +136,9 @@ Sub Process_Globals
 	Public Const MUSCLE_LEVEL_LAST As Int  = MUSCLE_LEVEL_HIGH
 	Public Const MUSCLE_LEVEL_COUNT As Int = MUSCLE_LEVEL_LAST - MUSCLE_LEVEL_FIRST + 1
 	
+	Public Const MUSCLE_LEVEL_COLOR_TEXT_ARR() As String = Array As String ("Unknown", "Red", "Orange", "Yellow", "Green")
+	Public Const MUSCLE_LEVEL_ARGB_ARR() As Int =          Array As Int(Colors.Black, Colors.RGB(200, 32, 30), Colors.RGB(255, 140, 0), Colors.RGB(229, 205, 20), Colors.RGB(94, 182, 90))
+	
 	' Sensor values above or equal to these threshold values 
 	' are classified as high, med, low, very low 
 	Public Const SENSOR_HIGH_THRESHOLD As Int     = 89 ' 89 to 100 are HIGH
@@ -151,6 +166,18 @@ Sub Process_Globals
 	Public Const ATHLETES_MAX_DEFAULT As Int = 20							' Default Max number of athletes
 	Public Const SESSION_MAX_SECS_DEFAULT As Int = 20						' Default Max number of seconds for a session
 	Public Const SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT As Boolean = False	' Default setting for exporting video files with sessions
-	Public Const SESSION_EXPORT_AS_ZIP_DEFAULT As Boolean = False			' Default setting for exporting as zip or separate files
+	'Public Const SESSION_EXPORT_AS_ZIP_DEFAULT As Boolean = True			' Default setting for exporting as zip or separate files
 	Public Const SESSION_RECORD_SIMULATE_EMG_DEFAULT As Boolean = False     ' Default setting for simulating EMG data when recording session
+	Public Const ALLOW_SKIP_PAIRING_DEFAULT As Boolean = False				' Default setting for Allowing the user to skip the pairing page
+	Public Const LOG_ENABLED_DEFAULT As Boolean = False						' Default setting for logging enabled in the app
+	Public Const LOG_TO_FILE_DEFAULT As Boolean = True						' Default setting for logging to a file rather than the b4a Logs tab
+	Public Const VIEW_SESSION_BOTTOM_TRANSPARENT_DEFAULT As Boolean = False	' Default setting for viewing sessions with bottom of screen transparent
+	Public Const VIEW_SESSION_ONLY_STATUS_TRANS_DEFAULT As Boolean = False  ' Default setting for only status bar transparent when bottom view session is transparent
+	Public Const USE_ENHANCED_SAMPLES_DEFAULT As Boolean = True				' Default setting for viewing sessions with enhanced samples rather than raw samples.
+	
+	Public Const ENHANCED_SAMPLES_PER_SECOND_DEFAULT As Int = 50.0			' Default number of samples per second for the enhanced samples.
+	Public Const USE_MOVING_AVG_FOR_ENHANCED_SAMPLES_DEFAULT As Boolean = True ' Default setting for using moving avg when enhancing samples.
+	Public Const ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT As Double = 0.1   ' Default number of seconds to average when calculating moving average for enhanced samples'
+	Public Const USE_ENHANCED_SINGLE_MAX_DEFAULT As Boolean = True          ' Default setting that specifies if we should use a single max value to scale enhanced samples
+	Public Const USE_ENHANCED_ADAPTIVE_SCALE_DEFAULT As Boolean = True      ' Default setting specifying if we should use adaptive scaling when we declip vs const scale
 End Sub

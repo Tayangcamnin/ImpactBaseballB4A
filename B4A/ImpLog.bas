@@ -30,20 +30,28 @@ Sub Process_Globals
 	Private CurLogLevel As Int = LOG_LEVEL_ERROR
 
 	' Logging categories that can be enabled or disabled individually
+	' To add a new category:
+	'   - create the const for it here
+	'   - increment LOG_CAT_LAST to the last category
+	'   - Add a name for the category in LOG_CAT_NAMES array
+	' 
 	Public Const LOG_CAT_FIRST As Int = 0
-	Public Const LOG_CAT_GENERAL As Int     = LOG_CAT_FIRST + 0
-	Public Const LOG_CAT_DEBUG As Int       = LOG_CAT_FIRST + 1
-	Public Const LOG_CAT_BLE_CORE As Int    = LOG_CAT_FIRST + 2
-	Public Const LOG_CAT_BLE_B4XMAIN As Int = LOG_CAT_FIRST + 3
-	Public Const LOG_CAT_BLE_PAIRING As Int = LOG_CAT_FIRST + 4
-	Public Const LOG_CAT_BLE_TESTING As Int = LOG_CAT_FIRST + 5
-	Public Const LOG_CAT_BLE_RECORD As Int  = LOG_CAT_FIRST + 6
-	Public Const LOG_CAT_LAST As Int        = LOG_CAT_BLE_RECORD
+	Public Const LOG_CAT_GENERAL As Int     	= LOG_CAT_FIRST + 0
+	Public Const LOG_CAT_DEBUG As Int       	= LOG_CAT_FIRST + 1
+	Public Const LOG_CAT_BLE_CORE As Int    	= LOG_CAT_FIRST + 2
+	Public Const LOG_CAT_BLE_B4XMAIN As Int 	= LOG_CAT_FIRST + 3
+	Public Const LOG_CAT_BLE_PAIRING As Int 	= LOG_CAT_FIRST + 4
+	Public Const LOG_CAT_BLE_TESTING As Int 	= LOG_CAT_FIRST + 5
+	Public Const LOG_CAT_BLE_RECORD As Int  	= LOG_CAT_FIRST + 6
+	Public Const LOG_CAT_PAGE_NAVIGATION As Int = LOG_CAT_FIRST + 7
+	Public Const LOG_CAT_DATA_MGR As Int        = LOG_CAT_FIRST + 8
+	Public Const LOG_CAT_UTIL As Int			= LOG_CAT_FIRST + 9
+	Public Const LOG_CAT_LAST As Int        	= LOG_CAT_UTIL
 	
 	Private Const LOG_CAT_BLE_FIRST As Int = LOG_CAT_BLE_CORE
 	Private Const LOG_CAT_BLE_LAST As Int = LOG_CAT_BLE_RECORD
 	
-	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE_REC")
+	Public Const LOG_CAT_NAMES() As String = Array As String("GEN", "DBG", "BLE-CORE", "BLE-MAIN", "BLE-PAIR", "BLE-TEST", "BLE-REC", "PG-NAV", "DATA-MGR", "UTIL")
 	Public Const LOG_LEVEL_NAMES() As String = Array As String("Verbose", "Info", "Warning", "Error", "Fatal", "Critical")
 
 	Private CurCatLogMap As Map
@@ -55,15 +63,44 @@ Sub Process_Globals
 	Private LOG_COLOR_FATAL As Int = Colors.ARGB(255, 255, 0, 0)
 	Private LOG_COLOR_ERROR As Int = Colors.ARGB(255, 198, 0, 0)
 	Private LOG_COLOR_WARN As Int = Colors.ARGB(255, 189, 123, 0)
-	Private LOG_COLOR_VERBOSE As Int = Colors.ARGB(255, 219, 219, 219)
+	Private LOG_COLOR_VERBOSE As Int = Colors.ARGB(255, 150, 150, 150)
 	Private LOG_COLOR_INFO As Int = Colors.ARGB(255, 82, 82, 82)
+	
+	' Keep a list of strings that have been logged
+	Private LogMsgList As List
+	Private LogMsgFileName As String 
+	Private LogMsgDirPath As String
+	Private Const LOG_MSG_LIST_MAX As Int = 50
+	
+	Private LoggingIsInitialized As Boolean = False
+	
+	'Number formater with minimum of 2 chars, no commas, and no decimals.
+	Private TwoCharFormat As B4XFormatter
 
 End Sub
 
 
 ' Call once in app before calling any other methods
 Public Sub InitImpLog
+
+	TwoCharFormat.Initialize
+	TwoCharFormat.GetDefaultFormat.MaximumFractions = 0
+	TwoCharFormat.GetDefaultFormat.MinimumIntegers = 2
+	TwoCharFormat.GetDefaultFormat.GroupingCharacter = ""
+
 	' any initialization can be done here 
+	LogMsgFileName = "ImpactBaseballLog.csv"
+	LogMsgDirPath = File.DirInternal ' FileHelper.GetTempDirPath
+	LogMsgList.Initialize
+	'
+	File.Delete(LogMsgDirPath, LogMsgFileName)
+	If (File.Exists(LogMsgDirPath, LogMsgFileName)) Then
+		LogColor("Could not delete log file: " & File.Combine(LogMsgDirPath, LogMsgFileName), LOG_COLOR_ERROR)
+	End If
+	
+	' make sure we have a log file because it is assumed to be there
+	LogHeaders
+	
 	CurCatLogMap.Initialize
 	Dim LogCat As Int
 	For LogCat = LOG_CAT_FIRST To LOG_CAT_LAST
@@ -79,22 +116,71 @@ Public Sub InitImpLog
 		NameToLogLevelMap.Put(LOG_LEVEL_NAMES(NameIndex), LOG_LEVEL_LOWEST + NameIndex)
 	Next
 	
-	Dim RightNow As Long = DateTime.Now
-	LogAlways("------------------------------------------------------------------------------------------")
-	LogAlways("ImpLog module initialized " & DateTime.Date(RightNow) & "  " & DateTime.Time(RightNow))
+	LoggingIsInitialized = True
+	
+End Sub
+
+' provides a way for consumers to determine if logging has been initialized.
+' Typically its not necessary to check but other module initializers may need 
+' to check and not log unless its initialized.
+Public Sub ImpLogIsInitialized As Boolean
+	Return LoggingIsInitialized
 End Sub
 
 
+' Log Header info to the log file and to the console.  This is 
+' done without use of normal logging functions so that it can be called
+' before appvars is initialized since normal logging functions check 
+' AppVars for the logging settings.
+' This subroutine must not make a call to appvars.
+Private Sub LogHeaders
+	
+	' Log header to file
+	LogMsgList.Clear
+	LogMsgList.Add("LogDate, LogTime, LogLevel, LogCategory, LogMessage")
+	File.WriteList(LogMsgDirPath, LogMsgFileName, LogMsgList)
+	LogMsgList.Clear
+
+	' Log header to b4a log console
+	Log("")
+	LogColor("------------------------------------------------------------------------------------------", Colors.Blue)
+	LogColor("LogDate, LogTime, LogLevel, LogCategory, LogMessage", Colors.Blue)
+End Sub
+
+
+' Get the directory path to the log file.  
+' this is public so that the log file can be exported.
+Public Sub GetLogDirPath As String
+	Return LogMsgDirPath
+End Sub
+
+
+' Get the log file name.  This is public so that the log file 
+' can be exported.
+Public Sub GetLogFileName As String
+	Return LogMsgFileName
+End Sub
+
+
+Public Sub GetLogFileMime As String
+	Return "text/csv"
+End Sub
+
+' Enable a particular category to log.
+' CatToEnable should be one of the LOG_CAT_XXX consts 
 Public Sub EnableCategory(CatToEnable As Int)
 	CurCatLogMap.Put(CatToEnable, True)
 End Sub
 
 
+' Disnable a particular category for logging
+' CatToDisable should be one of the LOG_CAT_XXX consts 
 Public Sub DisableCategory(CatToDisable As Int)
 	CurCatLogMap.Put(CatToDisable, False)
 End Sub
 
 
+' Disables all logging categories
 Public Sub DisableAllCategories
 	Dim OneCat As Int
 	For OneCat = LOG_CAT_FIRST To LOG_CAT_LAST
@@ -102,7 +188,7 @@ Public Sub DisableAllCategories
 	Next
 End Sub
 
-
+' Enables all logging categories.
 Public Sub EnableAllCategories
 	Dim OneCat As Int
 	For OneCat = LOG_CAT_FIRST To LOG_CAT_LAST
@@ -110,7 +196,7 @@ Public Sub EnableAllCategories
 	Next
 End Sub
 
-
+' Disables all BLE related categories.
 Public Sub DisableBleCategories
 	Dim OneCat As Int
 	For OneCat = LOG_CAT_BLE_FIRST To LOG_CAT_BLE_LAST
@@ -119,6 +205,9 @@ Public Sub DisableBleCategories
 End Sub
 
 
+' Determines if a particular logging category is enabled 
+' CatToCheck is the logging category to check. it should be one of the LOG_CAT_XXX consts.
+' Returns true if its enabled or false if its disabled.
 Private Sub CategoryIsEnabled(CatToCheck As Int) As Boolean
 	If (Not(CurCatLogMap.ContainsKey(CatToCheck))) Then
 		Return False		
@@ -126,25 +215,29 @@ Private Sub CategoryIsEnabled(CatToCheck As Int) As Boolean
 	Return CurCatLogMap.Get(CatToCheck).As(Boolean)
 End Sub
 
+
 ' Set the global logging level for the app
 ' NewLevel should be one of the LOG_LEVEL_xxx constants
 Public Sub SetLogLevel(NewLevel As Int)
 	If (NewLevel > LOG_LEVEL_HIGHEST) Then
-		Log("WARN - Invalid Log Level passed, too high")
+		LogWarn("Invalid Log Level passed, too high: " & NewLevel)
 		CurLogLevel = LOG_LEVEL_HIGHEST
 	Else If (NewLevel < LOG_LEVEL_LOWEST) Then
-		Log("WARN - Invalid Log Level passed, too low")
+		LogWarn("Invalid Log Level passed, too low: " & NewLevel)
 		CurLogLevel = LOG_LEVEL_INFO
 	Else
 		CurLogLevel = NewLevel
 	End If
 End Sub
 
-' Log a message depending on its log level
+' Log a message depending on its log level.  All logging (except the logheaders) goes 
+' through this subroutine.  This routine will check to make sure that logging level is appropriate, 
+' and logging is enabled, and the logging category is enabled as well as any other checks that need
+' to be done prior to logging a message.
 ' Msg can be any string to log
 ' Level should be one of the LOG_LEVEL_XXX consts
 Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
-	If (Level < CurLogLevel) Then
+	If ((Level < CurLogLevel) Or (Not(AppVars.SettingsGetLogEnabled))) Then
 		' the passed level is to low so don't log this
 		Return
 	End If
@@ -155,38 +248,70 @@ Public Sub LogMsg (Msg As String, Level As Int, Cat As Int)
 	
 	Dim MsgToLog As StringBuilder
 	MsgToLog.Initialize
-	
+	Dim NowTicks As Long = DateTime.Now
+	'MsgToLog.Append(DateTime.GetYear(NowTicks) & "-" & DateTime.GetMonth(NowTicks) & "-" & DateTime.GetDayOfMonth(NowTicks) & ", " & DateTime.GetHour(NowTicks) & ":" & DateTime.GetMinute(NowTicks) & ":" & DateTime.GetSecond(NowTicks))
+	'MsgToLog.Append(NumberFormat(DateTime.GetYear(NowTicks), 2, 0) & "-" & NumberFormat(DateTime.GetMonth(NowTicks), 2, 0) & "-" & NumberFormat(DateTime.GetDayOfMonth(NowTicks), 2, 0) & ", " & NumberFormat(DateTime.GetHour(NowTicks), 2, 0) & ":" & NumberFormat(DateTime.GetMinute(NowTicks), 2, 0) & ":" & NumberFormat(DateTime.GetSecond(NowTicks), 2, 0))
+	MsgToLog.Append(TwoCharFormat.Format(DateTime.GetYear(NowTicks)) & "-" & TwoCharFormat.Format(DateTime.GetMonth(NowTicks)) & "-" & TwoCharFormat.Format(DateTime.GetDayOfMonth(NowTicks)) & ", " & TwoCharFormat.Format(DateTime.GetHour(NowTicks)) & ":" & TwoCharFormat.Format(DateTime.GetMinute(NowTicks)) & ":" & TwoCharFormat.Format(DateTime.GetSecond(NowTicks)))
+
+	MsgToLog.Append(", ")
 	Dim UseColor As Int = Colors.Black
 	
 	' Prepend a log level to the message
 	If (Level == LOG_LEVEL_CRITICAL) Then
-		MsgToLog.Append("CRITICAL - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("CRITICAL, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_ALWAYS
 	Else If (Level == LOG_LEVEL_FATAL) Then
 		UseColor = LOG_COLOR_FATAL
-		MsgToLog.Append("FATAL ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("FATAL ERROR, " & LOG_CAT_NAMES(Cat) & ", ")
 	Else If (Level == LOG_LEVEL_ERROR) Then
-		MsgToLog.Append("ERROR - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("ERROR, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_ERROR
 	Else If (Level == LOG_LEVEL_WARN) Then
-		MsgToLog.Append("WARNING - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("WARNING, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_WARN
 	Else If (Level == LOG_LEVEL_INFO) Then
-		MsgToLog.Append("INFO - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("INFO, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_INFO
 	Else If (Level == LOG_LEVEL_VERBOSE) Then
-		MsgToLog.Append("VERBOSE - " & LOG_CAT_NAMES(Cat) & " - ")
+		MsgToLog.Append("VERBOSE, " & LOG_CAT_NAMES(Cat) & ", ")
 		UseColor = LOG_COLOR_VERBOSE
 	End If
 	
-	' append the actual message
-	MsgToLog.Append(Msg)
+	' append the actual message to the complete message to log
+	MsgToLog.Append(QUOTE & Msg.Replace(",", "-") & QUOTE)
 	
-	'Log the message
-	LogColor(MsgToLog, UseColor)
-
-
+	'Log the complete message to file or log console
+	If (AppVars.SettingsGetLogToFile) Then
+		LogMsgList.Add(MsgToLog)
+		If (LogMsgList.Size > LOG_MSG_LIST_MAX) Then
+			FlushLogFile
+		End If
+	Else
+		LogColor(MsgToLog, UseColor)
+	End If
+	
 End Sub
+
+' If logging to a file there could be messages not yet in the file, this 
+' routine will flush those messages to the file.
+Public Sub FlushLogFile
+	AppendToLogFile(LogMsgList)
+	LogMsgList.Clear
+End Sub
+
+
+' Appends a list of strings to the log file.  Note this subroutine doesn't 
+' verify that logging is enabled or that logging to file is enabled, it just
+' does it.  The caller can check those conditions if needed
+' LogAppendList is the list of strings to append to the log file.
+Private Sub AppendToLogFile(LogAppendList As List)
+	Dim LogOutStream As OutputStream = File.OpenOutput(LogMsgDirPath, LogMsgFileName, True)
+	Dim LogTextWriter As TextWriter
+	LogTextWriter.Initialize(LogOutStream)
+	LogTextWriter.WriteList(LogAppendList)
+	LogTextWriter.Close
+End Sub
+
 
 ' Returns the name for a log level if there is one
 ' Returns empty string if the level passed doesn't map to a name
@@ -265,6 +390,10 @@ Public Sub LogAlways(Msg As String)
 End Sub
 
 
+Public Sub LogCatFatal(Msg As String, Cat As Int)
+	LogMsg(Msg, LOG_LEVEL_FATAL, Cat)
+End Sub
+
 Public Sub LogCatError(Msg As String, Cat As Int)
 	LogMsg(Msg, LOG_LEVEL_ERROR, Cat)
 End Sub
@@ -280,4 +409,17 @@ End Sub
 Public Sub LogCatVerbose(Msg As String, Cat As Int)
 	LogMsg(Msg, LOG_LEVEL_VERBOSE, Cat)
 End Sub
+
+
+Public Sub LogPageAppear(PageId As String)
+	LogMsg("Page: " & PageId & " Appeared", LOG_LEVEL_INFO, LOG_CAT_PAGE_NAVIGATION)
+End Sub
+
+Public Sub LogPageDisappear(PageId As String)
+	LogMsg("Page: " & PageId & " Disappeared", LOG_LEVEL_INFO, LOG_CAT_PAGE_NAVIGATION)
+End Sub
+
+
+
+
 

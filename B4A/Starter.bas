@@ -31,7 +31,11 @@ Sub Service_Create
 	ImpLog.InitImpLog
 	
 	AppVars.InitAppVars
+	ImpLog.LogMsg("Logging initialized", ImpLog.LOG_LEVEL_HIGHEST, ImpLog.LOG_CAT_GENERAL)
+	ImpLog.LogMsg("", ImpLog.LOG_LEVEL_HIGHEST, ImpLog.LOG_CAT_GENERAL)
+
 	ImpLog.SetLogLevel(AppVars.SettingsGetLogLevel)
+
 	AppVars.SettingsLog
 
 	'ImpLog.SetLogLevel(ImpLog.LOG_LEVEL_ERROR)
@@ -42,8 +46,6 @@ Sub Service_Create
 	'ImpLog.EnableCategory(ImpLog.LOG_CAT_BLE_TESTING)
 	'ImpLog.EnableCategory(ImpLog.LOG_CAT_BLE_RECORD)
 
-
-	
 	'Initialize the string module
 	ImpStr.InitImpStr
 	
@@ -57,6 +59,8 @@ Sub Service_Create
 	
 	' Session helper
 	SessionHelper.InitSessionHelper
+	
+	TrainingHelper.InitTrainingHelper
 	
 End Sub
 

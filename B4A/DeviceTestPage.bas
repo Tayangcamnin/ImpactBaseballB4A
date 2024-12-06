@@ -90,8 +90,8 @@ End Sub
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Private Sub B4XPage_Appear
-	ImpLog.LogInfo("Dev Test Page Appear")
-	
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
 	Dim ArrIndex As Int
 	For ArrIndex = 0 To Dev1MaxValues.Length-1
 		Dev1MaxValues(ArrIndex) = 0
@@ -147,7 +147,7 @@ Private Sub B4XPage_Appear
 End Sub
 
 Private Sub B4XPage_Disappear
-	ImpLog.LogInfo("Dev Test Page Disapear")
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 	UpdateAvatarTimer.Enabled = False
 End Sub
 

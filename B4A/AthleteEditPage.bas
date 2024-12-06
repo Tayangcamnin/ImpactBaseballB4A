@@ -48,10 +48,16 @@ Sub Class_Globals
 	Private AthleteEditFirstNameFloatText As B4XFloatTextField 'ignore
 	Private AthleteEditLastNameFloatText As B4XFloatTextField 'ignore
 	Private AthleteEditNicknameFloatText As B4XFloatTextField 'ignore
+	
+	Private ATHLETE_EDIT_MENU_IMPORT_SESSION As String = "Import Session"
+	Private ATHLETE_EDIT_MENU_REINDEX_SESSIONS As String = "Reindex Sessions"
+	Public ImportSessionContentChooser As ContentChooser
+
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
+	ImportSessionContentChooser.Initialize("ImportSessionContentChooser")
 	Return Me
 End Sub
 
@@ -269,12 +275,106 @@ Private Sub ClearAllFields()
 End Sub
 
 
+' Called after user selects or cancels the file selection from ImportContentChooser
+' Dir will be "ContentDir" and FileName will be the uri
+Sub ImportSessionContentChooser_Result (Success As Boolean, Dir As String, FileName As String)
+
+	If Success = True Then
+		ToastMessageShow("Preparing Session Import", False)
+
+		Dim Uri As String = FileName
+		Dim TempFileName As String = "TempImportSess.Zip"
+		Dim TempDir As String = FileHelper.GetTempDirPath
+		
+		' a place to temporarily hold the video file after the session has been created but
+		' has not yet been placed into the database.
+		Dim HoldVidFileDirPath As String = FileHelper.GetTempDirPath
+
+		
+		' just in case the temp file exists from previous import, we'll delete it
+		If (File.Exists(TempDir, TempFileName)) Then
+			File.Delete(TempDir, TempFileName)
+		End If
+		
+		' copy the session to import zip file to local directory so that we can unzip it.
+		' ContentDir is the Dir and Uri is the file name
+		File.Copy("ContentDir", Uri, TempDir, TempFileName)
+		
+		' Make sure copy to temp dir worked
+		If (Not(File.Exists(TempDir, TempFileName))) Then
+			ImpLog.LogError("AthleteEditPage- Import Session - Import failed, could not copy to temp dir.")
+			ToastMessageShow("Import failed, could not copy to temp dir.", False)
+			Return
+		End If
+	
+		ImpLog.LogInfo("AthleteEditPage- Chooser Result - Dir: " & Dir & "  Filename: " & FileName)
+		ImpLog.LogInfo("AthleteEditPage- Temp Dir: " & TempDir & "  Temp Filename: " & TempFileName)
+		
+		If ((Not(ImpStr.StrNullOrEmpty(TempDir))) And (Not(ImpStr.StrNullOrEmpty(TempFileName)))) Then
+			
+			' create a session with no session id or athlete id from the zip file
+			Dim ImpSess As Session = SessionHelper.SessionImportFromZip(TempDir, TempFileName, HoldVidFileDirPath)
+
+			If (ImpSess == Null) Then
+				ImpLog.LogError("AthleteEditPage- Import Session from zip returned null")
+				ToastMessageShow("Import Session failed.", False)
+			Else
+				' Add the session to the current athlete (Also the athlete we are editing)
+				If (Utilities.SessionAddSessionForCurAthlete(ImpSess)) Then
+
+					' now move the temporarily held video file to the correct spot in the data store for this athlete.
+					If (Utilities.SessionSaveVideoFileToDb(ImpSess, HoldVidFileDirPath, ImpSess.GetVideoFileName, True)) Then
+						ToastMessageShow("Import Complete", False)
+					Else 
+						ImpLog.LogError("AthleteEditPage- Could not save video file to DB during import")
+						ToastMessageShow("Import Session failed.", False)
+					End If
+				Else
+					ImpLog.LogError("AthleteEditPage- Could not add session during import")
+					ToastMessageShow("Import Session video failed.", False)
+				End If
+			End If
+			
+			' clean up the temp file
+			File.Delete(TempDir, TempFileName)
+			
+
+		Else
+			ImpLog.LogInfo("AthleteEditPage- Import Session Failed - Invalid or no import file selected")
+			ToastMessageShow("Invalid or no import session file selected", False)
+		End If
+	Else
+		ToastMessageShow("No file selected",True)
+	End If
+		
+End Sub
+
+
+Private Sub DoImportSession
+	
+	' this will bring up the content chooser and when a file is selected the
+	' ImportContentChooser_Result sub will be called
+	ImportSessionContentChooser.Show("application/*", "Select Session Zip file")
+	Return
+
+End Sub
+
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (Not(MenuHelper.HandleClick(Tag))) Then
+		
+		If (Tag == ATHLETE_EDIT_MENU_IMPORT_SESSION) Then 
+			DoImportSession
+		Else if (Tag == ATHLETE_EDIT_MENU_REINDEX_SESSIONS) Then
+			ToastMessageShow("Reindexing sessions", False)
+			Utilities.AthleteReindexSessionsById(AthleteToEdit.GetAthleteId)
+			ToastMessageShow("Done reindexing sessions", False)
+		End If
+	End If
 End Sub
 
 Private Sub B4XPage_Appear
-	ImpLog.LogInfo("AthleteEditpage B4XPage_Appear")
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+	
 	AthleteToPage(AthleteToEdit)
 	If (CurPageMode == PAGE_MODE_EDIT) Then
 		B4XPages.SetTitle(Me, "Editing Athlete")
@@ -283,16 +383,29 @@ Private Sub B4XPage_Appear
 	End If
 	
 	If (CurPageMode == PAGE_MODE_NEW) Then
+		' New athlete mode
 		AthleteEditNumSessionsLabel.Text = "Number of Sessions: 0"
+		Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT)
+		MenuHelper.ChangeItems(Root, NewMenuOptions)
+
 	Else
-		AthleteEditNumSessionsLabel.Text = "Number of Sessions: " & Utilities.SessionListGetSize
+		' Editting athlete mode
+		AthleteEditNumSessionsLabel.Text = "Number of Sessions: " & Utilities.SessionBriefListGetSize
+
+		If (AppVars.SettingsGetDevMode And CurPageMode == PAGE_MODE_EDIT) Then
+			Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT, ATHLETE_EDIT_MENU_REINDEX_SESSIONS, ATHLETE_EDIT_MENU_IMPORT_SESSION)
+			MenuHelper.ChangeItems(Root, NewMenuOptions)
+		Else
+			Dim NewMenuOptions() As String = Array As String(MenuHelper.MENU_BAR_HOME, MenuHelper.MENU_ABOUT)
+			MenuHelper.ChangeItems(Root, NewMenuOptions)
+		End If
 	End If
 End Sub
 
+
 Private Sub B4XPage_Disappear
-	ImpLog.LogInfo("AthleteEditpage B4XPage_Disappear")
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 	PageToAthlete(AthleteToEdit)
-	
 End Sub
 
 
@@ -336,7 +449,7 @@ Private Sub DoSave As Boolean
 	PageToAthlete(AthleteToEdit)
 	Utilities.AthleteCurrentAssignFrom(AthleteToEdit)
 	
-	If (Utilities.AthleteStoreCurrentToDb() == False) Then
+	If (Utilities.AthleteCurrentStoreToDb() == False) Then
 		ImpLog.LogError("SaveCurrentAthleteToDb failed")
 		xui.MsgboxAsync("Error while saving.", "Error")
 	Else
@@ -412,7 +525,7 @@ Private Sub AthleteEditLastNameFloatText_TextChanged (Old As String, New As Stri
 End Sub
 
 Private Sub AthleteEditNicknameFloatText_TextChanged (Old As String, New As String)
-	UiHelper.ValidateFloatTextField(AthleteEditFirstNameFloatText, Old, New, 0, _
+	UiHelper.ValidateFloatTextField(AthleteEditNickNameFloatText, Old, New, 0, _
 	                                NICKNAME_MAX_LEN, NAME_REG_EX)
 End Sub
 

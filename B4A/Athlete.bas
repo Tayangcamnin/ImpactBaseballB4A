@@ -39,7 +39,6 @@ Public Sub Initialize
 	Data.Motion = ATHLETE_MOTION_NOT_SET
 	Data.OrgId = AppConsts.DEFAULT_ORG_ID
 	
-	
 	ATHLETE_RIGHT_HANDED = AppConsts.HANDED_RIGHT
 	ATHLETE_LEFT_HANDED = AppConsts.HANDED_LEFT
 	ATHLETE_HANDED_NOT_SET = AppConsts.HANDED_UNKNOWN
@@ -49,6 +48,8 @@ Public Sub Initialize
 	ATHLETE_MOTION_NOT_SET = AppConsts.MOTION_UNKNOWN
 End Sub
 
+
+' Clears all data for this athlete and sets the athlete id to invalid id
 Public Sub Clear()
 	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
 	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
@@ -60,6 +61,8 @@ Public Sub Clear()
 	Data.OrgId = AppConsts.DEFAULT_ORG_ID
 End Sub
 
+
+' Sets all the data fields for the athlete.  
 Public Sub SetAll(InAthleteId As String, InFirstName As String, InLastName As String, InNickName As String, InHandedness As Int, InMotion As Int, InOrgId As String)
 	Data.AthleteDataVer = AppConsts.ATHLETE_DATA_VERSION
 	Data.AthleteId = InAthleteId
@@ -71,14 +74,20 @@ Public Sub SetAll(InAthleteId As String, InFirstName As String, InLastName As St
 	Data.OrgId = InOrgId
 End Sub
 
-
 ' Copy values from Src Athlete to Dest Athlete
 ' Return true if worked or false if did not work
 Private Sub CopyAthlete(Src As Athlete, Dest As Athlete) As Boolean
 	If ((Src == Null) Or (Not(Src.IsInitialized)) Or (Dest == Null) Or (Not(Dest.IsInitialized))) Then
 		Return False
 	End If
-	Return CopyAthleteData(Src.Data, Dest.Data)
+	
+	Dim RetVal As Boolean = CopyAthleteData(Src.Data, Dest.Data)
+	If (Not(RetVal)) Then
+		' There was an error copying the athlete so clear all data 
+		' rather than leave it in a half baked state.
+		Dest.Clear
+	End If
+	Return RetVal
 End Sub
 
 

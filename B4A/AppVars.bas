@@ -34,13 +34,29 @@ Sub Process_Globals
 	' add a default value for it in SettingsDefaultMapInit Subroutine
 	Private Const KEY_DEV_MODE As String = "DevMode"
 	Private Const KEY_LOG_LEVEL As String = "LogLevel"
+	Private Const KEY_LOG_ENABLED As String = "LogEnabled"
+	Private Const KEY_LOG_TO_FILE As String = "LogToFile"
 	Private Const KEY_SESSIONS_MAX_PER_ATHLETE As String = "MaxSessionsPerAthlete"
 	Private Const KEY_ATHLETES_MAX As String = "MaxAthletes"
 	Private Const KEY_SESSION_MAX_SECS As String = "MaxSessionSeconds"
 	Private Const KEY_CUR_ATHLETE_ID As String = "CurrentAthleteId"
 	Private Const KEY_SESSION_EXPORT_INCLUDE_VIDEO As String = "SessionExportIncludeVideo"
-	Private Const KEY_SESSION_EXPORT_AS_ZIP As String = "SessionExportAsZip"
+	'Private Const KEY_SESSION_EXPORT_AS_ZIP As String = "SessionExportAsZip"
 	Private Const KEY_RECORD_SESSION_SIMULATE_EMG As String = "SessionRecSimEmg"
+	Private Const KEY_ALLOW_SKIP_PAIRING As String = "AllowSkipPairing"
+	
+	Private Const KEY_VIEW_SESSION_BOTTOM_TRANSPARENT As String = "ViewSessionBottomTransparent"
+	Private Const KEY_VIEW_SESSION_ONLY_STATUS_TRANS As String = "ViewSessionOnlyStatusTransparent"
+	Private Const KEY_ENHANCED_SAMPLES_PER_SECOND As String = "EnhancedSamplesPerSecond"
+	
+	Private Const KEY_USE_ENHANCED_SAMPLES As String = "UseEnhancedSamples"
+	Private Const KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES As String = "UseMovingAvgForEnhancedSamples"
+	Private Const KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS As String = "EnhancedSamplesMovingAvgSeconds"
+	Private Const KEY_USE_ENHANCED_SINGLE_MAX As String = "UseEnhancedSingleMax"
+	Private Const KEY_USE_ENHANCED_ADAPTIVE_SCALE As String = "UseEnhancedAdaptiveScale"
+	
+	
+
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -56,7 +72,14 @@ Public Sub InitAppVars
 	If (File.Exists(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)) Then
 		' the settings file exists so read it into our map
 		ImpLog.LogInfo("AppVars, Reading settings file")
-		SettingsMap = File.ReadMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)
+		Try
+			SettingsMap = File.ReadMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)
+		Catch
+			FixSettingsMap
+			SettingsMap.Clear
+			SettingsMapToDefaults
+			SettingsSave
+		End Try
 		SettingsMapAddMissingDefaults
 	Else
 		' no setting file exists so set everything in map to default values
@@ -66,22 +89,91 @@ Public Sub InitAppVars
 		SettingsSave
 	End If
 	SettingsLog
-	
 End Sub
 
+' fixes the settingsmap in the case that it was improperly attempted to be 
+' populated via File.ReadMap but an exception occured
+Private Sub FixSettingsMap
+	Dim NewSettingsMap As Map
+	NewSettingsMap.Initialize
+	SettingsMap = NewSettingsMap
+End Sub
+
+' Reads the vars from the settings file.
+' Returns True if worked or False if there was any error
+Public Sub RefreshAppVarsFromFile(UseDefaultsForMissingFile As Boolean) As Boolean
+	Try 
+		Dim BackupSettingsMap As Map
+		BackupSettingsMap.Initialize
+		For Each OneKey In SettingsMap.Keys
+			BackupSettingsMap.Put(OneKey, SettingsMap.Get(OneKey))
+		Next
+		
+		If (File.Exists(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)) Then
+			' the settings file exists so read it into our map
+			ImpLog.LogInfo("AppVars, Refreshing settings from file")
+			If (Not(SettingsMap.IsInitialized)) Then 
+				SettingsMap.Initialize
+			End If
+			SettingsMap.Clear
+			SettingsMap = File.ReadMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)
+			SettingsMapAddMissingDefaults
+			SettingsSave
+			SettingsLog
+		Else 
+			' No file exists.
+			If (UseDefaultsForMissingFile) Then
+				If (Not(SettingsMap.IsInitialized)) Then
+					SettingsMap.Initialize
+				End If
+				SettingsMap.Clear
+				SettingsMapToDefaults
+				SettingsSave
+			Else
+				Return False
+			End If
+		End If
+	Catch
+		FixSettingsMap
+		For Each OneKey In BackupSettingsMap.Keys
+			SettingsMap.Put(OneKey, BackupSettingsMap.Get(OneKey))
+		Next
+		ImpLog.LogError("AppVars Exception refreshing vars from file: " & LastException.Message)
+		Return False
+	End Try
+	
+	Return True
+End Sub
 
 ' Initialize a map of all the default values for each setting.
 Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Initialize
 	SettingsDefaultMap.Put(KEY_DEV_MODE, False)
 	SettingsDefaultMap.Put(KEY_LOG_LEVEL, ImpLog.LOG_LEVEL_ERROR)
+	SettingsDefaultMap.Put(KEY_LOG_ENABLED, AppConsts.LOG_ENABLED_DEFAULT)
+	SettingsDefaultMap.Put(KEY_LOG_TO_FILE, AppConsts.LOG_TO_FILE_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SESSIONS_MAX_PER_ATHLETE, AppConsts.SESSIONS_MAX_PER_ATHLETE_DEFAULT)
 	SettingsDefaultMap.Put(KEY_ATHLETES_MAX, AppConsts.ATHLETES_MAX_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SESSION_MAX_SECS, AppConsts.SESSION_MAX_SECS_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CUR_ATHLETE_ID, AppConsts.ATHLETE_INVALID_ID)
 	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_INCLUDE_VIDEO, AppConsts.SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT)
-	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_AS_ZIP, AppConsts.SESSION_EXPORT_AS_ZIP_DEFAULT)
+	
+	'SettingsDefaultMap.Put(KEY_SESSION_EXPORT_AS_ZIP, AppConsts.SESSION_EXPORT_AS_ZIP_DEFAULT)
+	
 	SettingsDefaultMap.Put(KEY_RECORD_SESSION_SIMULATE_EMG, AppConsts.SESSION_RECORD_SIMULATE_EMG_DEFAULT)
+	SettingsDefaultMap.Put(KEY_ALLOW_SKIP_PAIRING, AppConsts.ALLOW_SKIP_PAIRING_DEFAULT)
+	SettingsDefaultMap.Put(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT, AppConsts.VIEW_SESSION_BOTTOM_TRANSPARENT_DEFAULT)
+	SettingsDefaultMap.Put(KEY_VIEW_SESSION_ONLY_STATUS_TRANS, AppConsts.VIEW_SESSION_ONLY_STATUS_TRANS_DEFAULT)
+	SettingsDefaultMap.Put(KEY_USE_ENHANCED_SAMPLES, AppConsts.USE_ENHANCED_SAMPLES_DEFAULT)
+
+	SettingsDefaultMap.Put(KEY_ENHANCED_SAMPLES_PER_SECOND, AppConsts.ENHANCED_SAMPLES_PER_SECOND_DEFAULT)
+	SettingsDefaultMap.Put(KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES, AppConsts.USE_MOVING_AVG_FOR_ENHANCED_SAMPLES_DEFAULT)
+	SettingsDefaultMap.Put(KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS, AppConsts.ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT)
+	SettingsDefaultMap.Put(KEY_USE_ENHANCED_SINGLE_MAX, AppConsts.USE_ENHANCED_SINGLE_MAX_DEFAULT)
+	SettingsDefaultMap.Put(KEY_USE_ENHANCED_ADAPTIVE_SCALE, AppConsts.USE_ENHANCED_ADAPTIVE_SCALE_DEFAULT)
+	
+	
+	
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -126,6 +218,17 @@ Public Sub SettingsSave
 	SettingsLog
 End Sub
 
+Public Sub SettingsGetDirPath As String
+	Return SETTINGS_DIR_PATH
+End Sub
+
+Public Sub SettingsGetFileName As String
+	Return SETTINGS_FILE_NAME
+End Sub
+
+Public Sub GetFileMime As String
+	Return "text/plain"
+End Sub
 
 ' Forces all settings to their default values.
 ' This will delete the and replace current settings file
@@ -144,144 +247,333 @@ Public Sub InitAppVarsPages
 End Sub
 
 
-' Gets and returns the current developer mode setting
-Public Sub SettingsGetDevMode As Boolean
-	Dim Val As Boolean = SettingsMap.Get(KEY_DEV_MODE)
-	Return Val
-End Sub
-
-' Sets the Developer mode setting.  It will be persisted in settings file
-Public Sub SettingsSetDevMode(NewVal As Boolean)
-	ImpLog.LogInfo("AppVars, setting DevMode to: " & NewVal)
-	SettingsMap.Put(KEY_DEV_MODE, NewVal)
-End Sub
-
-
-' Gets and returns the current log level setting
-Public Sub SettingsGetLogLevel As Int
-	Dim Val As Int = SettingsMap.Get(KEY_LOG_LEVEL)
-	Return Val
-End Sub
-
-
-' Sets the Log Level etting.  It will be persisted in settings file
-Public Sub SettingsSetLogLevel(NewVal As Int)
-	ImpLog.LogInfo("AppVars, setting log Level to: " & NewVal)
-	SettingsMap.Put(KEY_LOG_LEVEL, NewVal)
-End Sub
-
-
-' Sets the max number of athletes for the app.  It will be persisted in settings file
-Public Sub SettingsSetMaxAthletes(NewVal As Int)
-	ImpLog.LogInfo("AppVars, setting MaxAthletes: " & NewVal)
-	SettingsMap.Put(KEY_ATHLETES_MAX, NewVal)
-End Sub
-
-
-' Gets and returns the current max sessions per athlete setting
-Public Sub SettingsGetMaxAthletes As Int
-	Dim Val As Int = SettingsMap.Get(KEY_ATHLETES_MAX)
-	Return Val
-End Sub
-
-
-
-' Gets and returns the current max sessions per athlete setting
-Public Sub SettingsGetMaxSessionsPerAthlete As Int
-	Dim Val As Int = SettingsMap.Get(KEY_SESSIONS_MAX_PER_ATHLETE)
-	Return Val
-End Sub
-
-' Sets the max sessions per athlete setting.  It will be persisted in settings file
-Public Sub SettingsSetMaxSessionsPerAthlete(NewVal As Int)
-	ImpLog.LogInfo("AppVars, setting MaxSessionsPerAthlete to: " & NewVal)
-	SettingsMap.Put(KEY_SESSIONS_MAX_PER_ATHLETE, NewVal)
-End Sub
-
-
-' Gets and returns the current max seconds for a session
-Public Sub SettingsGetMaxSessionSeconds As Int
-	Dim Val As Int = SettingsMap.Get(KEY_SESSION_MAX_SECS)
-	Return Val
-End Sub
-
-' Sets the max seconds for a session.  It will be persisted in settings file
-Public Sub SettingsSetMaxSessionSeconds(NewVal As Int)
-	ImpLog.LogInfo("AppVars, setting " & KEY_SESSION_MAX_SECS & " To: " & NewVal)
-	SettingsMap.Put(KEY_SESSION_MAX_SECS, NewVal)
-End Sub
-
-
-' Gets and returns the current max seconds for a session
-Public Sub SettingsGetCurrentAthleteId As String
-	Dim Val As String = SettingsMap.Get(KEY_CUR_ATHLETE_ID)
-	Return Val
-End Sub
-
-
-' Sets the max seconds for a session.  It will be persisted in settings file
-Public Sub SettingsSetCurrentAthleteId(NewVal As String)
-	ImpLog.LogInfo("AppVars, setting " & KEY_CUR_ATHLETE_ID & " To: " & NewVal)
-	SettingsMap.Put(KEY_CUR_ATHLETE_ID, NewVal)
-End Sub
-
-
-' Gets and returns setting that specifies if session export should include video files
-Public Sub SettingsGetSessionExportIncludeVideo As Boolean
-	Dim Val As Boolean = SettingsMap.Get(KEY_SESSION_EXPORT_INCLUDE_VIDEO)
-	Return Val
-End Sub
-
-' Sets whether or not session export should include video files.
-Public Sub SettingsSetSessionExportIncludeVideo(NewVal As Boolean)
-	ImpLog.LogInfo("AppVars, setting " & KEY_SESSION_EXPORT_INCLUDE_VIDEO & " To: " & NewVal)
-	SettingsMap.Put(KEY_SESSION_EXPORT_INCLUDE_VIDEO, NewVal)
-End Sub
-
-
-' Gets and returns setting that specifies if session export should be a single zip file or
-' multiple separate files.
-Public Sub SettingsGetSessionExportAsZip As Boolean
-	Dim Val As Boolean = SettingsMap.Get(KEY_SESSION_EXPORT_AS_ZIP)
-	Return Val
-End Sub
-
-
-' Sets whether or not session export should be a single zip file or separate files.
-Public Sub SettingsSetSessionExportAsZip(NewVal As Boolean)
-	ImpLog.LogInfo("AppVars, setting " & KEY_SESSION_EXPORT_AS_ZIP & " To: " & NewVal)
-	SettingsMap.Put(KEY_SESSION_EXPORT_AS_ZIP, NewVal)
-End Sub
-
-
-' Gets and returns setting that specifies if session recording should simulate EMG data
-' instead of using the EMG sensors
-Public Sub SettingsGetSessionRecordSimulateEmg As Boolean
-	Dim Val As Boolean = SettingsMap.Get(KEY_RECORD_SESSION_SIMULATE_EMG)
-	Return Val
-End Sub
-
-
-' Sets whether or not session recording should simulate EMG data
-' instead of using the EMG sensors
-Public Sub SettingsSetSessionRecordSimulateEmg(NewVal As Boolean)
-	ImpLog.LogInfo("AppVars, setting " & KEY_RECORD_SESSION_SIMULATE_EMG & " To: " & NewVal)
-	SettingsMap.Put(KEY_RECORD_SESSION_SIMULATE_EMG, NewVal)
-End Sub
-
-
-
-' Logs the current settings 
+' Logs the all current settings 
 Public Sub SettingsLog
 	ImpLog.LogInfo("AppVars, Settings:")
 	ImpLog.LogInfo("--------------")
 	For Each OneKey As String In SettingsMap.Keys
 		Dim OneVal As String = SettingsMap.Get(OneKey)
-		ImpLog.LogInfo("   " & OneKey & " = " & OneVal)
+		ImpLog.LogInfo(OneKey & " = " & OneVal)
 	Next
 	ImpLog.LogInfo("--------------")
 End Sub
 
+
+
+''''''''''''''''''' Specific settings subroutines here ''''''''''''''''''''
+
+
+' Gets and returns the current developer mode setting
+Public Sub SettingsGetDevMode As Boolean
+	Return SettingsGetBoolean(KEY_DEV_MODE)
+End Sub
+
+' Sets the Developer mode setting.  It will be persisted in settings file
+Public Sub SettingsSetDevMode(NewVal As Boolean)
+	SettingsSetBoolean(KEY_DEV_MODE, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current log level setting
+Public Sub SettingsGetLogLevel As Int
+	Return SettingsGetInt(KEY_LOG_LEVEL)
+End Sub
+
+' Sets the Log Level etting.  It will be persisted in settings file
+Public Sub SettingsSetLogLevel(NewVal As Int)
+	SettingsSetInt(KEY_LOG_LEVEL, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current log level setting
+Public Sub SettingsGetLogEnabled As Boolean
+	Return SettingsGetBoolean(KEY_LOG_ENABLED)
+End Sub
+
+' Sets the Log Level etting.  It will be persisted in settings file
+Public Sub SettingsSetLogEnabled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_LOG_ENABLED, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current log level setting
+Public Sub SettingsGetLogToFile As Boolean
+	Return SettingsGetBoolean(KEY_LOG_TO_FILE)
+End Sub
+
+' Sets the Log Level etting.  It will be persisted in settings file
+Public Sub SettingsSetLogToFile(NewVal As Boolean)
+	SettingsSetBoolean(KEY_LOG_TO_FILE, NewVal)
+End Sub
+
+''''
+
+' Sets the max number of athletes for the app.  It will be persisted in settings file
+Public Sub SettingsSetMaxAthletes(NewVal As Int)
+	SettingsSetInt(KEY_ATHLETES_MAX, NewVal)
+End Sub
+
+' Gets and returns the current max sessions per athlete setting
+Public Sub SettingsGetMaxAthletes As Int
+	Return SettingsGetInt(KEY_ATHLETES_MAX)
+End Sub
+
+''''
+
+' Gets and returns the current max sessions per athlete setting
+Public Sub SettingsGetMaxSessionsPerAthlete As Int
+	Return SettingsGetInt(KEY_SESSIONS_MAX_PER_ATHLETE)
+End Sub
+
+' Sets the max sessions per athlete setting.  It will be persisted in settings file
+Public Sub SettingsSetMaxSessionsPerAthlete(NewVal As Int)
+	SettingsSetInt(KEY_SESSIONS_MAX_PER_ATHLETE, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current max seconds for a session
+Public Sub SettingsGetMaxSessionSeconds As Int
+	Return SettingsGetInt(KEY_SESSION_MAX_SECS)
+End Sub
+
+' Sets the max seconds for a session.  It will be persisted in settings file
+Public Sub SettingsSetMaxSessionSeconds(NewVal As Int)
+	SettingsSetInt(KEY_SESSION_MAX_SECS, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current max seconds for a session
+Public Sub SettingsGetCurrentAthleteId As String
+	Return SettingsGetString(KEY_CUR_ATHLETE_ID)
+End Sub
+
+' Sets the max seconds for a session.  It will be persisted in settings file
+Public Sub SettingsSetCurrentAthleteId(NewVal As String)
+	SettingsSetString(KEY_CUR_ATHLETE_ID, NewVal)
+End Sub
+
+''''
+
+' Gets and returns setting that specifies if session export should include video files
+Public Sub SettingsGetSessionExportIncludeVideo As Boolean
+	Return SettingsGetBoolean(KEY_SESSION_EXPORT_INCLUDE_VIDEO)
+End Sub
+
+' Sets whether or not session export should include video files.
+Public Sub SettingsSetSessionExportIncludeVideo(NewVal As Boolean)
+	SettingsSetBoolean(KEY_SESSION_EXPORT_INCLUDE_VIDEO, NewVal)
+End Sub
+
+''''
+
+' Gets and returns setting that specifies if session recording should simulate EMG data
+' instead of using the EMG sensors
+Public Sub SettingsGetSessionRecordSimulateEmg As Boolean
+	Return SettingsGetBoolean(KEY_RECORD_SESSION_SIMULATE_EMG)
+End Sub
+
+' Sets whether or not session recording should simulate EMG data
+' instead of using the EMG sensors
+Public Sub SettingsSetSessionRecordSimulateEmg(NewVal As Boolean)
+	SettingsSetBoolean(KEY_RECORD_SESSION_SIMULATE_EMG, NewVal)
+End Sub
+
+''''
+
+' Gets and returns setting that specifies if the user should be allowed to
+' skip the pairing when recording a session
+Public Sub SettingsGetAllowSkipPairing As Boolean
+	Return SettingsGetBoolean(KEY_ALLOW_SKIP_PAIRING)
+End Sub
+
+' Sets whether or not the user can skip pairing when recording
+' a session.
+Public Sub SettingsSetAllowSkipPairing(NewVal As Boolean)
+	SettingsSetBoolean(KEY_ALLOW_SKIP_PAIRING, NewVal)
+End Sub
+
+
+''''
+
+' Gets and returns setting that specifies if sessions should be
+' viewed with semi transparency of page elements over video
+Public Sub SettingsGetViewSessionTransparent As Boolean
+	Return SettingsGetBoolean(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT)
+End Sub
+
+' Sets whether or not session should be viewed with the other
+' page elements semi transparent
+Public Sub SettingsSetViewSessionTransparent(NewVal As Boolean)
+	SettingsSetBoolean(KEY_VIEW_SESSION_BOTTOM_TRANSPARENT, NewVal)
+End Sub
+
+
+''''
+
+' Gets and returns setting that specifies if only the status bar should be 
+' transparent when view sessions transparency is on
+Public Sub SettingsGetViewSessionOnlyStatusTransparent As Boolean
+	Return SettingsGetBoolean(KEY_VIEW_SESSION_ONLY_STATUS_TRANS)
+End Sub
+
+' Sets whether or not only the status bar should be transparent when 
+' view session transparent is on
+Public Sub SettingsSetViewSessionOnlyStatusTransparent(NewVal As Boolean)
+	SettingsSetBoolean(KEY_VIEW_SESSION_ONLY_STATUS_TRANS, NewVal)
+End Sub
+
+
+''''
+
+' Gets and returns setting that specifies if we 
+' should use enhanced samples rather than raw when visualizing sessions
+Public Sub SettingsGetUseEnhancedSamples As Boolean
+	Return SettingsGetBoolean(KEY_USE_ENHANCED_SAMPLES)
+End Sub
+
+' Sets whether or not sessions visualizations should use 
+' enhanced samples rather than raw
+Public Sub SettingsSetUseEnhancedSamples(NewVal As Boolean)
+	SettingsSetBoolean(KEY_USE_ENHANCED_SAMPLES, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the number of samples per second for enhanced samples
+Public Sub SettingsGetEnhancedSamplesPerSecond As Double
+	Return SettingsGetDouble(KEY_ENHANCED_SAMPLES_PER_SECOND)
+End Sub
+
+' Sets the number of samples per second for enhanced samples
+Public Sub SettingsSetEnhancedSamplesPerSecond(NewVal As Double)
+	SettingsSetDouble(KEY_ENHANCED_SAMPLES_PER_SECOND, NewVal)
+End Sub
+
+''''
+
+' Gets and returns setting that specifies if we should use moving avg 
+' when enhancing samples
+Public Sub SettingsGetUseMovingAvgForEnhancedSamples As Boolean
+	Return SettingsGetBoolean(KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES)
+End Sub
+
+' Sets whether or not a moving avg is used when enhancing samples
+Public Sub SettingsSetUseMovingAvgForEnhancedSamples(NewVal As Boolean)
+	SettingsSetBoolean(KEY_USE_MOVING_AVG_FOR_ENHANCED_SAMPLES, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the number of seconds to average when calculating
+' the moving average
+Public Sub SettingsGetEnhancedSamplesMovingAvgSecs As Double
+	Return SettingsGetDouble(KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS)
+End Sub
+
+' Sets the number of seconds to average when calculating
+' the moving average
+Public Sub SettingsSetEnhancedSamplesMovingAvgSecs(NewVal As Double)
+	SettingsSetDouble(KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS, NewVal)
+End Sub
+
+''''
+
+' Gets and returns setting that specifies if we should use a single 
+' max muscle value when scaling enhanced samples
+Public Sub SettingsGetUseEnhancedSingleMax As Boolean
+	Return SettingsGetBoolean(KEY_USE_ENHANCED_SINGLE_MAX)
+End Sub
+
+' Sets whether or not we should use a single 
+' max muscle value when scaling enhanced samples
+Public Sub SettingsSetUseEnhancedSingleMax(NewVal As Boolean)
+	SettingsSetBoolean(KEY_USE_ENHANCED_SINGLE_MAX, NewVal)
+End Sub
+
+''''
+
+' Gets and returns setting that specifies if we should use a single 
+' max muscle value when scaling enhanced samples
+Public Sub SettingsGetUseEnhancedAdaptiveScale As Boolean
+	Return SettingsGetBoolean(KEY_USE_ENHANCED_ADAPTIVE_SCALE)
+End Sub
+
+' Sets whether or not we should use a single 
+' max muscle value when scaling enhanced samples
+Public Sub SettingsSetUseEnhancedAdaptiveScale(NewVal As Boolean)
+	SettingsSetBoolean(KEY_USE_ENHANCED_ADAPTIVE_SCALE, NewVal)
+End Sub
+
+''''
+
+
+
+''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''
+
+' Set a int setting with a settings key and new value
+Private Sub SettingsSetString(SettingKey As String, NewVal As String)
+	ImpLog.LogInfo("AppVars, setting string " & SettingKey & " to " & NewVal)
+	SettingsMap.Put(SettingKey, NewVal)
+End Sub
+
+
+' Get a int setting for a key
+Private Sub SettingsGetString(SettingKey As String) As String
+	Dim Val As String = SettingsMap.Get(SettingKey)
+	Return Val
+End Sub
+
+''''
+
+' Set a int setting with a settings key and new value
+Private Sub SettingsSetInt(SettingKey As String, NewVal As Int)
+	ImpLog.LogInfo("AppVars, setting Int " & SettingKey & " to " & NewVal)
+	SettingsMap.Put(SettingKey, NewVal)
+End Sub
+
+
+' Get a int setting for a key
+Private Sub SettingsGetInt(SettingKey As String) As Int
+	Dim Val As Int = SettingsMap.Get(SettingKey)
+	Return Val
+End Sub
+
+''''
+
+' Set a boolean setting with a settings key and new value
+Private Sub SettingsSetBoolean(SettingKey As String, NewVal As Boolean)
+	ImpLog.LogInfo("AppVars, setting Boolean" & SettingKey & " to " & NewVal)
+	SettingsMap.Put(SettingKey, NewVal)
+End Sub
+
+' Get a boolean setting for a key
+Private Sub SettingsGetBoolean(SettingKey As String) As Boolean
+	Dim Val As Boolean = SettingsMap.Get(SettingKey)
+	Return Val
+End Sub
+
+
+''''
+
+' Set a int setting with a settings key and new value
+Private Sub SettingsSetDouble(SettingKey As String, NewVal As Double)
+	ImpLog.LogInfo("AppVars, setting Double " & SettingKey & " to " & NewVal)
+	SettingsMap.Put(SettingKey, NewVal)
+End Sub
+
+
+' Get a int setting for a key
+Private Sub SettingsGetDouble(SettingKey As String) As Double
+	Dim Val As Double = SettingsMap.Get(SettingKey)
+	Return Val
+End Sub
+
+''''
 
 ''''''''''''''''''' Non-settings app vars below here  '''''''''''''''''''''''''
 

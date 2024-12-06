@@ -79,6 +79,36 @@ Sub Process_Globals
 	Public Const BOT_SEN_LAST As Int  = SESSION_TOP_NUM_SENSORS-1        ' last muscle, but its known
 	Public Const BOT_SEN_COUNT As Int = BOT_SEN_LAST - BOT_SEN_FIRST + 1 ' number of sensors
 	
+	' All the muscle names
+	Public Const MUSCLE_NAME_LF_AB As String = "Left Ab"
+	Public Const MUSCLE_NAME_LF_BACK_THIGH As String = "Left Back Thigh"
+	Public Const MUSCLE_NAME_LF_DELT As String = "Left Delt"
+	Public Const MUSCLE_NAME_LF_FOREARM As String = "Left Forearm"
+	Public Const MUSCLE_NAME_LF_FRONT_THIGH As String = "Left Front Thigh"
+	Public Const MUSCLE_NAME_LF_GLUTE As String = "Left Glute"
+	Public Const MUSCLE_NAME_LF_OBLIQUE As String = "Left Oblique"
+	Public Const MUSCLE_NAME_LF_PEC As String = "Left Pec"
+	Public Const MUSCLE_NAME_LF_TRAP As String = "Left Trap"
+	Public Const MUSCLE_NAME_LF_BICEPT As String = "Left Bicept"
+	Public Const MUSCLE_NAME_LF_TRICEPT As String = "Left Tricept"
+	Public Const MUSCLE_NAME_LF_TIB As String = "Left Tib"
+	Public Const MUSCLE_NAME_LF_CALF As String = "Left Calf"
+	
+	Public Const MUSCLE_NAME_RT_AB As String = "Right Ab"
+	Public Const MUSCLE_NAME_RT_BACK_THIGH As String = "Right Back Thigh"
+	Public Const MUSCLE_NAME_RT_DELT As String = "Right Delt"
+	Public Const MUSCLE_NAME_RT_FOREARM As String = "Right Forearm"
+	Public Const MUSCLE_NAME_RT_FRONT_THIGH As String = "Right Front Thigh"
+	Public Const MUSCLE_NAME_RT_GLUTE As String = "Right Glute"
+	Public Const MUSCLE_NAME_RT_OBLIQUE As String = "Right Oblique"
+	Public Const MUSCLE_NAME_RT_PEC As String = "Right Pec"
+	Public Const MUSCLE_NAME_RT_TRAP As String = "Right Trap"
+	Public Const MUSCLE_NAME_RT_BICEPT As String = "Right Bicept"
+	Public Const MUSCLE_NAME_RT_TRICEPT As String = "Right Tricept"
+	Public Const MUSCLE_NAME_RT_TIB As String = "Right Tib"
+	Public Const MUSCLE_NAME_RT_CALF As String = "Right Calf"
+	
+	
 	Private TopSensorToFrontAvatarHittingMap As Map
 	Private TopSensorToFrontAvatarPitchingMap As Map
 	Private TopSensorToFrontAvatarDefaultMap As Map = Null
@@ -105,7 +135,45 @@ Sub Process_Globals
 	Private MuscleNameToIdPitchingMap As Map
 	Private MuscleNameToIdDefaultMap As Map = Null
 	
-	'Type MuscleIdNamePair (MuscleId As Int, MuscleName As String)
+	' Session Import/Export filename suffixes that are appended onto
+	' the base file name when importing and exporting a session
+	Private SESS_EXP_HEAD_SUFIX As String = "_header.txt"
+	Private SESS_EXP_TOP_SUFIX As String = "_top.csv"
+	Private SESS_EXP_TOP_ENHANCED_SUFIX As String = "_top_enh.csv"
+	Private SESS_EXP_BOT_SUFIX As String = "_bottom.csv"
+	Private SESS_EXP_BOT_ENHANCED_SUFIX As String = "_bottom_enh.csv"
+	Private SESS_EXP_VID_SUFIX As String = "_vid.mp4"
+	Private SESS_EXP_SESS_SUFIX As String = "_all.zip"
+	
+	
+	' Session import/export Header file fields that are within the session class
+	Dim Const KEY_SESS_EXP_TICKS As String = "DateTimeTicks"
+	Dim Const KEY_SESS_EXP_NAME As String = "Name"
+	Dim Const KEY_SESS_EXP_SESS_ID As String = "SessionId"
+	Dim Const KEY_SESS_EXP_SESS_ATH_ID As String = "SessionAthleteId"
+	Dim Const KEY_SESS_EXP_SESS_DATA_VER As String = "SessionDataVersion"
+	Dim Const KEY_SESS_EXP_IS_HITTING As String = "IsMotionHitting"
+	Dim Const KEY_SESS_EXP_IS_PITCHING As String = "IsMotionPitching"
+	Dim Const KEY_SESS_EXP_IS_LEFT_HANDED As String = "IsLeftHanded"
+	Dim Const KEY_SESS_EXP_IS_RIGHT_HANDED As String = "IsRightHanded"
+	Dim Const KEY_SESS_EXP_DB_VID_FILENAME As String = "VideoFileName"
+	
+	' Session import/export header file fields that are meta data.
+	' Meta data fields are not meant to be imported back in but are there for
+	' conveying extra info about the exported data or for reability and convience
+	Dim Const KEY_SESS_EXP_EXPORTED_VIDEO_FILENAME As String = "ExportedVideoFileName"
+	Dim Const KEY_SESS_EXP_EXPORTED_TOP_SAMPLES_FILENAME As String = "ExportedTopFileName"
+	Dim Const KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME As String = "ExportedBottomFileName"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DATE As String = "FormatedSessionDate"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_TIME As String = "FormatedSessionTime"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_READABLE As String = "SessionDurationReadable"
+	
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
+	Dim Const KEY_SESS_EXP_EXTRA_APP_VER As String = "AppVersion"
+	
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_ENHANCED_USE_MOVING_AVG As String = "EnhancedSamplesUseMovingAvg"
+	Dim Const KEY_SESS_EXP_EXTRA_SESS_ENHANCED_MOVING_AVG_SECS As String = "EnhancedSamplesMovingAvgSeconds"
+
 	
 End Sub
 
@@ -201,30 +269,31 @@ Public Sub InitSessionHelper
 		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_CALF, BackAvatarHelper.BK_LF_CALF)
 	End If
 
+
 	' map for universal muscle id to muscle name.  
 	' to get the bottom muscles add SESSION_TOP_NUM_SENSORS to the key
 	If (Not(MuscleIdToNameHittingMap.IsInitialized)) Then
 		MuscleIdToNameHittingMap.Initialize
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_LOW_AB, "Left Oblique")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_LOW_AB, "Right Oblique")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_UP_AB, "Right Ab")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_PECK, "Right Pec")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_FOREARM, "Right Forearm")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_TRAP, "Right Trap")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_DELT, "Right Delt")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_TRAP, "Left Trap")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_DELT, "Left Delt")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_FOREARM, "Left Forearm")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_PECK, "Left Pec")
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_UP_AB, "Left Ab")
+		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_LOW_AB, MUSCLE_NAME_LF_OBLIQUE)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_LOW_AB, MUSCLE_NAME_RT_OBLIQUE)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_UP_AB, MUSCLE_NAME_RT_AB)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_PECK, MUSCLE_NAME_RT_PEC)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_FOREARM, MUSCLE_NAME_RT_FOREARM)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_TRAP, MUSCLE_NAME_RT_TRAP)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_DELT, MUSCLE_NAME_RT_DELT)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_TRAP, MUSCLE_NAME_LF_TRAP)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_DELT, MUSCLE_NAME_LF_DELT)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_FOREARM, MUSCLE_NAME_LF_FOREARM)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_PECK, MUSCLE_NAME_LF_PEC)
+		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_UP_AB, MUSCLE_NAME_LF_AB)
 
 		' For the bottom muscles add number of top sensors to the key for the bottom sensors		
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_THIGH, "Right Front Thigh")
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_BACK_THIGH, "Left Back Thigh")
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_BACK_THIGH, "Right Back Thigh")
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_GLUTE, "Left Glute")
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_GLUTE, "Right Glute")
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_THIGH, "Left Front Thigh")
+		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_THIGH, MUSCLE_NAME_RT_FRONT_THIGH)
+		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_BACK_THIGH, MUSCLE_NAME_LF_BACK_THIGH)
+		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_BACK_THIGH, MUSCLE_NAME_RT_BACK_THIGH)
+		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_GLUTE, MUSCLE_NAME_LF_GLUTE)
+		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_GLUTE, MUSCLE_NAME_RT_GLUTE)
+		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_THIGH, MUSCLE_NAME_LF_FRONT_THIGH)
 	End If
 
 	' Set up a map to lookup hitting Muscle Ids based on muscle names
@@ -235,34 +304,33 @@ Public Sub InitSessionHelper
 		Next
 	End If
 
-
 	' map for muscle id to muscle name.
 	' to get the bottom muscles add SESSION_TOP_NUM_SENSORS to the key
 	If (Not(MuscleIdToNamePitchingMap.IsInitialized)) Then
 		MuscleIdToNamePitchingMap.Initialize
 	
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_UP_AB,   "Right Ab")
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_BICEPT,  "Right Bicept")
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_FOREARM, "Right Forearm")
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_TRICEPT, "Right Tricept")
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_DELT,    "Right Delt")
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_TRICEPT, "Left Tricept")
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_DELT,    "Left Delt")
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_BICEPT,  "Left Bicept")
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_UP_AB,   "Left Ab")
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_FOREARM, "Left Forearm")
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_UP_AB,   MUSCLE_NAME_RT_AB)
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_BICEPT,  MUSCLE_NAME_RT_BICEPT)
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_FOREARM, MUSCLE_NAME_RT_FOREARM)
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_TRICEPT, MUSCLE_NAME_RT_TRICEPT)
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_DELT,    MUSCLE_NAME_RT_DELT)
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_TRICEPT, MUSCLE_NAME_LF_TRICEPT)
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_DELT,    MUSCLE_NAME_LF_DELT)
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_BICEPT,  MUSCLE_NAME_LF_BICEPT)
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_UP_AB,   MUSCLE_NAME_LF_AB)
+		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_FOREARM, MUSCLE_NAME_LF_FOREARM)
 		
 		' For the bottom muscles add number of top sensors to the key for the bottom sensors
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_THIGH, "Right Front Thigh")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_BACK_THIGH, "Left Back Thigh")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_TIB, "Right Tib")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_CALF, "Right Calf")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_BACK_THIGH, "Right Back Thigh")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_GLUTE, "Left Glute")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_GLUTE, "Right Glute")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_TIB, "Left Tib")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_THIGH, "Left Front Thigh")
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_CALF, "Left Calf")
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_THIGH, 		MUSCLE_NAME_RT_FRONT_THIGH)
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_BACK_THIGH, 	MUSCLE_NAME_LF_BACK_THIGH)
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_TIB, 		MUSCLE_NAME_RT_TIB)
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_CALF, 		MUSCLE_NAME_RT_CALF)
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_BACK_THIGH, 	MUSCLE_NAME_RT_BACK_THIGH)
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_GLUTE, 		MUSCLE_NAME_LF_GLUTE)
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_GLUTE, 		MUSCLE_NAME_RT_GLUTE)
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_TIB, 		MUSCLE_NAME_LF_TIB)
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_THIGH, 		MUSCLE_NAME_LF_FRONT_THIGH)
+		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_CALF, 		MUSCLE_NAME_LF_CALF)
 	End If
 	
 	' Set up a map to lookup Pitching muscle Ids based on muscle names
@@ -411,7 +479,7 @@ End Sub
 
 
 ' Returns the bottom muscle id for the universal muscle ID
-' if the universal muscle id is not a bottom muscle id then returns BOT_SEN_INVALID
+' if the universal muscle id is not a top muscle id then returns TOP_SEN_INVALID
 Public Sub UniversalMuscleIdToTopMuscleId(UniversalMuscleId As Int) As Int
 	If (Not(UniversalMuscleIdIsTop(UniversalMuscleId))) Then
 		Return TOP_SEN_INVALID
@@ -740,9 +808,9 @@ Public Sub SessionCreateRandom2(Ath As Athlete, NumSamples As Int, SamplesPerSec
 		SessMotion = AppConsts.MOTION_HITTING
 	End If
 	
-	Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
+	'Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
-	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFileName, SessDateTimeTicks)
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks)
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
@@ -874,9 +942,9 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 		SessMotion = AppConsts.MOTION_HITTING
 	End If
 	
-	Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
+	'Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
-	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessVideoFileName, SessDateTimeTicks) 
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks) 
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
@@ -934,8 +1002,27 @@ Public Sub SensorValueToMuscleLevel(SensorValue As Int) As Int
 		Return AppConsts.MUSCLE_LEVEL_NONE
 	End If
 
-
 End Sub
+
+
+Public Sub MuscleLevelToColorText(Level As Int) As String
+	If (((Level < AppConsts.MUSCLE_LEVEL_FIRST) Or (Level > AppConsts.MUSCLE_LEVEL_LAST)) Or ((Level < 0) Or (Level > AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR.Length-1))) Then
+		Return AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR(AppConsts.MUSCLE_LEVEL_NONE)
+	End If
+	
+	Return AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR(Level)
+	
+End Sub
+
+Public Sub MuscleLevelToARGB(Level As Int) As Int
+	If (((Level < AppConsts.MUSCLE_LEVEL_FIRST) Or (Level > AppConsts.MUSCLE_LEVEL_LAST)) Or ((Level < 0) Or (Level > AppConsts.MUSCLE_LEVEL_ARGB_ARR.Length-1))) Then
+		Return AppConsts.MUSCLE_LEVEL_ARGB_ARR(AppConsts.MUSCLE_LEVEL_NONE)
+	End If
+	
+	Return AppConsts.MUSCLE_LEVEL_ARGB_ARR(Level)
+	
+End Sub
+
 
 ' Gets a list of universal muscle Ids for all hitting muscles
 Public Sub UniversalMuscleIdGetAllHitting As List 
@@ -962,6 +1049,26 @@ Public Sub UniversalMuscleIdGetAllPitching As List
 	Next
 	Return RetList
 End Sub
+
+
+' For a Universal MuscleId, gets the value for that muscle from a passed in SensorSampleData (top and bottom)
+' UniversalMuscleId is the universal muscle Id for which we want the value from the sample
+' TopSensSampData is the SensorSampleData that holds the samples for all muscles from top sensor
+' BotSensSampData is the SensorSampleData that holds the samples for all muscles from bottom sensor
+Public Sub UniversalMuscleIdValue(UniversalMuscleId As Int, TopSensSampData As SensorSampleData, BotSensSampData As SensorSampleData) As Int
+	Dim RetVal As Int = 0
+	If (UniversalMuscleIdIsTop(UniversalMuscleId)) Then
+		' Is top muscle
+		Dim TopMuscleId As Int = UniversalMuscleIdToTopMuscleId(UniversalMuscleId)
+		RetVal = TopSensSampData.SensorValList.Get(TopMuscleId)
+	Else
+		' must be bottom
+		Dim BotMuscleId As Int = UniversalMuscleIdToBottomMuscleId(UniversalMuscleId)
+		RetVal = BotSensSampData.SensorValList.Get(BotMuscleId)
+	End If
+	Return RetVal
+End Sub
+
 
 ' Get a list of universal muscleIds for the default motion (Hitting or pitching)
 ' The default motion maps must be set prior to calling this routine via
@@ -1072,12 +1179,60 @@ Public Sub BottomSensorIdGetAllDefault As List
 End Sub
 
 
+
+' Reads a CSV file that was created via the CreateSessionCsv and populates a list of 
+' SensorSampleData objects with the results.
+' No user feedback will be provided regardless of success or failure
+' CsvDirPath is the full path to the directory that contains the csv file to read
+' CsvFileName is the file name of the csv file that exists in CsvDirPath
+' SensorSampleList is a list that should be initialized before calling this subroutine
+'   this subroutine will clear the list and then add a SensorSampleData instance for each 
+'   line in the csv file
+' Returns True if works or false if could not read the csv file.
+Private Sub ReadSessionCsv(CsvDirPath As String, CsvFileName As String, SensorSampleList As List) As Boolean
+	Try
+		SensorSampleList.Clear
+		
+		Dim CsvLineList As List
+		'CsvLineList.Initialize
+		
+		' Read the whole file into our list of lines
+		CsvLineList = File.ReadList(CsvDirPath, CsvFileName)
+		
+		' Delete the header line
+		CsvLineList.RemoveAt(0)
+		
+		' Loop through remaining lines and create a new SensorSampleData for each line and add
+		' that to the SensorSampleList
+		For Each OneCsvLine As String In CsvLineList
+			Dim OneSenSampData As SensorSampleData = SensorSampleDataCreateAndInitialize
+			Dim ValsArr() As String = Regex.Split(",", OneCsvLine)
+			OneSenSampData.SampleDateTimeTick = ValsArr(0)
+			OneSenSampData.HeartRate = ValsArr(1)
+			OneSenSampData.RespitoryRate = ValsArr(2)
+			
+			Dim ValIndex As Int
+			For ValIndex = 3 To ValsArr.Length-1
+				Dim OneVal As Int = ValsArr(ValIndex)
+				OneSenSampData.SensorValList.Add(OneVal)
+			Next
+			SensorSampleList.Add(OneSenSampData)
+		Next
+	Catch
+		ImpLog.LogError("Exception encountered reading csv file: " & LastException.Message)
+		Return False
+	End Try
+	
+	Return True	
+End Sub
+
+
 ' Write a csv file to the filesystem for a list of SensorSampleDatas
 ' OutDirPath is the path of the directory into which the file will be written
 ' OutFileName is the name of the file to create it it should include the ".csv" extension if desired
 ' SensorSampleList is the list of SensorSampleData that will be written. 
 Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, SensorSampList As List, IsTop As Boolean, IsHitting As Boolean)
-	
+	Dim UNUSED_MUSCLE_NAME As String = "Unused"
 	Dim NameList As List
 	NameList.Initialize
 	Dim MuscleId As Int
@@ -1105,7 +1260,7 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 			MuscleNameObj = MuscleIdToNamePitchingMap.Get(UniversalMuscleId)
 		End If
 		If (MuscleNameObj == Null) Then
-			NameList.Add("Unused " & UnusedCount)
+			NameList.Add(UNUSED_MUSCLE_NAME & UnusedCount)
 			UnusedCount = UnusedCount + 1
 		Else
 			NameList.Add(MuscleNameObj)
@@ -1118,8 +1273,8 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 
 	For MuscleId = 0 To NumMuscleSensors - 1
 		WriterTop.Write(NameList.Get(MuscleId))
-		If (MuscleId < (SensorSampList.Size - 1)) Then
-			WriterTop.Write(", ")
+		If (MuscleId < (NumMuscleSensors - 1)) Then
+			WriterTop.Write(",")
 		End If
 	Next
 	WriterTop.WriteLine("")
@@ -1127,104 +1282,63 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 	'WriterTop.WriteLine("ts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
 	
 	For Each OneSamp As SensorSampleData In SensorSampList
-		WriterTop.Write(OneSamp.SampleDateTimeTick & ", ")		'timestamp
-		WriterTop.Write(OneSamp.HeartRate & ", ")		    	'heart rate
-		WriterTop.Write(OneSamp.RespitoryRate & ", ")			'respitory rate
+		WriterTop.Write(OneSamp.SampleDateTimeTick & ",")		'timestamp
+		WriterTop.Write(OneSamp.HeartRate & ",")		    	'heart rate
+		WriterTop.Write(OneSamp.RespitoryRate & ",")			'respitory rate
 		Dim SensorIndex As Int
 		For SensorIndex = 0 To OneSamp.SensorValList.Size - 2
-			WriterTop.Write(OneSamp.SensorValList.Get(SensorIndex) & ", ")	'sensor values
+			If ((NameList.Get(SensorIndex)).As(String).StartsWith(UNUSED_MUSCLE_NAME)) Then
+				' if its a muscle ID that is unused write a zero value even though
+				' the device may have erroneously reported a value for the muscle
+				WriterTop.Write("0,")
+			Else
+				WriterTop.Write(OneSamp.SensorValList.Get(SensorIndex) & ",")	'sensor values
+			End If
 		Next
-		WriterTop.WriteLine(OneSamp.SensorValList.Get(OneSamp.SensorValList.Size - 1))
+		If ((NameList.Get(OneSamp.SensorValList.Size - 1)).As(String).StartsWith(UNUSED_MUSCLE_NAME)) Then
+			WriterTop.WriteLine("0")
+		Else
+			WriterTop.WriteLine(OneSamp.SensorValList.Get(OneSamp.SensorValList.Size - 1))
+		End If
 	Next
 	WriterTop.Close
 
 End Sub
 
 
-' Exports the passed session to two CSV files
-' Sess is the session to export
-' DirPath is the directory into which both files will be created
-' TopFileName is the name of the file to create to for the top file.  Note that 
-'    FileHelper.ClenseFileName will be used to modify this filename incase it has invalid chars
-' BottomFileName is the name of the file to create for the bottom sensor
-'    FileHelper.ClenseFileName will be used to modify this filename incase it has invalid chars
-' Return True if works or false if doesn't
-'Public Sub SessionExportAsCsv(Sess As Session, DirPath As String, TopFileName As String, BottomFileName As String) As Boolean
-'	
-'	Try
-'		ImpLog.LogInfo("SessionHelper, Exporting session")
-'		
-'		Dim ExportTopFileName As String = FileHelper.CleanseFileName(TopFileName)
-'		Dim ExportBotFileName As String = FileHelper.CleanseFileName(BottomFileName)
-'		
-'		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
-'		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
-'
-'		If (Sess.IsMotionHitting) Then
-'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
-'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
-'		Else If (Sess.IsMotionPitching) Then
-'			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
-'			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
-'		Else
-'			Return False						
-'		End If
-'	Catch
-'		ImpLog.LogError("SessionHelper, SessionExportAsCsv Caught exception: " & LastException.Message)
-'	End Try
-'	
-'	Return True
-'End Sub
-
-
 Private Sub SessionExportGetHeaderFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_header.txt")
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_HEAD_SUFIX)
 End Sub
 
-Private Sub SessionExportGetTopSamplesFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_top.csv")
+Public Sub SessionExportGetTopSamplesFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_TOP_SUFIX)
 End Sub
 
-Private Sub SessionExportGetBottomSamplesFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_bottom.csv")
+Public Sub SessionExportGetTopEnhancedSamplesFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_TOP_ENHANCED_SUFIX)
 End Sub
+
+Public Sub SessionExportGetBottomSamplesFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_BOT_SUFIX)
+End Sub
+
+Public Sub SessionExportGetBottomEnhancedSamplesFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_BOT_ENHANCED_SUFIX)
+End Sub
+
 
 Private Sub SessionExportGetVideoFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_vid.mp4")
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_VID_SUFIX)
 End Sub
 
-Private Sub SessionExportGetZipFileName(BaseFileName As String) As String
-	Return FileHelper.CleanseFileName(BaseFileName & "_all.zip")
+Public Sub SessionExportGetZipFileName(BaseFileName As String) As String
+	Return FileHelper.CleanseFileName(BaseFileName & SESS_EXP_SESS_SUFIX)
 End Sub
 
-
+' Create a text file that has all the info about the session besides the sampled data
 Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, BaseFileName As String)
 	Dim MapToWrite As Map
 	MapToWrite.Initialize
-	
-	' The fields within the session class
-	Dim Const KEY_SESS_EXP_TICKS As String = "DateTimeTicks"
-	Dim Const KEY_SESS_EXP_NAME As String = "Name"
-	Dim Const KEY_SESS_EXP_SESS_ID As String = "SessionId"
-	Dim Const KEY_SESS_EXP_SESS_ATH_ID As String = "SessionAthleteId"
-	Dim Const KEY_SESS_EXP_SESS_DATA_VER As String = "SessionDataVersion"
-	Dim Const KEY_SESS_EXP_IS_HITTING As String = "IsMotionHitting"
-	Dim Const KEY_SESS_EXP_IS_PITCHING As String = "IsMotionPitching"
-	Dim Const KEY_SESS_EXP_IS_LEFT_HANDED As String = "IsLeftHanded"
-	Dim Const KEY_SESS_EXP_IS_RIGHT_HANDED As String = "IsRightHanded"
-	Dim Const KEY_SESS_EXP_DB_VID_FILENAME As String = "VideoFileName"
-	
-	' Meta data fields are not meant to be imported back in but are there for
-	' conveying extra info about the exported data or for reability and convience
-	Dim Const KEY_SESS_EXP_EXPORTED_VIDEO_FILENAME As String = "ExportedVideoFileName"
-	Dim Const KEY_SESS_EXP_EXPORTED_TOP_SAMPLES_FILENAME As String = "ExportedTopFileName"
-	Dim Const KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME As String = "ExportedBottomFileName"
-	Dim Const KEY_SESS_EXP_EXTRA_SESS_DATE As String = "FormatedSessionDate"
-	Dim Const KEY_SESS_EXP_EXTRA_SESS_TIME As String = "FormatedSessionTime"
-	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION As String = "SessionDuration"
-	Dim Const KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS As String = "SessionDurationTicks"
-	Dim Const KEY_SESS_EXP_EXTRA_APP_VER As String = "AppVersion"
-	
 	
 	' Put fields and values that are in the session to the map
 	MapToWrite.Put(KEY_SESS_EXP_SESS_DATA_VER, Sess.GetSessionDataVersion)
@@ -1253,12 +1367,256 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	DateTime.DateFormat = SaveDateFormat
 	DateTime.TimeFormat = SaveTimeFormat
 
-	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION, Sess.GetSessionDurationMinutes & " min " & Sess.GetSessionDurationSeconds & " seconds")
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION_READABLE, Sess.GetSessionDurationMinutes & " minutes and " & Round2((Sess.GetSessionDurationSeconds - (Sess.GetSessionDurationSeconds/60)), 0) & " seconds")
+	  
 	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_DURATION_TICKS, Sess.GetSessionDurationTicks)
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_ENHANCED_USE_MOVING_AVG, AppVars.SettingsGetUseMovingAvgForEnhancedSamples)
+	MapToWrite.Put(KEY_SESS_EXP_EXTRA_SESS_ENHANCED_MOVING_AVG_SECS, AppVars.SettingsGetEnhancedSamplesMovingAvgSecs)
 
 	Dim HeaderFileName As String = SessionExportGetHeaderFileName(BaseFileName)
 	File.WriteMap(DirPath, HeaderFileName, MapToWrite)
 
+End Sub
+
+
+
+Public Sub SessionExportTopSensorDataAsCsv(Sess As Session, DirPath As String, BaseFileName As String, IncludeEnhancedSamples As Boolean) As Boolean
+	Dim ExportTopFileName As String = SessionExportGetTopSamplesFileName(BaseFileName)
+	ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
+
+	If (Sess.IsMotionHitting) Then
+		CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
+		If (IncludeEnhancedSamples) Then
+			Dim ExportTopEnhancedFileName As String = SessionExportGetTopEnhancedSamplesFileName(BaseFileName)
+			CreateSessionCsv(DirPath, ExportTopEnhancedFileName, Sess.GetTopEnhancedSampleList, True, True)
+		End If
+	Else If (Sess.IsMotionPitching) Then
+		CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
+		If (IncludeEnhancedSamples) Then
+			Dim ExportTopEnhancedFileName As String = SessionExportGetTopEnhancedSamplesFileName(BaseFileName)
+			CreateSessionCsv(DirPath, ExportTopEnhancedFileName, Sess.GetTopEnhancedSampleList, True, False)
+		End If
+
+	Else
+		ImpLog.LogError("SessionHelper, SessionExportTopSensorDataAsCsv: session was not hitting or pitching")
+		Return False
+	End If
+
+	Return True
+End Sub
+
+
+Public Sub SessionExportBottomSensorDataAsCsv(Sess As Session, DirPath As String, BaseFileName As String, IncludeEnhancedSamples As Boolean) As Boolean
+	Dim ExportBotFileName As String = SessionExportGetBottomSamplesFileName(BaseFileName)
+	ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
+
+	If (Sess.IsMotionHitting) Then
+		CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
+		If (IncludeEnhancedSamples) Then
+			Dim ExportBotEnhancedFileName As String = SessionExportGetBottomEnhancedSamplesFileName(BaseFileName)
+			CreateSessionCsv(DirPath, ExportBotEnhancedFileName, Sess.GetBottomEnhancedSampleList, False, True)
+		End If
+		
+	Else If (Sess.IsMotionPitching) Then
+		CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
+		If (IncludeEnhancedSamples) Then
+			Dim ExportBotEnhancedFileName As String = SessionExportGetBottomEnhancedSamplesFileName(BaseFileName)
+			CreateSessionCsv(DirPath, ExportBotEnhancedFileName, Sess.GetBottomSensorSampleList, False, False)
+		End If
+	Else
+		ImpLog.LogError("SessionHelper, SessionExportAsText: session was not hitting or pitching")
+		Return False
+	End If
+
+	Return True
+End Sub
+
+
+' Populates a session with data from an exported session zip file.
+' The session returned will not have the session Id or Athlete id populated, they will be invalid IDs
+' since there is no garuntee that the ID's would be valid for the database that they are 
+' being imported into.
+' ImportDir is the directory path to the directory that contains the zip file to read
+' ImportFileName is the file name for the zip file to read
+' MoveVidFileDirPath is a path to where the video file will be moved.  It can't be in the 
+' database yet sense we don't know where in the database this session will endup so its 
+' up to the caller to make sure the video file gets moved to the right spot in the database after its added.
+' Returns a Session object or null if could not read the session
+Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, MoveVidFileDirPath As String) As Session
+	
+	Dim NumFiles As Int = 0
+	Try
+		Dim Arc As Archiver
+		
+		Dim HeadFileName As String = Null
+		Dim FoundHeader As Boolean = False
+		
+		Dim TopFileName As String = Null
+		Dim FoundTop As Boolean = False
+		
+		Dim BotFileName As String = Null
+		Dim FoundBot As Boolean = False
+		
+		Dim VidFileName As String = Null
+		Dim FoundVid As Boolean = False
+		
+		Dim EnhancedFilesFound As Int = 0
+		
+		' Check validity of the zip file by making sure every entry is under DmDirName directory
+		Dim ZipEnteries As Map = Arc.ListZipEntries(ImportDir, ImportFileName)
+		For Each Key As String In ZipEnteries.Keys
+			If (Key.EndsWith(SESS_EXP_HEAD_SUFIX)) Then
+				' Found Header file
+				HeadFileName = Key
+				FoundHeader = True
+			Else If (Key.EndsWith(SESS_EXP_TOP_SUFIX)) Then 
+				' Found Top sensor file
+				TopFileName = Key
+				FoundTop = True
+			Else If (Key.EndsWith(SESS_EXP_BOT_SUFIX)) Then
+				' Found Bottom sensor file
+				BotFileName = Key
+				FoundBot = True
+			Else If (Key.EndsWith(SESS_EXP_TOP_ENHANCED_SUFIX)) Then
+				' Found Top enhanced sensor file
+				EnhancedFilesFound = EnhancedFilesFound + 1
+			Else If (Key.EndsWith(SESS_EXP_BOT_ENHANCED_SUFIX)) Then
+				' Found Bottom enhanced sensor fil
+				EnhancedFilesFound = EnhancedFilesFound + 1
+			Else If (Key.EndsWith(SESS_EXP_VID_SUFIX)) Then
+				' Found video sensor file
+				VidFileName = Key
+				FoundVid = True
+			Else
+				' Unexpected file encountered
+				ToastMessageShow("Could not Import Session", False)
+				ImpLog.LogWarn("SessionHelper- Could not Import Session, unexpected file in zip: " & Key)
+				Return Null
+			End If
+		Next
+
+		If (Not(FoundHeader)) Then
+			ToastMessageShow("Could not Import Session, missing header", False)
+			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing header file")			
+			Return Null
+		End If
+
+		If (Not(FoundTop)) Then
+			ToastMessageShow("Could not Import Session, missing top sensor data", False)
+			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing top sensor data file")
+
+			Return Null
+		End If
+
+		If (Not(FoundBot)) Then
+			ToastMessageShow("Could not Import Session, mission bottom sensor data", False)
+			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing bottom sensor data file")
+			Return Null
+		End If
+		
+		If (Not(FoundVid)) Then
+			ToastMessageShow("Could not Import Session, missing video", False)
+			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing video file")
+			Return Null
+		End If
+
+		' If we get here then the zip file at least has all the files we expect it to have and no extra files.
+		
+		' Empty temp dir name to unzip into
+		Dim TEMP_UNZIP_DIR As String = "SessImportUnziped"
+		
+		' directory path to the empty directory
+		Dim UnzipDirPath As String = File.Combine(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR)
+		
+		' Delete the directory that we expect to be empty
+		If (File.Exists(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR)) Then
+			FileHelper.DeleteDir(UnzipDirPath)
+		End If
+		
+		' Create the directory so we know it will be empty
+		File.MakeDir(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR)
+		
+		If (Not(File.Exists(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR))) Then
+			ToastMessageShow("Could not import session directory missing", False)
+			ImpLog.LogError("SessionImportFromZip- Could not import session temp directory missing")
+			Return Null
+		End If
+		
+		' we expect a top, bottom, video, and header file plus any enhanced files
+		Dim ExpectedNumberOfFilesInZip As Int = 4 + EnhancedFilesFound
+		
+		NumFiles = Arc.UnZip(ImportDir, ImportFileName, UnzipDirPath, "ImportSess")
+		If (Not(NumFiles == ExpectedNumberOfFilesInZip)) Then
+			ToastMessageShow("Could not import session. Zip file incorrect.", False)
+			ImpLog.LogError("Could not import session. Zip file incorrect. Expected: " & ExpectedNumberOfFilesInZip & " files but got: " & NumFiles)
+			Return Null
+		End If
+		
+		' At this point we have a directory that contains only the unzipped session files that we are importing
+		' The full directory path is UnzipDirPath
+		
+		' Read the header file info
+		Dim HeaderMap As Map = File.ReadMap(UnzipDirPath, HeadFileName)
+		
+		Dim Sess As Session
+		Sess.Initialize
+		Dim SessHitting As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_HITTING)
+		Dim SessPitching As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_PITCHING)
+		If ((Not(SessHitting)) And (Not(SessPitching)))  Then
+			ToastMessageShow("Could not import session. Missing session motion", False)
+			ImpLog.LogError("Could not import session. Missing session motion")
+			Return Null
+		End If
+		Dim SessMotion As Int = 0
+		If (SessHitting) Then SessMotion = AppConsts.MOTION_HITTING
+		If (SessPitching) Then SessMotion = AppConsts.MOTION_PITCHING
+
+		Dim SessRightHand As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_RIGHT_HANDED)
+		Dim SessLeftHand As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_LEFT_HANDED)
+		If ((Not(SessHitting)) And (Not(SessPitching)))  Then
+			ToastMessageShow("Could not import session. Handedness missing", False)
+			ImpLog.LogError("Could not import session. Handedness missing")
+			Return Null
+		End If
+		Dim SessHanded As Int = 0
+		If (SessRightHand) Then SessHanded = AppConsts.HANDED_RIGHT
+		If (SessLeftHand) Then SessHanded = AppConsts.HANDED_LEFT
+		
+		Dim SessName As String = HeaderMap.Get(KEY_SESS_EXP_NAME)
+		Dim SessStartTicks As Long = HeaderMap.Get(KEY_SESS_EXP_TICKS)
+		Dim SessDbVidFileName As String = HeaderMap.Get(KEY_SESS_EXP_DB_VID_FILENAME)
+		
+		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessStartTicks)
+		
+		' Now the new session is ready except we still need to populate the samples for the session
+		
+		' Read Top sensor sample list from csv file
+		Dim TopSenSampList As List
+		TopSenSampList.Initialize
+		ReadSessionCsv(UnzipDirPath, TopFileName, TopSenSampList)
+		Sess.SetTopSensorSampleList(TopSenSampList)
+		
+		' Read Bottom sensor sample list from csv file
+		Dim BotSenSampList As List
+		BotSenSampList.Initialize
+		ReadSessionCsv(UnzipDirPath, BotFileName, BotSenSampList)
+		Sess.SetBottomSensorSampleList(BotSenSampList)
+		
+		If (Not(ImpStr.StrNullOrEmpty(MoveVidFileDirPath))) Then
+			FileHelper.MoveFile(UnzipDirPath, VidFileName, MoveVidFileDirPath, SessDbVidFileName)
+		End If
+
+	Catch
+		ImpLog.LogError("SessionImportFromZip Exception: " & LastException.Message)
+		Return Null
+	End Try
+	
+	Return Sess
+End Sub
+
+
+Sub ImportSess_UnZipProgression(Count As Int, Filename As String)
+	ImpLog.LogVerbose("ImportSess_UnZipProgression, Count: " & Count & " File: " & Filename)
 End Sub
 
 ' Exports the passed session as text files (except the video file)
@@ -1283,7 +1641,6 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 	Try
 		ImpLog.LogInfo("SessionHelper, Exporting session")
 		Dim DirPath As String = DirPathIn
-		'Dim ZipItUp As Boolean = AppVars.SettingsGetSessionExportAsZip
 		Dim ZipFileArr() As String 
 		
 		If (ExportAsZip) Then
@@ -1292,24 +1649,22 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 		
 		Dim ExportTopFileName As String = SessionExportGetTopSamplesFileName(BaseFileName)
 		Dim ExportBotFileName As String = SessionExportGetBottomSamplesFileName(BaseFileName)
-
-		ImpLog.LogInfo("SessionHelper, Exporting session top sensor to file: " & ExportTopFileName)
-		ImpLog.LogInfo("SessionHelper, Exporting session bottom sensor to file: " & ExportBotFileName)
-
-		If (Sess.IsMotionHitting) Then
-			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, True)
-			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, True)
-		Else If (Sess.IsMotionPitching) Then
-			CreateSessionCsv(DirPath, ExportTopFileName, Sess.GetTopSensorSampleList, True, False)
-			CreateSessionCsv(DirPath, ExportBotFileName, Sess.GetBottomSensorSampleList, False, False)
-		Else
-			ImpLog.LogError("SessionHelper, SessionExportAsText: session was not hitting or pitching")
-			Return False						
-		End If
 		
+		Dim IncludeEnhancedSamples As Boolean = True
+
+		If (Not(SessionExportTopSensorDataAsCsv(Sess, DirPath, BaseFileName, IncludeEnhancedSamples))) Then
+			ImpLog.LogError("SessionHelper, SessionExportAsText could not create top sensor data CSV file")
+			Return False
+		End If
+
+		If (Not(SessionExportBottomSensorDataAsCsv(Sess, DirPath, BaseFileName, IncludeEnhancedSamples))) Then
+			ImpLog.LogError("SessionHelper, SessionExportAsText could not create bottom sensor data CSV file")
+			Return False
+		End If
+
 		' write the header file
 		CreateSessionHeaderTextFile(Sess, DirPath, BaseFileName)
-		'Dim IncludingVideo As Boolean = AppVars.SettingsGetSessionExportIncludeVideo
+
 		If (IncludeVideo) Then
 			' Need to copy the video file
 			Dim ExportVideoFileName As String = SessionExportGetVideoFileName(BaseFileName)
@@ -1323,10 +1678,24 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 			Dim ZipFileName As String = SessionExportGetZipFileName(BaseFileName)
 			Dim Arc As Archiver
 			If (IncludeVideo) Then
-				ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName, SessionExportGetVideoFileName(BaseFileName))
+				' include video file name
+				If (IncludeEnhancedSamples) Then
+					' Include enhanced top and bottom file names
+					ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, SessionExportGetTopEnhancedSamplesFileName(BaseFileName), _
+					                             ExportBotFileName, SessionExportGetBottomEnhancedSamplesFileName(BaseFileName), SessionExportGetVideoFileName(BaseFileName))
+				Else
+					ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName, SessionExportGetVideoFileName(BaseFileName))
+				End If
 			Else
-				ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName)
+				If (IncludeEnhancedSamples) Then
+					' Include enhanced top and bottom file names
+					ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, SessionExportGetTopEnhancedSamplesFileName(BaseFileName), _
+					                             ExportBotFileName, SessionExportGetBottomEnhancedSamplesFileName(BaseFileName))
+				Else
+					ZipFileArr = Array As String(SessionExportGetHeaderFileName(BaseFileName), ExportTopFileName, ExportBotFileName)
+				End If
 			End If
+
 			Dim NumZipped As Int = Arc.ZipFiles(DirPath, ZipFileArr, DirPathIn, ZipFileName, "ExportZip")
 			If (Not(NumZipped == ZipFileArr.Length)) Then
 				Return False
@@ -1346,3 +1715,58 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 	Return True
 	
 End Sub
+
+
+' Find average max values for each sensor for sessions in a list of sessions
+' SessList is the list of sessions find average max values in
+' AvgOfMaxTop is a SensorSampleData, that will have the average max values for the top core.  This 
+'             SensorSampleData instance must already be created and initialized via 
+'             the SensorSampleDataCreateAndInitialize Subroutine or similar
+' AvgOfMaxBottom is a SensorSampleData, that will have the average max values for the bottom core. This 
+'             SensorSampleData instance must already be created and initialized via 
+'             the SensorSampleDataCreateAndInitialize Subroutine or similar
+' Returns true if works or false if not
+Public Sub SessionFindAvgMax(SessList As List, AvgOfMaxTop As SensorSampleData, AvgOfMaxBottom As SensorSampleData) As Boolean
+	If ( (SessList == Null) Or (Not(SessList.IsInitialized)) Or (SessList.Size < 1) ) Then
+		Return False
+	End If
+	
+	Dim TopSumArr(SESSION_TOP_NUM_SENSORS) As Long
+	Dim BotSumArr(SESSION_BOTTOM_NUM_SENSORS) As Long
+	For Index = 0 To SESSION_TOP_NUM_SENSORS - 1
+		TopSumArr(Index) = 0
+	Next
+	For Index = 0 To SESSION_BOTTOM_NUM_SENSORS - 1
+		BotSumArr(Index) = 0
+	Next
+
+	' Sum all the max values
+	For Each OneSess As Session In SessList
+		Dim OneTopMaxSensorSampleData As SensorSampleData = OneSess.GetCopyOfTopMaxSensorSampleData
+		Dim OneBotMaxSensorSampleData As SensorSampleData = OneSess.GetCopyOfBottomMaxSensorSampleData
+		
+		Dim TopArrIndex As Int = 0
+		For Each TopSensorVal As Int In OneTopMaxSensorSampleData.SensorValList
+			TopSumArr(TopArrIndex) = TopSumArr(TopArrIndex) + TopSensorVal
+			TopArrIndex = TopArrIndex + 1
+		Next
+
+		Dim BotArrIndex As Int = 0
+		For Each BotSensorVal As Int In OneBotMaxSensorSampleData.SensorValList
+			BotSumArr(BotArrIndex) = BotSumArr(BotArrIndex) + BotSensorVal
+			BotArrIndex = BotArrIndex + 1
+		Next
+	Next
+	
+	For Each TopSum As Long In TopSumArr
+		Dim TopAvg As Int = Round(TopSum / SessList.Size)
+		AvgOfMaxTop.SensorValList.Add(TopAvg)
+	Next
+	For Each BotSum As Long In BotSumArr
+		Dim BotAvg As Int = Round(BotSum / SessList.Size)
+		AvgOfMaxBottom.SensorValList.Add(BotAvg)
+	Next
+
+	Return True
+End Sub
+

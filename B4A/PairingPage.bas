@@ -17,11 +17,18 @@ Sub Class_Globals
 	Private PairingDeviceCustomListView As CustomListView 'ignore
 	
 	Private CheckDevicesTimer As Timer
-	'Private LastDeviceId As String = Null
-	Private IdDev1 As String = Null
+	
+	' The number of times we should auto retry if we get a disconnet
+	' while connecting but before connected.
+	Private AutoRetryCount As Int = 0
+	Private Const NUM_AUTO_RETRIES As Int = 7
+	
 	Private PairingPageStatusLabel As Label
 	Private PairingPageStatusEditText As EditText 'ignore
 	
+	' The states we are in during pairing.  The typical sequence is
+	' Scanning for dev1 -> Showing devices for dev 1 -> Connecting dev 1 -> Connected dev 1 -> 
+	' scanning for dev 2 -> showing devices for dev 2 -> connecting to dev 2 -> connected to dev 2
 	Private PAIR_STATE_NONE As Int = 0
 	Private PAIR_STATE_SCANNING_DEV_1 As Int = 1
 	Private PAIR_STATE_SCANNING_DEV_2 As Int = 2
@@ -52,7 +59,7 @@ Sub Class_Globals
 	Private NoDeviceCount As Int 
 	Dim Const MAX_TICKS_WITH_NO_DEVICES As Int = 5	'Max number of ticks with no devices found before we go back to beginning
 	
-	' DteTime ticks, not timer ticks.  this is how long to continue retrying when no devices found to pair with
+	' DateTime ticks, not timer ticks.  this is how long to continue retrying when no devices found to pair with
 	Dim Const MAX_SEARCH_SECS As Long = 34
 	Dim Const MAX_SEARCH_TICKS As Long = MAX_SEARCH_SECS * DateTime.TicksPerSecond
 	
@@ -60,6 +67,51 @@ Sub Class_Globals
 	' if its 0 then there was never a time when no devices were found.
 	Dim TicksAtFirstTry As Long = 0
 
+	' These are IDs that are used during the pairing process which 
+	' need to have the real values for different times than the DevXDisplayId
+	Dim Dev1Id As String = ""
+	Dim Dev2Id As String = ""
+
+
+	' Info about core device 1.
+	' Will be empty strings until recieve data from device
+	Private Dev1HwVer As String = ""
+	Private Dev1FwVer As String = ""
+	Private Dev1BtVer As String = ""
+	Private Dev1IsIn As String = ""
+	Private Dev1Reported As Boolean = False 'Set to true after we've logged the above data so only log it once
+	Private Dev1DisplayId As String = "" ' The device Id that is connecting or connected for dev1
+
+
+	' Info about core device 1.
+	' Will be empty strings until recieve data from device
+	Private Dev2HwVer As String = ""
+	Private Dev2FwVer As String = ""
+	Private Dev2BtVer As String = ""
+	Private Dev2IsIn As String = ""
+	Private Dev2Reported As Boolean = False  'Set to true after we've logged the above data so only log it once
+	Private Dev2DisplayId As String = "" ' The device Id that is connecting or connected for dev2
+
+	' Any FW version other than this will generate a warning
+	Private Const EXPECTED_FW_VER As String = "1.48"
+	
+	' Text to display in device list before device ID to refer to a core device
+	Private Const CORE_DISPLAY_NAME As String = "Core Device"
+
+	' Bitmaps for the core device in three states idle, connecting and connected.
+	Private CoreImageIdle As Bitmap
+	Private CoreImageConnecting As Bitmap
+	Private CoreImageConnected As Bitmap
+
+
+	Private Dev1B4XImageView As B4XImageView 'ignore
+	Private Dev2B4XImageView As B4XImageView 'ignore
+	
+	Private Dev1StatusEditText As EditText 'ignore
+	Private Dev2StatusEditText As EditText 'ignore
+	
+	Private Dev1DisconnectLabel As Label 'ignore
+	Private Dev2DisconnectLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -103,9 +155,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingPageStatusEditText.Height = Min(MaxStatusEditHeight, PairingPageStatusEditText.Height)
 		
 	' Setup the start test buttons
-	Dim ButDraw As ColorDrawable
-	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
-	PairingStartTestButton.Background = ButDraw
+	StartTestButtonEnable(False)
 	PairingStartTestButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
 	
 	MenuHelper.Initialize(Me)
@@ -113,41 +163,50 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	PairingPageStatusEditText.Color = Colors.White
 	CheckDevicesTimer.Initialize("CheckDevicesTimer", 1000)
+	
+	' Load bitmaps for the core device images.  Assume dev1 and dev2 imageviews are the same size
+	CoreImageIdle = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_IDLE_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
+	CoreImageConnecting = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_CONNECTING_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
+	CoreImageConnected = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_CONNECTED_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
+	
+	
+	'Dev1B4XImageView.Load(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_FILENAME)
+	Dev1B4XImageView.mBase.Left = 20dip * AppVars.GetWidthFactorPages
+	Dev2B4XImageView.mBase.Left = PairingLayoutMainPanel.Width - Dev2B4XImageView.mBase.Width - Dev1B4XImageView.mBase.Left
+	Dev1B4XImageView.Bitmap = CoreImageIdle 'xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_IDLE_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
+	Dev2B4XImageView.Bitmap = CoreImageIdle 'xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_IDLE_FILENAME, Dev2B4XImageView.mBase.Width, Dev2B4XImageView.mBase.Height, True)
+	
+	Dev1StatusEditText.Left = Dev1B4XImageView.mBase.Left + Dev1B4XImageView.mBase.Width + 2dip
+	Dev1StatusEditText.Width = Min((PairingLayoutMainPanel.Width/2) - Dev1StatusEditText.Left, Dev1StatusEditText.Width)
+	
+	Dev2StatusEditText.Left = Dev2B4XImageView.mBase.Left - Dev2StatusEditText.Width - 2dip
+	If (Dev2StatusEditText.Left < (PairingLayoutMainPanel.Width/2)) Then
+		Dev2StatusEditText.Left = PairingLayoutMainPanel.Width/2
+		Dev2StatusEditText.Width = Dev1StatusEditText.Width
+	End If
+	
+	Dim Stat1Draw As ColorDrawable
+	Stat1Draw.Initialize2(Colors.Transparent, 0, 0, Colors.Black)
+	Dev1StatusEditText.Background = Stat1Draw
+
+	Dim Stat2Draw As ColorDrawable
+	Stat2Draw.Initialize2(Colors.Transparent, 0, 0, Colors.Black)
+	Dev2StatusEditText.Background = Stat2Draw
+
+	Dev1DisconnectLabelEnable(False)
+	Dev1DisconnectLabel.Left = Dev1B4XImageView.mBase.Left
+
+	Dev2DisconnectLabelEnable(False)
+	Dev2DisconnectLabel.Left = Dev2B4XImageView.mBase.Left
 
 End Sub
 
-Private Sub UpdateStatus(NewPairState As Int)
-	CurPairState = NewPairState
-	AddToStatusContent(PAIR_STATE_NAME_ARR(CurPairState))
-	PairingPageStatusLabel.Text = PAIR_STATE_NAME_ARR(CurPairState)
-	PairingInstructionsLabel.Text = PAIR_STATE_INSTRUCTIONS_ARR(CurPairState)
-
-End Sub
-
-Private Sub AddToStatusContent(TextToAdd As String)
-	PairingPageStatusEditText.Text = PairingPageStatusEditText.Text & _
-	                                 CRLF & TextToAdd
-	PairingPageStatusEditText.SetSelection(PairingPageStatusEditText.Text.Length, 0)
-End Sub
-
-'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
-
-Private Sub PairingStartTestButton_Click
-	B4XPages.ShowPage(PageConsts.DEVICE_TEST_PAGE_ID)
-End Sub
-
-
-Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
-End Sub
-
+' Move to the scanning for dev1 devices state
 Private Sub StartStateScanDev1
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_1)
-	'CI_CoreInterface.manager1.Disconnect
-	'CI_CoreInterface.manager2.Disconnect
-	'CI_CoreInterface.StopAllScanning
+	StartTestButtonEnable(False)
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
-		PairingDeviceCustomListView.Clear
+		Dev1Clear
 		CI_CoreInterface.devPair1
 	Else 
 		' already connected to dev 1 change status
@@ -156,81 +215,257 @@ Private Sub StartStateScanDev1
 	End If
 End Sub
 
+
+' Move to the scanning for devices for dev 2 state
 Private Sub StartStateScanDev2
 	UpdateStatus(PAIR_STATE_SCANNING_DEV_2)
+	StartTestButtonEnable(False)
 	If (Not(CI_CoreInterface.IsDev2Connected)) Then
+		Dev2Clear
 		CI_CoreInterface.devPair2
 	Else
 		StartStateConnectedDev2(Null)		
 	End If
 End Sub
 
+
+' Move to the connected to dev1 state.
+' ServiceList should be the list received in Manager1_Connected if called from
+'   that subroutine.  If called anywhere else because we are already connected and 
+'   just advancing the state then Null can be passed.
 Private Sub StartStateConnectedDev1(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_1)
+	Dev1B4XImageView.Bitmap = CoreImageConnected
+	Dev1DisconnectLabelEnable(True)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 			CI_CoreInterface.Manager1_Connected(ServicesList)
 	End If
-	'AddToStatusContent("Dev 1 is : " & CI_CoreInterface.devConnType1)
 End Sub
 
+
+' Move to the connected to dev2 state.
+' ServiceList should be the list received in Manager2_Connected if called from
+'   that subroutine.  If called anywhere else because we are already connected and 
+'   just advancing the state then Null can be passed.
 Private Sub StartStateConnectedDev2(ServicesList As List)
 	UpdateStatus(PAIR_STATE_CONNECTED_DEV_2)
+	Dev2B4XImageView.Bitmap = CoreImageConnected
+	Dev2DisconnectLabelEnable(True)
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager2_Connected(ServicesList)
 	End If
-	'AddToStatusContent("Dev 2 is : " & CI_CoreInterface.devConnType2)
+	If (Not(CI_CoreInterface.IsDev1Connected)) Then
+		StartStateScanDev1
+	Else
+		StartTestButtonEnable(True)
+	End If
+	
 End Sub
 
+
+' Call to move to the connecting to dev1 state.  
+' DevId is the device Id for the device that was clicked on in the list
 Private Sub StartStateConnectingDev1(DevId As String)
 	UpdateStatus(PAIR_STATE_CONNECTING_DEV_1)
 	PairingDeviceCustomListView.Clear
 	ImpLog.LogInfo("Pairing Page connecting device 1 to ID: " & DevId)
+	Dev1B4XImageView.Bitmap = CoreImageConnecting
 	CI_CoreInterface.bleScanViewSelect(-1, DevId)
-	IdDev1 = DevId
+	Dev1Id = DevId
+	Dev1DisplayId = DevId
 
 End Sub
 
+' Call to move to the connecting to dev2 state.  
+' DevId is the device Id for the device that was clicked on in the list
 Private Sub StartStateConnectingDev2(DevId As String)
 	UpdateStatus(PAIR_STATE_CONNECTING_DEV_2)
 	PairingDeviceCustomListView.Clear
 	ImpLog.LogInfo("Pairing Page connecting device 2 to ID: " & DevId)
+	Dev2B4XImageView.Bitmap = CoreImageConnecting
 	CI_CoreInterface.bleScanViewSelect(-1, DevId)
-	'LastDeviceId = DevId
+	Dev2Id = DevId
+	Dev2DisplayId = DevId
 End Sub
 
+
+' Call to move to the showing devices for dev 1 state
 Private Sub StartStateShowingDevices1
 	UpdateStatus(PAIR_STATE_SHOWING_DEVICES_1)
 End Sub
 
+' Call to move to the showing devices for dev 2 state
 Private Sub StartStateShowingDevices2
 	UpdateStatus(PAIR_STATE_SHOWING_DEVICES_2)
 End Sub
 
-Private Sub B4XPage_Appear
-	ImpLog.LogInfo("Pairing Page Appear")
-	NoDeviceCount = 0
-	TicksAtFirstTry = 0
-	CheckDevicesTimer.Enabled = True
-	
-	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
-		AddToStatusContent("One or more devices not yet connected")
-		StartStateScanDev1
+
+' Update the pairing status to a new pair state.
+' this subroutine blindly changes ui to match the state passed
+' and update the CurPairState
+' NewPairState is the new state that we are moving to.
+Private Sub UpdateStatus(NewPairState As Int)
+	CurPairState = NewPairState
+	AddToStatusContent(PAIR_STATE_NAME_ARR(CurPairState))
+	PairingPageStatusLabel.Text = PAIR_STATE_NAME_ARR(CurPairState)
+	PairingInstructionsLabel.Text = PAIR_STATE_INSTRUCTIONS_ARR(CurPairState)
+
+End Sub
+
+
+' Adds text to the bottom of the status edit text and scrolls to make that text visible
+' assuming the edittext itself is visible
+Private Sub AddToStatusContent(TextToAdd As String)
+	PairingPageStatusEditText.Text = PairingPageStatusEditText.Text & _
+	                                 CRLF & TextToAdd
+	PairingPageStatusEditText.SetSelection(PairingPageStatusEditText.Text.Length, 0)
+End Sub
+
+' Add some text to the dev1 status edit text.  This is done blindly 
+' whatever text is passed is just added
+Private Sub AddToDev1Status(TextToAdd As String)
+	Dev1StatusEditText.Text = Dev1StatusEditText.Text & _
+                              CRLF & TextToAdd
+	Dev1StatusEditText.SetSelection(Dev1StatusEditText.Text.Length, 0)
+End Sub
+
+' Add some text to the dev2 status edit text.  This is done blindly 
+' whatever text is passed is just added
+Private Sub AddToDev2Status(TextToAdd As String)
+	Dev2StatusEditText.Text = Dev2StatusEditText.Text & _
+                              CRLF & TextToAdd
+	Dev2StatusEditText.SetSelection(Dev2StatusEditText.Text.Length, 0)
+End Sub
+
+
+' Set the device1 status edit text box to reflect the current status of dev1
+' The edit box will be cleared and then all current info for dev1 will be added
+Private Sub UpdateDev1Status
+	Dev1StatusEditText.Text = ""
+	AddToDev1Status("Device 1")
+	If(Dev1DisplayId.Length > 0) Then AddToDev1Status("ID: " & Dev1DisplayId)
+	If(Dev1IsIn.Length > 0) Then AddToDev1Status("In: " & Dev1IsIn)
+	If(Dev1FwVer.Length > 0) Then AddToDev1Status("FW: " & Dev1FwVer)
+	If(Dev1HwVer.Length > 0) Then AddToDev1Status("HW: " & Dev1HwVer)
+	If(Dev1BtVer.Length > 0) Then AddToDev1Status("BT: " & Dev1BtVer)
+End Sub
+
+' Set the device1 status edit text box to reflect the current status of dev2
+' The edit box will be cleared and then all current info for dev1 will be added
+Private Sub UpdateDev2Status
+	Dev2StatusEditText.Text = ""
+	AddToDev2Status("Device 2")
+	If(Dev2DisplayId.Length > 0) Then AddToDev2Status("ID: " & Dev2DisplayId)
+	If(Dev2IsIn.Length > 0) Then AddToDev2Status("In " & Dev2IsIn)
+	If(Dev2FwVer.Length > 0) Then AddToDev2Status("FW: " & Dev2FwVer)
+	If(Dev2HwVer.Length > 0) Then AddToDev2Status("HW: " & Dev2HwVer)
+	If(Dev2BtVer.Length > 0) Then AddToDev2Status("BT: " & Dev2BtVer)
+End Sub
+
+
+' Call to enable or disable the disconnect label for device 1 
+' EnableVal is the Enabled value for the label specifies if enabling(true) or disabling (False)
+Private Sub Dev1DisconnectLabelEnable(EnableVal As Boolean)
+	If (EnableVal) Then
+		' Setting to Enabled
+		Dim Dev1DisconnectLabelDraw As ColorDrawable
+		Dev1DisconnectLabelDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		Dev1DisconnectLabel.Background = Dev1DisconnectLabelDraw
+		Dev1DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
+	Else
+		' Setting to disabled
+		Dim Dev1DisconnectLabelDraw As ColorDrawable
+		Dev1DisconnectLabelDraw.Initialize2(Colors.Transparent, AppConsts.DEFAULT_BUTTON_RADIUS, 2, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		Dev1DisconnectLabel.Background = Dev1DisconnectLabelDraw
+		Dev1DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_DISABLED_TEXT_ARGB
 	End If
+	Dev1DisconnectLabel.Enabled = EnableVal
+End Sub
+
+' Call to enable or disable the disconnect label for device 2 
+' EnableVal is the Enabled value for the label specifies if enabling(true) or disabling (False)
+Private Sub Dev2DisconnectLabelEnable(EnableVal As Boolean)
+	If (EnableVal) Then
+		' Setting to Enabled
+		Dim Dev2DisconnectLabelDraw As ColorDrawable
+		Dev2DisconnectLabelDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		Dev2DisconnectLabel.Background = Dev2DisconnectLabelDraw
+		Dev2DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
+	Else
+		' Setting to disabled
+		Dim Dev2DisconnectLabelDraw As ColorDrawable
+		Dev2DisconnectLabelDraw.Initialize2(Colors.Transparent, AppConsts.DEFAULT_BUTTON_RADIUS, 2, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		Dev2DisconnectLabel.Background = Dev2DisconnectLabelDraw
+		Dev2DisconnectLabel.TextColor = AppConsts.DEFAULT_BUTTON_DISABLED_TEXT_ARGB
+	End If
+	Dev2DisconnectLabel.Enabled = EnableVal
+End Sub
+
+
+' Sets the enabled state of the start test button to value passed.
+' EnableVal: pass true to enable the button or false to disable it.
+'            Note that if developer mode is on then its always enabled
+'            And EnableVal will be ignored
+Private Sub StartTestButtonEnable(EnableVal As Boolean)
+	Dim EnabledValToSet As Boolean = (EnableVal Or AppVars.SettingsGetDevMode Or AppVars.SettingsGetAllowSkipPairing)
 	
+	PairingStartTestButton.Enabled = EnabledValToSet
+	
+	If (EnabledValToSet) Then
+		' Setting to Enabled
+		Dim ButDraw As ColorDrawable
+		ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+		PairingStartTestButton.Background = ButDraw
+		PairingStartTestButton.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
+	Else
+		' Setting to Disabled
+		Dim ButDraw As ColorDrawable
+		ButDraw.Initialize2(Colors.Transparent, AppConsts.DEFAULT_BUTTON_RADIUS, 2, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		PairingStartTestButton.Background = ButDraw
+		PairingStartTestButton.TextColor = AppConsts.DEFAULT_BUTTON_DISABLED_TEXT_ARGB
+	End If
 End Sub
 
-Private Sub B4XPage_Disappear
-	ImpLog.LogInfo("Pairing Page Disappear")
-	CheckDevicesTimer.Enabled = False
+
+' Clears device 1 variables to relect and idle status, not connected
+' Also updates the status edit text to make sure the new values are reflected in the ui
+Private Sub Dev1Clear
+	AutoRetryCount = 0
+	Dev1B4XImageView.Bitmap = CoreImageIdle
+	Dev1DisconnectLabelEnable(False)
+	Dev1HwVer = ""
+	Dev1FwVer = ""
+	Dev1BtVer = ""
+	Dev1IsIn = ""
+	Dev1DisplayId = ""
+	Dev1Reported = False
+	PairingDeviceCustomListView.Clear
+	UpdateDev1Status
 End Sub
 
 
+' Clears device 2 variables to relect and idle status, not connected
+' Also updates the status edit text to make sure the new values are reflected in the ui
+Private Sub Dev2Clear
+	Dev2B4XImageView.Bitmap = CoreImageIdle
+	Dev2DisconnectLabelEnable(False)
+	Dev2HwVer = ""
+	Dev2FwVer = ""
+	Dev2BtVer = ""
+	Dev2IsIn = ""
+	Dev2DisplayId = ""
+	Dev2Reported = False
+	UpdateDev2Status
+End Sub
+
+
+' Displays a message asking user if they want too give up on searching for devices 
+' because none have been fround for some time.
 ' Call like this: 
 '    Wait For (CheckGiveUpMessage) Complete (Result As Boolean)
 ' If Result is True then user wants to keep trying
 ' If Result is False then user wants to cancle and go back to the dashboard
 Private Sub CheckGiveUpMessage As ResumableSub
-	
 	Dim csb As CSBuilder
 	csb.Initialize
 	csb.Color(Colors.Black).Bold.RelativeSize(1.1).Append("Cancel").Pop.Pop
@@ -241,7 +476,7 @@ Private Sub CheckGiveUpMessage As ResumableSub
                "- Both devices have been firmly inserted into athlete's garment." & CRLF & _
 			   "- Core devices are charged." & CRLF & _
 			   "- Athlete wearing garment is within 20 feet of this app.")
-	csb.PopAll	
+	csb.PopAll
 	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(csb, "No Core Devices Found", "Keep Trying", "Cancel", "", Null)
 
 	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
@@ -249,13 +484,86 @@ Private Sub CheckGiveUpMessage As ResumableSub
 		Return False
 	End If
 	Return True
-
 End Sub
 
 
+' Adds a new line to the device list if there is not already a line in the list for
+' the device Id passed.  
+' Returns true if the line was added
+' Returns False if it was not added.
+Private Sub AddToUniqueDeviceToList(ItemText As String, DevId As String) As Boolean
+	Dim Index As Int
+	For Index = 0 To PairingDeviceCustomListView.Size - 1
+		If (DevId == PairingDeviceCustomListView.GetRawListItem(Index).Value) Then
+			Return False
+		End If
+	Next
+	PairingDeviceCustomListView.AddTextItem(ItemText, DevId)
+	Return True
+End Sub
 
-Sub CheckDevicesTimer_Tick
+
+Private Sub LogBlePairInfo(Msg As String)
+	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
+End Sub
+
+Private Sub LogBlePairWarn(Msg As String)
+	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
+End Sub
+
+
+Private Sub LogBlePairVerbose(Msg As String)
+	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
+End Sub
+
+Private Sub LogBlePairError(Msg As String) 'ignore
+	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
+End Sub
+
+
+'''''''''''''''''' B4A events start here
+
+' Called whenever the page appears
+Private Sub B4XPage_Appear
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
+	NoDeviceCount = 0
+	TicksAtFirstTry = 0
+	CheckDevicesTimer.Enabled = True
 	
+	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
+		AddToStatusContent("One or more devices not yet connected")
+		StartStateScanDev1
+		StartTestButtonEnable(False)
+	Else
+		' both devices connected
+		StartTestButtonEnable(True)
+	End If
+	UpdateDev1Status
+	UpdateDev2Status
+End Sub
+
+' Called whenever the page disappears
+Private Sub B4XPage_Disappear
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+	CheckDevicesTimer.Enabled = False
+End Sub
+
+
+' Is called when the StartTest button is clicked to go to the device test page
+Private Sub PairingStartTestButton_Click
+	B4XPages.ShowPage(PageConsts.DEVICE_TEST_PAGE_ID)
+End Sub
+
+
+' handles the menu clicks
+Sub b4xpage_MenuClick(Tag As String)
+	MenuHelper.HandleClick(Tag)
+End Sub
+
+
+' Timer tick subroutine that periodically checks for devices found by CI_CoreInterface that can be displayed
+Sub CheckDevicesTimer_Tick
     If (CI_CoreInterface.bleScanList.Size <= 0) Then
 		NoDeviceCount = NoDeviceCount + 1
 		If (TicksAtFirstTry == 0) Then
@@ -305,121 +613,23 @@ Sub CheckDevicesTimer_Tick
 	Dim Index As Int
 	For Index = 0 To CI_CoreInterface.bleScanList.Size -1
 		Dim Id As String
-		Dim Name As String
+		'Dim Name As String 
 		Dim Arr() As String = CI_CoreInterface.bleScanList.Get(Index)
-		Name = Arr(0)
+		'Name = Arr(0)
 		Id = Arr(1)
 		If (CurPairState == PAIR_STATE_SHOWING_DEVICES_2) Then
-			If (ImpStr.StrNullOrEmpty(IdDev1) Or (Not(IdDev1 == Id))) Then
-				AddToUniqueDeviceToList(Name & "  " & Id, Id)
+			If (ImpStr.StrNullOrEmpty(Dev1Id) Or (Not(Dev1Id == Id))) Then
+				AddToUniqueDeviceToList(CORE_DISPLAY_NAME & ":  " & Id, Id)
 			End If
 		Else
-			AddToUniqueDeviceToList(Name & "  " & Id, Id)
+			AddToUniqueDeviceToList(CORE_DISPLAY_NAME & ": " & Id, Id)
 		End If
 	Next
 End Sub
-
-' Adds a new line to the device list if there is not already a line in the list for
-' the device Id passed.  
-' Returns true if the line was added
-' Returns False if it was not added.
-Private Sub AddToUniqueDeviceToList(ItemText As String, DevId As String) As Boolean
-	Dim Index As Int
-	For Index = 0 To PairingDeviceCustomListView.Size - 1
-		If (DevId == PairingDeviceCustomListView.GetRawListItem(Index).Value) Then
-			Return False
-		End If
-	Next
-	PairingDeviceCustomListView.AddTextItem(ItemText, DevId)
-	Return True
-End Sub
-
-
-Private Sub LogBlePairInfo(Msg As String)
-	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
-End Sub
-
-Private Sub LogBlePairWarn(Msg As String)
-	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
-End Sub
-
-
-Private Sub LogBlePairVerbose(Msg As String)
-	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
-End Sub
-
-Private Sub LogBlePairError(Msg As String) 'ignore
-	ImpLog.LogCatError(Msg, ImpLog.LOG_CAT_BLE_PAIRING)
-End Sub
-
-
-Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	LogBlePairVerbose("Manager 1 Device Found")
-	CI_CoreInterface.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
-End Sub
-
-
-Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
-	LogBlePairVerbose("Manager 2 Device Found")
-	CI_CoreInterface.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
-End Sub
-
-Sub Manager1_Connected (services As List)
-	LogBlePairInfo("Device 1 connected, ID is: " & CI_CoreInterface.GetMacAddr1)
-	StartStateConnectedDev1(services)
-	StartStateScanDev2
-End Sub
-
-Sub Manager2_Connected (services As List)
-	LogBlePairInfo("Device 2 connected, ID is: " & CI_CoreInterface.GetMacAddr2)
-	StartStateConnectedDev2(services)
-End Sub
-
-Sub Manager1_Disconnected
-	LogBlePairInfo("Pairing Page manager 1 disconnected")
-	CI_CoreInterface.Manager1_Disconnected
-	AddToStatusContent("Device 1 Disconnected")
-	PairingDeviceCustomListView.Clear
-	StartStateScanDev1
-End Sub
-
-Sub Manager2_Disconnected
-	LogBlePairInfo("Pairing Page manager 2 disconnected")
-	CI_CoreInterface.Manager2_Disconnected
-	AddToStatusContent("Device 2 Disconnected")
-	PairingDeviceCustomListView.Clear
-	StartStateScanDev1
-End Sub
-'
-'Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
-'	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
-'	Log("Manager1 - data available")
-'	logBodyData
-'End Sub
-'
-'Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
-'	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
-'	Log("Manager2 - data available")
-'	logBodyData
-'End Sub
-'
-'Public Sub logBodyData
-'	For i = 0 To 14
-'		If  CI_CoreInterface.muscleData1(i) > 0 Then Log("muscleData1-" & i & " = " & CI_CoreInterface.muscleData1(i))
-'	Next
-'	For i = 0 To 14
-'		If  CI_CoreInterface.muscleData2(i) > 0 Then Log("muscleData2-" & i & " = " & CI_CoreInterface.muscleData2(i))
-'	Next
-'	Log("HR1 = " & CI_CoreInterface.hr1)
-'	Log("BR1 = " & CI_CoreInterface.br1)
-'	Log("HR2 = " & CI_CoreInterface.hr2)
-'	Log("BR2 = " & CI_CoreInterface.br2)
-'End Sub
-
 
 
 Private Sub PairingDeviceCustomListView_ItemClick (Index As Int, Value As Object)
-	If (CurPairState == PAIR_STATE_SHOWING_DEVICES_1) Then 
+	If (CurPairState == PAIR_STATE_SHOWING_DEVICES_1) Then
 		StartStateConnectingDev1(Value)
 	Else If (CurPairState == PAIR_STATE_SHOWING_DEVICES_2) Then
 		StartStateConnectingDev2(Value)
@@ -433,4 +643,153 @@ End Sub
 Private Sub PairingPageStatusLabel_Click
 	PairingPageStatusEditText.Visible = Not(PairingPageStatusEditText.Visible)
 End Sub
+
+
+Private Sub Dev1DisconnectLabel_Click
+	ImpLog.LogInfo("PairingPage, Dev1Disconnect Clicked")
+	Dev1Clear
+	CI_CoreInterface.Disconnect1
+End Sub
+
+Private Sub Dev2DisconnectLabel_Click
+	ImpLog.LogInfo("PairingPage, Dev2Disconnect Clicked")
+	Dev2Clear
+	CI_CoreInterface.Disconnect2
+End Sub
+
+
+
+'''''''''' Subroutines called from CI_CoreInterface or the BLE subsystem start here ''''''''''''''''
+Sub Manager1_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
+	LogBlePairVerbose("Manager 1 Device Found")
+	CI_CoreInterface.Manager1_DeviceFound(Name, Id, AdvertisingData, RSSI)
+End Sub
+
+
+Sub Manager2_DeviceFound (Name As String, Id As String, AdvertisingData As Map, RSSI As Double)
+	LogBlePairVerbose("Manager 2 Device Found")
+	CI_CoreInterface.Manager2_DeviceFound(Name, Id, AdvertisingData, RSSI)
+End Sub
+
+
+Sub Manager1_Connected (services As List)
+	LogBlePairInfo("Device 1 connected, ID is: " & CI_CoreInterface.GetMacAddr1)
+	StartStateConnectedDev1(services)
+	StartStateScanDev2
+End Sub
+
+
+Sub Manager2_Connected (services As List)
+	LogBlePairInfo("Device 2 connected, ID is: " & CI_CoreInterface.GetMacAddr2)
+	StartStateConnectedDev2(services)
+End Sub
+
+
+Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
+	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+	
+	Dev1HwVer = CI_CoreInterface.GetHwVerDev1
+	Dev1FwVer = CI_CoreInterface.GetFwVerDev1
+	Dev1BtVer = CI_CoreInterface.GetBtVerDev1
+	
+	If (CI_CoreInterface.IsDev1Pants) Then
+		Dev1IsIn = "Pants"
+	Else If (CI_CoreInterface.IsDev1Shirt) Then
+		Dev1IsIn = "Shirt"
+	Else If (CI_CoreInterface.IsDev1Charging) Then
+		Dev1IsIn = "Charger"
+	End If
+
+	If ( (Not(Dev1Reported)) And _
+		(Dev1HwVer.Length > 0 And Dev1FwVer.Length>0 And Dev1BtVer.Length>0 And Dev1IsIn.Length>0) ) Then
+		AddToStatusContent("Core 1 is in " & Dev1IsIn)
+		AddToStatusContent("Core 1 HW Ver: " & Dev1HwVer)
+		AddToStatusContent("Core 1 FW Ver: " & Dev1FwVer)
+		AddToStatusContent("Core 1 BT Ver: " & Dev1BtVer)
+		Dev1Reported = True
+		ImpLog.LogInfo("PairingPage, *Core 1* info: " & Dev1IsIn & ", HW Ver: " & Dev1HwVer & ", FW Ver: " & Dev1FwVer & ", BT Ver: " & Dev1BtVer)
+		If (Not(Dev1FwVer == EXPECTED_FW_VER)) Then
+			ImpLog.LogWarn("PairingPage, Core 1 has unexpected FW ver: " & Dev1FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
+			ToastMessageShow("Warning: Core 1 may need FW upgrade.", False)
+		End If
+	End If
+	
+	UpdateDev1Status
+End Sub
+
+
+Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
+	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
+
+	Dev2HwVer = CI_CoreInterface.GetHwVerDev2
+	Dev2FwVer = CI_CoreInterface.GetFwVerDev2
+	Dev2BtVer = CI_CoreInterface.GetBtVerDev2
+	
+	If (CI_CoreInterface.IsDev2Pants) Then
+		Dev2IsIn = "Pants"
+	Else If (CI_CoreInterface.IsDev2Shirt) Then
+		Dev2IsIn = "Shirt"
+	Else If (CI_CoreInterface.IsDev2Charging) Then
+		Dev2IsIn = "Charger"
+	End If
+
+	If ( (Not(Dev2Reported)) And _
+		(Dev2HwVer.Length > 0 And Dev2FwVer.Length>0 And Dev2BtVer.Length>0 And Dev2IsIn.Length>0) ) Then
+		AddToStatusContent("Core 2 is in " & Dev2IsIn)
+		AddToStatusContent("Core 2 HW Ver: " & Dev2HwVer)
+		AddToStatusContent("Core 2 FW Ver: " & Dev2FwVer)
+		AddToStatusContent("Core 2 BT Ver: " & Dev2BtVer)
+		Dev2Reported = True
+		ImpLog.LogInfo("PairingPage, *Core 2* info: " & Dev2IsIn & ", HW Ver: " & Dev2HwVer & ", FW Ver: " & Dev2FwVer & ", BT Ver: " & Dev2BtVer)
+		If (Not(Dev2FwVer == EXPECTED_FW_VER)) Then
+			ImpLog.LogWarn("PairingPage, Core 2 has unexpected FW ver: " & Dev2FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
+			ToastMessageShow("Warning: Core 2 may need FW upgrade.", False)
+		End If
+	End If
+	UpdateDev2Status
+	
+End Sub
+
+
+Sub Manager1_Disconnected
+	LogBlePairInfo("Pairing Page manager 1 disconnected")
+	CI_CoreInterface.Manager1_Disconnected
+	AddToStatusContent("Device 1 Disconnected")
+	PairingDeviceCustomListView.Clear
+	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_1)  And (AutoRetryCount < NUM_AUTO_RETRIES)) Then
+		' disconnected while we were connecting, try to auto reconnect to same device.
+		AutoRetryCount = AutoRetryCount + 1
+		'ImpLog.LogDebug("AutoRetrying for dev 1, AutoRetryCount is: " & AutoRetryCount)
+		StartStateConnectingDev1(Dev1Id)
+	Else
+		' we weren't trying to connect so just start scanning again
+		StartStateScanDev1
+		Dev1Clear
+	End If
+End Sub
+
+
+Sub Manager2_Disconnected
+	LogBlePairInfo("Pairing Page manager 2 disconnected")
+	CI_CoreInterface.Manager2_Disconnected
+	AddToStatusContent("Device 2 Disconnected")
+
+	PairingDeviceCustomListView.Clear
+	
+	If ((CurPairState == PAIR_STATE_CONNECTING_DEV_2) And (AutoRetryCount < NUM_AUTO_RETRIES)) Then
+		' disconnected while we were connecting, try to auto reconnect to same device.
+		AutoRetryCount = AutoRetryCount + 1
+		'ImpLog.LogDebug("AutoRetrying for dev 2, AutoRetryCount is: " & AutoRetryCount)
+		StartStateConnectingDev2(Dev2Id)
+	Else
+		' we weren't trying to connect so just start scanning again
+		StartStateScanDev1
+		Dev2Clear
+	End If
+	
+End Sub
+
+
+
+
 

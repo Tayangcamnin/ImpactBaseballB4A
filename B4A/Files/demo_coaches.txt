@@ -1,2 +1,0 @@
-CoachId, FirstName, LastName, NickName, EmailAddress, PhoneNumber, OrgId
-C-1, Cornelius , McGillicuddy, Connie Mack, cmack@pirates.com, (412)555-1234, Org-0

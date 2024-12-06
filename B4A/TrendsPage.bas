@@ -16,9 +16,6 @@ Sub Class_Globals
 	Private TrendsScrollView As B4XView 'ignore
 	Private TrendsBigPanel As Panel ' ignore
 	
-	Private MiddleLabel As Label 'ignore
-	Private TrendsBottomLabel As Label 'ignore
-	
 	Private AvgOfMaxBottom As SensorSampleData
 	Private AvgOfMaxTop As SensorSampleData
 	
@@ -48,8 +45,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, PageConsts.TRENDS_PAGE_TITLE)
 
-	SetupBaseNameList 
-	
 	' setup the scroll view	
 	Dim TempScrollView As ScrollView = TrendsScrollView
 	TrendsBigPanel.RemoveView
@@ -70,16 +65,17 @@ End Sub
 ' If the LeftVsRightBaseNameList has already been initialized then its
 ' assumed that its also been populated with all the basenames in which
 ' case this subroutine wont do anything.
+' Note we are assuming the default motion has been set in session helper already
 Private Sub SetupBaseNameList
-	If (LeftVsRightBaseNameList.IsInitialized) Then
-		' Its already been setup
-		Return
+	If (Not(LeftVsRightBaseNameList.IsInitialized)) Then
+		' Its not already been setup
+		LeftVsRightBaseNameList.Initialize
 	End If
 
-	LeftVsRightBaseNameList.Initialize
+	LeftVsRightBaseNameList.Clear
 	Dim MuscleNameList As List
 	MuscleNameList.Initialize
-	MuscleNameList = SessionHelper.CreateMuscleNameDefaultList ' SessionHelper.CreateMuscleNameHittingList
+	MuscleNameList = SessionHelper.CreateMuscleNameDefaultList 
 	
 	Dim MuscleNameMap As Map
 	MuscleNameMap.Initialize
@@ -123,45 +119,12 @@ Public Sub SetSessionList(NewList As List) As Boolean
 		SessionHelper.SetDefaultMapsToPitching
 	End If
 	
+	SetupBaseNameList
+	
 	AvgOfMaxTop = SessionHelper.SensorSampleDataCreateAndInitialize
 	AvgOfMaxBottom = SessionHelper.SensorSampleDataCreateAndInitialize
 	
-	Dim TopSumArr(SessionHelper.SESSION_TOP_NUM_SENSORS) As Long
-	Dim BotSumArr(SessionHelper.SESSION_BOTTOM_NUM_SENSORS) As Long
-	For Index = 0 To SessionHelper.SESSION_TOP_NUM_SENSORS - 1
-		TopSumArr(Index) = 0
-	Next
-	For Index = 0 To SessionHelper.SESSION_BOTTOM_NUM_SENSORS - 1
-		BotSumArr(Index) = 0
-	Next
-
-	' Sum all the max values 
-	For Each OneSess As Session In TrendsSessionList
-		Dim OneTopMaxSensorSampleData As SensorSampleData = OneSess.GetCopyOfTopMaxSensorSampleData
-		Dim OneBotMaxSensorSampleData As SensorSampleData = OneSess.GetCopyOfBottomMaxSensorSampleData
-		
-		Dim TopArrIndex As Int = 0
-		For Each TopSensorVal As Int In OneTopMaxSensorSampleData.SensorValList
-			TopSumArr(TopArrIndex) = TopSumArr(TopArrIndex) + TopSensorVal
-			TopArrIndex = TopArrIndex + 1
-		Next
-
-		Dim BotArrIndex As Int = 0
-		For Each BotSensorVal As Int In OneBotMaxSensorSampleData.SensorValList
-			BotSumArr(BotArrIndex) = BotSumArr(BotArrIndex) + BotSensorVal
-			BotArrIndex = BotArrIndex + 1
-		Next
-	Next
-	
-	For Each TopSum As Long In TopSumArr
-		Dim TopAvg As Int = Round(TopSum / TrendsSessionList.Size)
-		AvgOfMaxTop.SensorValList.Add(TopAvg)
-	Next
-	For Each BotSum As Long In BotSumArr
-		Dim BotAvg As Int = Round(BotSum / TrendsSessionList.Size)
-		AvgOfMaxBottom.SensorValList.Add(BotAvg)
-	Next
-	Return True
+	Return SessionHelper.SessionFindAvgMax(TrendsSessionList, AvgOfMaxTop, AvgOfMaxBottom)
 End Sub
 
 ' Adds left vs right comparison for muscle with a basename to the page.  Controls will be dynamically
@@ -237,25 +200,6 @@ Private Sub AddLeftRightComparison(BaseName As String, Index As Int)
 End Sub
 
 
-' For a Universal MuscleId, gets the value for that muscle from a passed in SensorSampleData (top and bottom)
-' UniversalMuscleId is the universal muscle Id for which we want the value from the sample
-' TopSensSampData is the SensorSampleData that holds the samples for all muscles from top sensor
-' BotSensSampData is the SensorSampleData that holds the samples for all muscles from bottom sensor
-Private Sub UniversalMuscleIdValue(UniversalMuscleId As Int, TopSensSampData As SensorSampleData, BotSensSampData As SensorSampleData) As Int
-	Dim RetVal As Int = 0
-	If (SessionHelper.UniversalMuscleIdIsTop(UniversalMuscleId)) Then
-		' Is top muscle
-		Dim TopMuscleId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UniversalMuscleId)
-		RetVal = TopSensSampData.SensorValList.Get(TopMuscleId)
-	Else
-		' must be bottom
-		Dim BotMuscleId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UniversalMuscleId)
-		RetVal = BotSensSampData.SensorValList.Get(BotMuscleId)
-	End If
-	Return RetVal
-End Sub
-
-
 ' Return the dominance of right over left for the passed base name
 ' The returned value is between 0 and 100 and is the number that represents
 ' how much more dominant the right is over the left for that muscle pair.
@@ -270,8 +214,8 @@ Private Sub GetRightDomForBasename(BaseName As String) As Float
 	Dim LeftUniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(LeftMuscleName)
 	Dim RightUniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(RightMuscleName)
 
-	LeftAvgMax = UniversalMuscleIdValue(LeftUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
-	RightAvgMax = UniversalMuscleIdValue(RightUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
+	LeftAvgMax = SessionHelper.UniversalMuscleIdValue(LeftUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
+	RightAvgMax = SessionHelper.UniversalMuscleIdValue(RightUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
 	
 	If (LeftAvgMax == 0) Then
 		If (RightAvgMax == 0) Then
@@ -290,7 +234,7 @@ End Sub
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Sub B4XPage_Appear
-	ImpLog.LogVerbose("TrendsPage, Appear")
+	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 	
 	UiHelper.RemoveAllChildViewsWithTag(TrendsBigPanel, LEFT_VS_RIGHT_DYNAMIC_TAG)
 	
@@ -301,8 +245,7 @@ Sub B4XPage_Appear
 End Sub
 
 Sub B4XPage_Disappear
-	ImpLog.LogVerbose("TrendsPage, Disappear")
-	
+	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub
 
 
