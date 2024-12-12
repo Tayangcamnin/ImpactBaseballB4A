@@ -417,7 +417,7 @@ NumberOfModules=44
 Version=12.8
 @EndOfDesignText@
 #Region  Project Attributes 
-	#ApplicationLabel: Impact Baseball
+	#ApplicationLabel: coreimpact Baseball
 	#VersionCode: 1
 	#VersionName: 1.0.0 EA
 	'SupportedOrientations possible values: unspecified, landscape or portrait.

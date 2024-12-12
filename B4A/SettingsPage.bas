@@ -91,6 +91,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsLogPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterInParent(SettingsLogPanel)
 
+	'setup SettingsDevicePanel
+	SettingsDevicePanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterInParent(SettingsDevicePanel)
+
 	Dim ExpLogButDraw As ColorDrawable
 	ExpLogButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	SettingsExportLogsLabel.Background = ExpLogButDraw
