@@ -1,4 +1,4 @@
-# Sensor Layout
+# Dual Garment Model Sensor Layout
 There is a separate sensor layout for pitching and hitting garments.  In both cases there is a top and bottom garment and the top and bottom each 
 have their own Core device which connects via BLE to the app.  Each Core device has up to 15 EMG sensors that it can report to the app.  The Core 
 device typically refers to each sensor by its sensor is usually referenced by its sensor number when reporting its value to the app. The sensors
