@@ -23,11 +23,13 @@ Sub Class_Globals
 	
 	Public ImportContentChooser As ContentChooser
 
+	Private AboutDeviceIdLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
 	ImportContentChooser.Initialize("ImportContentChooser")
+	
 	Return Me
 End Sub
 
@@ -55,11 +57,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' The app logo (the big image in the middle of the page)
 	AboutAppNameB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_BLACK_FILENAME, AboutAppNameB4XImageView.mBase.Width, AboutAppNameB4XImageView.mBase.Height, True)
 	AboutAppVerNum.Top = AboutAppNameB4XImageView.mBase.Top + AboutAppNameB4XImageView.mBase.Height
-
+	
+	UiHelper.HorizCenterInParent(AboutAppNameB4XImageView.mBase)
+	UiHelper.HorizCenterInParent(AboutAppVerNum)
 
 	SetVersion
 	SetAppVerNum
 	SetUrl
+	SetDeviceId
 	
 End Sub
 
@@ -93,6 +98,7 @@ Private Sub SetAppVerNum()
 	csb = csb.TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Color(Colors.Black) _
 	                   .RelativeSize(0.5).Typeface(Typeface.DEFAULT).Color(Colors.DarkGray).Append(AppConsts.APP_VERSION & " ").PopAll
 	AboutAppVerNum.Text = csb
+
 End Sub
 
 Private Sub SetVersion()
@@ -103,6 +109,59 @@ Private Sub SetVersion()
 	
 
 End Sub
+
+Private Sub SetDeviceId()
+
+	'Wait For (GetAdvertisingId) Complete (Result As String)
+	'DevIdStr = Result
+	'ImpLog.LogDebug("result: " & Result)
+
+	Dim DevIdStr As String = GetDeviceId
+
+	Dim csb As CSBuilder
+	csb.Initialize
+	csb = csb.Typeface(Typeface.DEFAULT_BOLD).Size(20).Color(Colors.Gray).Append("Device ID: " & DevIdStr ).PopAll
+	AboutDeviceIdLabel.Text = csb
+End Sub
+
+
+Private Sub GetDeviceId As String
+	Dim Phone As Phone
+	Dim DevIdStr As String = Phone.GetSettings("android_id").ToUpperCase
+	If (DevIdStr.Length <> 16) Then
+		Return ""
+	End If
+	
+	'DevIdStr = DevIdStr.SubString2(0, 4) & "-" & DevIdStr.SubString2(4, 8) & "-" & DevIdStr.SubString2(8, 12) & "-" & DevIdStr.SubString2(12, 16)
+	DevIdStr = DevIdStr.SubString2(8, 12) & "-" & DevIdStr.SubString2(12, 16)
+	If (Not(ImpKeyUtil.IsValidImpactIdStr(DevIdStr))) Then
+		ImpLog.LogError("Impact ID from device is not valid: " & DevIdStr)
+	End If
+
+	Return DevIdStr
+	
+End Sub
+
+
+'Private Sub GetAdvertisingId As ResumableSub
+'	Dim jo As JavaObject = Me
+'	jo.RunMethod("GetAdvertisingId", Null)
+'	Wait For AdvertisingId_Ready (Success As Boolean, Id As String)
+'	Return Id
+'End Sub
+
+'
+'	Dim rp5 As RuntimePermissions
+'	rp5.CheckAndRequest(rp5.PERMISSION_READ_PHONE_STATE)
+'	wait for Activity_PermissionResult(Permission As String, Result As Boolean)
+'	If Result=True Then
+'		Dim ph As PhoneId
+'		Log(ph.GetDeviceId)
+'		Log(ph.GetSubscriberId)
+'	Else
+'		ImpLog.LogError("No Device ID")
+'	End If
+
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
