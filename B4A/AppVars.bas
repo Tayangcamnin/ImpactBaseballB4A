@@ -511,7 +511,25 @@ End Sub
 
 ''''
 
+Public Sub SettingsGetLicenseKey As ImpKey
+	Dim LicKeyStr As String = SettingsGetString("LicKey")
+	Dim NewLicKey As ImpKey
+	NewLicKey.Initialize(LicKeyStr)
+	If (Not(NewLicKey.Validate)) Then
+		Return Null
+	End If
+	
+	Return NewLicKey
+End Sub
 
+
+Public Sub SettingsSetLicenseKey(NewLicKeyVal As ImpKey)
+	If (Not(NewLicKeyVal.Validate)) Then
+		ImpLog.LogError("Attempt to save invalid license key, ignoring")
+	End If
+	
+	SettingsMap.Put("LicKey", NewLicKeyVal.GetKeyText)
+End Sub
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''
 

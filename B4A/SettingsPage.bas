@@ -51,6 +51,11 @@ Sub Class_Globals
 	
 	Public ImportSettingsContentChooser As ContentChooser
 
+	Private SettingsCoreImpactPanel As Panel 'ignore
+	Private SettingsEnterLicenseKeyLabel As Label 'ignore
+	
+	Private LastAttemptLicKeyStr As String = ""
+
 End Sub
 
 'You can add more parameters here.
@@ -83,6 +88,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsSaveButton.Background = SaveButDraw
 	UiHelper.HorizCenterAndSetWidthInParent(SettingsSaveButton, 100%x * .70)
 
+	'setup core impact settings panel
+	SettingsCoreImpactPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterInParent(SettingsCoreImpactPanel)
+
 	'setup Session Settings Panel
 	SettingsSessionsPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterInParent(SettingsSessionsPanel)
@@ -94,12 +103,18 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	'setup SettingsDevicePanel
 	SettingsDevicePanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterInParent(SettingsDevicePanel)
-
+	
 	Dim ExpLogButDraw As ColorDrawable
 	ExpLogButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	SettingsExportLogsLabel.Background = ExpLogButDraw
 	UiHelper.HorizCenterAndSetWidthInParent(SettingsExportLogsLabel, SettingsLogLevelLabel.Width + SettingsLogLevelB4XComboBox.mBase.Width)
 	SettingsExportLogsLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
+
+	Dim LicKeyButDraw As ColorDrawable
+	LicKeyButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	SettingsEnterLicenseKeyLabel.Background = LicKeyButDraw
+	UiHelper.HorizCenterAndSetWidthInParent(SettingsEnterLicenseKeyLabel, SettingsExportLogsLabel.Width)
+	SettingsEnterLicenseKeyLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
 
 	' setup export settings label
 	'UiHelper.HorizCenterInParent(SettingsExportLabel)
@@ -464,4 +479,64 @@ End Sub
 
 Private Sub SettingsEnhancedMovingAvgB4XSwitch_ValueChanged (Value As Boolean)
 	PageHasChanged = True
+End Sub
+
+
+Private Sub SettingsEnterLicenseKeyLabel_Click
+	ImpLog.LogDebug("button hit")
+	
+	Dim EnterLicenseDialog As B4XDialog
+	EnterLicenseDialog.Initialize(Root)
+		
+	Dim InputTemplate As B4XInputTemplate
+	InputTemplate.Initialize
+		
+	' make the input dialog wider to accomodate a longer session name
+	InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
+	InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
+	InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
+		
+	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
+	' space, colon, dash, or period
+	InputTemplate.RegexPattern = "^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890\-\+\=\/]{24,27}$"
+		
+	' Find the edittext child view and expand it to be 94% of dialog width and
+	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
+	For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
+		If (ChildView Is EditText) Then
+			ChildView.Width = 0.94 * InputTemplate.mBase.Width
+			ChildView.Left = 0.03 * InputTemplate.mBase.Width
+		End If
+	Next
+
+	InputTemplate.lblTitle.Text = "Enter License Key"
+	InputTemplate.Text = LastAttemptLicKeyStr
+		
+	Wait For (EnterLicenseDialog.ShowTemplate(InputTemplate, "OK", "", "Cancel")) Complete (Result As Int)
+	EnterLicenseDialog.Close(Result)
+	If (Result == XUI.DialogResponse_Positive) Then
+		Dim EnteredLicKeyStr As String = InputTemplate.Text
+		LastAttemptLicKeyStr = EnteredLicKeyStr
+		ImpLog.LogInfo("License Key Entered was: " & EnteredLicKeyStr)
+		Dim CleanedLicKeyStr As String = CleanLicenseKeyString(EnteredLicKeyStr)
+		Dim LicKey As ImpKey
+		LicKey.Initialize(CleanedLicKeyStr)
+		If (Not(LicKey.Validate)) Then
+			ImpLog.LogError("license key not valid: " & EnteredLicKeyStr & "   ->   " & CleanedLicKeyStr)
+			ToastMessageShow("Invalid License Key, please try again", True)
+		Else
+			AppVars.SettingsSetLicenseKey(LicKey)
+			ToastMessageShow("License Key updated!", False)
+		End If
+	Else
+		ImpLog.LogInfo("User canceled License Key entry")
+		Return
+	End If
+	
+End Sub
+
+
+Private Sub CleanLicenseKeyString(EnteredLicKeyStr As String) As String
+	Dim CleanedLicKeyStr As String = EnteredLicKeyStr.Replace("-", "")
+	Return CleanedLicKeyStr
 End Sub
