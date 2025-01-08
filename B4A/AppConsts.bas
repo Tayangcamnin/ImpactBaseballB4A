@@ -46,7 +46,8 @@ Sub Process_Globals
 	Public Const ATHLETE_INVALID_ID As String = "A-0"
 	
 	' Org Consts
-	Public Const DEFAULT_ORG_ID As String = "Org-0"
+	'Public Const DEFAULT_ORG_ID As String = "Org-0"
+	Public Const INVALID_ORG_ID As String = "Org-0"
 	
 	Public Const MOTION_FIRST_VALUE As Int = 1
 	Public Const MOTION_PITCHING As Int    = MOTION_FIRST_VALUE + 0
@@ -159,7 +160,7 @@ Sub Process_Globals
 	Public Const APP_DESIGNED_HEIGHT As Int = 1716
 	
 	' The date the app expires.  The must be in the format "MM/dd/yyyy"
-	Public Const APP_EXPIRATION_DATE_STRING As String = "12/31/2025"
+	'Public Const APP_EXPIRATION_DATE_STRING As String = "12/31/2025"
 	
 	' Some default values for AppVars
 	Public Const SESSIONS_MAX_PER_ATHLETE_DEFAULT As Int = 100				' Default Max number sessions for an athlete

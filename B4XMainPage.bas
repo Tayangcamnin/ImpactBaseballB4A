@@ -157,6 +157,21 @@ End Sub
 
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+' Call like this: 
+'    Wait For (ConfirmWithUser(Title, ConfirmMsg)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub ConfirmWithUser(Title As String, ConfirmMsg As String) As ResumableSub
+
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(ConfirmMsg, Title, "Yes", "", "No", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+		Return False
+	End If
+	Return True
+
+End Sub
+
 
 
 ' when starting up check if there is a coach profile saved, if not then take user to 
@@ -164,24 +179,52 @@ End Sub
 Sub CheckFirstSetup_Tick
 	CheckFirstSetupTimer.Enabled = False
 	
-	Dim SaveDateFormat As String = DateTime.DateFormat
-	DateTime.DateFormat = "MM/dd/yyyy"
-	Dim ExpireTicks As Long = DateTime.DateParse(AppConsts.APP_EXPIRATION_DATE_STRING)
-	Dim NowTicks As Long = DateTime.Now
-	If (NowTicks > ExpireTicks) Then
-		ImpLog.LogFatal("App has expired.  Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
-		ToastMessageShow("App has expired", False)
-		UiHelper.ExitThisApp
+	Dim TheImpKey As ImpKey = AppVars.SettingsGetLicenseKey
+	If (TheImpKey == Null) Then
+		' No License Key Available
+		ImpLog.LogError("No valid license key found.")
+		Wait For (ConfirmWithUser("No License Key", "Go to settings to enter a key now?")) Complete (Result As Boolean)
+		If (Result) Then
+			ImpLog.LogInfo("Opening to settings to enter license key")
+			B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+		Else
+			ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+		End If
+	Else If (TheImpKey.HasExpired) Then
+		' Expired License Key
+		ImpLog.LogError("Expired license Key.")
+		Wait For (ConfirmWithUser("Expired License Key", "Go to settings to enter new key now?")) Complete (Result As Boolean)
+		If (Result) Then
+			ImpLog.LogInfo("Opening to settings to enter license key")
+			B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+		Else
+			ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+		End If
+
+	Else
+		' License Key has not expired.
+		ImpLog.LogInfo("License key will expire in " & TheImpKey.DaysToExpiration & " days.")
+		If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
+			xui.MsgboxAsync("Tap OK then update and save your coach profile", "Getting Started!")
+			B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)
+		End If
 	End If
-    ImpLog.LogInfo("App has not yet expired. Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
-	DateTime.DateFormat = SaveDateFormat
+	
+	
+'	Dim SaveDateFormat As String = DateTime.DateFormat
+'	DateTime.DateFormat = "MM/dd/yyyy"
+'	Dim ExpireTicks As Long = DateTime.DateParse(AppConsts.APP_EXPIRATION_DATE_STRING)
+'	Dim NowTicks As Long = DateTime.Now
+'	If (NowTicks > ExpireTicks) Then
+'		ImpLog.LogFatal("App has expired.  Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
+'		ToastMessageShow("App has expired", False)
+'		UiHelper.ExitThisApp
+'	End If
+'    ImpLog.LogInfo("App has not yet expired. Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
+'	DateTime.DateFormat = SaveDateFormat
 
 	
 	' try to load the current coach here, If it can't be loaded then prompt to create current and save.
-	If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
-		xui.MsgboxAsync("Tap OK then update and save your coach profile", "Getting Started!")
-		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)	
-	End If
 End Sub
 
 
@@ -189,8 +232,18 @@ Sub b4xpage_MenuClick(Tag As String)
 	'Uncomment to see the tag's in a message box on every click
 	'xui.MsgboxAsync("Got menu click: " & Tag, "Click Received")
 	
+	
+	
+	
 	If (Tag == MenuHelper.MENU_EXIT) Then
 		CI_CoreInterface.StopAllScanning(True)
+	End If
+	
+	If ((Tag == MenuHelper.MENU_EDIT_COACH_PROFILE)  Or (Tag == MenuHelper.MENU_ATHLETE_NEW)) Then
+		Wait For (CheckForValidLicenseOnClick) Complete (Result As Boolean)
+		If (Not(Result)) Then
+			Return
+		End If
 	End If
 	
 	' let menu helper handle it if it can.  
@@ -240,6 +293,12 @@ End Sub
 
 Private Sub DashboardRecordSessionPanel_Click
 	ImpLog.LogInfo("B4XMainPage, Record Session button clicked")
+	
+	Wait For (CheckForValidLicenseOnClick) Complete (LicResult As Boolean)
+	If (Not(LicResult)) Then
+		Return
+	End If
+	
 	If (Not(Utilities.AthleteCurrentCheckExistsInDb)) Then
 		Wait For (SelectAthleteMessage) Complete (SelectAthResult As Boolean)
 		'ToastMessageShow("No Athlete Selected.", False)
@@ -261,6 +320,12 @@ End Sub
 
 Private Sub DashboardViewSessionsPanel_Click
 	ImpLog.LogInfo("B4XMainPage, View Session button clicked")
+
+	Wait For (CheckForValidLicenseOnClick) Complete (Result As Boolean)
+	If (Not(Result)) Then
+		Return
+	End If
+
 	If (Utilities.SessionBriefListGetSize <= 0) Then
 		ToastMessageShow("No Sessions recorded to view for current athlete", False)
 	Else
@@ -274,6 +339,12 @@ End Sub
 
 Private Sub DashboardMetricsPanel_Click
 	ImpLog.LogInfo("B4XMainPage, Metrics button clicked")
+	
+	Wait For (CheckForValidLicenseOnClick) Complete (Result As Boolean)
+	If (Not(Result)) Then
+		Return
+	End If
+	
 	If (Utilities.SessionBriefListGetSize <= 0) Then
 		ToastMessageShow("No Sessions recorded for metrics for current athlete", False)
 	Else
@@ -302,9 +373,51 @@ Private Sub SetupSessions
 End Sub
 
 
+
+'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+' Call like this: 
+'    Wait For (ConfirmWithUser(Title, ConfirmMsg)) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+'Private Sub ConfirmWithUser(Title As String, ConfirmMsg As String) As ResumableSub
+'
+'	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(ConfirmMsg, Title, "Yes", "", "No", Null)
+'	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+'	If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+'		Return False
+'	End If
+'	Return True
+'
+'End Sub
+
+
+
+Private Sub CheckForValidLicenseOnClick As ResumableSub
+	Dim CurLicKey As ImpKey = AppVars.SettingsGetLicenseKey
+	If ((CurLicKey == Null) Or (Not(CurLicKey.Validate)) Or CurLicKey.HasExpired) Then
+		Wait For (ConfirmWithUser("Invalid or missing License Key", "Go to settings to enter a key now?")) Complete (Result As Boolean)
+		If (Result) Then
+			ImpLog.LogInfo("Opening to settings to enter license key")
+			B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+		Else
+			ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+		End If
+		Return False
+	End If
+	Return True
+End Sub
+
+
+
 ' Last Recorded session button clicked
 Private Sub LastRecordedSessionButton_Click
 	ImpLog.LogInfo("B4XMainPage, Last Session button clicked")
+	
+	Wait For (CheckForValidLicenseOnClick) Complete (Result As Boolean)
+	If (Not(Result)) Then
+		Return
+	End If
+	
 	' Assume that the sessions for the current athlete have been
 	'Utilities.SessionListLoadForCurrentAthleteFromDb(True)
 	Dim LastSessBrief As SessionBriefData

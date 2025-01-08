@@ -485,6 +485,8 @@ End Sub
 Private Sub SettingsEnterLicenseKeyLabel_Click
 	ImpLog.LogDebug("button hit")
 	
+	Dim ImpactIdStr As String = ImpKeyConUtil.GetLocalImpactId
+	
 	Dim EnterLicenseDialog As B4XDialog
 	EnterLicenseDialog.Initialize(Root)
 		
@@ -509,7 +511,7 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		End If
 	Next
 
-	InputTemplate.lblTitle.Text = "Enter License Key"
+	InputTemplate.lblTitle.Text = "Enter License Key (Impact ID: " & ImpactIdStr & ")"
 	InputTemplate.Text = LastAttemptLicKeyStr
 		
 	Wait For (EnterLicenseDialog.ShowTemplate(InputTemplate, "OK", "", "Cancel")) Complete (Result As Int)
@@ -518,11 +520,11 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		Dim EnteredLicKeyStr As String = InputTemplate.Text
 		LastAttemptLicKeyStr = EnteredLicKeyStr
 		ImpLog.LogInfo("License Key Entered was: " & EnteredLicKeyStr)
-		Dim CleanedLicKeyStr As String = CleanLicenseKeyString(EnteredLicKeyStr)
+		'Dim CleanedLicKeyStr As String = CleanLicenseKeyString(EnteredLicKeyStr)
 		Dim LicKey As ImpKey
-		LicKey.Initialize(CleanedLicKeyStr)
+		LicKey.Initialize(EnteredLicKeyStr, ImpactIdStr)
 		If (Not(LicKey.Validate)) Then
-			ImpLog.LogError("license key not valid: " & EnteredLicKeyStr & "   ->   " & CleanedLicKeyStr)
+			ImpLog.LogError("license key not valid: " & EnteredLicKeyStr & "   ->   " & EnteredLicKeyStr)
 			ToastMessageShow("Invalid License Key, please try again", True)
 		Else
 			AppVars.SettingsSetLicenseKey(LicKey)

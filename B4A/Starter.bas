@@ -27,6 +27,9 @@ Sub Service_Create
 	'DateTime.DateFormat = "yyyy-MM-dd"
 	'DateTime.TimeFormat = "HH-mm-ss-SSS-Z"
 
+	ImpKeyUtil.InitImpKeyUtil
+	ImpKeyConUtil.InitImpKeyConUtil
+
 	' Initialize app logging
 	ImpLog.InitImpLog
 	

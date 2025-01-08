@@ -112,10 +112,6 @@ End Sub
 
 Private Sub SetDeviceId()
 
-	'Wait For (GetAdvertisingId) Complete (Result As String)
-	'DevIdStr = Result
-	'ImpLog.LogDebug("result: " & Result)
-
 	Dim DevIdStr As String = GetDeviceId
 
 	Dim csb As CSBuilder
@@ -126,20 +122,26 @@ End Sub
 
 
 Private Sub GetDeviceId As String
-	Dim Phone As Phone
-	Dim DevIdStr As String = Phone.GetSettings("android_id").ToUpperCase
-	If (DevIdStr.Length <> 16) Then
-		Return ""
-	End If
 	
-	'DevIdStr = DevIdStr.SubString2(0, 4) & "-" & DevIdStr.SubString2(4, 8) & "-" & DevIdStr.SubString2(8, 12) & "-" & DevIdStr.SubString2(12, 16)
-	DevIdStr = DevIdStr.SubString2(8, 12) & "-" & DevIdStr.SubString2(12, 16)
-	If (Not(ImpKeyUtil.IsValidImpactIdStr(DevIdStr))) Then
-		ImpLog.LogError("Impact ID from device is not valid: " & DevIdStr)
-	End If
-
-	Return DevIdStr
+	Return ImpKeyConUtil.GetLocalImpactId
 	
+'#if B4A
+'	Dim Phone As Phone
+'	Dim DevIdStr As String = Phone.GetSettings("android_id").ToUpperCase
+'	If (DevIdStr.Length <> 16) Then
+'		Return ""
+'	End If
+'	
+'	'DevIdStr = DevIdStr.SubString2(0, 4) & "-" & DevIdStr.SubString2(4, 8) & "-" & DevIdStr.SubString2(8, 12) & "-" & DevIdStr.SubString2(12, 16)
+'	DevIdStr = DevIdStr.SubString2(8, 12) & "-" & DevIdStr.SubString2(12, 16)
+'	If (Not(ImpKeyUtil.IsValidImpactIdStr(DevIdStr))) Then
+'		ImpLog.LogError("Impact ID from device is not valid: " & DevIdStr)
+'	End If
+'
+'	Return DevIdStr
+'#else
+'	Return ""
+'#End If
 End Sub
 
 

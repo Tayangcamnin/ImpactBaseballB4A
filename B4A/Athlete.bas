@@ -37,7 +37,8 @@ Public Sub Initialize
 	Data.NickName = ""
 	Data.Handedness = ATHLETE_HANDED_NOT_SET
 	Data.Motion = ATHLETE_MOTION_NOT_SET
-	Data.OrgId = AppConsts.DEFAULT_ORG_ID
+	'Data.OrgId = AppConsts.DEFAULT_ORG_ID
+	Data.OrgId = AppVars.SettingsGetOrgId
 	
 	ATHLETE_RIGHT_HANDED = AppConsts.HANDED_RIGHT
 	ATHLETE_LEFT_HANDED = AppConsts.HANDED_LEFT
@@ -58,7 +59,8 @@ Public Sub Clear()
 	Data.NickName = ""
 	Data.Handedness = ATHLETE_HANDED_NOT_SET
 	Data.Motion = ATHLETE_MOTION_NOT_SET
-	Data.OrgId = AppConsts.DEFAULT_ORG_ID
+	'Data.OrgId = AppConsts.DEFAULT_ORG_ID
+	Data.OrgId = AppVars.SettingsGetOrgId
 End Sub
 
 

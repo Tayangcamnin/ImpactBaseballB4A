@@ -514,7 +514,7 @@ End Sub
 Public Sub SettingsGetLicenseKey As ImpKey
 	Dim LicKeyStr As String = SettingsGetString("LicKey")
 	Dim NewLicKey As ImpKey
-	NewLicKey.Initialize(LicKeyStr)
+	NewLicKey.Initialize(LicKeyStr, ImpKeyConUtil.GetLocalImpactId)
 	If (Not(NewLicKey.Validate)) Then
 		Return Null
 	End If
@@ -530,6 +530,17 @@ Public Sub SettingsSetLicenseKey(NewLicKeyVal As ImpKey)
 	
 	SettingsMap.Put("LicKey", NewLicKeyVal.GetKeyText)
 End Sub
+
+
+Public Sub SettingsGetOrgId As String
+	Dim LicKey As ImpKey = SettingsGetLicenseKey
+	If (LicKey == Null) Then 
+		Return AppConsts.INVALID_ORG_ID
+	End If
+	Dim OrgIdInt As Int = LicKey.GetOrgId
+	Return "Org-" & OrgIdInt
+End Sub
+
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''
 
