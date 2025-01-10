@@ -233,8 +233,6 @@ Sub b4xpage_MenuClick(Tag As String)
 	'xui.MsgboxAsync("Got menu click: " & Tag, "Click Received")
 	
 	
-	
-	
 	If (Tag == MenuHelper.MENU_EXIT) Then
 		CI_CoreInterface.StopAllScanning(True)
 	End If

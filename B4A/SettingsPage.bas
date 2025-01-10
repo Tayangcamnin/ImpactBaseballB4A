@@ -483,7 +483,7 @@ End Sub
 
 
 Private Sub SettingsEnterLicenseKeyLabel_Click
-	ImpLog.LogDebug("button hit")
+	ImpLog.LogInfo("Enter License Key button hit")
 	
 	Dim ImpactIdStr As String = ImpKeyConUtil.GetLocalImpactId
 	
@@ -500,7 +500,8 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		
 	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
 	' space, colon, dash, or period
-	InputTemplate.RegexPattern = "^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890\-\+\=\/]{24,27}$"
+	'InputTemplate.RegexPattern = "^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890\-\+\=\/]{24,27}$"
+	InputTemplate.RegexPattern = "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789\-]{34}$"
 		
 	' Find the edittext child view and expand it to be 94% of dialog width and
 	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
