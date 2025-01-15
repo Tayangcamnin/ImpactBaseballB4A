@@ -501,7 +501,9 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
 	' space, colon, dash, or period
 	'InputTemplate.RegexPattern = "^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890\-\+\=\/]{24,27}$"
-	InputTemplate.RegexPattern = "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789\-]{34}$"
+	'InputTemplate.RegexPattern = "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789\-]{34}$"
+	'InputTemplate.RegexPattern = "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+	InputTemplate.RegexPattern = ImpKeyBase32Util.GetLicKeyRegEx(True)
 		
 	' Find the edittext child view and expand it to be 94% of dialog width and
 	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
