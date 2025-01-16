@@ -514,7 +514,7 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		End If
 	Next
 
-	InputTemplate.lblTitle.Text = "Enter License Key (Impact ID: " & ImpactIdStr & ")"
+	InputTemplate.lblTitle.Text = "Lic Key (Impact ID: " & ImpactIdStr & ")"
 	InputTemplate.Text = LastAttemptLicKeyStr
 		
 	Wait For (EnterLicenseDialog.ShowTemplate(InputTemplate, "OK", "", "Cancel")) Complete (Result As Int)
