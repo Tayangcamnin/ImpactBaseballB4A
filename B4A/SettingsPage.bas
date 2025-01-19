@@ -525,7 +525,7 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		ImpLog.LogInfo("License Key Entered was: " & EnteredLicKeyStr)
 		'Dim CleanedLicKeyStr As String = CleanLicenseKeyString(EnteredLicKeyStr)
 		Dim LicKey As ImpKey
-		LicKey.Initialize(EnteredLicKeyStr, ImpactIdStr)
+		LicKey.Initialize(EnteredLicKeyStr, ImpactIdStr, AppConsts.APP_MAJOR_VERSION_NUM)
 		If (Not(LicKey.Validate)) Then
 			ImpLog.LogError("license key not valid: " & EnteredLicKeyStr & "   ->   " & EnteredLicKeyStr)
 			ToastMessageShow("Invalid License Key, please try again", True)

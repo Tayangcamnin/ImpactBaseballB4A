@@ -514,7 +514,7 @@ End Sub
 Public Sub SettingsGetLicenseKey As ImpKey
 	Dim LicKeyStr As String = SettingsGetString("LicKey")
 	Dim NewLicKey As ImpKey
-	NewLicKey.Initialize(LicKeyStr, ImpKeyConUtil.GetLocalImpactId)
+	NewLicKey.Initialize(LicKeyStr, ImpKeyConUtil.GetLocalImpactId, AppConsts.APP_MAJOR_VERSION_NUM)
 	If (Not(NewLicKey.Validate)) Then
 		Return Null
 	End If
