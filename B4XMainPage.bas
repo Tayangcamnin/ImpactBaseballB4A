@@ -517,6 +517,13 @@ End Sub
 
 ' Regular click on athlete greeting means to select a new athlete
 Private Sub MainDashboardGreetingLabel_Click
+	
+	Wait For (CheckForValidLicenseOnClick) Complete (Result As Boolean)
+	If (Not(Result)) Then
+		Return
+	End If
+
+	
 	If (Utilities.AthleteListGetSize > 0) Then
 		' we have athletes in the list so let user select a new current athlete
 		Dim AthSelPage As AthleteSelectionPage = B4XPages.GetPage(PageConsts.ATHLETE_SELECTION_PAGE_ID)
