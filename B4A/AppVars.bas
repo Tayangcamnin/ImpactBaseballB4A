@@ -55,7 +55,7 @@ Sub Process_Globals
 	Private Const KEY_USE_ENHANCED_SINGLE_MAX As String = "UseEnhancedSingleMax"
 	Private Const KEY_USE_ENHANCED_ADAPTIVE_SCALE As String = "UseEnhancedAdaptiveScale"
 	
-	
+	Private Const KEY_LICENSE_KEY As String = "LicKey"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -512,7 +512,7 @@ End Sub
 ''''
 
 Public Sub SettingsGetLicenseKey As ImpKey
-	Dim LicKeyStr As String = SettingsGetString("LicKey")
+	Dim LicKeyStr As String = SettingsGetString(KEY_LICENSE_KEY)
 	Dim NewLicKey As ImpKey
 	NewLicKey.Initialize(LicKeyStr, ImpKeyConUtil.GetLocalImpactId, AppConsts.APP_MAJOR_VERSION_NUM)
 	If (Not(NewLicKey.Validate)) Then
@@ -528,7 +528,12 @@ Public Sub SettingsSetLicenseKey(NewLicKeyVal As ImpKey)
 		ImpLog.LogError("Attempt to save invalid license key, ignoring")
 	End If
 	
-	SettingsMap.Put("LicKey", NewLicKeyVal.GetKeyText)
+	SettingsMap.Put(KEY_LICENSE_KEY, NewLicKeyVal.GetKeyText)
+End Sub
+
+
+Public Sub SettingsDeleteLicenseKey 
+	SettingsMap.Remove(KEY_LICENSE_KEY)
 End Sub
 
 

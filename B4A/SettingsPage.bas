@@ -47,6 +47,7 @@ Sub Class_Globals
 	
 	Private Const SETTINGS_MENU_IMPORT_SETTINGS As String = "Import Settings"
 	Private Const SETTINGS_MENU_EXPORT_SETTINGS As String = "Export Settings"
+	Private Const SETTINGS_DELETE_LICENSE_KEY As String = "Delete License Key"
 	Private Const SETTINGS_MENU_SET_TO_DEFAULTS As String = "Default Settings"
 	
 	Public ImportSettingsContentChooser As ContentChooser
@@ -56,6 +57,8 @@ Sub Class_Globals
 	
 	Private LastAttemptLicKeyStr As String = ""
 
+	Private SettingsLicenseStatusLabel As Label 'ignore
+	
 End Sub
 
 'You can add more parameters here.
@@ -115,6 +118,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsEnterLicenseKeyLabel.Background = LicKeyButDraw
 	UiHelper.HorizCenterAndSetWidthInParent(SettingsEnterLicenseKeyLabel, SettingsExportLogsLabel.Width)
 	SettingsEnterLicenseKeyLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
+
+	UiHelper.HorizCenterAndSetWidthInParent(SettingsLicenseStatusLabel, SettingsCoreImpactPanel.Width * 0.95)
 
 	' setup export settings label
 	'UiHelper.HorizCenterInParent(SettingsExportLabel)
@@ -284,6 +289,32 @@ End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
+Private Sub UpdateKeyStatus
+	SettingsLicenseStatusLabel.Text = ""
+	
+	Dim CurLicKey As ImpKey = AppVars.SettingsGetLicenseKey
+	If ((CurLicKey == Null) Or (Not(CurLicKey.Validate))) Then
+		SettingsLicenseStatusLabel.Text = "No valid license key present"
+	Else
+		Dim DaysLeft As Long = CurLicKey.DaysToExpiration
+		
+		If (DaysLeft <= 0) Then
+			SettingsLicenseStatusLabel.Text = "License key has expired."
+		Else
+			If (DaysLeft < 400) Then
+				SettingsLicenseStatusLabel.Text = "License will expire in " & DaysLeft & " day"
+				If (DaysLeft > 1) Then
+					SettingsLicenseStatusLabel.Text = SettingsLicenseStatusLabel.Text & "s"
+				End If
+			Else
+				SettingsLicenseStatusLabel.Text = "Valid License Key"
+			End If
+		End If
+		
+	End If
+
+End Sub
+
 Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 	
@@ -293,6 +324,7 @@ Sub B4XPage_Appear
 	MenuItemList.Add(SETTINGS_MENU_IMPORT_SETTINGS)
 	If (AppVars.SettingsGetDevMode) Then
 		MenuItemList.Add(SETTINGS_MENU_EXPORT_SETTINGS)
+		MenuItemList.Add(SETTINGS_DELETE_LICENSE_KEY)
 	End If
 	MenuItemList.Add(SETTINGS_MENU_SET_TO_DEFAULTS)
 	MenuItemList.Add(MenuHelper.MENU_ABOUT)
@@ -300,6 +332,8 @@ Sub B4XPage_Appear
 	
 	SettingsToPage
 	UpdatePageLogSettings
+	
+	UpdateKeyStatus
 End Sub
 
 Sub B4XPage_Disappear
@@ -325,6 +359,9 @@ Sub b4xpage_MenuClick(Tag As String)
 		Else If (Tag == SETTINGS_MENU_SET_TO_DEFAULTS) Then
 			AppVars.SettingsToDefaults
 			SettingsToPage
+		Else If (Tag == SETTINGS_DELETE_LICENSE_KEY) Then
+			AppVars.SettingsDeleteLicenseKey
+			UpdateKeyStatus			
 		Else
 			ImpLog.LogError("SettingsPage, Menu item " & Tag & " not handled")
 		End If
@@ -535,8 +572,9 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		End If
 	Else
 		ImpLog.LogInfo("User canceled License Key entry")
-		Return
 	End If
+	
+	UpdateKeyStatus
 	
 End Sub
 
