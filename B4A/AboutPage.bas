@@ -23,7 +23,8 @@ Sub Class_Globals
 	
 	Public ImportContentChooser As ContentChooser
 
-	Private AboutDeviceIdLabel As Label 'ignore
+	'Private AboutDeviceIdLabel As Label 'ignore
+	Private AboutImpactIdLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -116,8 +117,8 @@ Private Sub SetDeviceId()
 
 	Dim csb As CSBuilder
 	csb.Initialize
-	csb = csb.Typeface(Typeface.DEFAULT_BOLD).Size(20).Color(Colors.Gray).Append("Device ID: " & DevIdStr ).PopAll
-	AboutDeviceIdLabel.Text = csb
+	csb = csb.Typeface(Typeface.DEFAULT_BOLD).Size(20).Color(Colors.Gray).Append("Impact ID: " & DevIdStr ).PopAll
+	AboutImpactIdLabel.Text = csb
 End Sub
 
 
