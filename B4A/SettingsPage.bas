@@ -296,21 +296,22 @@ Private Sub UpdateKeyStatus
 	If ((CurLicKey == Null) Or (Not(CurLicKey.Validate))) Then
 		SettingsLicenseStatusLabel.Text = "No valid license key present"
 	Else
-		Dim DaysLeft As Long = CurLicKey.DaysToExpiration
-		
-		If (DaysLeft <= 0) Then
-			SettingsLicenseStatusLabel.Text = "License key has expired."
-		Else
-			If (DaysLeft < 400) Then
-				SettingsLicenseStatusLabel.Text = "License will expire in " & DaysLeft & " day"
-				If (DaysLeft > 1) Then
-					SettingsLicenseStatusLabel.Text = SettingsLicenseStatusLabel.Text & "s"
-				End If
-			Else
-				SettingsLicenseStatusLabel.Text = "Valid License Key"
-			End If
-		End If
-		
+		SettingsLicenseStatusLabel.Text = CurLicKey.TimeToExpirationForHumans
+'		Dim DaysLeft As Long = CurLicKey.DaysToExpiration
+'		
+'		If (CurLicKey.HasExpired) Then
+'			SettingsLicenseStatusLabel.Text = "License key has expired."
+'		Else
+'			If (DaysLeft < 400) Then
+'				SettingsLicenseStatusLabel.Text = "License will expire in " & DaysLeft & " day"
+'				If (DaysLeft > 1) Then
+'					SettingsLicenseStatusLabel.Text = SettingsLicenseStatusLabel.Text & "s"
+'				End If
+'			Else
+'				SettingsLicenseStatusLabel.Text = "Valid License Key"
+'			End If
+'		End If
+'		SettingsLicenseStatusLabel.Text = "Ticks to expiration: " & CurLicKey.TicksToExpiration
 	End If
 
 End Sub
