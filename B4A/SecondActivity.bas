@@ -13,7 +13,7 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 
-	
+	'Public activityPermPassed As Boolean = False
 End Sub
 
 Sub Globals
@@ -22,6 +22,49 @@ Sub Globals
 	
 End Sub
 
+
+'' Call like this?
+'' Wait For (CheckPermissions) Complete (Result As Boolean)
+'Sub ActivityCheckPermissions As ResumableSub
+'
+'	If (activityPermPassed) Then Return True
+'	
+'	Private MyRuntimePerm As RuntimePermissions
+'	
+'	Dim PassedCount As Int = 0
+'	Dim Permissions As List
+'	Dim phone As Phone
+'	Permissions.Initialize
+'	If phone.SdkVersion >= 31 Then
+'		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver >= 31")
+'		Permissions = Array("android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT", MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+'	Else
+'		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver < 31")
+'		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+'	End If
+'
+'	For Each per As String In Permissions
+'		MyRuntimePerm.CheckAndRequest(per)
+'		Wait For B4XPage_PermissionResult(Permission As String, Result As Boolean)
+'		If (Result) Then
+'			PassedCount = PassedCount + 1
+'		End If
+'	Next
+'	
+'	If (PassedCount == Permissions.Size) Then
+'		activityPermPassed = True
+'	End If
+'
+'	If (activityPermPassed == True) Then
+'		ImpLog.LogInfo("activity permissions check passed")
+'		'ToastMessageShow("Passed", False)
+'	Else
+'		ImpLog.LogError("activity permissions check failed")
+'		'ToastMessageShow("Permissions Check Failed", False)
+'	End If
+'
+'	Return activityPermPassed
+'End Sub
 
 
 Sub Activity_Create(FirstTime As Boolean)
@@ -34,6 +77,8 @@ Sub Activity_Create(FirstTime As Boolean)
 	' if there is already a profile created.  for now go right to dashboard
 	' which is done in the Main Activity after the splash screen times out.
 	' Activity.LoadLayout("Dashboard")
+	
+	'ActivityCheckPermissions
 	
 End Sub
 
