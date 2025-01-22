@@ -27,7 +27,8 @@ Public Sub Initialize
 	Data.NickName = ""
 	Data.EmailAddress = ""
 	Data.PhoneNumber = ""
-	Data.OrgId = AppConsts.DEFAULT_ORG_ID
+	'Data.OrgId = AppConsts.DEFAULT_ORG_ID
+	Data.OrgId = AppVars.SettingsGetOrgId
 	Data.CoachDataVer = AppConsts.COACH_DATA_VERSION
 	
 End Sub

@@ -47,6 +47,7 @@ Sub Class_Globals
 	
 	Private Const SETTINGS_MENU_IMPORT_SETTINGS As String = "Import Settings"
 	Private Const SETTINGS_MENU_EXPORT_SETTINGS As String = "Export Settings"
+	Private Const SETTINGS_DELETE_LICENSE_KEY As String = "Delete License Key"
 	Private Const SETTINGS_MENU_SET_TO_DEFAULTS As String = "Default Settings"
 	
 	Public ImportSettingsContentChooser As ContentChooser
@@ -56,6 +57,8 @@ Sub Class_Globals
 	
 	Private LastAttemptLicKeyStr As String = ""
 
+	Private SettingsLicenseStatusLabel As Label 'ignore
+	
 End Sub
 
 'You can add more parameters here.
@@ -115,6 +118,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsEnterLicenseKeyLabel.Background = LicKeyButDraw
 	UiHelper.HorizCenterAndSetWidthInParent(SettingsEnterLicenseKeyLabel, SettingsExportLogsLabel.Width)
 	SettingsEnterLicenseKeyLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
+
+	UiHelper.HorizCenterAndSetWidthInParent(SettingsLicenseStatusLabel, SettingsCoreImpactPanel.Width * 0.95)
 
 	' setup export settings label
 	'UiHelper.HorizCenterInParent(SettingsExportLabel)
@@ -257,32 +262,19 @@ Private Sub UpdatePageLogSettings
 	End If
 End Sub
 
-'' Call like this: 
-''    Wait For (ConfirmWithUser) Complete (Result As Boolean)
-'' If Result is True then user wants to save
-'' If Result is False then does not want to save
-'Private Sub ConfirmWithUser As ResumableSub
-'
-'	Dim ConfirmMsgBox As Object = XUI.Msgbox2Async("Would you like to save changes to settings?", "Save Settings?", "Yes", "", "No", Null)
-'	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
-'	If (Not(Result == XUI.DialogResponse_POSITIVE)) Then
-'		Return False
-'	End If
-'	Return True
-'
-'End Sub
-'
-'' Return True if saved or false if not saved
-'Private Sub PromptAndSaveIfNeeded As ResumableSub
-'	Wait For (ConfirmWithUser) Complete (Result As Boolean)
-'	If (Result) Then
-'		PageToSettings
-'		Return True
-'	End If
-'	Return False
-'End Sub
 
-'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+' Updates the text field on the page to show the current status of the app's license key
+Private Sub UpdateKeyStatus
+	SettingsLicenseStatusLabel.Text = ""
+	
+	Dim CurLicKey As ImpKey = AppVars.SettingsGetLicenseKey
+	If ((CurLicKey == Null) Or (Not(CurLicKey.Validate))) Then
+		SettingsLicenseStatusLabel.Text = "No valid license key present"
+	Else
+		SettingsLicenseStatusLabel.Text = CurLicKey.TimeToExpirationForHumans
+	End If
+
+End Sub
 
 Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
@@ -293,6 +285,7 @@ Sub B4XPage_Appear
 	MenuItemList.Add(SETTINGS_MENU_IMPORT_SETTINGS)
 	If (AppVars.SettingsGetDevMode) Then
 		MenuItemList.Add(SETTINGS_MENU_EXPORT_SETTINGS)
+		MenuItemList.Add(SETTINGS_DELETE_LICENSE_KEY)
 	End If
 	MenuItemList.Add(SETTINGS_MENU_SET_TO_DEFAULTS)
 	MenuItemList.Add(MenuHelper.MENU_ABOUT)
@@ -300,6 +293,8 @@ Sub B4XPage_Appear
 	
 	SettingsToPage
 	UpdatePageLogSettings
+	
+	UpdateKeyStatus
 End Sub
 
 Sub B4XPage_Disappear
@@ -325,6 +320,9 @@ Sub b4xpage_MenuClick(Tag As String)
 		Else If (Tag == SETTINGS_MENU_SET_TO_DEFAULTS) Then
 			AppVars.SettingsToDefaults
 			SettingsToPage
+		Else If (Tag == SETTINGS_DELETE_LICENSE_KEY) Then
+			AppVars.SettingsDeleteLicenseKey
+			UpdateKeyStatus			
 		Else
 			ImpLog.LogError("SettingsPage, Menu item " & Tag & " not handled")
 		End If
@@ -483,7 +481,9 @@ End Sub
 
 
 Private Sub SettingsEnterLicenseKeyLabel_Click
-	ImpLog.LogDebug("button hit")
+	ImpLog.LogInfo("Enter License Key button hit")
+	
+	Dim ImpactIdStr As String = ImpKeyConUtil.GetLocalImpactId
 	
 	Dim EnterLicenseDialog As B4XDialog
 	EnterLicenseDialog.Initialize(Root)
@@ -498,7 +498,10 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		
 	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
 	' space, colon, dash, or period
-	InputTemplate.RegexPattern = "^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890\-\+\=\/]{24,27}$"
+	'InputTemplate.RegexPattern = "^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890\-\+\=\/]{24,27}$"
+	'InputTemplate.RegexPattern = "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789\-]{34}$"
+	'InputTemplate.RegexPattern = "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
+	InputTemplate.RegexPattern = ImpKeyBase32Util.GetLicKeyRegEx(True)
 		
 	' Find the edittext child view and expand it to be 94% of dialog width and
 	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
@@ -509,7 +512,7 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		End If
 	Next
 
-	InputTemplate.lblTitle.Text = "Enter License Key"
+	InputTemplate.lblTitle.Text = "Lic Key (Impact ID: " & ImpactIdStr & ")"
 	InputTemplate.Text = LastAttemptLicKeyStr
 		
 	Wait For (EnterLicenseDialog.ShowTemplate(InputTemplate, "OK", "", "Cancel")) Complete (Result As Int)
@@ -518,11 +521,11 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		Dim EnteredLicKeyStr As String = InputTemplate.Text
 		LastAttemptLicKeyStr = EnteredLicKeyStr
 		ImpLog.LogInfo("License Key Entered was: " & EnteredLicKeyStr)
-		Dim CleanedLicKeyStr As String = CleanLicenseKeyString(EnteredLicKeyStr)
+		'Dim CleanedLicKeyStr As String = CleanLicenseKeyString(EnteredLicKeyStr)
 		Dim LicKey As ImpKey
-		LicKey.Initialize(CleanedLicKeyStr)
+		LicKey.Initialize(EnteredLicKeyStr, ImpactIdStr, AppConsts.APP_MAJOR_VERSION_NUM)
 		If (Not(LicKey.Validate)) Then
-			ImpLog.LogError("license key not valid: " & EnteredLicKeyStr & "   ->   " & CleanedLicKeyStr)
+			ImpLog.LogError("license key not valid: " & EnteredLicKeyStr & "   ->   " & EnteredLicKeyStr)
 			ToastMessageShow("Invalid License Key, please try again", True)
 		Else
 			AppVars.SettingsSetLicenseKey(LicKey)
@@ -530,8 +533,9 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		End If
 	Else
 		ImpLog.LogInfo("User canceled License Key entry")
-		Return
 	End If
+	
+	UpdateKeyStatus
 	
 End Sub
 

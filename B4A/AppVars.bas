@@ -55,7 +55,7 @@ Sub Process_Globals
 	Private Const KEY_USE_ENHANCED_SINGLE_MAX As String = "UseEnhancedSingleMax"
 	Private Const KEY_USE_ENHANCED_ADAPTIVE_SCALE As String = "UseEnhancedAdaptiveScale"
 	
-	
+	Private Const KEY_LICENSE_KEY As String = "LicKey"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -512,9 +512,9 @@ End Sub
 ''''
 
 Public Sub SettingsGetLicenseKey As ImpKey
-	Dim LicKeyStr As String = SettingsGetString("LicKey")
+	Dim LicKeyStr As String = SettingsGetString(KEY_LICENSE_KEY)
 	Dim NewLicKey As ImpKey
-	NewLicKey.Initialize(LicKeyStr)
+	NewLicKey.Initialize(LicKeyStr, ImpKeyConUtil.GetLocalImpactId, AppConsts.APP_MAJOR_VERSION_NUM)
 	If (Not(NewLicKey.Validate)) Then
 		Return Null
 	End If
@@ -528,8 +528,24 @@ Public Sub SettingsSetLicenseKey(NewLicKeyVal As ImpKey)
 		ImpLog.LogError("Attempt to save invalid license key, ignoring")
 	End If
 	
-	SettingsMap.Put("LicKey", NewLicKeyVal.GetKeyText)
+	SettingsMap.Put(KEY_LICENSE_KEY, NewLicKeyVal.GetKeyText)
 End Sub
+
+
+Public Sub SettingsDeleteLicenseKey 
+	SettingsMap.Remove(KEY_LICENSE_KEY)
+End Sub
+
+
+Public Sub SettingsGetOrgId As String
+	Dim LicKey As ImpKey = SettingsGetLicenseKey
+	If (LicKey == Null) Then 
+		Return AppConsts.INVALID_ORG_ID
+	End If
+	Dim OrgIdInt As Int = LicKey.GetOrgId
+	Return "Org-" & OrgIdInt
+End Sub
+
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''
 
