@@ -33,6 +33,9 @@ Sub Class_Globals
 	
 	Private CheckFirstSetupTimer As Timer
 	Private HavePresentedCoachEdit As Boolean = False
+	Private HavePromptedLicenseInTimer As Boolean = False
+	Private HaveCheckedPermissionsInTimer As Boolean = False
+	Private FinishedCheckingPermissionsInTimer As Boolean = False
 	
 	Private MyRuntimePerm As RuntimePermissions
 	Private permPassed As Boolean = False
@@ -175,31 +178,71 @@ End Sub
 
 
 
+' Call like this: 
+'    Wait For (MessageToUser(Title, ConfirmMsg)) Complete (Result As Boolean)
+' Result will always be true
+' If Result is False then user cancled
+Private Sub MessageToUser(Title As String, ConfirmMsg As String) As ResumableSub
+
+	Dim UserMsgBox As Object = xui.Msgbox2Async(ConfirmMsg, Title, "OK", "", "", Null)
+	Wait For (UserMsgBox) Msgbox_Result(Result As Int)
+	Return True
+
+End Sub
+
+
+
 ' when starting up check if there is a coach profile saved, if not then take user to 
 ' the edit coach profile page.
 Sub CheckFirstSetup_Tick
 	CheckFirstSetupTimer.Enabled = False
 	
+	If (Not(HaveCheckedPermissionsInTimer)) Then
+		HaveCheckedPermissionsInTimer = True
+		Wait For (CheckPermissions) Complete (PermResult As Boolean)
+		If (PermResult == False) Then
+			Log("No Permissions")
+			ImpLog.LogInfo("No Permissions")
+		Else
+			Log("Have Permissions")
+			ImpLog.LogInfo("Have Permissions")
+		End If
+		FinishedCheckingPermissionsInTimer = True
+		Return
+	End If
+	
+	If (Not(FinishedCheckingPermissionsInTimer)) Then
+		CheckFirstSetupTimer.Enabled = True
+		Return
+	End If
+		
 	Dim TheImpKey As ImpKey = AppVars.SettingsGetLicenseKey
 	If (TheImpKey == Null) Then
 		' No License Key Available
 		ImpLog.LogError("No valid license key found.")
-		Wait For (ConfirmWithUser("No License Key", "Go to settings to enter a key now?")) Complete (Result As Boolean)
-		If (Result) Then
-			ImpLog.LogInfo("Opening to settings to enter license key")
-			B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
-		Else
-			ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+		If (Not(HavePromptedLicenseInTimer)) Then
+			HavePromptedLicenseInTimer = True
+			Wait For (ConfirmWithUser("No License Key", "Go to settings to enter a key now?")) Complete (NoLicKeyResult As Boolean)
+			If (NoLicKeyResult) Then
+				ImpLog.LogInfo("Opening to settings to enter license key")
+				B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+			Else
+				ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+			End If
 		End If
+
 	Else If (TheImpKey.HasExpired) Then
 		' Expired License Key
 		ImpLog.LogError("Expired license Key.")
-		Wait For (ConfirmWithUser("Expired License Key", "Go to settings to enter new key now?")) Complete (Result As Boolean)
-		If (Result) Then
-			ImpLog.LogInfo("Opening to settings to enter license key")
-			B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
-		Else
-			ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+		If (Not(HavePromptedLicenseInTimer)) Then
+			HavePromptedLicenseInTimer = True
+			Wait For (ConfirmWithUser("Expired License Key", "Go to settings to enter new key now?")) Complete (ExpireLicKeyResult As Boolean)
+			If (ExpireLicKeyResult) Then
+				ImpLog.LogInfo("Opening to settings to enter license key")
+				B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+			Else
+				ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+			End If
 		End If
 
 	Else
@@ -314,6 +357,13 @@ Private Sub DashboardRecordSessionPanel_Click
 				Return
 			End If
 		End If
+	End If
+	
+	If (Not(permPassed)) Then
+		'ToastMessageShow("No permissions, please add permissions to this app", True)
+		Wait For (MessageToUser("App Permissions Needed", "Add the following permissions in Android Settings/Apps: " & CRLF & _
+		                                          "  - Location" & CRLF & "  - Nearby devices")) Complete (NoPermsResult As Boolean)
+		Return
 	End If
 	
 	B4XPages.ShowPage(PageConsts.PAIRING_PAGE_ID)
@@ -482,7 +532,8 @@ Private Sub B4XPage_Appear
 
 	MainDashboardGreetingLabel.Text = AthDisplay
 
-	CheckPermissions
+	'CheckPermissions
+
 	
 	If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
 		CheckFirstSetupTimer.Enabled = True
@@ -549,8 +600,15 @@ Private Sub MainDashboardGreetingLabel_Click
 	
 End Sub
 
+' Call like this?
+' Wait For (CheckPermissions) Complete (Result As Boolean)
 Public Sub CheckPermissions As ResumableSub
 
+	'Return SecondActivity.activityPermPassed
+	
+	If (permPassed) Then Return True
+	
+	Dim PassedCount As Int = 0
 	Dim Permissions As List
 	Dim phone As Phone
 	Permissions.Initialize
@@ -561,19 +619,28 @@ Public Sub CheckPermissions As ResumableSub
 		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver < 31")
 		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
 	End If
-	
+
 	For Each per As String In Permissions
 		MyRuntimePerm.CheckAndRequest(per)
 		Wait For B4XPage_PermissionResult(Permission As String, Result As Boolean)
-		permPassed = Result
+		If (Result) Then
+			PassedCount = PassedCount + 1
+			Log("Permission granted: " & per)
+		End If
 	Next
+	
+	'Log("Passed Count is: " & PassedCount)
+	'Log("Permissions length size: " & Permissions.Size)
+	If (PassedCount == Permissions.Size) Then
+		permPassed = True
+	End If
 
-	If (permPassed = True) Then
+	If (permPassed == True) Then
 		ImpLog.LogInfo("B4XMainPage permissions check passed")
 		'ToastMessageShow("Passed", False)
 	Else
 		ImpLog.LogError("B4XMainpage permissions check failed")
-		ToastMessageShow("Permissions Check Failed", False)
+		'ToastMessageShow("Permissions Check Failed", False)
 	End If
 
 	Return permPassed
