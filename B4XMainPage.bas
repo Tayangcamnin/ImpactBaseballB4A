@@ -32,6 +32,7 @@ Sub Class_Globals
 	Public PageMgr As PageHelper
 	
 	Private CheckFirstSetupTimer As Timer
+	Private HavePresentedCoachEdit As Boolean = False
 	
 	Private MyRuntimePerm As RuntimePermissions
 	Private permPassed As Boolean = False
@@ -202,11 +203,13 @@ Sub CheckFirstSetup_Tick
 		End If
 
 	Else
-		' License Key has not expired.
+		' License Key Valid and has not expired.
 		ImpLog.LogInfo("License key will expire in " & TheImpKey.DaysToExpiration & " days.")
-		If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
+		If ((Not(Utilities.CoachCurrentCheckExistsInDb)) And (Not(HavePresentedCoachEdit))) Then
+			HavePresentedCoachEdit = True
 			xui.MsgboxAsync("Tap OK then update and save your coach profile", "Getting Started!")
 			B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)
+			Return
 		End If
 	End If
 	
@@ -433,7 +436,7 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
-		
+
 	Dim TempCoach As Coach
 	TempCoach.Initialize
 	Utilities.CoachCurrentCopyTo(TempCoach)
@@ -478,8 +481,13 @@ Private Sub B4XPage_Appear
 	End If
 
 	MainDashboardGreetingLabel.Text = AthDisplay
+
 	CheckPermissions
 	
+	If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
+		CheckFirstSetupTimer.Enabled = True
+	End If
+
 	CI_CoreInterface.StopAllScanning(False)
 	
 End Sub

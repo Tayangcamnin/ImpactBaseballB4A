@@ -262,33 +262,8 @@ Private Sub UpdatePageLogSettings
 	End If
 End Sub
 
-'' Call like this: 
-''    Wait For (ConfirmWithUser) Complete (Result As Boolean)
-'' If Result is True then user wants to save
-'' If Result is False then does not want to save
-'Private Sub ConfirmWithUser As ResumableSub
-'
-'	Dim ConfirmMsgBox As Object = XUI.Msgbox2Async("Would you like to save changes to settings?", "Save Settings?", "Yes", "", "No", Null)
-'	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
-'	If (Not(Result == XUI.DialogResponse_POSITIVE)) Then
-'		Return False
-'	End If
-'	Return True
-'
-'End Sub
-'
-'' Return True if saved or false if not saved
-'Private Sub PromptAndSaveIfNeeded As ResumableSub
-'	Wait For (ConfirmWithUser) Complete (Result As Boolean)
-'	If (Result) Then
-'		PageToSettings
-'		Return True
-'	End If
-'	Return False
-'End Sub
 
-'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
-
+' Updates the text field on the page to show the current status of the app's license key
 Private Sub UpdateKeyStatus
 	SettingsLicenseStatusLabel.Text = ""
 	
@@ -297,21 +272,6 @@ Private Sub UpdateKeyStatus
 		SettingsLicenseStatusLabel.Text = "No valid license key present"
 	Else
 		SettingsLicenseStatusLabel.Text = CurLicKey.TimeToExpirationForHumans
-'		Dim DaysLeft As Long = CurLicKey.DaysToExpiration
-'		
-'		If (CurLicKey.HasExpired) Then
-'			SettingsLicenseStatusLabel.Text = "License key has expired."
-'		Else
-'			If (DaysLeft < 400) Then
-'				SettingsLicenseStatusLabel.Text = "License will expire in " & DaysLeft & " day"
-'				If (DaysLeft > 1) Then
-'					SettingsLicenseStatusLabel.Text = SettingsLicenseStatusLabel.Text & "s"
-'				End If
-'			Else
-'				SettingsLicenseStatusLabel.Text = "Valid License Key"
-'			End If
-'		End If
-'		SettingsLicenseStatusLabel.Text = "Ticks to expiration: " & CurLicKey.TicksToExpiration
 	End If
 
 End Sub
