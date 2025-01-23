@@ -34,8 +34,11 @@ Sub Class_Globals
 	Private CheckFirstSetupTimer As Timer
 	Private HavePresentedCoachEdit As Boolean = False
 	Private HavePromptedLicenseInTimer As Boolean = False
+	Private FinsishedLicenseChecksInTimer As Boolean = False
 	Private HaveCheckedPermissionsInTimer As Boolean = False
 	Private FinishedCheckingPermissionsInTimer As Boolean = False
+	Private HaveWarnedLicenseExpireSoonInTimer As Boolean = False
+	Private FinishedWarningLicenseExpireSoonInTimer As Boolean = False
 	
 	Private MyRuntimePerm As RuntimePermissions
 	Private permPassed As Boolean = False
@@ -192,12 +195,10 @@ End Sub
 
 
 
-' when starting up check if there is a coach profile saved, if not then take user to 
-' the edit coach profile page.
-Sub CheckFirstSetup_Tick
-	CheckFirstSetupTimer.Enabled = False
-	
+Private Sub TimerCheckPermissions As ResumableSub
+	Log("Timer - Checking permissions")
 	If (Not(HaveCheckedPermissionsInTimer)) Then
+		' Havent started a permission check yet so start one.
 		HaveCheckedPermissionsInTimer = True
 		Wait For (CheckPermissions) Complete (PermResult As Boolean)
 		If (PermResult == False) Then
@@ -208,69 +209,261 @@ Sub CheckFirstSetup_Tick
 			ImpLog.LogInfo("Have Permissions")
 		End If
 		FinishedCheckingPermissionsInTimer = True
-		Return
+		Log("Timer - Checking permissions - Returning 1")
+		'CheckFirstSetupTimer.Enabled = True
+		Return 1 ' means the check has been started
+	Else 
+		' have already started checking permissions
+		If (Not(FinishedCheckingPermissionsInTimer)) Then
+			' Have not finished checking permisssions
+			Log("Timer - Checking permissions - Returning 2")
+			'CheckFirstSetupTimer.Enabled = True
+			Return 2 ' means check still in progress
+		Else
+			' have finished checking permissions
+			Log("Timer - Checking permissions - Returning 3")
+			Return 3  ' means the check is complete
+		End If
 	End If
+End Sub
+
+
+Private Sub TimerCheckLicense As ResumableSub
+	Log("Timer - Checking License Key ")
 	
-	If (Not(FinishedCheckingPermissionsInTimer)) Then
-		CheckFirstSetupTimer.Enabled = True
-		Return
-	End If
-		
+	'Dim NeedPrompt As Boolean = False
 	Dim TheImpKey As ImpKey = AppVars.SettingsGetLicenseKey
-	If (TheImpKey == Null) Then
-		' No License Key Available
-		ImpLog.LogError("No valid license key found.")
-		If (Not(HavePromptedLicenseInTimer)) Then
-			HavePromptedLicenseInTimer = True
-			Wait For (ConfirmWithUser("No License Key", "Go to settings to enter a key now?")) Complete (NoLicKeyResult As Boolean)
-			If (NoLicKeyResult) Then
-				ImpLog.LogInfo("Opening to settings to enter license key")
-				B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
-			Else
-				ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
-			End If
-		End If
-
-	Else If (TheImpKey.HasExpired) Then
-		' Expired License Key
-		ImpLog.LogError("Expired license Key.")
-		If (Not(HavePromptedLicenseInTimer)) Then
-			HavePromptedLicenseInTimer = True
-			Wait For (ConfirmWithUser("Expired License Key", "Go to settings to enter new key now?")) Complete (ExpireLicKeyResult As Boolean)
-			If (ExpireLicKeyResult) Then
-				ImpLog.LogInfo("Opening to settings to enter license key")
-				B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
-			Else
-				ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
-			End If
-		End If
-
-	Else
-		' License Key Valid and has not expired.
-		ImpLog.LogInfo("License key will expire in " & TheImpKey.DaysToExpiration & " days.")
-		If ((Not(Utilities.CoachCurrentCheckExistsInDb)) And (Not(HavePresentedCoachEdit))) Then
-			HavePresentedCoachEdit = True
-			xui.MsgboxAsync("Tap OK then update and save your coach profile", "Getting Started!")
-			B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)
-			Return
-		End If
+	If (Not ((TheImpKey == Null) Or (TheImpKey.HasExpired)) ) Then
+		' no prompt needed
+		Return 3 ' no prompt needed license is good
 	End If
 	
+	' If we get here then we need a prompt
+	If (Not(HavePromptedLicenseInTimer)) Then
+		' haven't prompted for new license yet
+		HavePromptedLicenseInTimer = True
+		Dim PromptTitle As String = ""
+		Dim PromptMessage As String = "Go to settings to enter a key now?"
+		If (TheImpKey == Null) Then
+			' no license key
+			PromptTitle = "No License Key"
+		Else
+			PromptTitle = "No License Key"
+		End If
+		
+		Wait For (ConfirmWithUser(PromptTitle, PromptMessage)) Complete (LicKeyResult As Boolean)
+		If (LicKeyResult) Then
+			ImpLog.LogInfo("Opening to settings to enter license key")
+			B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+		Else
+			ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+		End If
+		FinsishedLicenseChecksInTimer = True
+		Return 1
+	Else
+		' Have already prompted the user once
+		If (Not(FinsishedLicenseChecksInTimer)) Then
+			Return 2
+		Else
+			Return 3
+		End If
+	End If
+End Sub
 	
-'	Dim SaveDateFormat As String = DateTime.DateFormat
-'	DateTime.DateFormat = "MM/dd/yyyy"
-'	Dim ExpireTicks As Long = DateTime.DateParse(AppConsts.APP_EXPIRATION_DATE_STRING)
-'	Dim NowTicks As Long = DateTime.Now
-'	If (NowTicks > ExpireTicks) Then
-'		ImpLog.LogFatal("App has expired.  Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
-'		ToastMessageShow("App has expired", False)
-'		UiHelper.ExitThisApp
-'	End If
-'    ImpLog.LogInfo("App has not yet expired. Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
-'	DateTime.DateFormat = SaveDateFormat
+
+Private Sub TimerCheckLicenseWarning As ResumableSub
+	Log("Timer - Checking License for warning")
+	
+	Dim TheImpKey As ImpKey = AppVars.SettingsGetLicenseKey
+	If ( (TheImpKey == Null) Or (TheImpKey.HasExpired) Or (TheImpKey.DaysToExpiration > 10) )  Then
+		' no warning prompt needed either missing license, or expired or too far in future for a warning
+		Return 3 ' no warning prompt needed the license has expired
+	End If
+	
+	'If we get here then we need to warn one time
+	
+	If (Not(HaveWarnedLicenseExpireSoonInTimer)) Then
+		' Havent warned yet so need to warn
+		HaveWarnedLicenseExpireSoonInTimer = True
+		
+		Wait For (MessageToUser("License Expiring Soon", TheImpKey.TimeToExpirationForHumans)) Complete (Result As Boolean)
+		FinishedWarningLicenseExpireSoonInTimer = True
+		Return 1
+	Else
+		' have already presented the warning
+		If (Not(FinishedWarningLicenseExpireSoonInTimer)) Then
+			' the warning hasn't finished.
+			Return 2
+		Else 
+			' the warning has completed
+			Return 3
+		End If
+	End If
+End Sub	
+
+				
+	
+
+
+' when starting up check if there is a coach profile saved, if not then take user to 
+' the edit coach profile page.
+Sub CheckFirstSetup_Tick
+	Log("*************** In CheckFirstSetup timer tick ****************")
+	
+	Wait For (TimerCheckPermissions) Complete (TimerCheckPermResult As Int)
+	
+	If (TimerCheckPermResult <> 3) Then
+		Return
+	End If
+	
+	' If we get here then permissions check is done.
+	Log("Permision Check DONE")
+
+	Wait For (TimerCheckLicense) Complete (TimerCheckLicResult As Int)
+	If (TimerCheckLicResult <> 3) Then
+		Return
+	End If
+
+	Log("License Check DONE")
+
+
+	Wait For (TimerCheckLicenseWarning) Complete (TimerCheckWarningResult As Int)
+	If (TimerCheckWarningResult <> 3) Then
+		Return
+	End If
+
+	Log("License Warning Check DONE")
+
+
+	Dim TheImpKey As ImpKey = AppVars.SettingsGetLicenseKey
+	If ( (TheImpKey == Null) Or (TheImpKey.HasExpired) )  Then
+		CheckFirstSetupTimer.Enabled = False
+		Return
+		
+	End If
 
 	
-	' try to load the current coach here, If it can't be loaded then prompt to create current and save.
+	If ((Not(Utilities.CoachCurrentCheckExistsInDb)) And (Not(HavePresentedCoachEdit))) Then
+		HavePresentedCoachEdit = True
+		xui.MsgboxAsync("Tap OK then update and save your coach profile", "Getting Started!")
+		B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)
+		Return
+	End If
+
+	CheckFirstSetupTimer.Enabled = False
+
+
+
+	
+	
+	
+	
+	
+	
+'	Log("Timer - Checking permissions 1")
+'	If (Not(HaveCheckedPermissionsInTimer)) Then
+'		HaveCheckedPermissionsInTimer = True
+'		Wait For (CheckPermissions) Complete (PermResult As Boolean)
+'		If (PermResult == False) Then
+'			Log("No Permissions")
+'			ImpLog.LogInfo("No Permissions")
+'		Else
+'			Log("Have Permissions")
+'			ImpLog.LogInfo("Have Permissions")
+'		End If
+'		FinishedCheckingPermissionsInTimer = True
+'		Log("Timer - Checking permissions - Returning with timer off - on this time")
+'		CheckFirstSetupTimer.Enabled = True
+'		Return
+'	End If
+'	
+'	Log("Timer - Checking permissions 2")
+'
+'	If (Not(FinishedCheckingPermissionsInTimer)) Then
+'		Log("Timer - Checking permissions - Returning with timer ON")
+'		CheckFirstSetupTimer.Enabled = True
+'		Return
+'	End If
+'		
+'		
+'	Log("Timer - Checking License Key ")
+'		
+'	Dim TheImpKey As ImpKey = AppVars.SettingsGetLicenseKey
+'	If (TheImpKey == Null) Then
+'		' No License Key Available
+'		ImpLog.LogError("No valid license key found.")
+'		If (Not(HavePromptedLicenseInTimer)) Then
+'			HavePromptedLicenseInTimer = True
+'			Wait For (ConfirmWithUser("No License Key", "Go to settings to enter a key now?")) Complete (NoLicKeyResult As Boolean)
+'			If (NoLicKeyResult) Then
+'				ImpLog.LogInfo("Opening to settings to enter license key")
+'				B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+'			Else
+'				ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+'			End If
+'		End If
+'		Log("Timer - Checking License - Returning with timer OFF 1")
+'		'CheckFirstSetupTimer.Enabled = True
+'		Return
+'
+'
+'	Else If (TheImpKey.HasExpired) Then
+'		' Expired License Key
+'		ImpLog.LogError("Expired license Key.")
+'		If (Not(HavePromptedLicenseInTimer)) Then
+'			HavePromptedLicenseInTimer = True
+'			Wait For (ConfirmWithUser("Expired License Key", "Go to settings to enter new key now?")) Complete (ExpireLicKeyResult As Boolean)
+'			If (ExpireLicKeyResult) Then
+'				ImpLog.LogInfo("Opening to settings to enter license key")
+'				B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+'			Else
+'				ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
+'			End If
+'			Log("Timer - Checking License - Returning with timer OFF 2")
+'			'CheckFirstSetupTimer.Enabled = True
+'			Return
+'		End If
+'
+'	Else If ((TheImpKey.DaysToExpiration < 10) And (Not(HaveWarnedLicenseExpireSoonInTimer))) Then
+'		' License Key Valid and has not expired but need warning.
+'		ImpLog.LogInfo("License key valid but expires in " & TheImpKey.DaysToExpiration & " days.")
+'
+'		HaveWarnedLicenseExpireSoonInTimer = True
+'		MessageToUser("License Expiring Soon", TheImpKey.TimeToExpirationForHumans)
+'			
+'		Log("Timer - Checking License - Returning with timer OFF 3")
+'		'CheckFirstSetupTimer.Enabled = True
+'		Return
+'	Else
+'		' License Key is valid and no warning needed
+'		ImpLog.LogInfo("License key valid for " & TheImpKey.DaysToExpiration & " more days.")
+'
+'		If ((Not(Utilities.CoachCurrentCheckExistsInDb)) And (Not(HavePresentedCoachEdit))) Then
+'			HavePresentedCoachEdit = True
+'			xui.MsgboxAsync("Tap OK then update and save your coach profile", "Getting Started!")
+'			B4XPages.ShowPage(PageConsts.COACH_PROFILE_PAGE_ID)
+'			Return
+'		End If
+'
+'	End If
+'		
+'		
+'	
+'	
+''	Dim SaveDateFormat As String = DateTime.DateFormat
+''	DateTime.DateFormat = "MM/dd/yyyy"
+''	Dim ExpireTicks As Long = DateTime.DateParse(AppConsts.APP_EXPIRATION_DATE_STRING)
+''	Dim NowTicks As Long = DateTime.Now
+''	If (NowTicks > ExpireTicks) Then
+''		ImpLog.LogFatal("App has expired.  Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
+''		ToastMessageShow("App has expired", False)
+''		UiHelper.ExitThisApp
+''	End If
+''    ImpLog.LogInfo("App has not yet expired. Current date is: " & DateTime.Date(NowTicks) & "  Expiration date is: " & DateTime.Date(ExpireTicks))
+''	DateTime.DateFormat = SaveDateFormat
+'
+'	
+'	' try to load the current coach here, If it can't be loaded then prompt to create current and save.
 End Sub
 
 
