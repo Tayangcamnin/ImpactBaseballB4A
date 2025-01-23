@@ -66,6 +66,7 @@ Sub Class_Globals
 	Private HaveDev1Data As Boolean
 	Private HaveDev2Data As Boolean
 
+	Private RecordSessionLogoB4XImageView As B4XImageView 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -190,6 +191,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Next
 
 	SetupItemsInStatusPanel
+
+	' the company logo
+	Dim imgViewWidth As Int = 100%x * 0.2
+	Dim imgViewHeight As Int = RecordSessionLogoB4XImageView.mBase.Height
+	RecordSessionLogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_NAME_LOGO_BLACK_FILENAME, imgViewWidth, imgViewHeight, True)
+	RecordSessionLogoB4XImageView.mBase.BringToFront
 
 End Sub
 
