@@ -83,6 +83,7 @@ Sub Class_Globals
 	Private TopSampleList As List = Null
 	Private BottomSampleList As List = Null
 	
+	Private ViewSessionLogoB4XImageView As B4XImageView 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -215,6 +216,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	TapAndHoldLabel.Top = HeatMapLabel.Top + HeatMapLabel.Height
 	UiHelper.HorizCenterInParent(TapAndHoldLabel)
 	SetTapAndHoldLabel
+	
+	' the company logo 
+	Dim imgViewWidth As Int = 100%x * 0.2 
+	Dim imgViewHeight As Int = ViewSessionLogoB4XImageView.mBase.Height
+	ViewSessionLogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_NAME_LOGO_BLACK_FILENAME, imgViewWidth, imgViewHeight, True)
+
 	
 End Sub
 
