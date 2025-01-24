@@ -313,7 +313,13 @@ Private Sub TimerCheckLicenseWarning As ResumableSub
 		'ImpLog.LogInfo("Need license expiration warning but already gave one recently")
 		'ImpLog.LogInfo("TicksSinceLast:    " & TicksSinceLast)
 		'ImpLog.LogInfo("MIN TICKS_BETWEEN: " & MIN_TICKS_BETWEEN_WARNING)
-		Return TIMER_CHECK_DONE ' no warning prompt needed the license has expired
+		If ((HaveWarnedLicenseExpireSoonInTimer) And (Not(FinishedWarningLicenseExpireSoonInTimer))) Then
+			' the warning hasn't finished.
+			Return TIMER_CHECK_IN_PROGRESS
+		Else
+			' the warning has completed
+			Return TIMER_CHECK_DONE
+		End If
 	End If
 	
 
