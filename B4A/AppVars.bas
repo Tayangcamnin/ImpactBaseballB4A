@@ -56,6 +56,8 @@ Sub Process_Globals
 	Private Const KEY_USE_ENHANCED_ADAPTIVE_SCALE As String = "UseEnhancedAdaptiveScale"
 	
 	Private Const KEY_LICENSE_KEY As String = "LicKey"
+	
+	Private Const KEY_LAST_LICENSE_EXPIRE_WARN As String = "LastLicenseExpireWarn"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -172,7 +174,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_USE_ENHANCED_SINGLE_MAX, AppConsts.USE_ENHANCED_SINGLE_MAX_DEFAULT)
 	SettingsDefaultMap.Put(KEY_USE_ENHANCED_ADAPTIVE_SCALE, AppConsts.USE_ENHANCED_ADAPTIVE_SCALE_DEFAULT)
 	
-	
+	Dim LastExpireWarn As Long = 0
+	SettingsDefaultMap.Put(KEY_LAST_LICENSE_EXPIRE_WARN, LastExpireWarn)
 	
 End Sub
 
@@ -511,6 +514,22 @@ End Sub
 
 ''''
 
+' Gets and returns the datetime ticks when the last license expiration warning
+' was given to the user
+Public Sub SettingsGetLastLicenseExpireWarn As Long
+	Return SettingsGetLong(KEY_LAST_LICENSE_EXPIRE_WARN)
+End Sub
+
+' Sets the datetime ticks when the last license expiration warning
+' was given to the user
+Public Sub SettingsSetLastLicenseExpireWarn(NewVal As Long)
+	SettingsSetLong(KEY_LAST_LICENSE_EXPIRE_WARN, NewVal)
+End Sub
+
+''''
+
+
+
 Public Sub SettingsGetLicenseKey As ImpKey
 	Dim LicKeyStr As String = SettingsGetString(KEY_LICENSE_KEY)
 	Dim NewLicKey As ImpKey
@@ -536,6 +555,7 @@ Public Sub SettingsDeleteLicenseKey
 	SettingsMap.Remove(KEY_LICENSE_KEY)
 End Sub
 
+'''
 
 Public Sub SettingsGetOrgId As String
 	Dim LicKey As ImpKey = SettingsGetLicenseKey
@@ -574,6 +594,21 @@ End Sub
 ' Get a int setting for a key
 Private Sub SettingsGetInt(SettingKey As String) As Int
 	Dim Val As Int = SettingsMap.Get(SettingKey)
+	Return Val
+End Sub
+
+''''
+
+' Set a int setting with a settings key and new value
+Private Sub SettingsSetLong(SettingKey As String, NewVal As Long)
+	ImpLog.LogInfo("AppVars, setting Long " & SettingKey & " to " & NewVal)
+	SettingsMap.Put(SettingKey, NewVal)
+End Sub
+
+
+' Get a int setting for a key
+Private Sub SettingsGetLong(SettingKey As String) As Long
+	Dim Val As Long = SettingsMap.Get(SettingKey)
 	Return Val
 End Sub
 
