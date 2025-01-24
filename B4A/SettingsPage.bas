@@ -539,8 +539,3 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 	
 End Sub
 
-
-Private Sub CleanLicenseKeyString(EnteredLicKeyStr As String) As String
-	Dim CleanedLicKeyStr As String = EnteredLicKeyStr.Replace("-", "")
-	Return CleanedLicKeyStr
-End Sub
