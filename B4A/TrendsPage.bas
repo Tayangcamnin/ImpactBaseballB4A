@@ -124,7 +124,7 @@ Public Sub SetSessionList(NewList As List) As Boolean
 	AvgOfMaxTop = SessionHelper.SensorSampleDataCreateAndInitialize
 	AvgOfMaxBottom = SessionHelper.SensorSampleDataCreateAndInitialize
 	
-	Return SessionHelper.SessionFindAvgMax(TrendsSessionList, AvgOfMaxTop, AvgOfMaxBottom)
+	Return SessionHelper.SessionFindAvgMax(TrendsSessionList, AvgOfMaxTop, AvgOfMaxBottom, AppVars.SettingsGetUseEnhancedSamples)
 End Sub
 
 ' Adds left vs right comparison for muscle with a basename to the page.  Controls will be dynamically
