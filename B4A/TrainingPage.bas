@@ -137,7 +137,7 @@ Public Sub SetSessionList(NewList As List) As Boolean
 	AvgOfMaxTop = SessionHelper.SensorSampleDataCreateAndInitialize
 	AvgOfMaxBottom = SessionHelper.SensorSampleDataCreateAndInitialize
 	
-	Return SessionHelper.SessionFindAvgMax(TrainingSessionList, AvgOfMaxTop, AvgOfMaxBottom)
+	Return SessionHelper.SessionFindAvgMax(TrainingSessionList, AvgOfMaxTop, AvgOfMaxBottom, AppVars.SettingsGetUseEnhancedSamples)
 End Sub
 
 
@@ -160,6 +160,9 @@ Private Sub MuscleNeedsTraining(MuscleName As String) As Boolean
 End Sub
 
 
+' Find and return the average muscle level for a muscle name
+' MuscleName is the name of the muscle for which a level will be found
+' Returns a muscle level from AppConsts.MUSCLE_LEVEL_XXX
 Private Sub MuscleAvgMaxLevel(MuscleName As String) As Int
 	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleName)
 	Dim AvgMuscleMax As Int = -1
@@ -167,6 +170,17 @@ Private Sub MuscleAvgMaxLevel(MuscleName As String) As Int
 
 	Dim RetMuscleLevel As Int = SessionHelper.SensorValueToMuscleLevel(AvgMuscleMax)
 	Return RetMuscleLevel
+End Sub
+
+
+' Find and return the average muscle sensor level for a muscle name
+' MuscleName is the name of the muscle for which a level will be found
+' Returns the average muscle sensor value from 0 to 100 
+Private Sub MuscleAvgMaxSensorLevel(MuscleName As String) As Int
+	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleName)
+	Dim AvgMuscleMax As Int = -1
+	AvgMuscleMax = SessionHelper.UniversalMuscleIdValue(UniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
+	Return AvgMuscleMax
 End Sub
 
 
@@ -227,7 +241,10 @@ Private Sub CreateMusclePanel(MuscleName As String) As Panel
 	Dim ExerLabelCsb As CSBuilder
 	ExerLabelCsb.Initialize
 	Dim MuscleLevel As Int = MuscleAvgMaxLevel(MuscleName)
-	ExerLabelCsb.RelativeSize(1.2).Append("Perfermed at level: ").Color(SessionHelper.MuscleLevelToARGB(MuscleLevel)).Underline.Bold.Append(SessionHelper.MuscleLevelToColorText(MuscleLevel)).PopAll
+	Dim MuscleSensorVal As Int = MuscleAvgMaxSensorLevel(MuscleName)
+	Dim MuscleARGB As Int = SessionHelper.MuscleLevelToARGB(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
+	Dim ColorText As String = SessionHelper.MuscleLevelToColorText(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
+	ExerLabelCsb.RelativeSize(1.2).Append("Perfermed at level: ("  & MuscleSensorVal & ") ").Color(MuscleARGB).Underline.Bold.Append(ColorText).PopAll
 	
 	ExerLabel.Initialize(MuscleName.Replace(" ", "") & "MuscleExerLabel")
 	ExerLabel.Text = ExerLabelCsb
@@ -251,11 +268,11 @@ Private Sub AddMuscleForTrainingToListIfNeeded(MuscleName As String) As Boolean
 	ImpLog.LogVerbose("TrainingPage, Checking on " & MuscleName)
 	Dim RetVal As Boolean = False
 	
-	If (MuscleNeedsTraining(MuscleName)) Then
+	'If (MuscleNeedsTraining(MuscleName)) Then
 		RetVal = True
 		MuscleNamesThatNeedTraining.Add(MuscleName)
 		ImpLog.LogInfo("TrainingPage, Muscle needs training: " & MuscleName)
-	End If
+	'End If
 	
 	Return RetVal
 End Sub

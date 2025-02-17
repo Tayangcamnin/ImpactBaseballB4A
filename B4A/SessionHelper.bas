@@ -1005,21 +1005,43 @@ Public Sub SensorValueToMuscleLevel(SensorValue As Int) As Int
 End Sub
 
 
-Public Sub MuscleLevelToColorText(Level As Int) As String
-	If (((Level < AppConsts.MUSCLE_LEVEL_FIRST) Or (Level > AppConsts.MUSCLE_LEVEL_LAST)) Or ((Level < 0) Or (Level > AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR.Length-1))) Then
+' Find and return a string that is the the name of the color that corresponds to a level
+' Level is the muscle level for which a color text string will be returned.  Must  be one of AppConsts.MUSCLE_LEVEL_XXX
+' LevelForNone specifies a level to use if the passed level is AppConsts.MUSCLE_LEVEL_NONE.  Any AppConsts.MUSCLE_LEVEL_XXX  
+'              value can be passed including AppConsts_MUSCLE_LEVEL_NONE   
+Public Sub MuscleLevelToColorText(Level As Int,  LevelForNone As Int) As String
+	Dim LevelToUse As Int = Level
+	
+	If ((LevelForNone <> AppConsts.MUSCLE_LEVEL_NONE) And (Level == AppConsts.MUSCLE_LEVEL_NONE)) Then
+		LevelToUse = LevelForNone
+	End If
+
+
+	If (((LevelToUse < AppConsts.MUSCLE_LEVEL_FIRST) Or (LevelToUse > AppConsts.MUSCLE_LEVEL_LAST)) Or ((LevelToUse < 0) Or (LevelToUse > AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR.Length-1))) Then
 		Return AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR(AppConsts.MUSCLE_LEVEL_NONE)
 	End If
 	
-	Return AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR(Level)
+	Return AppConsts.MUSCLE_LEVEL_COLOR_TEXT_ARR(LevelToUse)
 	
 End Sub
 
-Public Sub MuscleLevelToARGB(Level As Int) As Int
-	If (((Level < AppConsts.MUSCLE_LEVEL_FIRST) Or (Level > AppConsts.MUSCLE_LEVEL_LAST)) Or ((Level < 0) Or (Level > AppConsts.MUSCLE_LEVEL_ARGB_ARR.Length-1))) Then
-		Return AppConsts.MUSCLE_LEVEL_ARGB_ARR(AppConsts.MUSCLE_LEVEL_NONE)
+
+' Find and return an ARGB value for a muscle level
+' Level is the muscle level for which a color is needed.  It must be one of AppConsts.MUSCLE_LEVEL_XXX values
+' LevelForNone specifies a level to use if the passed level is AppConsts.MUSCLE_LEVEL_NONE.  Any AppConsts.MUSCLE_LEVEL_XXX  
+'              value can be passed including AppConsts_MUSCLE_LEVEL_NONE   
+Public Sub MuscleLevelToARGB(Level As Int, LevelForNone As Int) As Int
+	
+	Dim LevelToUse As Int = Level
+	If ((LevelForNone <> AppConsts.MUSCLE_LEVEL_NONE) And (Level == AppConsts.MUSCLE_LEVEL_NONE)) Then
+		LevelToUse = LevelForNone
 	End If
 	
-	Return AppConsts.MUSCLE_LEVEL_ARGB_ARR(Level)
+	If (((LevelToUse < AppConsts.MUSCLE_LEVEL_FIRST) Or (LevelToUse > AppConsts.MUSCLE_LEVEL_LAST)) Or ((LevelToUse < 0) Or (LevelToUse > AppConsts.MUSCLE_LEVEL_ARGB_ARR.Length-1))) Then
+		Return AppConsts.MUSCLE_LEVEL_ARGB_ARR(AppConsts.MUSCLE_LEVEL_NONE)
+	End If
+
+	Return AppConsts.MUSCLE_LEVEL_ARGB_ARR(LevelToUse)
 	
 End Sub
 
@@ -1726,7 +1748,7 @@ End Sub
 '             SensorSampleData instance must already be created and initialized via 
 '             the SensorSampleDataCreateAndInitialize Subroutine or similar
 ' Returns true if works or false if not
-Public Sub SessionFindAvgMax(SessList As List, AvgOfMaxTop As SensorSampleData, AvgOfMaxBottom As SensorSampleData) As Boolean
+Public Sub SessionFindAvgMax(SessList As List, AvgOfMaxTop As SensorSampleData, AvgOfMaxBottom As SensorSampleData, UseEnhanced As Boolean) As Boolean
 	If ( (SessList == Null) Or (Not(SessList.IsInitialized)) Or (SessList.Size < 1) ) Then
 		Return False
 	End If
@@ -1742,8 +1764,18 @@ Public Sub SessionFindAvgMax(SessList As List, AvgOfMaxTop As SensorSampleData, 
 
 	' Sum all the max values
 	For Each OneSess As Session In SessList
-		Dim OneTopMaxSensorSampleData As SensorSampleData = OneSess.GetCopyOfTopMaxSensorSampleData
-		Dim OneBotMaxSensorSampleData As SensorSampleData = OneSess.GetCopyOfBottomMaxSensorSampleData
+		
+		Dim OneTopMaxSensorSampleData As SensorSampleData
+		Dim OneBotMaxSensorSampleData As SensorSampleData
+		
+		If (UseEnhanced) Then
+			OneTopMaxSensorSampleData = OneSess.GetCopyOfTopEnhancedMaxSensorSampleData
+			OneBotMaxSensorSampleData = OneSess.GetCopyOfBottomEnhancedMaxSensorSampleData
+		Else
+			OneTopMaxSensorSampleData = OneSess.GetCopyOfTopMaxSensorSampleData
+			OneBotMaxSensorSampleData = OneSess.GetCopyOfBottomMaxSensorSampleData
+		End If
+		
 		
 		Dim TopArrIndex As Int = 0
 		For Each TopSensorVal As Int In OneTopMaxSensorSampleData.SensorValList
