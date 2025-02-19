@@ -615,6 +615,11 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
+'	If (Not(AppVars.GetLoggedIn)) Then
+'		B4XPages.ShowPage(PageConsts.LOGIN_PAGE_ID)
+'		Return
+'	End If
+
 	Dim TempCoach As Coach
 	TempCoach.Initialize
 	Utilities.CoachCurrentCopyTo(TempCoach)

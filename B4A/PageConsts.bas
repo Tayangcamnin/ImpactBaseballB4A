@@ -78,6 +78,12 @@ Sub Process_Globals
 	Public SETTINGS_PAGE_ID As String = "SettingsPage"         ' use for AddPage, ShowPage etc
 	Public SETTINGS_LAYOUT_NAME As String = "SettingsLayout"   ' use for LoadLayout
 	Public SETTINGS_PAGE_TITLE As String = "Settings"      	   ' use for SetTitle
+
+	'Settings Page Globals
+	Public LOGIN_PAGE_ID As String = "LoginPage"         ' use for AddPage, ShowPage etc
+	Public LOGIN_LAYOUT_NAME As String = "LoginLayout"   ' use for LoadLayout
+	Public LOGIN_PAGE_TITLE As String = "Login"      	   ' use for SetTitle
+
 	
 End Sub
 

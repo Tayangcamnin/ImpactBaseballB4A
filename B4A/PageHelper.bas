@@ -19,6 +19,7 @@ Sub Class_Globals
 	Private RecSessPage As RecordSessionPage
 	Private AbtPage As AboutPage
 	Private SetPage As SettingsPage
+	Private LogPage As LoginPage
 	
 End Sub
 
@@ -81,5 +82,8 @@ Public Sub PreparePages
 	SetPage.Initialize
 	B4XPages.AddPage(PageConsts.SETTINGS_PAGE_ID, SetPage)
 
+	' Prepare the login page
+	LogPage.Initialize
+	B4XPages.AddPage(PageConsts.LOGIN_PAGE_ID, LogPage)
 	
 End Sub
