@@ -19,6 +19,9 @@ Sub Process_Globals
 	' the smaller of Hight and width factors
 	Private MinFactorPages As Double
 	
+	' Login info
+	Private LoggedIn As Boolean
+	
 	' Map of settings.  Keys are strings from the KEY_XXX consts and values are objects (Strings, Ints, Booleans)
 	' or anything that can be written to and then read from text file via File.ReadMap and File.WriteMap
 	Private SettingsMap As Map
@@ -247,6 +250,7 @@ Public Sub InitAppVarsPages
 	WidthFactorPages = 100%x / AppConsts.APP_DESIGNED_WIDTH
 	HeightFactorPages = 100%y / AppConsts.APP_DESIGNED_HEIGHT
 	MinFactorPages = Min(WidthFactorPages, HeightFactorPages)
+	LoggedIn = False
 End Sub
 
 
@@ -661,4 +665,13 @@ End Sub
 ' The smaller of heightfactorpages and widthfactorpages
 Public Sub GetMinFactorPages As Double
 	Return MinFactorPages
+End Sub
+
+' Is the user logged in
+Public Sub GetLoggedIn As Boolean
+	Return LoggedIn
+End Sub
+
+Public Sub SetLoggedIn(NewVal As Boolean)
+	LoggedIn = NewVal
 End Sub

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1093390674893",
+    "project_id": "impactbaseballfb-4ab86",
+    "storage_bucket": "impactbaseballfb-4ab86.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1093390674893:android:728e53b1595a0001c73284",
+        "android_client_info": {
+          "package_name": "com.coreimpactinc.Impactbaseball"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAor58XtQBq1Rm3lWjVEal26QvN6Rgp3mQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

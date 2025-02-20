@@ -7,14 +7,16 @@ B4A (BASIC for Android) is the android target for the B4X project (See http://ww
 ## Software Development Tools Used
 For this project the following dependencies were used.  Future version of these software packages will likely work but actual versions used provided.
 - B4A from: https://www.b4x.com/b4a.html
-  - (Using version 12.80 64 bit edition)
+  - (Using version 13.10 64 bit edition)
   - B4A installation instructions will have you get download and install:
     - JDK from oracle.com or from OpenJDK
-      - (Using oracle version jdk-8u411-windows-x64 from [oracle.com](https://www.oracle.com/java/technologies/downloads/?er=221886#java8-windows) ) 
+      - (Using OpenJDK 19.0.2) 
     - Android SDK Commandline tools
-      - (Using https://dl.google.com/android/repository/commandlinetools-win-9123335_latest.zip)
+      - Get the commandline tools linked to from the b4x site install instructions
+        (Using https://dl.google.com/android/repository/commandlinetools-win-9123335_latest.zip)
     - Android Required resources from B4A
-      - (Using https://www.b4x.com/android/files/resources_11_22.zip)
+      - Get the required resources linked to from the b4x site install instructions
+        (Using https://www.b4x.com/android/files/resources_7_24.zip)
 
 Emulators (optional)
 - BlueStacks App Player from: https://www.bluestacks.com/download.html
