@@ -29,7 +29,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, PageConsts.LOGIN_PAGE_TITLE)
 
-	'AuthFB.Initialize("auth")
+	AuthFB.Initialize("auth")
 	
 End Sub
 
