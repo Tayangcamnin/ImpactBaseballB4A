@@ -33,14 +33,12 @@ Follow these instructions to setup a build environment using an emulator or a ph
 4. In B4A select from the B4A menu Tools->Configure Paths
 5. In Configure Paths window set java.exe path, for me it was C:\Program Files\Java\jdk-1.8\bin\javac.exe
 6. In Configure Paths window set the Android.jar path, for me it was: C:\android\platforms\android-33\android.jar
-7. Copy the files in each of the following directories to an empty directory like C:\Android\b4a_additional_libs
-- ImpactBaseballB4A/additional_b4a_libs/Archiver
-- ImpactBaseballB4A/additional_b4a_libs/Dialogs4.01
-- ImpactBaseballB4A/additional_b4a_libs/ExoPlayer2 (note: don't copy the files from ExoPlayer3)
-8. In Configure Paths window set the Additional Library path to point to the target directory from previous step (C:\Android\b4a_additional_libs in the example)
-9. Save the paths set in above steps and close the Configure Paths window.
-10. In B4A select the Project->Choose Icon from the IDE menu and select the file ImpactBaseball\B4A\CoreImpactLogo.png file.
-11. In B4A make sure the following libraries are selected (checked) in the Libraries Manager Tab
+7. Copy the files from the google drive link below to an empty directory like C:\Android\b4a_additional_libs
+   [ImpactBaseballB4A/additional_b4a_libs/Archiver](https://drive.google.com/drive/folders/1mEHmZQkBBdXIIY--DloZBBPoIlHN2K9n?usp=sharing)
+9. In Configure Paths window set the Additional Library path to point to the target directory from previous step (C:\Android\b4a_additional_libs in the example)
+10. Save the paths set in above steps and close the Configure Paths window.
+11. In B4A select the Project->Choose Icon from the IDE menu and select the file ImpactBaseball\B4A\CoreImpactLogo.png file.
+12. In B4A make sure the following libraries are selected (checked) in the Libraries Manager Tab
   - Archiver
   - B4XCollections
   - B4XPages
