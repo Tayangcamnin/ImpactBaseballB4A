@@ -164,7 +164,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterInParentWithOffsetAbsolute(RecordSessionB4XImageView.mBase, 0 - RecordSessionB4XImageView.mBase.Width)
 	UiHelper.HorizCenterInParentWithOffsetAbsolute(RecordSessionLabel, RecordSessionB4XImageView.mBase.Width)
 	
-	
 End Sub
 
 
@@ -615,10 +614,13 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
-'	If (Not(AppVars.GetLoggedIn)) Then
-'		B4XPages.ShowPage(PageConsts.LOGIN_PAGE_ID)
-'		Return
-'	End If
+	If (Not(AppVars.GetLoggedIn)) Then
+		CheckFirstSetupTimer.Enabled = False
+		B4XPages.ShowPage(PageConsts.LOGIN_PAGE_ID)
+		Return
+	Else
+		CheckFirstSetupTimer.Enabled = True
+	End If
 
 	Dim TempCoach As Coach
 	TempCoach.Initialize

@@ -8,7 +8,7 @@ Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
 	
-	'Private AuthFB As FirebaseAuth
+	Private AuthFB As FirebaseAuth
 	
 	Private LoginButton As Button 'ignore
 End Sub
