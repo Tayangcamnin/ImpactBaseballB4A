@@ -84,6 +84,8 @@ Sub Class_Globals
 	Private BottomSampleList As List = Null
 	
 	Private ViewSessionLogoB4XImageView As B4XImageView 'ignore
+	
+	Private CameraPanel2 As Panel 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -118,6 +120,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Camera panel
 	ViewSessionCameraPanel.Height = (Root.Height / 2.0) - (ViewSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*3)
+	
+	
+	' camera panel 2
+	CameraPanel2.Width = ViewSessionCameraPanel.Width
+	CameraPanel2.Height = ViewSessionCameraPanel.Height - ViewSessionVideoControlsPanel.Height
+	CameraPanel2.Top = ViewSessionCameraPanel.Top
+	CameraPanel2.Left = ViewSessionCameraPanel.Left
+	CameraPanel2.BringToFront
 	
 	' Status panel position
 	ViewSessionStatusPanel.Top = ViewSessionCameraPanel.Top + ViewSessionCameraPanel.Height + 10dip
@@ -1069,10 +1079,12 @@ Private Sub GoBottomTrans (StatusOnly As Boolean)
 	End If
 		
 	ViewSessionCameraPanel.Height = NewBottom - ViewSessionCameraPanel.Top 
+	CameraPanel2.Height = ViewSessionCameraPanel.Height - ViewSessionVideoControlsPanel.Height
 	
 	HeatMapLabel.TextColor = Colors.Black
 	TapAndHoldLabel.TextColor = Colors.Black
 	
+	CameraPanel2.BringToFront
 	ViewSessionStatusPanel.BringToFront
 	ViewSessionAvatarPanel.BringToFront
 	HeatMapLabel.BringToFront
@@ -1088,6 +1100,7 @@ Private Sub GoBottomOpaque
 	
 	Dim NewBottom As Int = ViewSessionStatusPanel.Top - AppConsts.DEFAULT_CONTROL_SPACING
 	ViewSessionCameraPanel.Height = NewBottom - ViewSessionCameraPanel.Top 
+	CameraPanel2.Height = ViewSessionCameraPanel.Height - ViewSessionVideoControlsPanel.Height
 		
 	Dim BothAvatarDraw As ColorDrawable
 	BothAvatarDraw.Initialize(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS)
@@ -1118,7 +1131,9 @@ Private Sub ViewSessionPlayPauseLabel_Click
 		ViewSessionPlayPauseLabel.Text = "" 'Pause Icon from FontAwesome
 	End If
 	ViewSessionSimpleExoPlayerView.BringToFront
+	CameraPanel2.BringToFront
 	ViewSessionVideoControlsPanel.BringToFront
+
 	
 '	ViewSessionStatusPanel.BringToFront
 '	ViewSessionAvatarPanel.BringToFront
@@ -1181,33 +1196,34 @@ End Sub
 ' The camera panel touch event is used to let the user position the video within the 
 ' playback area by dragging up or down on the screen
 Private Sub ViewSessionCameraPanel_Touch (Action As Int, X As Float, Y As Float)
-	If (Action == ViewSessionCameraPanel.ACTION_DOWN) Then
-		'ImpLog.LogDebug("camera panel touch DOWN at Y: " & Y)
-		CamViewLastY = Y
-
-	Else If (Action == ViewSessionCameraPanel.ACTION_UP) Then
-		'ImpLog.LogDebug("camera panel touch UP")
-		CamViewLastY = 0
-		
-	Else If (Action == ViewSessionCameraPanel.ACTION_MOVE) Then
-		'ImpLog.LogDebug("camera panel touch MOVE")
-		If (CamViewLastY == 0) Then
-			' We always set CamLastViewY in ACTION_DOWN so shouldn't get here, but just in case
-			CamViewLastY = Y
-			Return
-		End If
-		Dim DiffY As Int = CamViewLastY - Y
-		CamViewLastY = Y
-		'ImpLog.LogDebug("camera panel touch MOVE- Y: " & Y & "  DiffY: " & DiffY)
-		Dim NewTop As Int =  ViewSessionSimpleExoPlayerView.Top - DiffY
-		If ((NewTop + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top) Then
-			Return
-		End If
-		If (NewTop > AppConsts.DEFAULT_CONTROL_SPACING) Then
-			Return
-		End If
-		ViewSessionSimpleExoPlayerView.Top = NewTop
-	End If
+'	ImpLog.LogDebug("camera panel touch called")
+'	If (Action == ViewSessionCameraPanel.ACTION_DOWN) Then
+'		ImpLog.LogDebug("camera panel touch DOWN at Y: " & Y)
+'		CamViewLastY = Y
+'
+'	Else If (Action == ViewSessionCameraPanel.ACTION_UP) Then
+'		ImpLog.LogDebug("camera panel touch UP")
+'		CamViewLastY = 0
+'		
+'	Else If (Action == ViewSessionCameraPanel.ACTION_MOVE) Then
+'		ImpLog.LogDebug("camera panel touch MOVE")
+'		If (CamViewLastY == 0) Then
+'			' We always set CamLastViewY in ACTION_DOWN so shouldn't get here, but just in case
+'			CamViewLastY = Y
+'			Return
+'		End If
+'		Dim DiffY As Int = CamViewLastY - Y
+'		CamViewLastY = Y
+'		ImpLog.LogDebug("camera panel touch MOVE- Y: " & Y & "  DiffY: " & DiffY)
+'		Dim NewTop As Int =  ViewSessionSimpleExoPlayerView.Top - DiffY
+'		If ((NewTop + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top) Then
+'			Return
+'		End If
+'		If (NewTop > AppConsts.DEFAULT_CONTROL_SPACING) Then
+'			Return
+'		End If
+'		ViewSessionSimpleExoPlayerView.Top = NewTop
+'	End If
 End Sub
 
 
@@ -1235,4 +1251,38 @@ Private Sub ViewSessionShortBackLabel_Click
 	Dim NewPositionFactor As Double = (VidPlayer.Position - STEP_TICKS) / VidPlayer.Duration
 	SetPlaybackPosition(NewPositionFactor, True)
 	'ImpLog.LogDebug("short back")
+End Sub
+
+Private Sub CameraPanel2_Touch (Action As Int, X As Float, Y As Float)
+	'ImpLog.LogDebug("CameraPanel2_touch called")
+	
+	If (Action == CameraPanel2.ACTION_DOWN) Then
+		'ImpLog.LogDebug("camera panel2 touch DOWN at Y: " & Y)
+		CamViewLastY = Y
+
+	Else If (Action == CameraPanel2.ACTION_UP) Then
+		'ImpLog.LogDebug("camera panel2 touch UP")
+		CamViewLastY = 0
+		
+	Else If (Action == CameraPanel2.ACTION_MOVE) Then
+		'ImpLog.LogDebug("camera panel2 touch MOVE")
+		If (CamViewLastY == 0) Then
+			' We always set CamLastViewY in ACTION_DOWN so shouldn't get here, but just in case
+			CamViewLastY = Y
+			Return
+		End If
+		Dim DiffY As Int = CamViewLastY - Y
+		CamViewLastY = Y
+		'ImpLog.LogDebug("camera panel2 touch MOVE- Y: " & Y & "  DiffY: " & DiffY)
+		Dim NewTop As Int =  ViewSessionSimpleExoPlayerView.Top - DiffY
+		If ((NewTop + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top) Then
+			Return
+		End If
+		If (NewTop > AppConsts.DEFAULT_CONTROL_SPACING) Then
+			Return
+		End If
+		ViewSessionSimpleExoPlayerView.Top = NewTop
+	End If
+
+	
 End Sub
