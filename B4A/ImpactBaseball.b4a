@@ -362,6 +362,7 @@ Library13=randomaccessfile
 Library14=runtimepermissions
 Library15=xui
 Library16=xui views
+Library17=firebaseauth
 Library2=b4xcollections
 Library3=b4xpages
 Library4=ble2
@@ -417,7 +418,7 @@ Module7=AvatarHelper
 Module8=|relative|..\B4XMainPage
 Module9=BackAvatar
 NumberOfFiles=177
-NumberOfLibraries=16
+NumberOfLibraries=17
 NumberOfModules=45
 Version=13.1
 @EndOfDesignText@

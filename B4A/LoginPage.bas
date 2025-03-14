@@ -15,6 +15,7 @@ End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
+
 	Return Me
 End Sub
 
