@@ -656,6 +656,9 @@ Private Sub DoStopRecordingButton
 		Sess.SetName(SessNameToUse)
 		Utilities.SessionAddSessionForCurAthlete(Sess)
 		Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
+
+		Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
+		ToastMessageShow("Session Saved, Score: " & SessScore, False)
 		Return
 	End If
 		
@@ -707,8 +710,9 @@ Private Sub DoStopRecordingButton
 	Utilities.SessionAddSessionForCurAthlete(Sess)
 	Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
-	ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
-
+	Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
+	'ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
+	ToastMessageShow("Session Saved, Score: " & SessScore, False)
 	
 End Sub
 

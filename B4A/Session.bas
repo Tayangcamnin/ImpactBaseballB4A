@@ -946,7 +946,11 @@ Private Sub ScaleSensorSamples(SampList As List, ClipMax As Int, MaxSample As Se
 		ImpLog.LogInfo("Session ScaleSensorSamples- Scale value is: " & ((ClipMax -1) / MaxOfMaxes))
 		Dim SensorIndex As Int
 		For SensorIndex = 0 To AdjustedMaxSamp.SensorValList.Size - 1
-			SensorMultList.Add((ClipMax -1) / MaxOfMaxes)
+			If (MaxOfMaxes < ClipMax) Then
+				SensorMultList.Add(1.0)
+			Else
+				SensorMultList.Add((ClipMax -1) / MaxOfMaxes)
+			End If
 		Next
 	Else
 		ImpLog.LogInfo("Session ScaleSensorSamples- using indivual max values for muscles to scale")
@@ -1405,6 +1409,73 @@ Public Sub GetCopyOfBottomEnhancedAvgSensorSampleData As SensorSampleData
 	Return SessionHelper.CloneSensorSampleData(BottomAvgSensorSampleEnhanced)
 End Sub
 
+
+' Gets the overall score for the session.
+' The score is an Int from 0 to 100 that indicates how "good" the session was.
+' Calling this sub could cause the session to be analyzed if it hasn't been already.
+' This subroutine will always use the raw data, call GetSessionScoreEnhanced if 
+' the score for the enhanced data is needed.
+' Returns the session score or -1 if an error occurs.
+Public Sub GetSessionScore As Int
+	If (Not(AnalyzeRawDone)) Then
+		AnalyzeRaw
+	End If
+	
+	Return GetSessionScoreForMaxSamples(TopMaxSensorSample, BottomMaxSensorSample)
+End Sub
+
+
+' Gets the overall score for the session.
+' The score is an Int from 0 to 100 that indicates how "good" the session was.
+' Calling this sub could cause the session to be analyzed if it hasn't been already.
+' This subroutine will always use the enhance data, call GetSessionScore if 
+' the score for the raw data is needed.
+' Returns the session score or -1 if an error occurs.
+Public Sub GetSessionScoreEnhanced As Int
+	If (Not(AnalyzeEnhancedDone)) Then
+		AnalyzeEnhanced
+	End If
+	
+	Return GetSessionScoreForMaxSamples(TopMaxSensorSampleEnhanced, BottomMaxSensorSampleEnhanced)
+End Sub
+
+
+
+' works for enhanced or raw, just pass the appropriate sensor sample datas
+' TopMax is the max values for each top sensor
+' BotMax is the max values for the bottom sensor
+Private Sub GetSessionScoreForMaxSamples(TopMax As SensorSampleData, BotMax As SensorSampleData) As Int
+	
+	Dim IsPitching As Boolean = IsMotionPitching
+	Dim IsHitting As Boolean = IsMotionHitting
+	If (Not(IsPitching Or IsHitting)) Then
+		ImpLog.LogError("Session GetSessionScoreAny - neither pitching or hitting session")
+		Return -1
+	End If
+	If (IsPitching And IsHitting) Then
+		ImpLog.LogError("Session GetSessionScoreAny - both pitching and hitting session")
+		Return -1
+	End If
+
+	Dim UniMuscleIdList As List
+	
+	If (IsHitting) Then
+		UniMuscleIdList = SessionHelper.UniversalMuscleIdGetAllHitting
+	Else
+		UniMuscleIdList = SessionHelper.UniversalMuscleIdGetAllPitching
+	End If
+
+	Dim UniMaxSum As Double
+	Dim UniMaxAvg As Double
+	Dim UniMaxCount As Int = 0
+	For Each UniId As Int In UniMuscleIdList
+		Dim OneUniVal As Int = SessionHelper.UniversalMuscleIdValue(UniId, TopMax, BotMax)
+		UniMaxSum = UniMaxSum + OneUniVal
+		UniMaxCount = UniMaxCount + 1
+	Next
+	UniMaxAvg = UniMaxSum / UniMaxCount
+	Return Round(UniMaxAvg)
+End Sub
 
 
 Public Sub GetSessionDurationTicks As Long

@@ -1802,3 +1802,15 @@ Public Sub SessionFindAvgMax(SessList As List, AvgOfMaxTop As SensorSampleData, 
 	Return True
 End Sub
 
+
+' Calcuates a session score for a session using raw or enhanced samples whichever
+' is currently active.
+Public Sub CalcSessionScore(Sess As Session) As Int
+	Dim UseEnh As Boolean = AppVars.SettingsGetUseEnhancedSamples
+	If UseEnh Then
+		Return Sess.GetSessionScoreEnhanced
+	Else
+		Return Sess.GetSessionScore
+	End If
+	
+End Sub
