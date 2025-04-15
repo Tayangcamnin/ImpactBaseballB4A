@@ -264,14 +264,14 @@ Sub b4xpage_MenuClick(Tag As String)
 		
 		SetMenuItems
 		If (Not(AppVars.SettingsGetSessionRecordSimulateEmg)) Then
-			ToastMessageShow("Recording will use real EMG data", False)
+			ImpToast.ShowError(Root, "Recording will use real EMG data")
 			RecordSessionStartStopLabel.Visible = False
 			RecordSessionWaitingLabel.Visible = True
 			InitDataFlags
 			CI_CoreInterface.EnableDataStreams(1)
 			CI_CoreInterface.EnableDataStreams(2)
 		Else
-			ToastMessageShow("Recording will use simulated EMG data", False)
+			ImpToast.ShowError(Root, "Recording will use simulated EMG data")
 			RecordSessionStartStopLabel.Visible = True
 			RecordSessionWaitingLabel.Visible = False
 			InitDataFlags
@@ -289,7 +289,7 @@ Private Sub StopVideoRecording
 		Cam.StopVideoRecording (TheTaskIndex)
 		'IsRecordingNow = False
 		ImpLog.LogInfo($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
-		'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
+		'ImpToast.Show(Root, $"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
 		Wait For (PrepareSurface) Complete (Success As Boolean)
 	Catch
 		HandleError(LastException)
@@ -316,7 +316,7 @@ End Sub
 '			Cam.StopVideoRecording (TheTaskIndex)
 '			IsRecordingNow = False
 '			ImpLog.LogInfo($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
-'			'ToastMessageShow($"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$, True)
+'			'ImpToast.Show(Root, $"Video file saved: $1.2{File.Size(GetVideoTempDirFullPath, GetVideoTempFileName) / 1024 / 1024} MB"$)
 '			Wait For (PrepareSurface) Complete (Success As Boolean)
 '		End If
 '	Catch
@@ -327,7 +327,7 @@ End Sub
 
 Sub HandleError (Error As Exception)
 	ImpLog.LogError("Exception is: " & Error)
-	ToastMessageShow(Error, True)
+	ImpToast.ShowError(Root, Error)
 	OpenCamera(False)
 	RecordSessionObscureCameraPanel.BringToFront
 End Sub
@@ -379,7 +379,7 @@ Sub OpenCamera (front As Boolean)
 	Wait For B4XPage_PermissionResult (Permission As String, Result As Boolean)
 	If Result = False Then
 		ImpLog.LogError("OpenCamera, did not get PERMISSION_CAMERA")
-		ToastMessageShow("No permission!", True)
+		ImpToast.ShowError(Root, "No permission!")
 		Return
 	End If
 	ImpLog.LogInfo("Did get PERMISSION_CAMERA")
@@ -393,7 +393,7 @@ Sub OpenCamera (front As Boolean)
 
 	If Success = False Then
 		ImpLog.LogError("OpenCamera failed")
-		'ToastMessageShow("Failed to open camera", True)
+		'ImpToast.ShowError(Root, "Failed to open camera")
 	End If
 End Sub
 
@@ -550,7 +550,7 @@ Private Sub DoStartRecordingButton
 	Else
 		' Error starting camera recording
 		ImpLog.LogError("RecordSessionPage, Camera recording failed")
-		ToastMessageShow("Camera failed to record", False)
+		ImpToast.ShowError(Root, "Camera failed to record")
 	End If
 
 End Sub
@@ -637,12 +637,10 @@ Private Sub DoStopRecordingButton
 
 	Else
 		ImpLog.LogInfo("User discarded session before saving.")
-		ToastMessageShow("Session Not Saved", False)
+		ImpToast.Show(Root, "Session Not Saved")
 		Return
 	End If
 		
-	'ToastMessageShow("Saving Session", False)
-	'UiHelper.ImpToastShow(RecordSessionAvitarPanel, "Saving Session")
 	ImpToast.Show(Root, "Saving Session")
 
 	Dim Ath As Athlete
@@ -663,11 +661,7 @@ Private Sub DoStopRecordingButton
 		Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
 		Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
-		'ToastMessageShow("Session Saved, Score: " & SessScore, False)
-		'UiHelper.ImpToastShow(RecordSessionCameraPanel, "Saved, Score: " & SessScore)
-		'ImpToast.SetToastForSessionScore(Root)
-		ImpToast.ShowScoreToast(Root, "Saved, Score: " & SessScore)
-		'ImpToast.SetToastForDefaultValues(Root)
+		ImpToast.ShowScoreToast(Root, SessScore, "Session Saved, Score:")
 		Return
 	End If
 		
@@ -721,11 +715,7 @@ Private Sub DoStopRecordingButton
 
 	Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
 	'ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
-	'UiHelper.ToastMessageAt(10, 10, "Session Saved, Score: " & SessScore, False)
-	'UiHelper.ImpToastShow(RecordSessionCameraPanel, "Saved, Score: " & SessScore)
-	'ImpToast.SetToastForSessionScore(Root)
-	ImpToast.ShowScoreToast(Root, "Saved, Score: " & SessScore)
-	'ImpToast.SetToastForDefaultValues(Root)
+	ImpToast.ShowScoreToast(Root, SessScore, "Session Saved, Score:")
 
 End Sub
 

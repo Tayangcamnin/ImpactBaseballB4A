@@ -48,16 +48,26 @@ Public Sub Show(ViewForToast As B4XView, Text As String) As Boolean
 	Return True
 End Sub
 
+' Application specific Toast message utilizing BCToast
+' There is one BCToast instance for each B4XView that gets reused. if there is already a
+' Toast message visible for the same B4XView then its overwritten with this toast message
+' and the user may not get to see the previous message if it happens fast enough.
+Public Sub ShowError(ViewForToast As B4XView, Text As String) As Boolean
+	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
+	SetBCToastToError(MapToast)
+	MapToast.Show(Text)
+	Return True
+End Sub
+
 
 ' Application specific Toast message utilizing BCToast
 ' There is one BCToast instance for each B4XView that gets reused. if there is already a
 ' Toast message visible for the same B4XView then its overwritten with this toast message
 ' and the user may not get to see the previous message if it happens fast enough.
-Public Sub ShowScoreToast(ViewForToast As B4XView, Text As String) As Boolean
+Public Sub ShowScoreToast(ViewForToast As B4XView, Score As Int, PrependText As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
-	SetBCToastForSessionScore(MapToast)
-	MapToast.DurationMs = 5000
-	MapToast.Show(Text)
+	SetBCToastForSessionScore(MapToast, Score)
+	MapToast.Show(PrependText & " " & Score)
 	Return True
 End Sub
 
@@ -75,8 +85,19 @@ Private Sub SetBCToastToDefaults(OneToast As BCToast)
 End Sub
 
 
-Private Sub SetBCToastForSessionScore(OneToast As BCToast)
-	OneToast.pnl.SetColorAndBorder(Colors.ARGB(255, 0, 255, 0), 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+Private Sub SetBCToastToError(OneToast As BCToast)
+	OneToast.pnl.SetColorAndBorder(Colors.ARGB(255, 197, 124, 124), 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+	OneToast.VerticalCenterPercentage = 85
+	OneToast.DurationMs = 3000
+End Sub
+
+
+Private Sub SetBCToastForSessionScore(OneToast As BCToast, Score As Int)
+
+	Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(Score), AppConsts.MUSCLE_LEVEL_VERY_LOW)
+	OneToast.pnl.SetColorAndBorder(ScoreColor, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+	OneToast.DurationMs = 5000
+
 End Sub
 
 
