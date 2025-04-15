@@ -542,7 +542,9 @@ Private Sub DoStartRecordingButton
 		CI_CoreInterface.StartRecordingSensorSampleData(Dev1SampList, Dev2SampList)
 		'RecordingStartTicks = DateTime.Now
 		RecordingTimeoutTicks = AppVars.SettingsGetMaxSessionSeconds * DateTime.TicksPerSecond + RecordingStartTicks
-		ToastMessageShow("Recording now", False)
+
+		'ToastMessageShow("Recording now", False)
+		ImpToast.Show(Root, "Recording now")
 		RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
 		UpdateAvatarTimer.Enabled = True
 	Else
@@ -639,7 +641,10 @@ Private Sub DoStopRecordingButton
 		Return
 	End If
 		
-	ToastMessageShow("Saving Session", False)
+	'ToastMessageShow("Saving Session", False)
+	'UiHelper.ImpToastShow(RecordSessionAvitarPanel, "Saving Session")
+	ImpToast.Show(Root, "Saving Session")
+
 	Dim Ath As Athlete
 	Ath.Initialize
 	Utilities.AthleteCurrentCopyTo(Ath)
@@ -658,7 +663,11 @@ Private Sub DoStopRecordingButton
 		Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
 		Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
-		ToastMessageShow("Session Saved, Score: " & SessScore, False)
+		'ToastMessageShow("Session Saved, Score: " & SessScore, False)
+		'UiHelper.ImpToastShow(RecordSessionCameraPanel, "Saved, Score: " & SessScore)
+		'ImpToast.SetToastForSessionScore(Root)
+		ImpToast.ShowScoreToast(Root, "Saved, Score: " & SessScore)
+		'ImpToast.SetToastForDefaultValues(Root)
 		Return
 	End If
 		
@@ -712,8 +721,12 @@ Private Sub DoStopRecordingButton
 
 	Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
 	'ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
-	ToastMessageShow("Session Saved, Score: " & SessScore, False)
-	
+	'UiHelper.ToastMessageAt(10, 10, "Session Saved, Score: " & SessScore, False)
+	'UiHelper.ImpToastShow(RecordSessionCameraPanel, "Saved, Score: " & SessScore)
+	'ImpToast.SetToastForSessionScore(Root)
+	ImpToast.ShowScoreToast(Root, "Saved, Score: " & SessScore)
+	'ImpToast.SetToastForDefaultValues(Root)
+
 End Sub
 
 
