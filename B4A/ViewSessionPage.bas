@@ -86,8 +86,8 @@ Sub Class_Globals
 	Private ViewSessionLogoB4XImageView As B4XImageView 'ignore
 	
 	Private CameraPanel2 As Panel 'ignore
-	Private ViewSessionScorePanel As Panel
-	Private ViewSessionScoreLabel As Label
+	Private ViewSessionScorePanel As Panel 'ignore
+	Private ViewSessionScoreLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.

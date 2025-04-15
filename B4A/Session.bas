@@ -1470,9 +1470,14 @@ Private Sub GetSessionScoreForMaxSamples(TopMax As SensorSampleData, BotMax As S
 	Dim UniMaxCount As Int = 0
 	For Each UniId As Int In UniMuscleIdList
 		Dim OneUniVal As Int = SessionHelper.UniversalMuscleIdValue(UniId, TopMax, BotMax)
-		UniMaxSum = UniMaxSum + OneUniVal
-		UniMaxCount = UniMaxCount + 1
+		If (OneUniVal > 0) Then
+			UniMaxSum = UniMaxSum + OneUniVal
+			UniMaxCount = UniMaxCount + 1
+		End If
 	Next
+	If (UniMaxCount == 0) Then
+		Return 0
+	End If
 	UniMaxAvg = UniMaxSum / UniMaxCount
 	Return Round(UniMaxAvg)
 End Sub
