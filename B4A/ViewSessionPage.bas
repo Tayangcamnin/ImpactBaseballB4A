@@ -86,6 +86,8 @@ Sub Class_Globals
 	Private ViewSessionLogoB4XImageView As B4XImageView 'ignore
 	
 	Private CameraPanel2 As Panel 'ignore
+	Private ViewSessionScorePanel As Panel
+	Private ViewSessionScoreLabel As Label
 End Sub
 
 'You can add more parameters here.
@@ -232,7 +234,19 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Dim imgViewHeight As Int = ViewSessionLogoB4XImageView.mBase.Height
 	ViewSessionLogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_NAME_LOGO_BLACK_FILENAME, imgViewWidth, imgViewHeight, True)
 
+	UiHelper.HorizCenterInParent(ViewSessionScorePanel)
+	ViewSessionScorePanel.Top = (100%y * 0.99) - ViewSessionScorePanel.Height
 	
+	ViewSessionScoreLabel.Width = ViewSessionScorePanel.Width
+	ViewSessionScoreLabel.Height = ViewSessionScorePanel.Height
+	ViewSessionScoreLabel.Left = 0
+	ViewSessionScoreLabel.Top = 0
+
+	'UiHelper.HorizCenterInParent(ViewSessionScoreLabel)
+	'UiHelper.VertCenterViewInParent(ViewSessionScoreLabel)
+	
+	
+	'ViewSessionScorePanel.BringToFront
 End Sub
 
 Private Sub SetShowAvatarMaxValues(NewVal As Boolean)
@@ -820,6 +834,12 @@ Private Sub DoPageStart
 
 	RestartVideoPlayer
 	SetShowAvatarMaxValues(False)
+	
+	Dim SessScore As Int = SessionHelper.CalcSessionScore(SessToView)
+	Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(SessScore), AppConsts.MUSCLE_LEVEL_VERY_LOW)
+	
+	ViewSessionScorePanel.Color = ScoreColor
+	ViewSessionScoreLabel.Text = SessScore
 	
 End Sub
 
