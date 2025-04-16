@@ -195,10 +195,10 @@ Private Sub DoLoadDemoDb
 	End If
 
 	If (Utilities.DbLoadDemo) Then
-		ToastMessageShow("Demo Database loaded.", False)
+		ImpToast.ShowSuccess(Root, "Demo Database loaded.")
 	Else
 		ImpLog.LogError("About Page, Database could not be loaded.")
-		ToastMessageShow("Demo Database could not be loaded.", False)
+		ImpToast.ShowError(Root, "Demo Database could not be loaded.")
 	End If
 End Sub
 
@@ -213,10 +213,10 @@ Private Sub DoSaveDb
 	End If
 
 	If (Utilities.DbSaveCopy) Then
-		ToastMessageShow("Database saved.", False)
+		ImpToast.ShowSuccess(Root, "Database saved.")
 	Else
 		ImpLog.LogError("About Page, Database could not be saved.")
-		ToastMessageShow("Database could not be saved.", False)
+		ImpToast.ShowError(Root, "Database could not be saved.")
 	End If
 End Sub
 
@@ -232,10 +232,10 @@ Private Sub DoRestoreDb
 	End If
 
 	If (Utilities.DbRestoreFromCopy) Then
-		ToastMessageShow("Database restored.", False)
+		ImpToast.ShowSuccess(Root, "Database restored.")
 	Else
 		ImpLog.LogError("About Page, Could not restore the database.  Database is in unknown state.")
-		ToastMessageShow("Database could not be restored.", False)
+		ImpToast.ShowError(Root, "Database could not be restored.")
 	End If
 End Sub
 
@@ -250,10 +250,10 @@ Private Sub DoClearDb
 	End If
 
 	If (Utilities.DbWipe) Then
-		ToastMessageShow("Database cleared.", False)
+		ImpToast.ShowSuccess(Root, "Database cleared.")
 	Else
 		ImpLog.LogError("About Page, Could not clear database.")
-		ToastMessageShow("Could not clear database", False)
+		ImpToast.ShowError(Root, "Could not clear database")
 	End If
 End Sub
 
@@ -268,17 +268,17 @@ Private Sub DoDeleteAllAthletes
 	End If
 
 	If (Utilities.AthleteListDeleteAllFromDb()) Then
-		ToastMessageShow("All athletes deleted.", False)
+		ImpToast.ShowSuccess(Root, "All athletes deleted.")
 	Else
 		ImpLog.LogError("About Page, Could not delete all athletes.")
-		ToastMessageShow("Could not delete all athletes.", False)
+		ImpToast.ShowError(Root, "Could not delete all athletes.")
 	End If
 End Sub
 
 ' Export the data base to a predetermined filename in the documents directory.
 ' This works ok but no longer allowed to use this if you want to be in the Play Store
 'Private Sub DoExportDb
-'	ToastMessageShow("Exporting DB to Documents folder", False)
+'	ImpToast.Show(Root, "Exporting DB to Documents folder")
 '	Dim DbExportDir As String = File.DirRootExternal & "/Documents/"
 '	
 '	Dim NowTicks As Long = DateTime.Now
@@ -292,7 +292,7 @@ End Sub
 '	
 '	Dim DbExportFileName As String = "ImpactBaseballDb_" & DateTimeStr & ".zip"
 '	Dim NumFiles As Int = DataFactory.GetDataManager.ExportDataStore(DbExportDir, DbExportFileName)
-'	ToastMessageShow("Finished Exporting " & NumFiles & " files to: " & DbExportFileName, False)
+'	ImpToast.ShowSuccess(Root, "Finished Exporting " & NumFiles & " files to: " & DbExportFileName)
 'End Sub
 
 
@@ -302,7 +302,7 @@ End Sub
 ' with that name.
 Private Sub DoExportDbWithSaveAs As ResumableSub
 	ImpLog.LogInfo("DoExportDbWithSaveAs, starting export")
-	ToastMessageShow("Preparing DB for export", False)
+	ImpToast.Show(Root, "Preparing DB for export")
 	Dim DbExportDir As String = FileHelper.GetTempDirPath
 	
 	Dim NowTicks As Long = DateTime.Now
@@ -327,11 +327,11 @@ Private Sub DoExportDbWithSaveAs As ResumableSub
 	' now we have a temp zip file of the db that we can copy to where the user wants it.
 	Wait For (ExportSaver.SaveAs(File.OpenInput(DbExportDir, DbExportFileName), "application/zip", DbExportFileName)) Complete (Success As Boolean)
 	If (Not(Success)) Then
-		ToastMessageShow("Export canceled", False)
+		ImpToast.Show(Root, "Export canceled")
 	    Return False	
 	End If
 	File.Delete(DbExportDir, DbExportFileName)
-	ToastMessageShow("Export Completed Successfully", False)
+	ImpToast.ShowSuccess(Root, "Export Completed Successfully")
 	Return True
 	
 End Sub
@@ -366,11 +366,11 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 		
 		If (Not(File.Exists(TempDir, TempFileName))) Then
 			ImpLog.LogError("AboutPage, Import DB - Import failed, could not copy to temp dir.")
-			ToastMessageShow("Import failed, could not copy to temp dir.", False)
+			ImpToast.ShowError(Root, "Import failed, could not copy to temp dir.")
 			Return
 		End If
 	
-		ToastMessageShow("Starting Import", False)
+		ImpToast.Show(Root, "Starting Import")
 		ImpLog.LogInfo("AboutPage, Chooser Result - Dir: " & Dir & "  Filename: " & FileName)
 		ImpLog.LogInfo("AboutPage, Temp Dir: " & TempDir & "  Temp Filename: " & TempFileName)
 		
@@ -378,21 +378,21 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 			Dim NumFiles As Int = DataFactory.GetDataManager.ImportDataStore(TempDir, TempFileName)
 			If (NumFiles == -1) Then
 				ImpLog.LogError("AboutPage, Import DB - Import failed. maybe invalid or corrupted file.")
-				ToastMessageShow("Import failed, could be invalid or corrupted file.", False)
+				ImpToast.ShowError(Root, "Import failed, could be invalid or corrupted file.")
 			Else
 				Utilities.ReInitUtilities
 				ImpLog.LogInfo("AboutPage, Import DB - Import Complete.")
-				ToastMessageShow("Import Complete.", False)
+				ImpToast.ShowSuccess(Root, "Import Complete.")
 				
 				' clean up the temp file
 				File.Delete(TempDir, TempFileName)
 			End If
 		Else
 			ImpLog.LogInfo("AboutPage, Import DB - Invalid or no import file selected")
-			ToastMessageShow("Invalid or no import file selected", False)
+			ImpToast.ShowError(Root, "Invalid or no import file selected")
 		End If
 	Else
-		ToastMessageShow("No file selected",True)
+		ImpToast.Show(Root, "No file selected")
 	End If
 		
 End Sub
@@ -448,9 +448,9 @@ Private Sub AboutVersionLabel_Click
 	
 	If (DevModeCounter == 2 And DevModeCounter < DEV_MODE_CLICKS) Then
 		If (AppVars.SettingsGetDevMode == False) Then
-			ToastMessageShow("Tap " & (DEV_MODE_CLICKS - DevModeCounter) & " more times for Dev Mode", False)
+			ImpToast.Show(Root, "Tap " & (DEV_MODE_CLICKS - DevModeCounter) & " more times for Dev Mode")
 		Else
-			ToastMessageShow("Tap " & (DEV_MODE_CLICKS - DevModeCounter) & " more times to leave Dev Mode", False)
+			ImpToast.Show(Root, "Tap " & (DEV_MODE_CLICKS - DevModeCounter) & " more times to leave Dev Mode")
 		End If
 	End If
 	
@@ -458,11 +458,11 @@ Private Sub AboutVersionLabel_Click
 		If (AppVars.SettingsGetDevMode == False) Then
 			MenuHelper.SetDevMode(True)
 			'MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
-			ToastMessageShow("Dev Mode ON", False)
+			ImpToast.ShowSuccess(Root, "Dev Mode ON")
 		Else
 			MenuHelper.SetDevMode(False)
 			'MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
-			ToastMessageShow("Dev Mode OFF", False)
+			ImpToast.ShowSuccess(Root, "Dev Mode OFF")
 		End If
 		MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
 		DevModeCounter = 0

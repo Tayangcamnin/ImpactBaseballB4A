@@ -57,10 +57,10 @@ End Sub
 '
 '	If (activityPermPassed == True) Then
 '		ImpLog.LogInfo("activity permissions check passed")
-'		'ToastMessageShow("Passed", False)
+'		'ImpToast.ShowSuccess(Root, "Passed")
 '	Else
 '		ImpLog.LogError("activity permissions check failed")
-'		'ToastMessageShow("Permissions Check Failed", False)
+'		'ImpToast.ShowError(Root, "Permissions Check Failed")
 '	End If
 '
 '	Return activityPermPassed

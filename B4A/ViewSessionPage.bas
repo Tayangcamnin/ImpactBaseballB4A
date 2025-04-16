@@ -406,7 +406,7 @@ Private Sub DoExportTop
 	Dim FileName As String = SessionHelper.SessionExportGetTopSamplesFileName(BaseFileName)
 	
 	If (Not(File.Exists(FileHelper.GetTempDirPath, FileName))) Then
-		ToastMessageShow("Could not export top sensor data.", False)
+		ImpToast.ShowError(Root, "Could not export top sensor data.")
 		ImpLog.LogError("ViewSessionPage, DoExportTop - No csv file created here: " & File.Combine(FileHelper.GetTempDirPath, FileName))
 		Return
 	End If
@@ -417,12 +417,12 @@ Private Sub DoExportTop
 	' now we have a temp zip file of the db that we can copy to where the user wants it.
 	Wait For (SessTopSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, FileName), "text/csv", FileName)) Complete (Success As Boolean)
 	If (Not(Success)) Then
-		ToastMessageShow("Could not export top sensor data", False)
+		ImpToast.ShowError(Root, "Could not export top sensor data")
 		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, FileName))
 		Return
 	End If
 	File.Delete(FileHelper.GetTempDirPath, FileName)
-	ToastMessageShow("Export complete for top sensor " & FileName, False)
+	ImpToast.ShowSuccess(Root, "Export complete for top sensor " & FileName)
 End Sub
 
 
@@ -437,7 +437,7 @@ Private Sub DoExportBottom
 	Dim FileName As String = SessionHelper.SessionExportGetBottomSamplesFileName(BaseFileName)
 	
 	If (Not(File.Exists(FileHelper.GetTempDirPath, FileName))) Then
-		ToastMessageShow("Could not export bottom sensor data.", False)
+		ImpToast.ShowError(Root, "Could not export bottom sensor data.")
 		ImpLog.LogError("ViewSessionPage, DoExportBottom - No csv file created here: " & File.Combine(FileHelper.GetTempDirPath, FileName))
 		Return
 	End If
@@ -448,12 +448,12 @@ Private Sub DoExportBottom
 	' now we have a temp zip file of the db that we can copy to where the user wants it.
 	Wait For (SessBotSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, FileName), "text/csv", FileName)) Complete (Success As Boolean)
 	If (Not(Success)) Then
-		ToastMessageShow("Could not export bottom sensor data", False)
+		ImpToast.ShowError(Root, "Could not export bottom sensor data")
 		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, FileName))
 		Return
 	End If
 	File.Delete(FileHelper.GetTempDirPath, FileName)
-	ToastMessageShow("Export complete for bottom sensor " & FileName, False)
+	ImpToast.ShowSuccess(Root, "Export complete for bottom sensor " & FileName)
 
 End Sub
 
@@ -499,7 +499,7 @@ Private Sub DoExportSession
 	Dim SessZipFileName As String = SessionHelper.SessionExportGetZipFileName(BaseFileName)
 	
 	If (Not(File.Exists(FileHelper.GetTempDirPath, SessZipFileName))) Then
-		ToastMessageShow("Could not export session.", False)
+		ImpToast.ShowError(Root, "Could not export session.")
 		ImpLog.LogError("ViewSessionPage, DoExportSession - No zip file created here: " & File.Combine(FileHelper.GetTempDirPath, SessZipFileName))
 		Return
 	End If
@@ -510,12 +510,12 @@ Private Sub DoExportSession
 	' now we have a temp zip file of the session that we can copy to where the user wants it.
 	Wait For (SessExportSaver.SaveAs(File.OpenInput(FileHelper.GetTempDirPath, SessZipFileName), "application/zip", SessZipFileName)) Complete (Success As Boolean)
 	If (Not(Success)) Then
-		ToastMessageShow("Export session failed", False)
+		ImpToast.ShowError(Root, "Export session failed")
 		ImpLog.LogError("ViewSessionPage, SaveAs failed for: " & File.Combine(FileHelper.GetTempDirPath, SessZipFileName))
 		Return
 	End If
 	File.Delete(FileHelper.GetTempDirPath, SessZipFileName)
-	ToastMessageShow("Export complete for session", False)
+	ImpToast.ShowSuccess(Root, "Export complete for session")
 
 End Sub
 
@@ -543,14 +543,14 @@ Private Sub DoDeleteSession
 	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
 
 	If (Not(Result)) Then
-		ToastMessageShow("Deletion canceled", False)
+		ImpToast.Show(Root, "Deletion canceled")
 		ImpLog.LogInfo("ViewSessionPage, Session Deletion canceled")
 		Return
 	End If
 
 	'Utilities.SessionListDeleteSession(SessToView)
 	Utilities.SessionBriefListDeleteByIds(SessToView.GetSessionAthleteId, SessToView.GetSessionId)
-	ToastMessageShow("Session deleted", False)
+	ImpToast.ShowSuccess(Root, "Session deleted")
 	ImpLog.LogInfo("ViewSessionPage, deleted session " & SessToView.GetSessionId & " for Athlete: " & SessToView.GetSessionAthleteId)
 
 	B4XPages.GetManager.ClosePage(Me)
@@ -573,9 +573,9 @@ Private Sub DoRenameSession
 	SessToView.SetName(NewSessName)
 	If (Utilities.SessionBriefListUpdateSession(SessToView)) Then
 		SetTitleForSessToView
-		ToastMessageShow("Session Renamed", False)
+		ImpToast.ShowSuccess(Root, "Session Renamed")
 	Else
-		ToastMessageShow("Error Renaming Session", False)
+		ImpToast.ShowError(Root, "Error Renaming Session")
 	End If
 		
 End Sub
@@ -588,10 +588,10 @@ Private Sub DoForcePitching
 	SessToView.SetMotionPitching
 	If (Utilities.SessionBriefListUpdateSession(SessToView)) Then
 		ResetPage(True)
-		ToastMessageShow("Session Set to Pitching", False)
+		ImpToast.ShowSuccess(Root, "Session Set to Pitching")
 	Else
 		ImpLog.LogError("ViewSession- force pitching- Could not set to Pitching")
-		ToastMessageShow("Error", False)
+		ImpToast.ShowError(Root, "Error forcing to pitching")
 	End If
 End Sub
 
@@ -603,10 +603,10 @@ Private Sub DoForceHitting
 	SessToView.SetMotionHitting
 	If (Utilities.SessionBriefListUpdateSession(SessToView)) Then
 		ResetPage(True)
-		ToastMessageShow("Session set to hitting", False)
+		ImpToast.ShowSuccess(Root, "Session set to hitting")
 	Else
 		ImpLog.LogError("ViewSession- force hitting- Could not set to Hitting")
-		ToastMessageShow("Error", False)
+		ImpToast.ShowError(Root, "Error forcing to hitting")
 	End If
 End Sub
 
@@ -1203,7 +1203,7 @@ Private Sub DoAvatarLongClick
 	SetShowAvatarMaxValues(Not(ShowAvatarMaxValues))
 
 	If (ShowAvatarMaxValues) Then
-		ToastMessageShow("Showing heat map max values.  Tap again for video sync.", True)
+		ImpToast.Show(Root, "Showing heat map max values.  Tap again for video sync.")
 		SetAvatarAndStatusToMaxSensorValues
 	Else
 		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)

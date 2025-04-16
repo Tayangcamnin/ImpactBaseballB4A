@@ -10,24 +10,43 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 	Private ViewToToastMap As Map
-
+	
+	Private DefaultBackground As Int
+	Private WarningBackground As Int
+	Private ErrorBackground As Int
+	Private SuccessBackground As Int
+	
 End Sub
 
 
 ' Call once in app before calling any other sub in this Module
 Public Sub InitImpToast
 	ViewToToastMap.Initialize
-	
+	DefaultBackground = Colors.ARGB(255, 200, 200, 200)
+	WarningBackground = Colors.ARGB(255, 222, 212, 155)
+	ErrorBackground = Colors.ARGB(255, 215, 163, 163)
+	SuccessBackground = Colors.ARGB(255, 152, 200, 147)
 End Sub
 
+
+' Gets a BCToast that is mapped to the passed b4xview, if none is mapped yet then
+' creates one and adds it to the map.
+' ViewForToast is the B4XView for which the toast will be displayed
+'              If its Null or uninitialized then the top page view will be used.
 Private Sub GetOrCreateBCToast(ViewForToast As B4XView) As BCToast
 	Dim MyToast As BCToast
+	
+	Dim ViewToUse As B4XView = ViewForToast
+	If (ViewForToast == Null) Or (Not(ViewForToast.IsInitialized)) Then
+		ViewToUse = B4XPages.GetManager.GetTopPage.Root
+	End If
+	
 	Dim SubViewToToastMap As Map = ViewToToastMap
-	Dim MapToast As BCToast = SubViewToToastMap.Get(ViewForToast)
+	Dim MapToast As BCToast = SubViewToToastMap.Get(ViewToUse)
 	If (MapToast == Null) Then
-		MyToast.Initialize(ViewForToast)
+		MyToast.Initialize(ViewToUse)
 		SetBCToastToDefaults(MyToast)
-		SubViewToToastMap.Put(ViewForToast, MyToast)
+		SubViewToToastMap.Put(ViewToUse, MyToast)
 		MapToast = MyToast
 	End If
 	
@@ -37,36 +56,92 @@ Private Sub GetOrCreateBCToast(ViewForToast As B4XView) As BCToast
 End Sub
 
 
-' Application specific Toast message utilizing BCToast
+' Application specific Toast message utilizing BCToast.  This should be used to 
+' convey general informatin to the user.
 ' There is one BCToast instance for each B4XView that gets reused. if there is already a
 ' Toast message visible for the same B4XView then its overwritten with this toast message
 ' and the user may not get to see the previous message if it happens fast enough.
+' ViewForToast is the view for which a toast message will be displayed.
+'              If its Null Or uninitialized Then the top page view will be used.
+' Text is the text to display
+' Returns True if works or false if doesn't
 Public Sub Show(ViewForToast As B4XView, Text As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastToDefaults(MapToast)
+	HideKeyboard
 	MapToast.Show(Text)
 	Return True
 End Sub
 
+
 ' Application specific Toast message utilizing BCToast
+' This should be used to convey success of an operation to the user
 ' There is one BCToast instance for each B4XView that gets reused. if there is already a
 ' Toast message visible for the same B4XView then its overwritten with this toast message
 ' and the user may not get to see the previous message if it happens fast enough.
+' ViewForToast is the view for which a toast message will be displayed.
+'              If its Null Or uninitialized Then the top page view will be used.
+' Text is the text to display
+' Returns True if works or false if doesn't
+Public Sub ShowSuccess(ViewForToast As B4XView, Text As String) As Boolean
+	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
+	SetBCToastToSuccess(MapToast)
+	HideKeyboard
+	MapToast.Show(Text)
+	Return True
+End Sub
+
+
+' Application specific Toast message utilizing BCToast
+' This should be used to convey an error to the user.
+' There is one BCToast instance for each B4XView that gets reused. if there is already a
+' Toast message visible for the same B4XView then its overwritten with this toast message
+' and the user may not get to see the previous message if it happens fast enough.
+' ViewForToast is the view for which a toast message will be displayed.
+'              If its Null Or uninitialized Then the top page view will be used.
+' Text is the text to display
+' Returns True if works or false if doesn't
 Public Sub ShowError(ViewForToast As B4XView, Text As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastToError(MapToast)
+	HideKeyboard
 	MapToast.Show(Text)
 	Return True
 End Sub
 
 
 ' Application specific Toast message utilizing BCToast
+' This should be used to convey an error to the user.
 ' There is one BCToast instance for each B4XView that gets reused. if there is already a
 ' Toast message visible for the same B4XView then its overwritten with this toast message
 ' and the user may not get to see the previous message if it happens fast enough.
-Public Sub ShowScoreToast(ViewForToast As B4XView, Score As Int, PrependText As String) As Boolean
+' ViewForToast is the view for which a toast message will be displayed.
+'              If its Null Or uninitialized Then the top page view will be used.
+' Text is the text to display
+' Returns True if works or false if doesn't
+Public Sub ShowWarning(ViewForToast As B4XView, Text As String) As Boolean
+	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
+	SetBCToastToWarning(MapToast)
+	HideKeyboard
+	MapToast.Show(Text)
+	Return True
+End Sub
+
+' Application specific Toast message utilizing BCToast
+' This should be used to show a score to the user.  the background
+' will be color coded to match the score's level.
+' There is one BCToast instance for each B4XView that gets reused. if there is already a
+' Toast message visible for the same B4XView then its overwritten with this toast message
+' and the user may not get to see the previous message if it happens fast enough.
+' ViewForToast is the view for which a toast message will be displayed.
+'              If its Null Or uninitialized Then the top page view will be used.
+' Score is the score to display. it should be between 0 and 100 inclusive
+' PrepandText is text to display before the score.
+' Returns True if works or false if doesn't
+Public Sub ShowScore(ViewForToast As B4XView, Score As Int, PrependText As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastForSessionScore(MapToast, Score)
+	HideKeyboard
 	MapToast.Show(PrependText & " " & Score)
 	Return True
 End Sub
@@ -79,14 +154,30 @@ End Sub
 
 
 Private Sub SetBCToastToDefaults(OneToast As BCToast)
-	OneToast.pnl.SetColorAndBorder(AppConsts.DEFAULT_BUTTON_DISABLED_TEXT_ARGB, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+	OneToast.pnl.SetColorAndBorder(DefaultBackground, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
+	OneToast.VerticalCenterPercentage = 85
+	OneToast.DurationMs = 3000
+End Sub
+
+Private Sub SetBCToastToSuccess(OneToast As BCToast)
+	OneToast.pnl.SetColorAndBorder(SuccessBackground, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
+	OneToast.VerticalCenterPercentage = 85
+	OneToast.DurationMs = 3000
+End Sub
+
+Private Sub SetBCToastToError(OneToast As BCToast)
+	OneToast.pnl.SetColorAndBorder(ErrorBackground, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
 	OneToast.VerticalCenterPercentage = 85
 	OneToast.DurationMs = 3000
 End Sub
 
 
-Private Sub SetBCToastToError(OneToast As BCToast)
-	OneToast.pnl.SetColorAndBorder(Colors.ARGB(255, 197, 124, 124), 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+Private Sub SetBCToastToWarning(OneToast As BCToast)
+	OneToast.pnl.SetColorAndBorder(WarningBackground, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
 	OneToast.VerticalCenterPercentage = 85
 	OneToast.DurationMs = 3000
 End Sub
@@ -95,12 +186,19 @@ End Sub
 Private Sub SetBCToastForSessionScore(OneToast As BCToast, Score As Int)
 
 	Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(Score), AppConsts.MUSCLE_LEVEL_VERY_LOW)
+	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
 	OneToast.pnl.SetColorAndBorder(ScoreColor, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
 	OneToast.DurationMs = 5000
 
 End Sub
 
-
+Private Sub HideKeyboard
+	
+	Dim Keyboard As IME
+	Keyboard.Initialize("")
+	Keyboard.HideKeyboard
+	
+End Sub
 
 'Private Sub SetToastForSessionScore(ViewForToast As B4XView)
 '	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)

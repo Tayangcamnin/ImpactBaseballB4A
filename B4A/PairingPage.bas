@@ -710,7 +710,7 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		ImpLog.LogInfo("PairingPage, *Core 1* info: " & Dev1IsIn & ", HW Ver: " & Dev1HwVer & ", FW Ver: " & Dev1FwVer & ", BT Ver: " & Dev1BtVer)
 		If (Not(Dev1FwVer == EXPECTED_FW_VER)) Then
 			ImpLog.LogWarn("PairingPage, Core 1 has unexpected FW ver: " & Dev1FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
-			ToastMessageShow("Warning: Core 1 may need FW upgrade.", False)
+			ImpToast.ShowWarning(Root, "Core 1 may need FW upgrade.")
 		End If
 	End If
 	
@@ -743,7 +743,7 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		ImpLog.LogInfo("PairingPage, *Core 2* info: " & Dev2IsIn & ", HW Ver: " & Dev2HwVer & ", FW Ver: " & Dev2FwVer & ", BT Ver: " & Dev2BtVer)
 		If (Not(Dev2FwVer == EXPECTED_FW_VER)) Then
 			ImpLog.LogWarn("PairingPage, Core 2 has unexpected FW ver: " & Dev2FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
-			ToastMessageShow("Warning: Core 2 may need FW upgrade.", False)
+			ImpToast.ShowWarning(Root, "Core 2 may need FW upgrade.")
 		End If
 	End If
 	UpdateDev2Status

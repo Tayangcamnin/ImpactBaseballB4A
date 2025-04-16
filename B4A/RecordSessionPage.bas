@@ -264,14 +264,14 @@ Sub b4xpage_MenuClick(Tag As String)
 		
 		SetMenuItems
 		If (Not(AppVars.SettingsGetSessionRecordSimulateEmg)) Then
-			ImpToast.ShowError(Root, "Recording will use real EMG data")
+			ImpToast.Show(Root, "Recording will use real EMG data")
 			RecordSessionStartStopLabel.Visible = False
 			RecordSessionWaitingLabel.Visible = True
 			InitDataFlags
 			CI_CoreInterface.EnableDataStreams(1)
 			CI_CoreInterface.EnableDataStreams(2)
 		Else
-			ImpToast.ShowError(Root, "Recording will use simulated EMG data")
+			ImpToast.Show(Root, "Recording will use simulated EMG data")
 			RecordSessionStartStopLabel.Visible = True
 			RecordSessionWaitingLabel.Visible = False
 			InitDataFlags
@@ -543,7 +543,7 @@ Private Sub DoStartRecordingButton
 		'RecordingStartTicks = DateTime.Now
 		RecordingTimeoutTicks = AppVars.SettingsGetMaxSessionSeconds * DateTime.TicksPerSecond + RecordingStartTicks
 
-		'ToastMessageShow("Recording now", False)
+		'ImpToast.Show(Root, "Recording now")
 		ImpToast.Show(Root, "Recording now")
 		RecordSessionStartStopLabel.Text = "" ' Stop Recording Icon
 		UpdateAvatarTimer.Enabled = True
@@ -661,7 +661,7 @@ Private Sub DoStopRecordingButton
 		Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
 		Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
-		ImpToast.ShowScoreToast(Root, SessScore, "Session Saved, Score:")
+		ImpToast.ShowScore(Root, SessScore, "Session Saved, Score:")
 		Return
 	End If
 		
@@ -714,8 +714,8 @@ Private Sub DoStopRecordingButton
 	Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
 	Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
-	'ToastMessageShow("Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId, False)
-	ImpToast.ShowScoreToast(Root, SessScore, "Session Saved, Score:")
+	'ImpToast.Show(Root, "Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId)
+	ImpToast.ShowScore(Root, SessScore, "Session Saved, Score:")
 
 End Sub
 
@@ -728,7 +728,7 @@ Private Sub RecordSessionStartStopLabel_Click
 	
 	If (Not(IsRecordingNow)) Then
 		If (Utilities.AthleteCurrentGetSessionCount >= AppVars.SettingsGetMaxSessionsPerAthlete) Then
-			ToastMessageShow("Athlete has max sessions. ", False)
+			ImpToast.ShowError(Root, "Athlete has max sessions. ")
 			B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 		End If
 	End If
@@ -837,7 +837,7 @@ Private Sub UpdateAvatarTimer_Tick
 	
 	If (DateTime.Now > RecordingTimeoutTicks) Then
 		' Recording has gone on too long, force it to end.
-		ToastMessageShow("Recording max length (" & AppVars.SettingsGetMaxSessionSeconds & " seconds) reached.", False)
+		ImpToast.Show(Root, "Recording max length (" & AppVars.SettingsGetMaxSessionSeconds & " seconds) reached.")
 		DoStopRecordingButton
 	End If
 	

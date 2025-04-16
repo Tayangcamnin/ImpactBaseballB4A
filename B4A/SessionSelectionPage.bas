@@ -96,7 +96,7 @@ Private Sub B4XPage_Appear
 	SelectedSessionBriefList.Clear
 
 	If (SessBriefList.Size <= 0) Then
-		ToastMessageShow("No Sessions recorded for currently selected athlete.", True)
+		ImpToast.ShowError(Root, "No Sessions recorded for currently selected athlete.")
 	Else
 		For Each SessBrief As SessionBriefData In SessBriefList
 			Dim csb As CSBuilder = GetCSBuilderForSessBriefList(SessBrief)
@@ -157,7 +157,7 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 			Dim SelBriefIsHitting As Boolean = SessionBriefHelper.SessionBriefIsMotionHitting(SelSessBrief)
 			If (ListIsHitting <> SelBriefIsHitting) Then
 				' selected session doesn't match with the rest of the selected sessions
-				ToastMessageShow("Select all hitting or all pitching sessions", False)
+				ImpToast.Show(Root, "Select all hitting or all pitching sessions")
 				Return
 			End If
 			
@@ -171,7 +171,7 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 				SelectedPanel.Invalidate
 				SelectedSessionBriefList.Add(Value)
 			Else
-				ToastMessageShow("Session limit reached.  Unselect a session to try again.", False)				
+				ImpToast.Show(Root, "Session limit reached.  Unselect a session to try again.")
 			End If
 		Else
 			' in list already so remove it
@@ -194,7 +194,7 @@ Private Sub SessionSelectionCustomListView_ItemClick (Index As Int, Value As Obj
 			B4XPages.ShowPage(PageConsts.VIEW_SESSION_PAGE_ID)
 		Else
 			ImpLog.LogError("SessionSelectionPage- could not read session from DB")
-			ToastMessageShow("Error viewing session", False)
+			ImpToast.ShowError(Root, "Error viewing session")
 		End If
 		
 		SelectedPanel.Color = AppConsts.List_ITEM_UNSELECTED_ARGB
@@ -211,7 +211,7 @@ End Sub
 
 Private Sub SessionSelectionSubmitButton_Click
 	If (SelectedSessionBriefList.Size < 1) Then
-		ToastMessageShow("Select at least one session", False)
+		ImpToast.Show(Root, "Select at least one session")
 	Else
 		Dim MetPg As MetricsPage = B4XPages.GetPage(PageConsts.METRICS_PAGE_ID)
 		Dim SessList As List

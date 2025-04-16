@@ -336,7 +336,7 @@ Private Sub DoExportSettings
 	
 	Wait For (SettingsSaver.SaveAs(File.OpenInput(AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName), AppVars.GetFileMime, "ImpactBaseballSettings.txt")) Complete (Success As Boolean)
 	If (Not(Success)) Then
-		ToastMessageShow("Could not export settings", False)
+		ImpToast.ShowError(Root, "Could not export settings")
 		ImpLog.LogError("SettingsPage, SaveAs failed for: " & File.Combine(AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName))
 		Return
 	End If
@@ -354,7 +354,7 @@ End Sub
 Sub ImportSettingsContentChooser_Result (Success As Boolean, Dir As String, FileName As String)
 
 	If Success = True Then
-		ToastMessageShow("Importing Settings", False)
+		ImpToast.Show(Root, "Importing Settings")
 
 		' First backup old settings file
 		Dim TempDirPath As String = FileHelper.GetTempDirPath
@@ -365,14 +365,14 @@ Sub ImportSettingsContentChooser_Result (Success As Boolean, Dir As String, File
 		End If
 		If (File.Exists(TempDirPath, BackupSettingsFileName)) Then
 			ImpLog.LogError("SettingsPage- Could not delete old backup settings file")
-			ToastMessageShow("Import Failed", False)
+			ImpToast.ShowError(Root, "Import Failed")
 			Return
 		End If
 		AppVars.SettingsSave
 		File.Copy(AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName, TempDirPath, BackupSettingsFileName)
 		If (Not(File.Exists(TempDirPath, BackupSettingsFileName))) Then
 			ImpLog.LogError("SettingsPage- Could not backup settings file")
-			ToastMessageShow("Import Failed", False)
+			ImpToast.ShowError(Root, "Import Failed")
 			Return
 		End If
 		
@@ -386,7 +386,7 @@ Sub ImportSettingsContentChooser_Result (Success As Boolean, Dir As String, File
 		File.Copy("ContentDir", Uri, AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName)
 		If (AppVars.RefreshAppVarsFromFile(False) == False) Then
 			' some error reading from the new file, revert to backup file.
-			ToastMessageShow("Import Failed", False)
+			ImpToast.ShowError(Root, "Import Failed")
 			ImpLog.LogError("SettingsPage- Import failed.  Missing or invalid file. Reverting to backup settings")
 			File.Copy(TempDirPath, BackupSettingsFileName, AppVars.SettingsGetDirPath, AppVars.SettingsGetFileName)
 			If (AppVars.RefreshAppVarsFromFile(False) == False) Then
@@ -395,7 +395,7 @@ Sub ImportSettingsContentChooser_Result (Success As Boolean, Dir As String, File
 				AppVars.RefreshAppVarsFromFile(True)
 			End If
 		Else
-			ToastMessageShow("Import Complete", False)
+			ImpToast.ShowSuccess(Root, "Import Complete")
 		End If
 		
 		' delete the backup settings file
@@ -403,7 +403,7 @@ Sub ImportSettingsContentChooser_Result (Success As Boolean, Dir As String, File
 		SettingsToPage
 		
 	Else
-		ToastMessageShow("No file selected", False)
+		ImpToast.Show(Root, "No file selected")
 	End If
 	
 End Sub
@@ -447,7 +447,7 @@ Private Sub SettingsExportLogsLabel_Click
 	
 	Wait For (LogSaver.SaveAs(File.OpenInput(ImpLog.GetLogDirPath, ImpLog.GetLogFileName), ImpLog.GetLogFileMime, ImpLog.GetLogFileName)) Complete (Success As Boolean)
 	If (Not(Success)) Then
-		ToastMessageShow("Could not export log file", False)
+		ImpToast.ShowError(Root, "Could not export log file")
 		ImpLog.LogError("SettingsPage, SaveAs failed for: " & File.Combine(ImpLog.GetLogDirPath, ImpLog.GetLogFileName))
 		Return
 	End If
@@ -526,10 +526,10 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 		LicKey.Initialize(EnteredLicKeyStr, ImpactIdStr, AppConsts.APP_MAJOR_VERSION_NUM)
 		If (Not(LicKey.Validate)) Then
 			ImpLog.LogError("license key not valid: " & EnteredLicKeyStr & "   ->   " & EnteredLicKeyStr)
-			ToastMessageShow("Invalid License Key, please try again", True)
+			ImpToast.ShowError(Root, "Invalid License Key, please try again")
 		Else
 			AppVars.SettingsSetLicenseKey(LicKey)
-			ToastMessageShow("License Key updated!", False)
+			ImpToast.ShowSuccess(Root, "License Key updated!")
 		End If
 	Else
 		ImpLog.LogInfo("User canceled License Key entry")

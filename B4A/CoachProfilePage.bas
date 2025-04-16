@@ -150,7 +150,7 @@ Private Sub DoSave As Boolean
 	PageToCoach(TempCoach)
 	Utilities.CoachCurrentAssignFrom(TempCoach)
 	Utilities.CoachCurrentStoreToDb
-	ToastMessageShow("Coach Saved", False)
+	ImpToast.ShowSuccess(Root, "Coach Saved")
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 	Return True
 End Sub
@@ -192,11 +192,11 @@ End Sub
 ' pop up to let the user know what is missing.
 Private Sub CheckRequiredFieldsForSave As Boolean
 	If (CoachProfileFirstNameFloatText.Text.Length < 1) Then
-		ToastMessageShow("First Name is required.", False)
+		ImpToast.ShowError(Root, "First Name is required.")
 		Return False
 	End If
 	If (CoachProfileLastNameFloatText.Text.Length < 1) Then
-		ToastMessageShow("Last Name is required.", False)
+		ImpToast.ShowError(Root, "Last Name is required.")
 		Return False
 	End If
 
@@ -207,7 +207,7 @@ Private Sub CheckRequiredFieldsForSave As Boolean
 		Dim PhoneMatcher As Matcher
 		PhoneMatcher = Regex.Matcher(PhoneRegEx, PhoneText)
 		If (Not(PhoneMatcher.Find)) Then
-			ToastMessageShow("Invalid phone number format", True)
+			ImpToast.ShowError(Root, "Invalid phone number format")
 			Return False
 		End If
 	End If
@@ -218,7 +218,7 @@ Private Sub CheckRequiredFieldsForSave As Boolean
 		Dim EmailMatcher As Matcher
 		EmailMatcher = Regex.Matcher("^(?i)[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])$", EmailText)
 		If (Not(EmailMatcher.Find)) Then
-			ToastMessageShow("Invalid Email Address", True)
+			ImpToast.ShowError(Root, "Invalid Email Address")
 			Return False
 		End If
 	End If
