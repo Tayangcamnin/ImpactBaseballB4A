@@ -52,7 +52,25 @@ Private Sub GetOrCreateBCToast(ViewForToast As B4XView) As BCToast
 	
 	' At this point MapToast is the toast to use, its either newly created and added to the map
 	' or it was in the map already and we are just referencing it.
+	MapToast.PaddingTopBottom = MapToast.PaddingTopBottom + 3dip
+	MyToast.PaddingSides = MapToast.PaddingSides + 2dip
+	
 	Return MapToast
+End Sub
+
+
+' Show a BCToast with the passed text.  Include the toast icon in the message
+' ToastToShow is a BC Toast instance that should have properties set 
+' Text is the text for the message
+Private Sub ShowBCToast(ToastToShow As BCToast, Text As String)
+
+	Dim IconWidth As Int = 30dip 'ignore
+	Dim IconHeight As Int = 30dip 'ignore
+	Dim HalfFontHeight As Int = 6  ' This is just an estimate, shouldn't be hardcoded but its hard to find font height
+	Dim VertAdj As Int = 0 - ((IconHeight) / 2) + HalfFontHeight
+	
+	Dim StrToShow As String = "[img FileName=""profile_default_pic_general.png"" width=" & IconWidth & " height=" & IconHeight & " /]" & "[Vertical="& VertAdj &"]" & "   " & Text & "[/Vertical]"
+	ToastToShow.Show(StrToShow)
 End Sub
 
 
@@ -69,8 +87,9 @@ Public Sub Show(ViewForToast As B4XView, Text As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastToDefaults(MapToast)
 	HideKeyboard
-	MapToast.Show(Text)
+	ShowBCToast(MapToast, Text)
 	Return True
+	
 End Sub
 
 
@@ -87,7 +106,8 @@ Public Sub ShowSuccess(ViewForToast As B4XView, Text As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastToSuccess(MapToast)
 	HideKeyboard
-	MapToast.Show(Text)
+	'MapToast.Show(Text)
+	ShowBCToast(MapToast, Text)
 	Return True
 End Sub
 
@@ -105,7 +125,8 @@ Public Sub ShowError(ViewForToast As B4XView, Text As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastToError(MapToast)
 	HideKeyboard
-	MapToast.Show(Text)
+	ShowBCToast(MapToast, Text)
+	'MapToast.Show(Text)
 	Return True
 End Sub
 
@@ -123,7 +144,8 @@ Public Sub ShowWarning(ViewForToast As B4XView, Text As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastToWarning(MapToast)
 	HideKeyboard
-	MapToast.Show(Text)
+	'MapToast.Show(Text)
+	ShowBCToast(MapToast, Text)
 	Return True
 End Sub
 
@@ -142,7 +164,8 @@ Public Sub ShowScore(ViewForToast As B4XView, Score As Int, PrependText As Strin
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastForSessionScore(MapToast, Score)
 	HideKeyboard
-	MapToast.Show(PrependText & " " & Score)
+	'MapToast.Show(PrependText & " " & Score)
+	ShowBCToast(MapToast, PrependText & " " & Score)
 	Return True
 End Sub
 
