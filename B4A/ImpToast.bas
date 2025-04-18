@@ -69,7 +69,7 @@ Private Sub ShowBCToast(ToastToShow As BCToast, Text As String)
 	Dim HalfFontHeight As Int = 6  ' This is just an estimate, shouldn't be hardcoded but its hard to find font height
 	Dim VertAdj As Int = 0 - ((IconHeight) / 2) + HalfFontHeight
 	
-	Dim StrToShow As String = "[img FileName=""profile_default_pic_general.png"" width=" & IconWidth & " height=" & IconHeight & " /]" & "[Vertical="& VertAdj &"]" & "   " & Text & "[/Vertical]"
+	Dim StrToShow As String = "[img FileName=""toast_icon.png"" width=" & IconWidth & " height=" & IconHeight & " /]" & "[Vertical="& VertAdj &"]" & "   " & Text & "[/Vertical]"
 	ToastToShow.Show(StrToShow)
 End Sub
 
