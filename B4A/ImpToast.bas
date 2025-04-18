@@ -16,6 +16,22 @@ Sub Process_Globals
 	Private ErrorBackground As Int
 	Private SuccessBackground As Int
 	
+	Private DefaultTextColorForToast As Int
+	Private DefaultBorderColorForToast As Int
+	
+	Private Const ICON_WIDTH As Int = 32dip 'ignore
+	Private Const ICON_HEIGHT As Int = 32dip 'ignore
+	
+	' how far down the page the toast should appear by default
+	' 100 is all the way at the bottom, 0 is at the  top
+	Private Const DEFAULT_VERT_PERCENT As Int = 85
+	
+	Private Const DEFAULT_PADDING_TOP_BOTTOM As Int = 3dip
+	Private Const DEFAULT_PADDING_SIDES As Int = 2dip
+	Private Const DEFAULT_BORDER_WIDTH As Int = 2dip
+	
+	Private DEFAULT_TOAST_RADIUS As Int = 15dip
+
 End Sub
 
 
@@ -26,6 +42,9 @@ Public Sub InitImpToast
 	WarningBackground = Colors.ARGB(255, 222, 212, 155)
 	ErrorBackground = Colors.ARGB(255, 215, 163, 163)
 	SuccessBackground = Colors.ARGB(255, 152, 200, 147)
+	
+	DefaultTextColorForToast = Colors.ARGB(255, 0, 0, 0)
+	DefaultBorderColorForToast = Colors.ARGB(255, 0, 0, 0)
 End Sub
 
 
@@ -52,8 +71,8 @@ Private Sub GetOrCreateBCToast(ViewForToast As B4XView) As BCToast
 	
 	' At this point MapToast is the toast to use, its either newly created and added to the map
 	' or it was in the map already and we are just referencing it.
-	MapToast.PaddingTopBottom = MapToast.PaddingTopBottom + 3dip
-	MyToast.PaddingSides = MapToast.PaddingSides + 2dip
+	MapToast.PaddingTopBottom = MapToast.PaddingTopBottom + DEFAULT_PADDING_TOP_BOTTOM
+	MyToast.PaddingSides = MapToast.PaddingSides + DEFAULT_PADDING_SIDES
 	
 	Return MapToast
 End Sub
@@ -64,12 +83,13 @@ End Sub
 ' Text is the text for the message
 Private Sub ShowBCToast(ToastToShow As BCToast, Text As String)
 
-	Dim IconWidth As Int = 30dip 'ignore
-	Dim IconHeight As Int = 30dip 'ignore
-	Dim HalfFontHeight As Int = 6  ' This is just an estimate, shouldn't be hardcoded but its hard to find font height
-	Dim VertAdj As Int = 0 - ((IconHeight) / 2) + HalfFontHeight
+	' This is just an estimate, shouldn't be hardcoded but its hard to find font height
+	Dim Const HalfFontHeight As Int = 6  
 	
-	Dim StrToShow As String = "[img FileName=""toast_icon.png"" width=" & IconWidth & " height=" & IconHeight & " /]" & "[Vertical="& VertAdj &"]" & "   " & Text & "[/Vertical]"
+	' Vertical adjustment of text to make it appear centered with the icon image
+	Dim VertAdj As Int = 0 - ((ICON_HEIGHT) / 2) + HalfFontHeight
+	
+	Dim StrToShow As String = "[img FileName="""& AppConsts.ASSETS_TOAST_ICON_FILENAME &""" width=" & ICON_WIDTH & " height=" & ICON_HEIGHT & " /]" & "[Vertical="& VertAdj &"]" & "   " & Text & "[/Vertical]"
 	ToastToShow.Show(StrToShow)
 End Sub
 
@@ -89,7 +109,6 @@ Public Sub Show(ViewForToast As B4XView, Text As String) As Boolean
 	HideKeyboard
 	ShowBCToast(MapToast, Text)
 	Return True
-	
 End Sub
 
 
@@ -106,7 +125,6 @@ Public Sub ShowSuccess(ViewForToast As B4XView, Text As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastToSuccess(MapToast)
 	HideKeyboard
-	'MapToast.Show(Text)
 	ShowBCToast(MapToast, Text)
 	Return True
 End Sub
@@ -126,7 +144,6 @@ Public Sub ShowError(ViewForToast As B4XView, Text As String) As Boolean
 	SetBCToastToError(MapToast)
 	HideKeyboard
 	ShowBCToast(MapToast, Text)
-	'MapToast.Show(Text)
 	Return True
 End Sub
 
@@ -144,7 +161,6 @@ Public Sub ShowWarning(ViewForToast As B4XView, Text As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastToWarning(MapToast)
 	HideKeyboard
-	'MapToast.Show(Text)
 	ShowBCToast(MapToast, Text)
 	Return True
 End Sub
@@ -164,12 +180,17 @@ Public Sub ShowScore(ViewForToast As B4XView, Score As Int, PrependText As Strin
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastForSessionScore(MapToast, Score)
 	HideKeyboard
-	'MapToast.Show(PrependText & " " & Score)
 	ShowBCToast(MapToast, PrependText & " " & Score)
 	Return True
 End Sub
 
 
+' Find or create a new toast for a view and set its color and border settings
+' ViewForToast is the view for which a toast will be found or created
+' BackgroundColor is the background ARGB color for the toast
+' BorderWidth is the width of the border for the toast
+' BorderColor is the ARGB color for the border
+' borderRadius is the radius of the corners for the border of the toast
 Public Sub SetToastColorAndBoarder(ViewForToast As B4XView, BackgroundColor As Int, BorderWidth As Int, BorderColor As Int, BorderRadius As Int)
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	MapToast.pnl.SetColorAndBorder(BackgroundColor, BorderWidth, BorderColor, BorderRadius)
@@ -177,31 +198,31 @@ End Sub
 
 
 Private Sub SetBCToastToDefaults(OneToast As BCToast)
-	OneToast.pnl.SetColorAndBorder(DefaultBackground, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
-	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
-	OneToast.VerticalCenterPercentage = 85
+	OneToast.pnl.SetColorAndBorder(DefaultBackground, DEFAULT_BORDER_WIDTH, DefaultBorderColorForToast, DEFAULT_TOAST_RADIUS)
+	OneToast.DefaultTextColor = DefaultTextColorForToast
+	OneToast.VerticalCenterPercentage = DEFAULT_VERT_PERCENT
 	OneToast.DurationMs = 3000
 End Sub
 
 Private Sub SetBCToastToSuccess(OneToast As BCToast)
-	OneToast.pnl.SetColorAndBorder(SuccessBackground, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
-	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
-	OneToast.VerticalCenterPercentage = 85
+	OneToast.pnl.SetColorAndBorder(SuccessBackground, DEFAULT_BORDER_WIDTH, DefaultBorderColorForToast, DEFAULT_TOAST_RADIUS)
+	OneToast.DefaultTextColor = DefaultTextColorForToast
+	OneToast.VerticalCenterPercentage = DEFAULT_VERT_PERCENT
 	OneToast.DurationMs = 3000
 End Sub
 
 Private Sub SetBCToastToError(OneToast As BCToast)
-	OneToast.pnl.SetColorAndBorder(ErrorBackground, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
-	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
-	OneToast.VerticalCenterPercentage = 85
-	OneToast.DurationMs = 3000
+	OneToast.pnl.SetColorAndBorder(ErrorBackground, DEFAULT_BORDER_WIDTH, DefaultBorderColorForToast, DEFAULT_TOAST_RADIUS)
+	OneToast.DefaultTextColor = DefaultTextColorForToast
+	OneToast.VerticalCenterPercentage = DEFAULT_VERT_PERCENT
+	OneToast.DurationMs = 3800
 End Sub
 
 
 Private Sub SetBCToastToWarning(OneToast As BCToast)
-	OneToast.pnl.SetColorAndBorder(WarningBackground, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
-	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
-	OneToast.VerticalCenterPercentage = 85
+	OneToast.pnl.SetColorAndBorder(WarningBackground, DEFAULT_BORDER_WIDTH, DefaultBorderColorForToast, DEFAULT_TOAST_RADIUS)
+	OneToast.DefaultTextColor = DefaultTextColorForToast
+	OneToast.VerticalCenterPercentage = DEFAULT_VERT_PERCENT
 	OneToast.DurationMs = 3000
 End Sub
 
@@ -209,8 +230,9 @@ End Sub
 Private Sub SetBCToastForSessionScore(OneToast As BCToast, Score As Int)
 
 	Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(Score), AppConsts.MUSCLE_LEVEL_VERY_LOW)
-	OneToast.DefaultTextColor = Colors.ARGB(255, 0, 0, 0)
-	OneToast.pnl.SetColorAndBorder(ScoreColor, 2dip, Colors.ARGB(255, 0, 0, 0), AppConsts.DEFAULT_BUTTON_RADIUS)
+	OneToast.DefaultTextColor = DefaultTextColorForToast
+	OneToast.pnl.SetColorAndBorder(ScoreColor, DEFAULT_BORDER_WIDTH, DefaultBorderColorForToast, DEFAULT_TOAST_RADIUS)
+	OneToast.VerticalCenterPercentage = DEFAULT_VERT_PERCENT
 	OneToast.DurationMs = 5000
 
 End Sub

@@ -86,6 +86,7 @@ Sub Process_Globals
 	Public Const ASSESTS_DEV_CORE_IMG_CONNECTED_FILENAME As String = "core_device_connected.png"
 
 	Public Const ASSETS_DEMO_DB_FILENAME As String = "demo_db.zip"
+	Public Const ASSETS_TOAST_ICON_FILENAME As String = "toast_icon.png"
 	
 	Public MAX_TICKS As Long = 9223372036854775807
 	Public MIN_TICKS As Long = -9223372036854775808
