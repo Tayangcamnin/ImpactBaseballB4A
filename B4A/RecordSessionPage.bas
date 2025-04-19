@@ -625,6 +625,8 @@ Private Sub DoStopRecordingButton
 		DateTime.DateFormat = SaveFormat
 	End If
 	InputTemplate.Text = SessNameToUse
+	
+	ImpToast.HideToast(Root)
 		
 	Wait For (SaveNameDialog.ShowTemplate(InputTemplate, "OK", "", "Discard Session")) Complete (Result As Int)
 	SaveNameDialog.Close(Result)
@@ -661,7 +663,7 @@ Private Sub DoStopRecordingButton
 		Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
 		Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
-		ImpToast.ShowScore(Root, SessScore, "Session Saved, Score:")
+		ImpToast.ShowScore(Root, SessScore, "Saved, Score:")
 		Return
 	End If
 		
@@ -713,9 +715,9 @@ Private Sub DoStopRecordingButton
 	Utilities.SessionAddSessionForCurAthlete(Sess)
 	Utilities.SessionSaveVideoFileToDb(Sess, FileHelper.GetTempDirPath, IntermediateFileName, True)
 
-	Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
+	'Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
 	'ImpToast.Show(Root, "Session Saved for Athlete: " & Sess.GetSessionAthleteId  & " Session ID: " & Sess.GetSessionId)
-	ImpToast.ShowScore(Root, SessScore, "Session Saved, Score:")
+	'ImpToast.ShowScore(Root, SessScore, "Saved, Score:")
 
 End Sub
 

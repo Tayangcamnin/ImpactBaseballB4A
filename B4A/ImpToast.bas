@@ -26,11 +26,15 @@ Sub Process_Globals
 	' 100 is all the way at the bottom, 0 is at the  top
 	Private Const DEFAULT_VERT_PERCENT As Int = 85
 	
-	Private Const DEFAULT_PADDING_TOP_BOTTOM As Int = 3dip
-	Private Const DEFAULT_PADDING_SIDES As Int = 2dip
+	Private Const DEFAULT_PADDING_TOP_BOTTOM As Int = 9dip
+	Private Const DEFAULT_PADDING_SIDES As Int = 11dip
 	Private Const DEFAULT_BORDER_WIDTH As Int = 2dip
 	
 	Private DEFAULT_TOAST_RADIUS As Int = 15dip
+
+	Private Const DEFAULT_PADDING_SCORE_TOP_BOTTOM As Int = 28dip
+	Private Const DEFAULT_PADDING_SCORE_SIDES As Int = 22dip
+
 
 End Sub
 
@@ -71,9 +75,9 @@ Private Sub GetOrCreateBCToast(ViewForToast As B4XView) As BCToast
 	
 	' At this point MapToast is the toast to use, its either newly created and added to the map
 	' or it was in the map already and we are just referencing it.
-	MapToast.PaddingTopBottom = MapToast.PaddingTopBottom + DEFAULT_PADDING_TOP_BOTTOM
-	MyToast.PaddingSides = MapToast.PaddingSides + DEFAULT_PADDING_SIDES
-	
+	MapToast.PaddingTopBottom = DEFAULT_PADDING_TOP_BOTTOM ' MapToast.PaddingTopBottom + DEFAULT_PADDING_TOP_BOTTOM
+	MyToast.PaddingSides = DEFAULT_PADDING_SIDES ' MapToast.PaddingSides + DEFAULT_PADDING_SIDES
+
 	Return MapToast
 End Sub
 
@@ -92,6 +96,8 @@ Private Sub ShowBCToast(ToastToShow As BCToast, Text As String)
 	Dim StrToShow As String = "[img FileName="""& AppConsts.ASSETS_TOAST_ICON_FILENAME &""" width=" & ICON_WIDTH & " height=" & ICON_HEIGHT & " /]" & "[Vertical="& VertAdj &"]" & "   " & Text & "[/Vertical]"
 	ToastToShow.Show(StrToShow)
 End Sub
+
+
 
 
 ' Application specific Toast message utilizing BCToast.  This should be used to 
@@ -180,10 +186,28 @@ Public Sub ShowScore(ViewForToast As B4XView, Score As Int, PrependText As Strin
 	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
 	SetBCToastForSessionScore(MapToast, Score)
 	HideKeyboard
-	ShowBCToast(MapToast, PrependText & " " & Score)
+	MapToast.PaddingSides = DEFAULT_PADDING_SCORE_SIDES
+	MapToast.PaddingTopBottom = DEFAULT_PADDING_SCORE_TOP_BOTTOM
+	
+	MapToast.Show($"[TextSize=50]${Score}[/TextSize]"$)
+
+'	Dim xui As XUI
+'	Dim BackgroundBitmap As Bitmap
+'	BackgroundBitmap = xui.LoadBitmapResize(File.DirAssets, "toast_score_background.png", 167*2, 67*2, True)
+
 	Return True
 End Sub
 
+
+' Hide the toast for the passed view if its visible
+Public Sub HideToast(ViewForToast As B4XView)
+	Dim SubViewToToastMap As Map = ViewToToastMap
+	Dim MapToast As BCToast = SubViewToToastMap.Get(ViewForToast)
+	If ((MapToast == Null) Or (Not(MapToast.IsInitialized))) Then
+		Return
+	End If
+	MapToast.pnl.Visible = False
+End Sub
 
 ' Find or create a new toast for a view and set its color and border settings
 ' ViewForToast is the view for which a toast will be found or created
@@ -231,7 +255,7 @@ Private Sub SetBCToastForSessionScore(OneToast As BCToast, Score As Int)
 
 	Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(Score), AppConsts.MUSCLE_LEVEL_VERY_LOW)
 	OneToast.DefaultTextColor = DefaultTextColorForToast
-	OneToast.pnl.SetColorAndBorder(ScoreColor, DEFAULT_BORDER_WIDTH, DefaultBorderColorForToast, DEFAULT_TOAST_RADIUS)
+	OneToast.pnl.SetColorAndBorder(ScoreColor, DEFAULT_BORDER_WIDTH, DefaultBorderColorForToast, 120dip)
 	OneToast.VerticalCenterPercentage = DEFAULT_VERT_PERCENT
 	OneToast.DurationMs = 5000
 
