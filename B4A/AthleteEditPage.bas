@@ -280,7 +280,7 @@ End Sub
 Sub ImportSessionContentChooser_Result (Success As Boolean, Dir As String, FileName As String)
 
 	If Success = True Then
-		ToastMessageShow("Preparing Session Import", False)
+		ImpToast.Show(Root, "Preparing Session Import")
 
 		Dim Uri As String = FileName
 		Dim TempFileName As String = "TempImportSess.Zip"
@@ -303,7 +303,7 @@ Sub ImportSessionContentChooser_Result (Success As Boolean, Dir As String, FileN
 		' Make sure copy to temp dir worked
 		If (Not(File.Exists(TempDir, TempFileName))) Then
 			ImpLog.LogError("AthleteEditPage- Import Session - Import failed, could not copy to temp dir.")
-			ToastMessageShow("Import failed, could not copy to temp dir.", False)
+			ImpToast.ShowError(Root, "Import failed, could not copy to temp dir.")
 			Return
 		End If
 	
@@ -317,21 +317,21 @@ Sub ImportSessionContentChooser_Result (Success As Boolean, Dir As String, FileN
 
 			If (ImpSess == Null) Then
 				ImpLog.LogError("AthleteEditPage- Import Session from zip returned null")
-				ToastMessageShow("Import Session failed.", False)
+				ImpToast.ShowError(Root, "Import Session failed.")
 			Else
 				' Add the session to the current athlete (Also the athlete we are editing)
 				If (Utilities.SessionAddSessionForCurAthlete(ImpSess)) Then
 
 					' now move the temporarily held video file to the correct spot in the data store for this athlete.
 					If (Utilities.SessionSaveVideoFileToDb(ImpSess, HoldVidFileDirPath, ImpSess.GetVideoFileName, True)) Then
-						ToastMessageShow("Import Complete", False)
+						ImpToast.ShowSuccess(Root, "Import Complete")
 					Else 
 						ImpLog.LogError("AthleteEditPage- Could not save video file to DB during import")
-						ToastMessageShow("Import Session failed.", False)
+						ImpToast.ShoWError(Root, "Import Session failed.")
 					End If
 				Else
 					ImpLog.LogError("AthleteEditPage- Could not add session during import")
-					ToastMessageShow("Import Session video failed.", False)
+					ImpToast.ShowError(Root, "Import Session video failed.")
 				End If
 			End If
 			
@@ -341,10 +341,10 @@ Sub ImportSessionContentChooser_Result (Success As Boolean, Dir As String, FileN
 
 		Else
 			ImpLog.LogInfo("AthleteEditPage- Import Session Failed - Invalid or no import file selected")
-			ToastMessageShow("Invalid or no import session file selected", False)
+			ImpToast.ShowError(Root, "Invalid or no import session file selected")
 		End If
 	Else
-		ToastMessageShow("No file selected",True)
+		ImpToast.Show(Root, "No file selected")
 	End If
 		
 End Sub
@@ -365,9 +365,9 @@ Sub b4xpage_MenuClick(Tag As String)
 		If (Tag == ATHLETE_EDIT_MENU_IMPORT_SESSION) Then 
 			DoImportSession
 		Else if (Tag == ATHLETE_EDIT_MENU_REINDEX_SESSIONS) Then
-			ToastMessageShow("Reindexing sessions", False)
+			ImpToast.Show(Root, "Reindexing sessions")
 			Utilities.AthleteReindexSessionsById(AthleteToEdit.GetAthleteId)
-			ToastMessageShow("Done reindexing sessions", False)
+			ImpToast.ShowSuccess(Root, "Done reindexing sessions")
 		End If
 	End If
 End Sub
@@ -422,19 +422,19 @@ End Sub
 ' pop up to let the user know what is missing.
 Private Sub CheckRequiredFieldsForSave As Boolean
 	If (AthleteEditFirstNameFloatText.Text.Length < 1) Then
-		ToastMessageShow("First Name is required.", False)
+		ImpToast.ShowError(Root, "First Name is required.")
 		Return False
 	End If
 	If (AthleteEditLastNameFloatText.Text.Length < 1) Then
-		ToastMessageShow("Last Name is required.", False)
+		ImpToast.ShowError(Root, "Last Name is required.")
 		Return False
 	End If
 	If ((Not(AthleteEditLefthandedB4XRadioButton.Checked)) And (Not(AthleteEditRighthandedB4XRadioButton.Checked))) Then
-		ToastMessageShow("Must select right or left handed", False)
+		ImpToast.ShowError(Root, "Must select right or left handed")
 		Return False
 	End If
 	If ((Not(EditAthleteHittingB4XRadioButton.Checked)) And (Not(EditAthletePitchingB4XRadioButton.Checked))) Then
-		ToastMessageShow("Must select Hitting or Pitching motion", False)
+		ImpToast.ShowError(Root, "Must select Hitting or Pitching motion")
 		Return False
 	End If
 
@@ -442,6 +442,7 @@ Private Sub CheckRequiredFieldsForSave As Boolean
 End Sub
 
 Private Sub DoSave As Boolean
+	
 	If (Not(CheckRequiredFieldsForSave)) Then
 		Return False
 	End If
@@ -453,7 +454,7 @@ Private Sub DoSave As Boolean
 		ImpLog.LogError("SaveCurrentAthleteToDb failed")
 		xui.MsgboxAsync("Error while saving.", "Error")
 	Else
-		ToastMessageShow("Athlete Saved", False)
+		ImpToast.ShowSuccess(Root, "Athlete Saved")
 	End If
 
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
@@ -484,6 +485,7 @@ End Sub
 ' and then go back to dashboard.  If we are creating a new athlete then we can 
 ' just set the page to the athlete to edit and return 
 Private Sub AthleteEditDeleteLabel_Click
+
 	If (CurPageMode == PAGE_MODE_NEW) Then
 		AthleteToPage(AthleteToEdit)
 		Return
@@ -494,20 +496,21 @@ Private Sub AthleteEditDeleteLabel_Click
 	Wait For (ConfirmWithUser(ConfirmMsg, Title)) Complete (Result As Boolean)
 
 	If (Not(Result)) Then
-		'ToastMessageShow("Athlete deletion canceled", False)
+		'ImpToast.Show(Root, "Athlete deletion canceled")
 		ImpLog.LogInfo("AthleteEditPage, Athlete deletion canceled")
 		Return
 	End If
 	
 	Utilities.AthleteCurrentDeleteFromDb
-	ToastMessageShow("Athlete deleted", False)
+	ImpToast.ShowSuccess(Root, "Athlete deleted")
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 	
 End Sub
 
 Private Sub AthleteEditRefreshLabel_Click
-	ToastMessageShow("Page refreshed", False)
+	
 	AthleteToPage(AthleteToEdit)
+	ImpToast.ShowSuccess(Root, "Page refreshed")
 End Sub
 
 Private Sub AthleteEditSaveLabel_Click
@@ -525,7 +528,7 @@ Private Sub AthleteEditLastNameFloatText_TextChanged (Old As String, New As Stri
 End Sub
 
 Private Sub AthleteEditNicknameFloatText_TextChanged (Old As String, New As String)
-	UiHelper.ValidateFloatTextField(AthleteEditNickNameFloatText, Old, New, 0, _
+	UiHelper.ValidateFloatTextField(AthleteEditNicknameFloatText, Old, New, 0, _
 	                                NICKNAME_MAX_LEN, NAME_REG_EX)
 End Sub
 

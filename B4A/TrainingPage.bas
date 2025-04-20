@@ -144,20 +144,20 @@ End Sub
 ' Determines if a particular muscle needs training based on it
 ' average top value.  If its at MUSCLE_LEVEL_HIGH or above
 ' then it does not need training else it does.
-Private Sub MuscleNeedsTraining(MuscleName As String) As Boolean
-	
-	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleName)
-	Dim AvgMuscleMax As Int = -1
-	AvgMuscleMax = SessionHelper.UniversalMuscleIdValue(UniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
-
-	Dim RetVal As Boolean = False
-	If (SessionHelper.SensorValueToMuscleLevel(AvgMuscleMax) <> AppConsts.MUSCLE_LEVEL_HIGH) Then
-		' level is not high, so we need for training
-		RetVal = True
-	End If
-	
-	Return RetVal
-End Sub
+'Private Sub MuscleNeedsTraining(MuscleName As String) As Boolean
+'	
+'	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleName)
+'	Dim AvgMuscleMax As Int = -1
+'	AvgMuscleMax = SessionHelper.UniversalMuscleIdValue(UniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
+'
+'	Dim RetVal As Boolean = False
+'	If (SessionHelper.SensorValueToMuscleLevel(AvgMuscleMax) <> AppConsts.MUSCLE_LEVEL_HIGH) Then
+'		' level is not high, so we need for training
+'		RetVal = True
+'	End If
+'	
+'	Return RetVal
+'End Sub
 
 
 ' Find and return the average muscle level for a muscle name

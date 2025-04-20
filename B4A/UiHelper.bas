@@ -12,6 +12,11 @@ Sub Process_Globals
 
 End Sub
 
+' Call once in app before calling any other sub in this Module
+Public Sub InitUiHelper
+	
+End Sub
+
 'Horizontally center a child view inside its parent (usually a panel)
 Public Sub HorizCenterInParent(ViewToCenter As B4XView)
 	Dim ParWidth As Int = ViewToCenter.Parent.Width
@@ -191,6 +196,4 @@ Public Sub ExitThisApp
 	jo.InitializeContext
 	jo.RunMethod("finishAndRemoveTask", Null)
 End Sub
-
-
 

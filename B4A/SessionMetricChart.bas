@@ -168,7 +168,7 @@ End Sub
 Private Sub DrawHeadersX(DoInvalidate As Boolean)
 
 	If ((SessionList == Null) Or (Not(SessionList.IsInitialized)) Or (SessionList.Size<1)) Then
-		ToastMessageShow("No Sessions Selected.", False)
+		ImpToast.ShowError(Null, "No Sessions Selected.")
 		ImpLog.LogError("SessionMetricChart has no sessions")
 		Return
 	End If

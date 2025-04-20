@@ -473,7 +473,7 @@ Private Sub DashboardRecordSessionPanel_Click
 	
 	If (Not(Utilities.AthleteCurrentCheckExistsInDb)) Then
 		Wait For (SelectAthleteMessage) Complete (SelectAthResult As Boolean)
-		'ToastMessageShow("No Athlete Selected.", False)
+		'ImpToast.Show(Root, "No Athlete Selected.")
 		Return 		
 	End If
 	If (Utilities.AthleteCurrentGetSessionCount >= AppVars.SettingsGetMaxSessionsPerAthlete) Then
@@ -488,7 +488,7 @@ Private Sub DashboardRecordSessionPanel_Click
 	End If
 	
 	If (Not(permPassed)) Then
-		'ToastMessageShow("No permissions, please add permissions to this app", True)
+		'ImpToast.ShowError(Root, "No permissions, please add permissions to this app")
 		Wait For (MessageToUser("App Permissions Needed", "Add the following permissions in Android Settings/Apps: " & CRLF & _
 		                                          "  - Location" & CRLF & "  - Nearby devices")) Complete (NoPermsResult As Boolean)
 		Return
@@ -506,7 +506,7 @@ Private Sub DashboardViewSessionsPanel_Click
 	End If
 
 	If (Utilities.SessionBriefListGetSize <= 0) Then
-		ToastMessageShow("No Sessions recorded to view for current athlete", False)
+		ImpToast.Show(Root, "No Sessions recorded to view for current athlete")
 	Else
 		' make sure the session selection page is set to single selectiong mode
 		Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
@@ -525,7 +525,7 @@ Private Sub DashboardMetricsPanel_Click
 	End If
 	
 	If (Utilities.SessionBriefListGetSize <= 0) Then
-		ToastMessageShow("No Sessions recorded for metrics for current athlete", False)
+		ImpToast.Show(Root, "No Sessions recorded for metrics for current athlete")
 	Else
 		' make sure the session selection page is set to single selectiong mode
 		Dim ssp As SessionSelectionPage = B4XPages.GetPage(PageConsts.SESSION_SELECTION_PAGE_ID)
@@ -602,7 +602,7 @@ Private Sub LastRecordedSessionButton_Click
 	Dim LastSessBrief As SessionBriefData
 	LastSessBrief = Utilities.SessionBriefListCloneMostRecent
 	If (LastSessBrief == Null) Then
-		ToastMessageShow("No Sessions recorded for current athlete", False)
+		ImpToast.Show(Root, "No Sessions recorded for current athlete")
 	Else
 		Dim viewSessPg As ViewSessionPage = B4XPages.GetPage(PageConsts.VIEW_SESSION_PAGE_ID)
 		Dim LastSess As Session = Utilities.SessionGetFromDbForSessionBrief(LastSessBrief)
@@ -614,7 +614,6 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
-
 '	If (Not(AppVars.GetLoggedIn)) Then
 '		B4XPages.ShowPage(PageConsts.LOGIN_PAGE_ID)
 '		Return
@@ -772,10 +771,10 @@ Public Sub CheckPermissions As ResumableSub
 
 	If (permPassed == True) Then
 		ImpLog.LogInfo("B4XMainPage permissions check passed")
-		'ToastMessageShow("Passed", False)
+		'ImpToast.ShowSuccess(Root, "Passed")
 	Else
 		ImpLog.LogError("B4XMainpage permissions check failed")
-		'ToastMessageShow("Permissions Check Failed", False)
+		'ImpToast.ShowError(Root, "Permissions Check Failed")
 	End If
 
 	Return permPassed

@@ -184,14 +184,14 @@ End Sub
 
 
 Private Sub DoShowTrendsPage
-	'ToastMessageShow("Hit trends", False)
+	'ImpToast.Show(Root, "Hit trends")
 	Dim TrndPage As TrendsPage = B4XPages.GetPage(PageConsts.TRENDS_PAGE_ID)
 	TrndPage.SetSessionList(SessionList)
 	B4XPages.ShowPage(PageConsts.TRENDS_PAGE_ID)
 End Sub
 
 Private Sub DoShowTrainingPage
-	'ToastMessageShow("TBD Training", False)
+	'ImpToast.Show(Root, "TBD Training")
 	Dim TrainPage As TrainingPage = B4XPages.GetPage(PageConsts.TRAINING_PAGE_ID)
 	TrainPage.SetSessionList(SessionList)
 	B4XPages.ShowPage(PageConsts.TRAINING_PAGE_ID)

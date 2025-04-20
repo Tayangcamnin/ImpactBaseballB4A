@@ -168,7 +168,7 @@ Sub HandleClick(Tag As String) As Boolean
 	Else if (Tag == MENU_ATHLETE_NEW) Then
 		' Show the new athlete page
 		If (Utilities.AthleteListGetSize >= AppVars.SettingsGetMaxAthletes) Then
-			ToastMessageShow("Max number of athletes (" & AppVars.SettingsGetMaxAthletes & ") reached.", True)
+			ImpToast.ShowError(Null, "Max number of athletes (" & AppVars.SettingsGetMaxAthletes & ") reached.")
 		Else
 			Dim AthEditPage As AthleteEditPage = B4XPages.GetPage(PageConsts.ATHLETE_EDIT_PAGE_ID)
 			Dim EmptyAth As Athlete
@@ -199,7 +199,7 @@ Sub HandleClick(Tag As String) As Boolean
 
 	Else if (Tag == MENU_DEV_SETTINGS_TO_DEFAULT) Then
 		AppVars.SettingsToDefaults
-		ToastMessageShow("Settings restored to default values", False)
+		ImpToast.ShowSuccess(Null, "Settings restored to default values")
 		
 	Else If (Tag == MENU_EXIT) Then
 		ImpLog.LogInfo("PageMenuHelper, Exit menu item handled")

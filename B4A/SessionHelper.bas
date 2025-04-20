@@ -1511,33 +1511,33 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 				FoundVid = True
 			Else
 				' Unexpected file encountered
-				ToastMessageShow("Could not Import Session", False)
+				ImpToast.ShowError(Null, "Could not Import Session")
 				ImpLog.LogWarn("SessionHelper- Could not Import Session, unexpected file in zip: " & Key)
 				Return Null
 			End If
 		Next
 
 		If (Not(FoundHeader)) Then
-			ToastMessageShow("Could not Import Session, missing header", False)
+			ImpToast.ShowError(Null, "Could not Import Session, missing header")
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing header file")			
 			Return Null
 		End If
 
 		If (Not(FoundTop)) Then
-			ToastMessageShow("Could not Import Session, missing top sensor data", False)
+			ImpToast.ShowError(Null, "Could not Import Session, missing top sensor data")
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing top sensor data file")
 
 			Return Null
 		End If
 
 		If (Not(FoundBot)) Then
-			ToastMessageShow("Could not Import Session, mission bottom sensor data", False)
+			ImpToast.ShowError(Null, "Could not Import Session, mission bottom sensor data")
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing bottom sensor data file")
 			Return Null
 		End If
 		
 		If (Not(FoundVid)) Then
-			ToastMessageShow("Could not Import Session, missing video", False)
+			ImpToast.ShowError(Null, "Could not Import Session, missing video")
 			ImpLog.LogError("SessionImportFromZip- Could not Import Session, missing video file")
 			Return Null
 		End If
@@ -1559,7 +1559,7 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		File.MakeDir(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR)
 		
 		If (Not(File.Exists(FileHelper.GetTempDirPath, TEMP_UNZIP_DIR))) Then
-			ToastMessageShow("Could not import session directory missing", False)
+			ImpToast.ShowError(Null, "Could not import session directory missing")
 			ImpLog.LogError("SessionImportFromZip- Could not import session temp directory missing")
 			Return Null
 		End If
@@ -1569,7 +1569,7 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		
 		NumFiles = Arc.UnZip(ImportDir, ImportFileName, UnzipDirPath, "ImportSess")
 		If (Not(NumFiles == ExpectedNumberOfFilesInZip)) Then
-			ToastMessageShow("Could not import session. Zip file incorrect.", False)
+			ImpToast.ShowError(Null, "Could not import session. Zip file incorrect.")
 			ImpLog.LogError("Could not import session. Zip file incorrect. Expected: " & ExpectedNumberOfFilesInZip & " files but got: " & NumFiles)
 			Return Null
 		End If
@@ -1585,7 +1585,7 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim SessHitting As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_HITTING)
 		Dim SessPitching As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_PITCHING)
 		If ((Not(SessHitting)) And (Not(SessPitching)))  Then
-			ToastMessageShow("Could not import session. Missing session motion", False)
+			ImpToast.ShowError(Null, "Could not import session. Missing session motion")
 			ImpLog.LogError("Could not import session. Missing session motion")
 			Return Null
 		End If
@@ -1596,7 +1596,7 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim SessRightHand As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_RIGHT_HANDED)
 		Dim SessLeftHand As Boolean = HeaderMap.Get(KEY_SESS_EXP_IS_LEFT_HANDED)
 		If ((Not(SessHitting)) And (Not(SessPitching)))  Then
-			ToastMessageShow("Could not import session. Handedness missing", False)
+			ImpToast.ShowError(Null, "Could not import session. Handedness missing")
 			ImpLog.LogError("Could not import session. Handedness missing")
 			Return Null
 		End If
@@ -1802,3 +1802,15 @@ Public Sub SessionFindAvgMax(SessList As List, AvgOfMaxTop As SensorSampleData, 
 	Return True
 End Sub
 
+
+' Calcuates a session score for a session using raw or enhanced samples whichever
+' is currently active.
+Public Sub CalcSessionScore(Sess As Session) As Int
+	Dim UseEnh As Boolean = AppVars.SettingsGetUseEnhancedSamples
+	If UseEnh Then
+		Return Sess.GetSessionScoreEnhanced
+	Else
+		Return Sess.GetSessionScore
+	End If
+	
+End Sub

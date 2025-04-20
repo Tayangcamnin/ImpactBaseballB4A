@@ -64,6 +64,9 @@ Sub Service_Create
 	
 	TrainingHelper.InitTrainingHelper
 	
+	UiHelper.InitUiHelper
+	ImpToast.InitImpToast
+	
 End Sub
 
 

@@ -106,7 +106,7 @@ Private Sub B4XPage_Appear
 	If (Not(Utilities.AthleteCurrentIsSet)) Then
 		' NPS TODO do something when no current athlete has been set
 		ImpLog.LogError("DeviceTestPage - no current athlete has been set")
-		ToastMessageShow("DeviceTestPage - no current athlete has been set", False)
+		ImpToast.ShowError(Root, "DeviceTestPage - no current athlete has been set")
 		Return
 	End If
 	IsHittingSession = Utilities.AthleteCurrentIsHitting
