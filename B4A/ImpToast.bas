@@ -19,8 +19,8 @@ Sub Process_Globals
 	Private DefaultTextColorForToast As Int
 	Private DefaultBorderColorForToast As Int
 	
-	Private Const ICON_WIDTH As Int = 32dip 'ignore
-	Private Const ICON_HEIGHT As Int = 32dip 'ignore
+	Private Const ICON_WIDTH As Int = 24dip 'ignore
+	Private Const ICON_HEIGHT As Int = 24dip 'ignore
 	
 	' how far down the page the toast should appear by default
 	' 100 is all the way at the bottom, 0 is at the  top
