@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "282"
+	Public Const APP_BUILD_NUMBER As String = "283"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -87,6 +87,7 @@ Sub Process_Globals
 
 	Public Const ASSETS_DEMO_DB_FILENAME As String = "demo_db.zip"
 	Public Const ASSETS_TOAST_ICON_FILENAME As String = "toast_icon.png"
+	Public Const ASSETS_SCORE_BACKGROUND_FILENAME As String = "score_background.png"
 	
 	Public MAX_TICKS As Long = 9223372036854775807
 	Public MIN_TICKS As Long = -9223372036854775808
