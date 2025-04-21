@@ -591,10 +591,10 @@ End Sub
 ' Last Recorded session button clicked
 Private Sub LastRecordedSessionButton_Click
 	
-	'ImpToast.Show(Root, $"With BBCodeView, text is the king. The text layout engine builds the layout based on the text. This is similar to html code. However, unlike html where you need to run a monstrous engine inside your app, here there is no additional engine. BBCodeView is made of a ScrollView with an ImageView and additional views that you can add."$)
-	ImpToast.Show(Root, $"With BBCodeView, text is the king. The engine builds the ${CRLF}layout based on the text. This is similar to html code. ${CRLF}However, unlike html where you need to run a "$)
-
-	Return
+'	'ImpToast.Show(Root, $"With BBCodeView, text is the king. The text layout engine builds the layout based on the text. This is similar to html code. However, unlike html where you need to run a monstrous engine inside your app, here there is no additional engine. BBCodeView is made of a ScrollView with an ImageView and additional views that you can add."$)
+'	ImpToast.Show(Root, $"With BBCodeView, text is the king. The engine builds the ${CRLF}layout based on the text. This is similar to html code. ${CRLF}However, unlike html where you need to run a "$)
+'
+'	Return
 	
 	ImpLog.LogInfo("B4XMainPage, Last Session button clicked")
 	

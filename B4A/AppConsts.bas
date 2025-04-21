@@ -87,7 +87,11 @@ Sub Process_Globals
 
 	Public Const ASSETS_DEMO_DB_FILENAME As String = "demo_db.zip"
 	Public Const ASSETS_TOAST_ICON_FILENAME As String = "toast_icon.png"
-	Public Const ASSETS_SCORE_BACKGROUND_FILENAME As String = "score_background.png"
+	Public Const ASSETS_SCORE_BACKGROUND_NONE_FILENAME As String = "score_background_none.png"
+	Public Const ASSETS_SCORE_BACKGROUND_VERY_LOW_FILENAME As String = "score_background_very_low.png"
+	Public Const ASSETS_SCORE_BACKGROUND_LOW_FILENAME As String = "score_background_low.png"
+	Public Const ASSETS_SCORE_BACKGROUND_MED_FILENAME As String = "score_background_med.png"
+	Public Const ASSETS_SCORE_BACKGROUND_HIGH_FILENAME As String = "score_background_high.png"
 	
 	Public MAX_TICKS As Long = 9223372036854775807
 	Public MIN_TICKS As Long = -9223372036854775808

@@ -90,7 +90,8 @@ Sub Class_Globals
 	Private ViewSessionScoreLabel As Label 'ignore
 	
 	Private NewScorePanel As Panel 'ignore
-	Private TextEngine As BCTextEngine
+	Private ScoreUi As ScoreVis 
+	'Private TextEngine As BCTextEngine
 	Private ScoreBackB4XImageView As B4XImageView 'ignore
 	
 End Sub
@@ -241,6 +242,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	UiHelper.HorizCenterInParent(ViewSessionScorePanel)
 	ViewSessionScorePanel.Top = (100%y * 0.99) - ViewSessionScorePanel.Height
+	ViewSessionScorePanel.Visible = False
 	
 	ViewSessionScoreLabel.Width = ViewSessionScorePanel.Width
 	ViewSessionScoreLabel.Height = ViewSessionScorePanel.Height
@@ -255,36 +257,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	NewScorePanel.Top = TapAndHoldLabel.Top + TapAndHoldLabel.Height + 10dip
 	NewScorePanel.Width = 120dip
 	NewScorePanel.Height = NewScorePanel.Width
-	NewScorePanel.LoadLayout("ToastViewLayout")
-	TextEngine.Initialize(Root)
-	
-	NewScorePanel.Color = Colors.ARGB(128, 230, 230, 230)
-	'NewScorePanel.SetColorAndBorder(Colors.ARGB(255, 255, 0, 0), 2dip, Colors.ARGB(255, 0, 0, 0), 20dip)
 	UiHelper.HorizCenterInParent(NewScorePanel)
-	
-	
-	Dim NumViews As Int = NewScorePanel.NumberOfViews
-	ImpLog.LogDebug("Num Views: " & NumViews)
-	Dim Index As Int
-	For Index = 0 To NumViews - 1
-		Dim TempView As View = NewScorePanel.GetView(Index)
-		ImpLog.LogDebug("veiw number " & Index & "is a " & GetType(TempView))
-		If (Index == 2) Then
-			
-			'Dim TempBBLabel As BBLabel = TempView.Tag
-			ImpLog.LogDebug("veiw number " & Index & " has tag of type " & GetType(TempView.Tag))
-			Dim TempBBLabel As BBLabel = TempView.Tag.As(BBLabel)
-			TempBBLabel.mBase.Color = Colors.ARGB(0, 0, 0, 0)
-			TempBBLabel.Text = $"[B][TextSize=50]${91}[/TextSize][/B]"$
-		End If
-	Next
-	
 
-	Dim ScoreBG As B4XBitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_FILENAME, NewScorePanel.Width, NewScorePanel.Height, True)
-
-	NewScorePanel.SetBackgroundImage(ScoreBG)
+	
+	ScoreUi.Initialize(NewScorePanel)
+	'TextEngine.Initialize(Root)
 
 	NewScorePanel.BringToFront
+	'NewScorePanel.Visible = False
 	
 	
 End Sub
@@ -880,6 +860,8 @@ Private Sub DoPageStart
 	
 	ViewSessionScorePanel.Color = ScoreColor
 	ViewSessionScoreLabel.Text = SessScore
+	
+	ScoreUi.SetScore(SessScore)
 	
 End Sub
 
