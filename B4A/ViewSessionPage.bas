@@ -257,6 +257,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	NewScorePanel.Top = TapAndHoldLabel.Top + TapAndHoldLabel.Height + 10dip
 	NewScorePanel.Width = 120dip
 	NewScorePanel.Height = NewScorePanel.Width
+'	Dim TempDrawable As ColorDrawable
+'	TempDrawable.Initialize2(Colors.ARGB(0, 0, 0, 0), 0, 2, Colors.ARGB(255, 0, 255, 0))
+'	NewScorePanel.Background = TempDrawable
+	
 	UiHelper.HorizCenterInParent(NewScorePanel)
 
 	

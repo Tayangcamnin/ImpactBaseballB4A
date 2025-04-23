@@ -9,7 +9,8 @@ Version=13.1
 Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
-	Private ViewToToastMap As Map
+	Private ViewToTextToastMap As Map
+	Private ViewToScoreToastMap As Map
 	
 	Private DefaultBackground As Int
 	Private WarningBackground As Int
@@ -34,14 +35,18 @@ Sub Process_Globals
 
 	Private Const DEFAULT_PADDING_SCORE_TOP_BOTTOM As Int = 28dip
 	Private Const DEFAULT_PADDING_SCORE_SIDES As Int = 22dip
-
+	
+	Private Const SCORE_TOAST_PANEL_HEIGHT As Int = 200dip ' 120dip
+	Private Const SCORE_TOAST_PANEL_WIDTH As Int = 200dip '120dip
 
 End Sub
 
 
 ' Call once in app before calling any other sub in this Module
 Public Sub InitImpToast
-	ViewToToastMap.Initialize
+	ViewToTextToastMap.Initialize
+	ViewToScoreToastMap.Initialize
+	
 	DefaultBackground = Colors.ARGB(255, 200, 200, 200)
 	WarningBackground = Colors.ARGB(255, 222, 212, 155)
 	ErrorBackground = Colors.ARGB(255, 215, 163, 163)
@@ -52,11 +57,12 @@ Public Sub InitImpToast
 End Sub
 
 
-' Gets a BCToast that is mapped to the passed b4xview, if none is mapped yet then
-' creates one and adds it to the map.
+' Gets a BCToast from a passed view-to-BCToast map. If none is in the map for that view
+' then creates one and adds it to the map.
 ' ViewForToast is the B4XView for which the toast will be displayed
 '              If its Null or uninitialized then the top page view will be used.
-Private Sub GetOrCreateBCToast(ViewForToast As B4XView) As BCToast
+' ViewToBCToastMap is a map with B4XViews as the keys and BCToasts as the values
+Private Sub GetOrCreateBCToastFromMap(ViewForToast As B4XView, ViewToBCToastMap As Map) As BCToast
 	Dim MyToast As BCToast
 	
 	Dim ViewToUse As B4XView = ViewForToast
@@ -64,20 +70,40 @@ Private Sub GetOrCreateBCToast(ViewForToast As B4XView) As BCToast
 		ViewToUse = B4XPages.GetManager.GetTopPage.Root
 	End If
 	
-	Dim SubViewToToastMap As Map = ViewToToastMap
-	Dim MapToast As BCToast = SubViewToToastMap.Get(ViewToUse)
+	Dim MapToast As BCToast = ViewToBCToastMap.Get(ViewToUse)
 	If (MapToast == Null) Then
+		' toast not in the map, so create one and add it to map
 		MyToast.Initialize(ViewToUse)
 		SetBCToastToDefaults(MyToast)
-		SubViewToToastMap.Put(ViewToUse, MyToast)
+		ViewToBCToastMap.Put(ViewToUse, MyToast)
 		MapToast = MyToast
 	End If
-	
-	' At this point MapToast is the toast to use, its either newly created and added to the map
-	' or it was in the map already and we are just referencing it.
-	MapToast.PaddingTopBottom = DEFAULT_PADDING_TOP_BOTTOM ' MapToast.PaddingTopBottom + DEFAULT_PADDING_TOP_BOTTOM
-	MyToast.PaddingSides = DEFAULT_PADDING_SIDES ' MapToast.PaddingSides + DEFAULT_PADDING_SIDES
 
+	' At this point MapToast is the toast to use, its either newly created and added to the map
+	' or it was in the map already and we are just referencing it.  Either way that is what is returned
+
+	Return MapToast
+End Sub
+
+
+' Gets a BCToast that is mapped to the passed b4xview, if none is mapped yet then
+' creates one and adds it to the map.  This is for a Text based toast message.
+' score based toast messages should use GetOrCreateScoreBCToast instead.
+' ViewForToast is the B4XView for which the toast will be displayed
+'              If its Null or uninitialized then the top page view will be used.
+Private Sub GetOrCreateTextBCToast(ViewForToast As B4XView) As BCToast
+	Dim MapToast As BCToast = GetOrCreateBCToastFromMap(ViewForToast, ViewToTextToastMap)
+	Return MapToast
+End Sub
+
+
+' Gets a BCToast that is mapped to the passed b4xview, if none is mapped yet then
+' creates one and adds it to the map. This is for a Score based toast message.
+' Text based toast messages should use GetOrCreateTextBCToast instead.
+' ViewForToast is the B4XView for which the toast will be displayed
+'              If its Null or uninitialized then the top page view will be used.
+Private Sub GetOrCreateScoreBCToast(ViewForToast As B4XView) As BCToast
+	Dim MapToast As BCToast = GetOrCreateBCToastFromMap(ViewForToast, ViewToScoreToastMap)
 	Return MapToast
 End Sub
 
@@ -110,7 +136,7 @@ End Sub
 ' Text is the text to display
 ' Returns True if works or false if doesn't
 Public Sub Show(ViewForToast As B4XView, Text As String) As Boolean
-	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
+	Dim MapToast As BCToast = GetOrCreateTextBCToast(ViewForToast)
 	SetBCToastToDefaults(MapToast)
 	HideKeyboard
 	ShowBCToast(MapToast, Text)
@@ -128,7 +154,7 @@ End Sub
 ' Text is the text to display
 ' Returns True if works or false if doesn't
 Public Sub ShowSuccess(ViewForToast As B4XView, Text As String) As Boolean
-	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
+	Dim MapToast As BCToast = GetOrCreateTextBCToast(ViewForToast)
 	SetBCToastToSuccess(MapToast)
 	HideKeyboard
 	ShowBCToast(MapToast, Text)
@@ -146,7 +172,7 @@ End Sub
 ' Text is the text to display
 ' Returns True if works or false if doesn't
 Public Sub ShowError(ViewForToast As B4XView, Text As String) As Boolean
-	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
+	Dim MapToast As BCToast = GetOrCreateTextBCToast(ViewForToast)
 	SetBCToastToError(MapToast)
 	HideKeyboard
 	ShowBCToast(MapToast, Text)
@@ -164,7 +190,7 @@ End Sub
 ' Text is the text to display
 ' Returns True if works or false if doesn't
 Public Sub ShowWarning(ViewForToast As B4XView, Text As String) As Boolean
-	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
+	Dim MapToast As BCToast = GetOrCreateTextBCToast(ViewForToast)
 	SetBCToastToWarning(MapToast)
 	HideKeyboard
 	ShowBCToast(MapToast, Text)
@@ -182,41 +208,83 @@ End Sub
 ' Score is the score to display. it should be between 0 and 100 inclusive
 ' PrepandText is text to display before the score.
 ' Returns True if works or false if doesn't
-Public Sub ShowScore(ViewForToast As B4XView, Score As Int, PrependText As String) As Boolean
-	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
+Public Sub ShowScoreText(ViewForToast As B4XView, Score As Int, PrependText As String) As Boolean
+	Dim MapToast As BCToast = GetOrCreateTextBCToast(ViewForToast)
 	SetBCToastForSessionScore(MapToast, Score)
 	HideKeyboard
 	MapToast.PaddingSides = DEFAULT_PADDING_SCORE_SIDES
 	MapToast.PaddingTopBottom = DEFAULT_PADDING_SCORE_TOP_BOTTOM
-	
 	MapToast.Show($"[TextSize=50]${Score}[/TextSize]"$)
+	Return True
+End Sub
 
-'	Dim xui As XUI
-'	Dim BackgroundBitmap As Bitmap
-'	BackgroundBitmap = xui.LoadBitmapResize(File.DirAssets, "toast_score_background.png", 167*2, 67*2, True)
+
+Public Sub ShowScore2(ViewForToast As B4XView, Score As Int) As Boolean
+	Dim MapToast As BCToast = GetOrCreateScoreBCToast(ViewForToast)
+	SetBCToastToDefaults(MapToast)
+	
+	MapToast.VerticalCenterPercentage = 80
+	HideKeyboard
+	MapToast.DurationMs = 5000
+	
+	MapToast.Show("")
+	MapToast.pnl.Width = SCORE_TOAST_PANEL_WIDTH
+	MapToast.pnl.Height = SCORE_TOAST_PANEL_HEIGHT
+	MapToast.pnl.SetColorAndBorder(Colors.ARGB(0, 0, 0, 0), 0dip, Colors.ARGB(0, 0, 0, 0), 0)
+	UiHelper.HorizCenterInParent(MapToast.pnl)
+	Dim ScoreDisplay As ScoreVis
+	Dim TempPanel As Panel
+	TempPanel.Initialize("")
+	TempPanel.Width = SCORE_TOAST_PANEL_WIDTH
+	TempPanel.Height = SCORE_TOAST_PANEL_HEIGHT
+	ScoreDisplay.Initialize(TempPanel)
+	MapToast.pnl.RemoveAllViews
+	MapToast.pnl.AddView(TempPanel, 0, 0, TempPanel.Width, TempPanel.Height)	
+	ScoreDisplay.SetScore(Score)
 
 	Return True
 End Sub
 
 
-' Hide the toast for the passed view if its visible
-Public Sub HideToast(ViewForToast As B4XView)
-	Dim SubViewToToastMap As Map = ViewToToastMap
+' Hide the text toast for the passed view if its visible
+Public Sub HideTextToast(ViewForToast As B4XView)
+	Dim SubViewToToastMap As Map = ViewToTextToastMap
 	Dim MapToast As BCToast = SubViewToToastMap.Get(ViewForToast)
 	If ((MapToast == Null) Or (Not(MapToast.IsInitialized))) Then
 		Return
 	End If
+	
 	MapToast.pnl.Visible = False
 End Sub
 
-' Find or create a new toast for a view and set its color and border settings
+
+' Hide the score toast for the passed view if its visible
+Public Sub HideScoreToast(ViewForToast As B4XView)
+	Dim SubViewToToastMap As Map = ViewToScoreToastMap
+	Dim MapToast As BCToast = SubViewToToastMap.Get(ViewForToast)
+	If ((MapToast == Null) Or (Not(MapToast.IsInitialized))) Then
+		Return
+	End If
+	
+	MapToast.pnl.Visible = False
+End Sub
+
+
+' Hide all toasts for the passed view if its visible
+Public Sub HideAllToasts(ViewForToast As B4XView)
+	HideTextToast(ViewForToast)
+	HideScoreToast(ViewForToast)
+End Sub
+
+
+' Find or create a new text toast for a view and set its color and border settings
 ' ViewForToast is the view for which a toast will be found or created
 ' BackgroundColor is the background ARGB color for the toast
 ' BorderWidth is the width of the border for the toast
 ' BorderColor is the ARGB color for the border
 ' borderRadius is the radius of the corners for the border of the toast
-Public Sub SetToastColorAndBoarder(ViewForToast As B4XView, BackgroundColor As Int, BorderWidth As Int, BorderColor As Int, BorderRadius As Int)
-	Dim MapToast As BCToast = GetOrCreateBCToast(ViewForToast)
+Public Sub SetTextToastColorAndBoarder(ViewForToast As B4XView, BackgroundColor As Int, BorderWidth As Int, BorderColor As Int, BorderRadius As Int)
+	Dim MapToast As BCToast = GetOrCreateTextBCToast(ViewForToast)
 	MapToast.pnl.SetColorAndBorder(BackgroundColor, BorderWidth, BorderColor, BorderRadius)
 End Sub
 
@@ -226,6 +294,9 @@ Private Sub SetBCToastToDefaults(OneToast As BCToast)
 	OneToast.DefaultTextColor = DefaultTextColorForToast
 	OneToast.VerticalCenterPercentage = DEFAULT_VERT_PERCENT
 	OneToast.DurationMs = 3000
+	OneToast.PaddingTopBottom = DEFAULT_PADDING_TOP_BOTTOM ' MapToast.PaddingTopBottom + DEFAULT_PADDING_TOP_BOTTOM
+	OneToast.PaddingSides = DEFAULT_PADDING_SIDES ' MapToast.PaddingSides + DEFAULT_PADDING_SIDES
+
 End Sub
 
 Private Sub SetBCToastToSuccess(OneToast As BCToast)
