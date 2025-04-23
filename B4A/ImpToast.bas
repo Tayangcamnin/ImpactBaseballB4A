@@ -36,8 +36,8 @@ Sub Process_Globals
 	Private Const DEFAULT_PADDING_SCORE_TOP_BOTTOM As Int = 28dip
 	Private Const DEFAULT_PADDING_SCORE_SIDES As Int = 22dip
 	
-	Private Const SCORE_TOAST_PANEL_HEIGHT As Int = 200dip ' 120dip
-	Private Const SCORE_TOAST_PANEL_WIDTH As Int = 200dip '120dip
+	Private Const SCORE_TOAST_PANEL_HEIGHT As Int = 120dip
+	Private Const SCORE_TOAST_PANEL_WIDTH As Int = 120dip
 
 End Sub
 
@@ -103,8 +103,19 @@ End Sub
 ' ViewForToast is the B4XView for which the toast will be displayed
 '              If its Null or uninitialized then the top page view will be used.
 Private Sub GetOrCreateScoreBCToast(ViewForToast As B4XView) As BCToast
-	Dim MapToast As BCToast = GetOrCreateBCToastFromMap(ViewForToast, ViewToScoreToastMap)
-	Return MapToast
+	'Dim MapToast As BCToast = GetOrCreateBCToastFromMap(ViewForToast, ViewToScoreToastMap)
+	'Return MapToast
+	
+	Dim ViewToUse As B4XView = ViewForToast
+	If (ViewForToast == Null) Or (Not(ViewForToast.IsInitialized)) Then
+		ViewToUse = B4XPages.GetManager.GetTopPage.Root
+	End If
+	
+	Dim RetToast As BCToast 
+	RetToast.Initialize(ViewToUse)
+	SetBCToastToDefaults(RetToast)
+
+	Return RetToast
 End Sub
 
 

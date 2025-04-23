@@ -6,13 +6,7 @@ Version=13.1
 @EndOfDesignText@
 Sub Class_Globals
 	Private HoldingPanel As Panel
-	Private BackBitmapNone As B4XBitmap
-	Private BackBitmapVeryLow As B4XBitmap
-	Private BackBitmapLow As B4XBitmap
-	Private BackBitmapMed As B4XBitmap
-	Private BackBitmapHigh As B4XBitmap
-	
-	Dim LevelToBackBitmapMap As Map	
+
 	
 	Private Const SCORE_BBLABEL_INDEX As Int = 0
 	
@@ -24,7 +18,7 @@ Sub Class_Globals
 	Private Const HOLDING_PANEL_DEFAULT_WIDTH As Int = 120dip
 
 	
-	Dim xui As XUI
+	'Dim xui As XUI
 
 End Sub
 
@@ -36,20 +30,6 @@ Public Sub Initialize (PanelForVisual As Panel)
 	Dim TextEng As BCTextEngine
 	TextEng.Initialize(PanelForVisual)
 	
-	LevelToBackBitmapMap.Initialize
-	
-	BackBitmapNone = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
-	BackBitmapVeryLow = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_VERY_LOW_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
-	BackBitmapLow = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_LOW_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
-	BackBitmapMed = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_MED_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
-	BackBitmapHigh = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_HIGH_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
-
-	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_NONE, BackBitmapNone)
-	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_VERY_LOW, BackBitmapVeryLow)
-	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_LOW, BackBitmapLow)
-	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_MED, BackBitmapMed)
-	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_HIGH, BackBitmapHigh)
-	
 	GetScoreBBLabel.Text = $"[B][TextSize=50] [/TextSize][/B]"$
 
 End Sub
@@ -57,13 +37,14 @@ End Sub
 
 ' Set the background image for a passed score. the image will be based on the level of the score
 ' very low, low, med, high, or none.
-Private Sub SetBackgroundForScore(SCORE As Int)
-	Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(SCORE)
-	Dim BitmapToUse As B4XBitmap = LevelToBackBitmapMap.Get(Level)
-	If (BitmapToUse == Null) Then
-		BitmapToUse = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
-	End If
-	
+Private Sub SetBackgroundForScore(Score As Int)
+'	Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(SCORE)
+'	Dim BitmapToUse As B4XBitmap = LevelToBackBitmapMap.Get(Level)
+'	If (BitmapToUse == Null) Then
+'		BitmapToUse = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
+'	End If
+'	
+	Dim BitmapToUse As B4XBitmap = ScoreVisHelper.GetBackgroundBitmapForScore(Score, HoldingPanel.Height, HoldingPanel.Height)
 	HoldingPanel.SetBackgroundImage(BitmapToUse)
 End Sub
 

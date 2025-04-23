@@ -65,6 +65,7 @@ Sub Service_Create
 	TrainingHelper.InitTrainingHelper
 	
 	UiHelper.InitUiHelper
+	ScoreVisHelper.InitScoreVisHelper
 	ImpToast.InitImpToast
 	
 End Sub
