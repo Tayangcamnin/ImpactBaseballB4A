@@ -256,7 +256,7 @@ End Sub
 
 
 ' Show's a score toast message using BCToast.  this uses a background bitmap
-' rather than just color and text.  This should be preferred over ShowScoreAsText  
+' rather than just color and text.  This should be preferred over ShowScoreAsText.
 ' ViewForToast is the View for which the toast will be displayed
 ' Score is the score to show should be a number between 0 and 100
 Public Sub ShowScore(ViewForToast As B4XView, Score As Int) As Boolean

@@ -7,17 +7,21 @@ Version=13.1
 Sub Class_Globals
 	Private HoldingPanel As Panel
 
+
+
+	Private Const VISUAL_VARIANT_CIRCLE_ONLY As Int = 2			'ignore
+	Private Const VISUAL_VARIANT_CIRCLE_WITH_SCORE As Int = 0 	'ignore
+	Private CurVisualVarient As Int
 	
 	Private Const SCORE_BBLABEL_INDEX As Int = 0
 	
 	Private Const LABEL_WIDTH_FACTOR As Double = 0.8
-	Private Const LABEL_VERT_CENTER_FACTOR As Double = 0.55
+	Private LABEL_VERT_CENTER_FACTOR As Double = 0.55
 	
 	Private Const SCORE_DEFAULT_FONT_SIZE As Int = 50
 	Private Const HOLDING_PANEL_DEFAULT_HEIGHT As Int = 120dip
 	Private Const HOLDING_PANEL_DEFAULT_WIDTH As Int = 120dip
 
-	
 	'Dim xui As XUI
 
 End Sub
@@ -26,6 +30,13 @@ End Sub
 Public Sub Initialize (PanelForVisual As Panel)
 	HoldingPanel = PanelForVisual
 	HoldingPanel.LoadLayout("ScoreVisLayout")
+	
+	CurVisualVarient = VISUAL_VARIANT_CIRCLE_ONLY
+	'CurVisualVarient = VISUAL_VARIANT_CIRCLE_WITH_SCORE
+
+	If (CurVisualVarient == 2) Then
+		LABEL_VERT_CENTER_FACTOR = 0.5
+	End If
 	
 	Dim TextEng As BCTextEngine
 	TextEng.Initialize(PanelForVisual)
@@ -44,7 +55,7 @@ Private Sub SetBackgroundForScore(Score As Int)
 '		BitmapToUse = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
 '	End If
 '	
-	Dim BitmapToUse As B4XBitmap = ScoreVisHelper.GetBackgroundBitmapForScore(Score, HoldingPanel.Height, HoldingPanel.Height)
+	Dim BitmapToUse As B4XBitmap = ScoreVisHelper.GetBackgroundBitmapForScore(CurVisualVarient, Score, HoldingPanel.Height, HoldingPanel.Height)
 	HoldingPanel.SetBackgroundImage(BitmapToUse)
 End Sub
 

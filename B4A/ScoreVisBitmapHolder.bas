@@ -22,7 +22,7 @@ Sub Class_Globals
 End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
-Public Sub Initialize(Width As Int, Height As Int)
+Public Sub Initialize(VisualVarient As Int, Width As Int, Height As Int)
 	LevelToBackBitmapMap.Initialize
 	
 	BitmapWidth = Width
@@ -32,11 +32,16 @@ Public Sub Initialize(Width As Int, Height As Int)
 		ImpLog.LogWarn("ScoreVisBitmapHolder created with non equal height and width")
 	End If
 	
-	BackBitmapNone = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, Width, Height, True)
-	BackBitmapVeryLow = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_VERY_LOW_FILENAME, Width, Height, True)
-	BackBitmapLow = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_LOW_FILENAME, Width, Height, True)
-	BackBitmapMed = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_MED_FILENAME, Width, Height, True)
-	BackBitmapHigh = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_HIGH_FILENAME, Width, Height, True)
+	Dim Prefix As String = ""
+	If (VisualVarient > 0) Then
+		Prefix = VisualVarient & "_"
+	End If
+	
+	BackBitmapNone = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, Width, Height, True)
+	BackBitmapVeryLow = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_VERY_LOW_FILENAME, Width, Height, True)
+	BackBitmapLow = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_LOW_FILENAME, Width, Height, True)
+	BackBitmapMed = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_MED_FILENAME, Width, Height, True)
+	BackBitmapHigh = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_HIGH_FILENAME, Width, Height, True)
 
 	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_NONE, BackBitmapNone)
 	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_VERY_LOW, BackBitmapVeryLow)

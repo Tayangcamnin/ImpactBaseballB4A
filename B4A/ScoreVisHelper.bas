@@ -20,7 +20,7 @@ Public Sub InitScoreVisHelper
 
 End Sub
 
-Public Sub GetBackgroundBitmapForScore(Score As Int, Height As Int, Width As Int) As B4XBitmap
+Public Sub GetBackgroundBitmapForScore(VisualVarient As Int, Score As Int, Height As Int, Width As Int) As B4XBitmap
 
 	Dim Key As Long = Bit.ShiftLeftLong(Height, 16)
 	Key = Bit.OrLong(Key, Width)
@@ -28,7 +28,7 @@ Public Sub GetBackgroundBitmapForScore(Score As Int, Height As Int, Width As Int
 	Dim Holder As ScoreVisBitmapHolder = LongToBitmapHolderMap.Get(Key)
 	If ((Holder == Null) Or (Not(Holder.IsInitialized))) Then 
 		Dim NewHolder As ScoreVisBitmapHolder
-		NewHolder.Initialize(Width, Height)
+		NewHolder.Initialize(VisualVarient, Width, Height)
 		LongToBitmapHolderMap.Put(Key, NewHolder)
 		Holder = NewHolder
 	End If
