@@ -20,6 +20,8 @@ Sub Process_Globals
 	Private DefaultTextColorForToast As Int
 	Private DefaultBorderColorForToast As Int
 	
+	' Text Toast messages have an icon on the left side.
+	' this is the dimensions to use for the icon.
 	Private Const ICON_WIDTH As Int = 24dip 'ignore
 	Private Const ICON_HEIGHT As Int = 24dip 'ignore
 	
@@ -27,12 +29,14 @@ Sub Process_Globals
 	' 100 is all the way at the bottom, 0 is at the  top
 	Private Const DEFAULT_VERT_PERCENT As Int = 85
 	
+	
 	Private Const DEFAULT_PADDING_TOP_BOTTOM As Int = 9dip
 	Private Const DEFAULT_PADDING_SIDES As Int = 11dip
 	Private Const DEFAULT_BORDER_WIDTH As Int = 2dip
 	
 	Private DEFAULT_TOAST_RADIUS As Int = 15dip
 
+	
 	Private Const DEFAULT_PADDING_SCORE_TOP_BOTTOM As Int = 28dip
 	Private Const DEFAULT_PADDING_SCORE_SIDES As Int = 22dip
 	
@@ -86,6 +90,37 @@ Private Sub GetOrCreateBCToastFromMap(ViewForToast As B4XView, ViewToBCToastMap 
 End Sub
 
 
+' Creates a new BCToast and puts it in the passed map with ViewForToast as the key.
+' If there was already a BCToast in the map for that view then it is hidden and removed from
+' the map. 
+' ViewForToast is the view for which the toast should be created.
+' ViewToBCToastMap is the map that maintains the view to toast mapping
+' Returns the newly created BCToast.  This can be used for a text toast or score toast.
+Private Sub CreateBCToastForMap(ViewForToast As B4XView, ViewToBCToastMap As Map) As BCToast
+	Dim ViewToUse As B4XView = ViewForToast
+	If (ViewForToast == Null) Or (Not(ViewForToast.IsInitialized)) Then
+		ViewToUse = B4XPages.GetManager.GetTopPage.Root
+	End If
+	
+	Dim MapToast As BCToast = ViewToBCToastMap.Get(ViewToUse)
+	If (MapToast <> Null) Then
+		MapToast.pnl.Visible = False
+		ViewToBCToastMap.Remove(ViewToUse)
+		MapToast = Null
+	End If
+	
+	Dim MyToast As BCToast
+	MyToast.Initialize(ViewToUse)
+	SetBCToastToDefaults(MyToast)
+	ViewToBCToastMap.Put(ViewToUse, MyToast)
+	
+	' At this point MyToast is the newly created toast for the view, it has been added to the 
+	' map and it can be returned.
+
+	Return MyToast
+End Sub
+
+
 ' Gets a BCToast that is mapped to the passed b4xview, if none is mapped yet then
 ' creates one and adds it to the map.  This is for a Text based toast message.
 ' score based toast messages should use GetOrCreateScoreBCToast instead.
@@ -97,24 +132,14 @@ Private Sub GetOrCreateTextBCToast(ViewForToast As B4XView) As BCToast
 End Sub
 
 
-' Gets a BCToast that is mapped to the passed b4xview, if none is mapped yet then
-' creates one and adds it to the map. This is for a Score based toast message.
+' Gets a BCToast for the passed b4xview. A new BCToast object will always be 
+' created and any previous BCToast object for the view will be removed.
+' This is for a Score based toast message, not text toast messages.
 ' Text based toast messages should use GetOrCreateTextBCToast instead.
 ' ViewForToast is the B4XView for which the toast will be displayed
 '              If its Null or uninitialized then the top page view will be used.
-Private Sub GetOrCreateScoreBCToast(ViewForToast As B4XView) As BCToast
-	'Dim MapToast As BCToast = GetOrCreateBCToastFromMap(ViewForToast, ViewToScoreToastMap)
-	'Return MapToast
-	
-	Dim ViewToUse As B4XView = ViewForToast
-	If (ViewForToast == Null) Or (Not(ViewForToast.IsInitialized)) Then
-		ViewToUse = B4XPages.GetManager.GetTopPage.Root
-	End If
-	
-	Dim RetToast As BCToast 
-	RetToast.Initialize(ViewToUse)
-	SetBCToastToDefaults(RetToast)
-
+Private Sub CreateScoreBCToast(ViewForToast As B4XView) As BCToast
+	Dim RetToast As BCToast = CreateBCToastForMap(ViewForToast, ViewToScoreToastMap)
 	Return RetToast
 End Sub
 
@@ -219,7 +244,7 @@ End Sub
 ' Score is the score to display. it should be between 0 and 100 inclusive
 ' PrepandText is text to display before the score.
 ' Returns True if works or false if doesn't
-Public Sub ShowScoreText(ViewForToast As B4XView, Score As Int, PrependText As String) As Boolean
+Public Sub ShowScoreAsText(ViewForToast As B4XView, Score As Int, PrependText As String) As Boolean
 	Dim MapToast As BCToast = GetOrCreateTextBCToast(ViewForToast)
 	SetBCToastForSessionScore(MapToast, Score)
 	HideKeyboard
@@ -230,8 +255,12 @@ Public Sub ShowScoreText(ViewForToast As B4XView, Score As Int, PrependText As S
 End Sub
 
 
-Public Sub ShowScore2(ViewForToast As B4XView, Score As Int) As Boolean
-	Dim MapToast As BCToast = GetOrCreateScoreBCToast(ViewForToast)
+' Show's a score toast message using BCToast.  this uses a background bitmap
+' rather than just color and text.  This should be preferred over ShowScoreAsText  
+' ViewForToast is the View for which the toast will be displayed
+' Score is the score to show should be a number between 0 and 100
+Public Sub ShowScore(ViewForToast As B4XView, Score As Int) As Boolean
+	Dim MapToast As BCToast = CreateScoreBCToast(ViewForToast)
 	SetBCToastToDefaults(MapToast)
 	
 	MapToast.VerticalCenterPercentage = 80

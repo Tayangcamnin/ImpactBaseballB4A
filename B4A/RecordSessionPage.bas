@@ -532,6 +532,7 @@ End Sub
 Private Sub DoStartRecordingButton
 	RecordingStartTicks = DateTime.Now
 	ImpLog.LogInfo("Starting video recording: " & (DateTime.Now - RecordingStartTicks) & " Absolute Ticks: " & DateTime.Now)
+	ImpToast.HideAllToasts(Root)
 	StartVideoRecording
 	
 	If (Cam.RecordingVideo) Then
@@ -664,7 +665,7 @@ Private Sub DoStopRecordingButton
 
 		Dim SessScore As Int = SessionHelper.CalcSessionScore(Sess)
 		'ImpToast.ShowScore(Root, SessScore, "Saved, Score:")
-		ImpToast.ShowScore2(Root, SessScore)
+		ImpToast.ShowScore(Root, SessScore)
 		Return
 	End If
 		
