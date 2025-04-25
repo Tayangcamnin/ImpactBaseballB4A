@@ -94,6 +94,8 @@ Sub Class_Globals
 	'Private TextEngine As BCTextEngine
 	Private ScoreBackB4XImageView As B4XImageView 'ignore
 	
+	Private SessScore As Int = 0
+	
 End Sub
 
 'You can add more parameters here.
@@ -859,7 +861,7 @@ Private Sub DoPageStart
 	RestartVideoPlayer
 	SetShowAvatarMaxValues(False)
 	
-	Dim SessScore As Int = SessionHelper.CalcSessionScore(SessToView)
+	SessScore = SessionHelper.CalcSessionScore(SessToView)
 	Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(SessScore), AppConsts.MUSCLE_LEVEL_VERY_LOW)
 	
 	ViewSessionScorePanel.Color = ScoreColor
@@ -1331,4 +1333,15 @@ Private Sub CameraPanel2_Touch (Action As Int, X As Float, Y As Float)
 	End If
 
 	
+End Sub
+
+Private Sub NewScorePanel_Click
+	Dim CurScoreVisVariant As Int = AppVars.SettingsGetScoreVisualVariant
+	CurScoreVisVariant = CurScoreVisVariant + 1
+	If (CurScoreVisVariant > AppConsts.SCOREVIS_VARIANT_LAST) Then
+		CurScoreVisVariant = AppConsts.SCOREVIS_VARIANT_FIRST
+	End If
+	AppVars.SettingsSetScoreVisualVariant(CurScoreVisVariant)
+	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
+	ScoreUi.SetScore(SessScore)
 End Sub

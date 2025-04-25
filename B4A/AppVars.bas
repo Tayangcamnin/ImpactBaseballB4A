@@ -61,6 +61,8 @@ Sub Process_Globals
 	Private Const KEY_LICENSE_KEY As String = "LicKey"
 	
 	Private Const KEY_LAST_LICENSE_EXPIRE_WARN As String = "LastLicenseExpireWarn"
+	
+	Private Const KEY_SCORE_VISUAL_VARIANT As String = "ScoreVisualVariant"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -179,6 +181,8 @@ Private Sub SettingsDefaultMapInit
 	
 	Dim LastExpireWarn As Long = 0
 	SettingsDefaultMap.Put(KEY_LAST_LICENSE_EXPIRE_WARN, LastExpireWarn)
+	
+	SettingsDefaultMap.Put(KEY_SCORE_VISUAL_VARIANT, AppConsts.SCOREVIS_VARIANT_FANCY_CIRCLE)
 	
 End Sub
 
@@ -351,6 +355,27 @@ End Sub
 Public Sub SettingsSetMaxSessionSeconds(NewVal As Int)
 	SettingsSetInt(KEY_SESSION_MAX_SECS, NewVal)
 End Sub
+
+
+''''
+
+' Gets and returns the score visual variant
+' Valid values are in AppConsts.SCOREVIS_XXX
+Public Sub SettingsGetScoreVisualVariant As Int
+	Return SettingsGetInt(KEY_SCORE_VISUAL_VARIANT)
+End Sub
+
+' Sets the score visual variant
+' Valid values are in AppConsts.SCOREVIS_XXX
+Public Sub SettingsSetScoreVisualVariant(NewVal As Int)
+	If ((NewVal < AppConsts.SCOREVIS_VARIANT_FIRST) Or (NewVal > AppConsts.SCOREVIS_VARIANT_LAST)) Then
+		ImpLog.LogWarn("SettingsSetScoreVisualVariant invalid value")
+		Return
+	End If
+
+	SettingsSetInt(KEY_SCORE_VISUAL_VARIANT, NewVal)
+End Sub
+
 
 ''''
 

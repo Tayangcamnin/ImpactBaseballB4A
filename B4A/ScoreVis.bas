@@ -8,21 +8,16 @@ Sub Class_Globals
 	Private HoldingPanel As Panel
 
 
-
-	Private Const VISUAL_VARIANT_CIRCLE_ONLY As Int = 2			'ignore
-	Private Const VISUAL_VARIANT_CIRCLE_WITH_SCORE As Int = 0 	'ignore
-	Private CurVisualVarient As Int
+	'Private CurVisualVarient As Int
 	
 	Private Const SCORE_BBLABEL_INDEX As Int = 0
 	
 	Private Const LABEL_WIDTH_FACTOR As Double = 0.8
-	Private LABEL_VERT_CENTER_FACTOR As Double = 0.55
+	'Private LABEL_VERT_CENTER_FACTOR As Double = 0.55
 	
 	Private Const SCORE_DEFAULT_FONT_SIZE As Int = 50
 	Private Const HOLDING_PANEL_DEFAULT_HEIGHT As Int = 120dip
 	Private Const HOLDING_PANEL_DEFAULT_WIDTH As Int = 120dip
-
-	'Dim xui As XUI
 
 End Sub
 
@@ -31,13 +26,14 @@ Public Sub Initialize (PanelForVisual As Panel)
 	HoldingPanel = PanelForVisual
 	HoldingPanel.LoadLayout("ScoreVisLayout")
 	
-	CurVisualVarient = VISUAL_VARIANT_CIRCLE_ONLY
-	'CurVisualVarient = VISUAL_VARIANT_CIRCLE_WITH_SCORE
-
-	If (CurVisualVarient == 2) Then
-		LABEL_VERT_CENTER_FACTOR = 0.5
+	'CurVisualVarient = AppVars.SettingsGetScoreVisualVariant
+	If (AppConsts.SCOREVIS_VERT_FACTOR_ARR.Length <> (AppConsts.SCOREVIS_VARIANT_LAST + 1)) Then
+		ImpLog.LogError("ScoreVis Initialize VertCenterFactorForVisVarArr is wrong size")
+		'LABEL_VERT_CENTER_FACTOR = AppConsts.SCOREVIS_VARIANT_FIRST
+	Else 
+		'LABEL_VERT_CENTER_FACTOR = AppConsts.SCOREVIS_VERT_FACTOR_ARR(CurVisualVarient)
 	End If
-	
+
 	Dim TextEng As BCTextEngine
 	TextEng.Initialize(PanelForVisual)
 	
@@ -55,7 +51,7 @@ Private Sub SetBackgroundForScore(Score As Int)
 '		BitmapToUse = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
 '	End If
 '	
-	Dim BitmapToUse As B4XBitmap = ScoreVisHelper.GetBackgroundBitmapForScore(CurVisualVarient, Score, HoldingPanel.Height, HoldingPanel.Height)
+	Dim BitmapToUse As B4XBitmap = ScoreVisHelper.GetBackgroundBitmapForScore(Score, HoldingPanel.Height, HoldingPanel.Height)
 	HoldingPanel.SetBackgroundImage(BitmapToUse)
 End Sub
 
@@ -82,8 +78,10 @@ Public Sub SetScore(NewScore As Int)
 	LabelView.Width = Round(100%x * LABEL_WIDTH_FACTOR)
 
 	UiHelper.HorizCenterInParent(LabelView)
-	UiHelper.VertPositionViewInParent(LabelView, LABEL_VERT_CENTER_FACTOR)
 	
+	Dim CurVisVariant As Int = AppVars.SettingsGetScoreVisualVariant
+	Dim LABEL_VERT_CENTER_FACTOR As Double = AppConsts.SCOREVIS_VERT_FACTOR_ARR(CurVisVariant)
+	UiHelper.VertPositionViewInParent(LabelView, LABEL_VERT_CENTER_FACTOR)
 	
 	Dim FontSizeToUse As Int
 	FontSizeToUse = Round(SizeFactorToUse * SCORE_DEFAULT_FONT_SIZE)

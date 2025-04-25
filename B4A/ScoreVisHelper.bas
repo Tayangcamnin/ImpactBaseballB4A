@@ -11,16 +11,16 @@ Sub Process_Globals
 	'These variables can be accessed from all modules.
 	
 	Private LongToBitmapHolderMap As Map
-	
+	Private ScoreVisualVariant As Int
 
 End Sub
 
 Public Sub InitScoreVisHelper
 	LongToBitmapHolderMap.Initialize
-
+	ScoreVisualVariant = AppVars.SettingsGetScoreVisualVariant
 End Sub
 
-Public Sub GetBackgroundBitmapForScore(VisualVarient As Int, Score As Int, Height As Int, Width As Int) As B4XBitmap
+Public Sub GetBackgroundBitmapForScore(Score As Int, Height As Int, Width As Int) As B4XBitmap
 
 	Dim Key As Long = Bit.ShiftLeftLong(Height, 16)
 	Key = Bit.OrLong(Key, Width)
@@ -28,10 +28,16 @@ Public Sub GetBackgroundBitmapForScore(VisualVarient As Int, Score As Int, Heigh
 	Dim Holder As ScoreVisBitmapHolder = LongToBitmapHolderMap.Get(Key)
 	If ((Holder == Null) Or (Not(Holder.IsInitialized))) Then 
 		Dim NewHolder As ScoreVisBitmapHolder
-		NewHolder.Initialize(VisualVarient, Width, Height)
+		NewHolder.Initialize(ScoreVisualVariant, Width, Height)
 		LongToBitmapHolderMap.Put(Key, NewHolder)
 		Holder = NewHolder
 	End If
 	
 	Return Holder.GetBackgroundBitmapForScore(Score)
+End Sub
+
+
+Public Sub SetVisualVariant(NewVal As Int)
+	ScoreVisualVariant = NewVal
+	LongToBitmapHolderMap.Clear
 End Sub

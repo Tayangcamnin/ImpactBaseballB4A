@@ -187,4 +187,17 @@ Sub Process_Globals
 	Public Const ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT As Double = 0.1   ' Default number of seconds to average when calculating moving average for enhanced samples'
 	Public Const USE_ENHANCED_SINGLE_MAX_DEFAULT As Boolean = True          ' Default setting that specifies if we should use a single max value to scale enhanced samples
 	Public Const USE_ENHANCED_ADAPTIVE_SCALE_DEFAULT As Boolean = True      ' Default setting specifying if we should use adaptive scaling when we declip vs const scale
+	
+	
+	' Score visualization stuff
+	Public Const SCOREVIS_VARIANT_FIRST As Int				= 0
+	Public Const SCOREVIS_VARIANT_CIRCLE_WITH_SCORE As Int 	= 0 	
+	Public Const SCOREVIS_VARIANT_ROUND_SQUARE As Int		= 1		
+	Public Const SCOREVIS_VARIANT_CIRCLE_ONLY As Int 		= 2		
+	Public Const SCOREVIS_VARIANT_FANCY_CIRCLE As Int 		= 3
+	Public Const SCOREVIS_VARIANT_LAST As Int 				= 3
+	
+	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5)
+	
+
 End Sub
