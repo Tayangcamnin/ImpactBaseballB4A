@@ -203,11 +203,12 @@ Sub Process_Globals
 	Public Const SCOREVIS_VARIANT_FANCY_CIRCLE As Int 		= 3
 	Public Const SCOREVIS_VARIANT_MEDALIAN As Int 			= 4
 	Public Const SCOREVIS_VARIANT_SIMPLE_GAUGE As Int		= 5
-	Public Const SCOREVIS_VARIANT_LAST As Int 				= 5
+	Public Const SCOREVIS_VARIANT_SHIELD_GAUGE As Int		= 6
+	Public Const SCOREVIS_VARIANT_LAST As Int 				= 6
 	
 	' indicates where the center of the score label should be verticall within the image.
-	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60)
-	Public SCOREVIS_FONT_SIZE_FACTOR_ARR() As Double = Array As Double(1.0, 1.0, 1.0, 1.0, 0.9, 0.5)
+	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55)
+	Public SCOREVIS_FONT_SIZE_FACTOR_ARR() As Double = Array As Double(1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.6)
 	
 
 End Sub

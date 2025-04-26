@@ -66,9 +66,6 @@ Sub Service_Create
 	
 	UiHelper.InitUiHelper
 	
-	' force the visual variant for the score.
-	AppVars.SettingsSetScoreVisualVariant(AppConsts.SCOREVIS_VARIANT_ROUND_SQUARE)
-	
 	ScoreVisHelper.InitScoreVisHelper
 	ImpToast.InitImpToast
 	
