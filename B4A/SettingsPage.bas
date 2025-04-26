@@ -59,6 +59,11 @@ Sub Class_Globals
 
 	Private SettingsLicenseStatusLabel As Label 'ignore
 	
+	Private SessionScoreVisualLabel As Label 'ignore
+	Private ScoreVisPanel As Panel	'ignore
+	Private ScoreUi As ScoreVis
+	Private ScoreVariantToSet As Int
+
 End Sub
 
 'You can add more parameters here.
@@ -156,6 +161,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Hiding this label and switch.  For now all sessions will be exported as single zip file.
 	SettingsExportAsZipLabel.Visible = False
 	SettingsExportAsZipB4XSwitch.mBase.Visible = False
+	
+	SessionScoreVisualLabel.Top = SettingsEnhancedMovingAvgLabel.Top + SettingsEnhancedMovingAvgLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	ScoreVisPanel.Top = SessionScoreVisualLabel.Top + SessionScoreVisualLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	
+	ScoreUi.Initialize(ScoreVisPanel)
 
 End Sub
 
@@ -195,7 +205,9 @@ Private Sub SettingsToPage
 
 	' Logging to file
 	SettingsLogToFileB4XSwitch.Value = AppVars.SettingsGetLogToFile
-
+	
+	ScoreUi.SetScore(90)
+	
 End Sub
 
 
@@ -230,6 +242,10 @@ Private Sub PageToSettings
 	
 	ImpLog.LogInfo("SettingsPage, settings saved as follows")
 	AppVars.SettingsLog
+
+	' the variant to set is getting saved (Save button pressed) so 
+	' now the variant to set is what is in appvars
+	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
 
 End Sub
 
@@ -291,10 +307,16 @@ Sub B4XPage_Appear
 	MenuItemList.Add(MenuHelper.MENU_ABOUT)
 	MenuHelper.ChangeItemsFromList(Root, MenuItemList)
 	
+	' Start by saving the current visual variant
+	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
+	ScoreUi.SetScore(50)
 	SettingsToPage
 	UpdatePageLogSettings
 	
 	UpdateKeyStatus
+	
+
+
 End Sub
 
 Sub B4XPage_Disappear
@@ -303,6 +325,10 @@ Sub B4XPage_Disappear
 	If (PageHasChanged) Then
 		ImpLog.LogInfo("SettingsPage, Disappearing while the page values have not been saved")
 	End If
+	
+	AppVars.SettingsSetScoreVisualVariant(ScoreVariantToSet)
+	ScoreVisHelper.SetVisualVariant(ScoreVariantToSet)
+	
 '	If (PageHasChanged) Then
 '		PromptAndSaveIfNeeded
 '	End If
@@ -539,3 +565,16 @@ Private Sub SettingsEnterLicenseKeyLabel_Click
 	
 End Sub
 
+
+
+Private Sub ScoreVisPanel_Click
+	Dim CurScoreVisVariant As Int = AppVars.SettingsGetScoreVisualVariant
+	CurScoreVisVariant = CurScoreVisVariant + 1
+	If (CurScoreVisVariant > AppConsts.SCOREVIS_VARIANT_LAST) Then
+		CurScoreVisVariant = AppConsts.SCOREVIS_VARIANT_FIRST
+	End If
+	AppVars.SettingsSetScoreVisualVariant(CurScoreVisVariant)
+	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
+	ScoreUi.SetScore(90)
+
+End Sub

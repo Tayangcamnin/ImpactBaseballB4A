@@ -88,6 +88,14 @@ Sub Class_Globals
 	Private CameraPanel2 As Panel 'ignore
 	Private ViewSessionScorePanel As Panel 'ignore
 	Private ViewSessionScoreLabel As Label 'ignore
+	
+	Private NewScorePanel As Panel 'ignore
+	Private ScoreUi As ScoreVis 
+	'Private TextEngine As BCTextEngine
+	Private ScoreBackB4XImageView As B4XImageView 'ignore
+	
+	Private SessScore As Int = 0
+	
 End Sub
 
 'You can add more parameters here.
@@ -236,6 +244,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	UiHelper.HorizCenterInParent(ViewSessionScorePanel)
 	ViewSessionScorePanel.Top = (100%y * 0.99) - ViewSessionScorePanel.Height
+	ViewSessionScorePanel.Visible = False
 	
 	ViewSessionScoreLabel.Width = ViewSessionScorePanel.Width
 	ViewSessionScoreLabel.Height = ViewSessionScorePanel.Height
@@ -245,8 +254,25 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	'UiHelper.HorizCenterInParent(ViewSessionScoreLabel)
 	'UiHelper.VertCenterViewInParent(ViewSessionScoreLabel)
 	
-	
 	'ViewSessionScorePanel.BringToFront
+	
+	NewScorePanel.Top = TapAndHoldLabel.Top + TapAndHoldLabel.Height + 10dip
+	NewScorePanel.Width = 120dip
+	NewScorePanel.Height = NewScorePanel.Width
+'	Dim TempDrawable As ColorDrawable
+'	TempDrawable.Initialize2(Colors.ARGB(0, 0, 0, 0), 0, 2, Colors.ARGB(255, 0, 255, 0))
+'	NewScorePanel.Background = TempDrawable
+	
+	UiHelper.HorizCenterInParent(NewScorePanel)
+
+	
+	ScoreUi.Initialize(NewScorePanel)
+	'TextEngine.Initialize(Root)
+
+	NewScorePanel.BringToFront
+	'NewScorePanel.Visible = False
+	
+	
 End Sub
 
 Private Sub SetShowAvatarMaxValues(NewVal As Boolean)
@@ -835,11 +861,13 @@ Private Sub DoPageStart
 	RestartVideoPlayer
 	SetShowAvatarMaxValues(False)
 	
-	Dim SessScore As Int = SessionHelper.CalcSessionScore(SessToView)
+	SessScore = SessionHelper.CalcSessionScore(SessToView)
 	Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(SessScore), AppConsts.MUSCLE_LEVEL_VERY_LOW)
 	
 	ViewSessionScorePanel.Color = ScoreColor
 	ViewSessionScoreLabel.Text = SessScore
+	
+	ScoreUi.SetScore(SessScore)
 	
 End Sub
 
@@ -1305,4 +1333,15 @@ Private Sub CameraPanel2_Touch (Action As Int, X As Float, Y As Float)
 	End If
 
 	
+End Sub
+
+Private Sub NewScorePanel_Click
+	Dim CurScoreVisVariant As Int = AppVars.SettingsGetScoreVisualVariant
+	CurScoreVisVariant = CurScoreVisVariant + 1
+	If (CurScoreVisVariant > AppConsts.SCOREVIS_VARIANT_LAST) Then
+		CurScoreVisVariant = AppConsts.SCOREVIS_VARIANT_FIRST
+	End If
+	AppVars.SettingsSetScoreVisualVariant(CurScoreVisVariant)
+	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
+	ScoreUi.SetScore(SessScore)
 End Sub

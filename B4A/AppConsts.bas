@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "282"
+	Public Const APP_BUILD_NUMBER As String = "284"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -87,6 +87,11 @@ Sub Process_Globals
 
 	Public Const ASSETS_DEMO_DB_FILENAME As String = "demo_db.zip"
 	Public Const ASSETS_TOAST_ICON_FILENAME As String = "toast_icon.png"
+	Public Const ASSETS_SCORE_BACKGROUND_NONE_FILENAME As String = "score_background_none.png"
+	Public Const ASSETS_SCORE_BACKGROUND_VERY_LOW_FILENAME As String = "score_background_very_low.png"
+	Public Const ASSETS_SCORE_BACKGROUND_LOW_FILENAME As String = "score_background_low.png"
+	Public Const ASSETS_SCORE_BACKGROUND_MED_FILENAME As String = "score_background_med.png"
+	Public Const ASSETS_SCORE_BACKGROUND_HIGH_FILENAME As String = "score_background_high.png"
 	
 	Public MAX_TICKS As Long = 9223372036854775807
 	Public MIN_TICKS As Long = -9223372036854775808
@@ -182,4 +187,28 @@ Sub Process_Globals
 	Public Const ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT As Double = 0.1   ' Default number of seconds to average when calculating moving average for enhanced samples'
 	Public Const USE_ENHANCED_SINGLE_MAX_DEFAULT As Boolean = True          ' Default setting that specifies if we should use a single max value to scale enhanced samples
 	Public Const USE_ENHANCED_ADAPTIVE_SCALE_DEFAULT As Boolean = True      ' Default setting specifying if we should use adaptive scaling when we declip vs const scale
+	
+	
+	' Score visualization stuff
+	' To add a new variant do the following
+	' Add a const to this list and adjust the SCOREVIS_VARIANT_LAST
+	' Add the bitmap files to the files directory named n_score_background_xxx.png  where n is the number added 
+	'   and xxx is none, very_low, low, med, high
+	' Add a value to the SCOREVIS_VERT_FACTOR_ARR 
+	' Add a value to the SCOREVIS_FONT_SIZE_FACTOR_ARR
+	Public Const SCOREVIS_VARIANT_FIRST As Int				= 0
+	Public Const SCOREVIS_VARIANT_CIRCLE_WITH_SCORE As Int 	= 0 	
+	Public Const SCOREVIS_VARIANT_ROUND_SQUARE As Int		= 1		
+	Public Const SCOREVIS_VARIANT_CIRCLE_ONLY As Int 		= 2		
+	Public Const SCOREVIS_VARIANT_FANCY_CIRCLE As Int 		= 3
+	Public Const SCOREVIS_VARIANT_MEDALIAN As Int 			= 4
+	Public Const SCOREVIS_VARIANT_SIMPLE_GAUGE As Int		= 5
+	Public Const SCOREVIS_VARIANT_SHIELD_GAUGE As Int		= 6
+	Public Const SCOREVIS_VARIANT_LAST As Int 				= 6
+	
+	' indicates where the center of the score label should be verticall within the image.
+	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55)
+	Public SCOREVIS_FONT_SIZE_FACTOR_ARR() As Double = Array As Double(1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.6)
+	
+
 End Sub
