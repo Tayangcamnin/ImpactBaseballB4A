@@ -190,14 +190,21 @@ Sub Process_Globals
 	
 	
 	' Score visualization stuff
+	' To add a new variant do the following
+	' Add a const to this list and adjust the SCOREVIS_VARIANT_LAST
+	' Add the bitmap files to the files directory named n_score_background_xxx.png  where n is the number added 
+	'   and xxx is none, very_low, low, med, high
+	' Add a value to the SCOREVIS_VERT_FACTOR_ARR 
 	Public Const SCOREVIS_VARIANT_FIRST As Int				= 0
 	Public Const SCOREVIS_VARIANT_CIRCLE_WITH_SCORE As Int 	= 0 	
 	Public Const SCOREVIS_VARIANT_ROUND_SQUARE As Int		= 1		
 	Public Const SCOREVIS_VARIANT_CIRCLE_ONLY As Int 		= 2		
 	Public Const SCOREVIS_VARIANT_FANCY_CIRCLE As Int 		= 3
-	Public Const SCOREVIS_VARIANT_LAST As Int 				= 3
+	Public Const SCOREVIS_VARIANT_MEDALIAN As Int 			= 4
+	Public Const SCOREVIS_VARIANT_LAST As Int 				= 4
 	
-	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5)
+	' indicates where the center of the score label should be verticall within the image.
+	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5)
 	
 
 End Sub
