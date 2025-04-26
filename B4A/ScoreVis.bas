@@ -68,10 +68,12 @@ End Sub
 ' NewScore is the score to which this instance will be set.
 Public Sub SetScore(NewScore As Int)
 	SetBackgroundForScore(NewScore)
+	Dim CurVisVariant As Int = AppVars.SettingsGetScoreVisualVariant
 
 	Dim SizeFactorH As Double =  HoldingPanel.Height/HOLDING_PANEL_DEFAULT_HEIGHT
 	Dim SizeFactorW As Double =  HoldingPanel.Width/HOLDING_PANEL_DEFAULT_WIDTH
 	Dim SizeFactorToUse As Double = Min(SizeFactorH, SizeFactorW)
+	SizeFactorToUse = SizeFactorToUse * AppConsts.SCOREVIS_FONT_SIZE_FACTOR_ARR(CurVisVariant)
 
 	Dim LabelView As B4XView = GetScoreBBLabel.mBase
 	LabelView.Height = HoldingPanel.Height
@@ -79,7 +81,6 @@ Public Sub SetScore(NewScore As Int)
 
 	UiHelper.HorizCenterInParent(LabelView)
 	
-	Dim CurVisVariant As Int = AppVars.SettingsGetScoreVisualVariant
 	Dim LABEL_VERT_CENTER_FACTOR As Double = AppConsts.SCOREVIS_VERT_FACTOR_ARR(CurVisVariant)
 	UiHelper.VertPositionViewInParent(LabelView, LABEL_VERT_CENTER_FACTOR)
 	
