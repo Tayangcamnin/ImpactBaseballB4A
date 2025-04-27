@@ -78,6 +78,8 @@ Public Sub SetScore(NewScore As Int)
 	Dim LabelView As B4XView = GetScoreBBLabel.mBase
 	LabelView.Height = HoldingPanel.Height
 	LabelView.Width = Round(100%x * LABEL_WIDTH_FACTOR)
+	
+	
 
 	UiHelper.HorizCenterInParent(LabelView)
 	
@@ -87,6 +89,17 @@ Public Sub SetScore(NewScore As Int)
 	Dim FontSizeToUse As Int
 	FontSizeToUse = Round(SizeFactorToUse * SCORE_DEFAULT_FONT_SIZE)
 	
-	GetScoreBBLabel.Text = $"[B][TextSize=${FontSizeToUse}]${NewScore}[/TextSize][/B]"$
+	'GetScoreBBLabel.mBase.TextColor = Colors.Red 'AppConsts.SCOREVIS_FONT_COLOR_ARR(CurVisVariant)
+	Dim ColorToUse As Int = AppConsts.SCOREVIS_FONT_COLOR_ARR(CurVisVariant)
+	Dim ByteConv As ByteConverter
+	
+	Dim ColorHexStr As String = ByteConv.HexFromBytes(ByteConv.IntsToBytes(Array As Int(ColorToUse)))
+	' add the # and remove the alpha value from the hex string
+	If (ColorHexStr.Length > 6) Then 
+		ColorHexStr = ColorHexStr.SubString(2)
+	End If
+	ColorHexStr = "#" & ColorHexStr
+	GetScoreBBLabel.Text = $"[B][Color=${ColorHexStr}][TextSize=${FontSizeToUse}]${NewScore}[/TextSize][/Color][/B]"$
+
 	GetScoreBBLabel.Redraw
 End Sub
