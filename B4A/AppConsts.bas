@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "285"
+	Public Const APP_BUILD_NUMBER As String = "286"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -193,9 +193,10 @@ Sub Process_Globals
 	' To add a new variant do the following
 	' Add a const to this list and adjust the SCOREVIS_VARIANT_LAST
 	' Add the bitmap files to the files directory named n_score_background_xxx.png  where n is the number added 
-	'   and xxx is none, very_low, low, med, high
+	'   and xxx is none, very_low, low, med, high.  Each bitmap should be square, typically 200x200 but any square is ok
 	' Add a value to the SCOREVIS_VERT_FACTOR_ARR 
 	' Add a value to the SCOREVIS_FONT_SIZE_FACTOR_ARR
+	' Add a value to the SCOREVIS_FONT_COLOR_ARR for the color of the score
 	Public Const SCOREVIS_VARIANT_FIRST As Int				= 0
 	Public Const SCOREVIS_VARIANT_CIRCLE_WITH_SCORE As Int 	= 0 	
 	Public Const SCOREVIS_VARIANT_ROUND_SQUARE As Int		= 1		
@@ -204,11 +205,14 @@ Sub Process_Globals
 	Public Const SCOREVIS_VARIANT_MEDALIAN As Int 			= 4
 	Public Const SCOREVIS_VARIANT_SIMPLE_GAUGE As Int		= 5
 	Public Const SCOREVIS_VARIANT_SHIELD_GAUGE As Int		= 6
-	Public Const SCOREVIS_VARIANT_LAST As Int 				= 6
+	Public Const SCOREVIS_VARIANT_SHIELD_NEEDLE As Int		= 7
+
+	Public Const SCOREVIS_VARIANT_LAST As Int 				= 7
 	
 	' indicates where the center of the score label should be verticall within the image.
-	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55)
-	Public SCOREVIS_FONT_SIZE_FACTOR_ARR() As Double = Array As Double(1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.6)
+	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55, 0.60)
+	Public SCOREVIS_FONT_SIZE_FACTOR_ARR() As Double = Array As Double(1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.6, 0.7)
+	Public SCOREVIS_FONT_COLOR_ARR() As Int = Array As Int(Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.ARGB(255, 220, 220, 220))
 	
 
 End Sub
