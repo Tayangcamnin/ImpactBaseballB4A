@@ -15,6 +15,7 @@ Sub Class_Globals
 	Private Const LABEL_WIDTH_FACTOR As Double = 0.8
 	'Private LABEL_VERT_CENTER_FACTOR As Double = 0.55
 	
+	' Font size of 50 is the "normal" font size for a panel that is 120dip x 120dip
 	Private Const SCORE_DEFAULT_FONT_SIZE As Int = 50
 	Private Const HOLDING_PANEL_DEFAULT_HEIGHT As Int = 120dip
 	Private Const HOLDING_PANEL_DEFAULT_WIDTH As Int = 120dip
@@ -77,11 +78,12 @@ Public Sub SetScore(NewScore As Int)
 
 	Dim LabelView As B4XView = GetScoreBBLabel.mBase
 	LabelView.Height = HoldingPanel.Height
-	LabelView.Width = Round(100%x * LABEL_WIDTH_FACTOR)
+	LabelView.Width = 100%x    ' Round(100%x * LABEL_WIDTH_FACTOR)
 	
 	
 
 	UiHelper.HorizCenterInParent(LabelView)
+	UiHelper.HorizPositionInParent(LabelView, AppConsts.SCOREVIS_HORIZ_FACTOR_ARR(CurVisVariant))
 	
 	Dim LABEL_VERT_CENTER_FACTOR As Double = AppConsts.SCOREVIS_VERT_FACTOR_ARR(CurVisVariant)
 	UiHelper.VertPositionViewInParent(LabelView, LABEL_VERT_CENTER_FACTOR)
