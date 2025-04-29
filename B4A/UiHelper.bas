@@ -48,10 +48,13 @@ End Sub
 
 
 'Horizontally center a child view inside its parent (usually a panel)
-Public Sub HorizCenterInParentWithOffsetPercent(ViewToCenter As B4XView, OffsetPercent As Float)
+' ViewToCenter is the view that will be centered in parent
+' OffsetPercent is where the horizontal center of the viewtocenter shold be within parent
+'               pass 0.5 to have it in the middle
+Public Sub HorizPositionInParent(ViewToCenter As B4XView, OffsetPercent As Float)
 	Dim ParWidth As Int = ViewToCenter.Parent.Width
-	Dim OffsetToUse As Int = ParWidth * OffsetPercent
-	ViewToCenter.Left = ((ParWidth / 2) - (ViewToCenter.Width/2)) + OffsetToUse
+	Dim ChildCenter As Int = ParWidth * OffsetPercent
+	ViewToCenter.Left = ChildCenter - (ViewToCenter.Width/2) '((ParWidth / 2) - (ViewToCenter.Width/2)) + OffsetToUse
 End Sub
 
 'Horizontally center a child view inside its parent (usually a panel)
