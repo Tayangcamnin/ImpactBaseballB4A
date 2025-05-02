@@ -206,7 +206,7 @@ Private Sub SettingsToPage
 	' Logging to file
 	SettingsLogToFileB4XSwitch.Value = AppVars.SettingsGetLogToFile
 	
-	ScoreUi.SetScore(90)
+	ScoreUi.SetScore(90, False)
 	
 End Sub
 
@@ -309,7 +309,7 @@ Sub B4XPage_Appear
 	
 	' Start by saving the current visual variant
 	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
-	ScoreUi.SetScore(50)
+	ScoreUi.SetScore(50, False)
 	SettingsToPage
 	UpdatePageLogSettings
 	
@@ -575,6 +575,6 @@ Private Sub ScoreVisPanel_Click
 	End If
 	AppVars.SettingsSetScoreVisualVariant(CurScoreVisVariant)
 	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
-	ScoreUi.SetScore(90)
+	ScoreUi.SetScore(90, False)
 
 End Sub

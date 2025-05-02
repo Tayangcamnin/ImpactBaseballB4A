@@ -880,7 +880,7 @@ Private Sub SetScoreUi
 	End If
 
 	
-	ScoreUi.SetScore(SessScore)
+	ScoreUi.SetScore(SessScore, AppVars.SettingsGetViewSessionShowScoreScale)
 
 	
 End Sub
@@ -1357,7 +1357,7 @@ Private Sub NewScorePanel_Click
 	End If
 	AppVars.SettingsSetScoreVisualVariant(CurScoreVisVariant)
 	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
-	ScoreUi.SetScore(SessScore)
+	ScoreUi.SetScore(SessScore, AppVars.SettingsGetViewSessionShowScoreScale)
 End Sub
 
 Private Sub NewScorePanel_LongClick
