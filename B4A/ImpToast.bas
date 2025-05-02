@@ -280,7 +280,7 @@ Public Sub ShowScore(ViewForToast As B4XView, Score As Int) As Boolean
 	ScoreDisplay.Initialize(TempPanel)
 	MapToast.pnl.RemoveAllViews
 	MapToast.pnl.AddView(TempPanel, 0, 0, TempPanel.Width, TempPanel.Height)	
-	ScoreDisplay.SetScore(Score)
+	ScoreDisplay.SetScore(Score, False)
 
 	Return True
 End Sub

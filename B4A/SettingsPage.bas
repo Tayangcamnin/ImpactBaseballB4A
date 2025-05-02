@@ -64,6 +64,8 @@ Sub Class_Globals
 	Private ScoreUi As ScoreVis
 	Private ScoreVariantToSet As Int
 
+	Private SettingsShowScoreScaleLabel As Label            'ignore
+	Private SettingsShowScoreScaleB4XSwitch As B4XSwitch	'ignore
 End Sub
 
 'You can add more parameters here.
@@ -166,6 +168,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ScoreVisPanel.Top = SessionScoreVisualLabel.Top + SessionScoreVisualLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	
 	ScoreUi.Initialize(ScoreVisPanel)
+	
+
+	' Show score scale in view sessions
+	SettingsShowScoreScaleLabel.Top = ScoreVisPanel.Top + ScoreVisPanel.Height + (3*AppConsts.DEFAULT_CONTROL_SPACING)
+	Dim ScaleLabelMidY As Int = SettingsShowScoreScaleLabel.Top + (0.5 * SettingsShowScoreScaleLabel.Height)
+	SettingsShowScoreScaleB4XSwitch.mBase.Top = ScaleLabelMidY - (SettingsShowScoreScaleB4XSwitch.mBase.Height / 2.0)
+	UiHelper.HorizCenterTwoInParent(SettingsShowScoreScaleLabel, SettingsShowScoreScaleB4XSwitch.mBase)
+
 
 End Sub
 
@@ -206,7 +216,10 @@ Private Sub SettingsToPage
 	' Logging to file
 	SettingsLogToFileB4XSwitch.Value = AppVars.SettingsGetLogToFile
 	
-	ScoreUi.SetScore(90)
+	ScoreVisHelper.SetVisualVariant(AppVars.SettingsGetScoreVisualVariant)
+	ScoreUi.SetScore(90, False)
+	
+	SettingsShowScoreScaleB4XSwitch.Value = AppVars.SettingsGetViewSessionShowScoreScale
 	
 End Sub
 
@@ -246,6 +259,8 @@ Private Sub PageToSettings
 	' the variant to set is getting saved (Save button pressed) so 
 	' now the variant to set is what is in appvars
 	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
+
+	AppVars.SettingsSetViewSessionShowScoreScale(SettingsShowScoreScaleB4XSwitch.Value)
 
 End Sub
 
@@ -309,14 +324,12 @@ Sub B4XPage_Appear
 	
 	' Start by saving the current visual variant
 	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
-	ScoreUi.SetScore(50)
+	ScoreUi.SetScore(50, False)
 	SettingsToPage
 	UpdatePageLogSettings
 	
 	UpdateKeyStatus
 	
-
-
 End Sub
 
 Sub B4XPage_Disappear
@@ -344,7 +357,9 @@ Sub b4xpage_MenuClick(Tag As String)
 			ImpLog.LogInfo("Exporting settings")
 			DoExportSettings
 		Else If (Tag == SETTINGS_MENU_SET_TO_DEFAULTS) Then
+			Dim HoldKey As ImpKey = AppVars.SettingsGetLicenseKey
 			AppVars.SettingsToDefaults
+			AppVars.SettingsSetLicenseKey(HoldKey)
 			SettingsToPage
 		Else If (Tag == SETTINGS_DELETE_LICENSE_KEY) Then
 			AppVars.SettingsDeleteLicenseKey
@@ -575,6 +590,6 @@ Private Sub ScoreVisPanel_Click
 	End If
 	AppVars.SettingsSetScoreVisualVariant(CurScoreVisVariant)
 	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
-	ScoreUi.SetScore(90)
+	ScoreUi.SetScore(90, False)
 
 End Sub

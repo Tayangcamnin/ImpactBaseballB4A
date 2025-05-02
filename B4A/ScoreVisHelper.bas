@@ -20,7 +20,7 @@ Public Sub InitScoreVisHelper
 	ScoreVisualVariant = AppVars.SettingsGetScoreVisualVariant
 End Sub
 
-Public Sub GetBackgroundBitmapForScore(Score As Int, Height As Int, Width As Int) As B4XBitmap
+Public Sub GetBackgroundBitmapForScore(Score As Int, Height As Int, Width As Int, ForUseWithScale As Boolean) As B4XBitmap
 
 	Dim Key As Long = Bit.ShiftLeftLong(Height, 16)
 	Key = Bit.OrLong(Key, Width)
@@ -33,7 +33,7 @@ Public Sub GetBackgroundBitmapForScore(Score As Int, Height As Int, Width As Int
 		Holder = NewHolder
 	End If
 	
-	Return Holder.GetBackgroundBitmapForScore(Score)
+	Return Holder.GetBackgroundBitmapForScore(Score, ForUseWithScale)
 End Sub
 
 
