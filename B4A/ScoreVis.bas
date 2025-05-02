@@ -12,9 +12,6 @@ Sub Class_Globals
 	
 	Private Const SCORE_BBLABEL_INDEX As Int = 0
 	
-	Private Const LABEL_WIDTH_FACTOR As Double = 0.8
-	'Private LABEL_VERT_CENTER_FACTOR As Double = 0.55
-	
 	' Font size of 50 is the "normal" font size for a panel that is 120dip x 120dip
 	Private Const SCORE_DEFAULT_FONT_SIZE As Int = 50
 	Private Const HOLDING_PANEL_DEFAULT_HEIGHT As Int = 120dip

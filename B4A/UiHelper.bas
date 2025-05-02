@@ -102,6 +102,25 @@ Public Sub VertPositionViewInParent(ViewToPosition As B4XView, VertCenterFactor 
 	ViewToPosition.Top = NewTop
 End Sub
 
+Public Sub VertPostionViewInRange(ViewToPosition As B4XView, VertCenterFactor As Double, RangeTop As Int, RangeBottom As Int, AllowOutOfRangePostion As Boolean)
+	If (RangeBottom < RangeTop) Then
+		ImpLog.LogError("UiHelper VertPositionViewInRange, Range top was greater than range bottom")
+		Return
+	End If
+	Dim RangeHeight As Int = RangeBottom - RangeTop
+	Dim CenterY As Int = RangeBottom - Round(RangeHeight * VertCenterFactor)
+	Dim NewTop As Int = CenterY - Round(ViewToPosition.Height/2.0)
+	If (Not(AllowOutOfRangePostion)) Then
+		If (NewTop < RangeTop) Then
+			NewTop = RangeTop
+		End If
+		If (NewTop > (RangeBottom - ViewToPosition.Height)) Then
+			NewTop = (RangeBottom - ViewToPosition.Height)
+		End If
+	End If
+	ViewToPosition.Top = NewTop
+End Sub
+
 ' Set the width of all child views of Parent to MaxWidth if its current width
 ' is greater than MaxWidth
 Public Sub LimitAllChildViewWidths(Parent As B4XView, MaxWidth As Int)

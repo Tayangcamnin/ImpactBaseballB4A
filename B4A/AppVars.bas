@@ -63,6 +63,7 @@ Sub Process_Globals
 	Private Const KEY_LAST_LICENSE_EXPIRE_WARN As String = "LastLicenseExpireWarn"
 	
 	Private Const KEY_SCORE_VISUAL_VARIANT As String = "ScoreVisualVariant"
+	Private Const KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE As String = "ViewSessionShowScoreScale"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -183,6 +184,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_LAST_LICENSE_EXPIRE_WARN, LastExpireWarn)
 	
 	SettingsDefaultMap.Put(KEY_SCORE_VISUAL_VARIANT, AppConsts.SCOREVIS_VARIANT_FANCY_CIRCLE)
+	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE, AppConsts.KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT)
 	
 End Sub
 
@@ -372,12 +374,23 @@ Public Sub SettingsSetScoreVisualVariant(NewVal As Int)
 		ImpLog.LogWarn("SettingsSetScoreVisualVariant invalid value")
 		Return
 	End If
-
 	SettingsSetInt(KEY_SCORE_VISUAL_VARIANT, NewVal)
 End Sub
 
+''''
+
+' Gets and returns the current log level setting
+Public Sub SettingsGetViewSessionShowScoreScale As Boolean
+	Return SettingsGetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE)
+End Sub
+
+' Sets the Log Level etting.  It will be persisted in settings file
+Public Sub SettingsSetViewSessionShowScoreScale(NewVal As Boolean)
+	SettingsSetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE, NewVal)
+End Sub
 
 ''''
+
 
 ' Gets and returns the current max seconds for a session
 Public Sub SettingsGetCurrentAthleteId As String

@@ -86,8 +86,6 @@ Sub Class_Globals
 	Private ViewSessionLogoB4XImageView As B4XImageView 'ignore
 	
 	Private CameraPanel2 As Panel 'ignore
-	Private ViewSessionScorePanel As Panel 'ignore
-	Private ViewSessionScoreLabel As Label 'ignore
 	
 	Private NewScorePanel As Panel 'ignore
 	Private ScoreUi As ScoreVis 
@@ -96,6 +94,7 @@ Sub Class_Globals
 	
 	Private SessScore As Int = 0
 	
+	Private ViewSessionScoreScalePanel As Panel 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -237,41 +236,33 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterInParent(TapAndHoldLabel)
 	SetTapAndHoldLabel
 	
-	' the company logo 
+	' the company logo in the video playback area
 	Dim imgViewWidth As Int = 100%x * 0.2 
 	Dim imgViewHeight As Int = ViewSessionLogoB4XImageView.mBase.Height
 	ViewSessionLogoB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_COMPANY_NAME_LOGO_BLACK_FILENAME, imgViewWidth, imgViewHeight, True)
+	
 
-	UiHelper.HorizCenterInParent(ViewSessionScorePanel)
-	ViewSessionScorePanel.Top = (100%y * 0.99) - ViewSessionScorePanel.Height
-	ViewSessionScorePanel.Visible = False
+	' setup the scale for the score	
+	ViewSessionScoreScalePanel.Height = ViewSessionAvatarPanel.Height - HeatMapLabel.Height - TapAndHoldLabel.Height - (AppConsts.DEFAULT_CONTROL_SPACING*2)
 	
-	ViewSessionScoreLabel.Width = ViewSessionScorePanel.Width
-	ViewSessionScoreLabel.Height = ViewSessionScorePanel.Height
-	ViewSessionScoreLabel.Left = 0
-	ViewSessionScoreLabel.Top = 0
+	'UiHelper.HorizCenterAndSetWidthInParent(ViewSessionScoreScalePanel, 0.15 * ViewSessionFrontAvatarPanel.Width)
+	ViewSessionScoreScalePanel.Width = 0.08 * ViewSessionFrontAvatarPanel.Width
+	ViewSessionScoreScalePanel.Left = ViewSessionFrontAvatarPanel.Left + ViewSessionFrontAvatarPanel.Width - ViewSessionScoreScalePanel.Width
+	
+	ViewSessionScoreScalePanel.Top = TapAndHoldLabel.Top + TapAndHoldLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 
-	'UiHelper.HorizCenterInParent(ViewSessionScoreLabel)
-	'UiHelper.VertCenterViewInParent(ViewSessionScoreLabel)
+	Dim ScaleBitmapToUse As B4XBitmap = xui.LoadBitmapResize(File.DirAssets, "3_score_scale.png", ViewSessionScoreScalePanel.Width, ViewSessionScoreScalePanel.Height, True)
+	ViewSessionScoreScalePanel.SetBackgroundImage(ScaleBitmapToUse)
 	
-	'ViewSessionScorePanel.BringToFront
 	
-	NewScorePanel.Top = TapAndHoldLabel.Top + TapAndHoldLabel.Height + 10dip
 	NewScorePanel.Width = 120dip
 	NewScorePanel.Height = NewScorePanel.Width
-'	Dim TempDrawable As ColorDrawable
-'	TempDrawable.Initialize2(Colors.ARGB(0, 0, 0, 0), 0, 2, Colors.ARGB(255, 0, 255, 0))
-'	NewScorePanel.Background = TempDrawable
 	
 	UiHelper.HorizCenterInParent(NewScorePanel)
-
-	
 	ScoreUi.Initialize(NewScorePanel)
-	'TextEngine.Initialize(Root)
+	UiHelper.VertPostionViewInRange(NewScorePanel, 0.5, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
 
 	NewScorePanel.BringToFront
-	'NewScorePanel.Visible = False
-	
 	
 End Sub
 
@@ -862,12 +853,35 @@ Private Sub DoPageStart
 	SetShowAvatarMaxValues(False)
 	
 	SessScore = SessionHelper.CalcSessionScore(SessToView)
-	Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(SessScore), AppConsts.MUSCLE_LEVEL_VERY_LOW)
+	'Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(SessScore), AppConsts.MUSCLE_LEVEL_VERY_LOW)
+
+	SetScoreUi
 	
-	ViewSessionScorePanel.Color = ScoreColor
-	ViewSessionScoreLabel.Text = SessScore
+End Sub
+
+
+' Sets the score portion of the ui based on SessScore and considering if we 
+' should show the scale or just the score.
+Private Sub SetScoreUi
+	
+	If (AppVars.SettingsGetViewSessionShowScoreScale) Then
+		' showing the scale (left) and smaller score beside it on the right
+		NewScorePanel.Width = 0.18 * ViewSessionFrontAvatarPanel.Width
+		NewScorePanel.Height = NewScorePanel.Width
+		NewScorePanel.Left = ViewSessionScoreScalePanel.Left + ViewSessionScoreScalePanel.Width
+		UiHelper.VertPostionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
+		ViewSessionScoreScalePanel.Visible = True
+	Else
+		' not showing the scale, just the score in the horiz center
+		UiHelper.HorizCenterAndSetWidthInParent(NewScorePanel, 115dip)
+		NewScorePanel.Height = NewScorePanel.Width
+		UiHelper.VertPostionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
+		ViewSessionScoreScalePanel.Visible = False
+	End If
+
 	
 	ScoreUi.SetScore(SessScore)
+
 	
 End Sub
 
@@ -1344,4 +1358,13 @@ Private Sub NewScorePanel_Click
 	AppVars.SettingsSetScoreVisualVariant(CurScoreVisVariant)
 	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
 	ScoreUi.SetScore(SessScore)
+End Sub
+
+Private Sub NewScorePanel_LongClick
+	Dim OldVal As Boolean = AppVars.SettingsGetViewSessionShowScoreScale
+	AppVars.SettingsSetViewSessionShowScoreScale(Not(OldVal))
+	
+	SetScoreUi
+	'ResetPage(False)
+	
 End Sub
