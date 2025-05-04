@@ -251,7 +251,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	ViewSessionScoreScalePanel.Top = TapAndHoldLabel.Top + TapAndHoldLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 
-	Dim ScaleBitmapToUse As B4XBitmap = xui.LoadBitmapResize(File.DirAssets, "3_score_scale.png", ViewSessionScoreScalePanel.Width, ViewSessionScoreScalePanel.Height, True)
+	Dim ScaleBitmapToUse As B4XBitmap = xui.LoadBitmapResize(File.DirAssets, "7_score_scale.png", ViewSessionScoreScalePanel.Width, ViewSessionScoreScalePanel.Height, True)
 	ViewSessionScoreScalePanel.SetBackgroundImage(ScaleBitmapToUse)
 	
 	
@@ -869,7 +869,7 @@ Private Sub SetScoreUi
 		NewScorePanel.Width = 0.18 * ViewSessionFrontAvatarPanel.Width
 		NewScorePanel.Height = NewScorePanel.Width
 		NewScorePanel.Left = ViewSessionScoreScalePanel.Left + ViewSessionScoreScalePanel.Width
-		UiHelper.VertPostionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
+		UiHelper.VertPostionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, True)
 		ViewSessionScoreScalePanel.Visible = True
 	Else
 		' not showing the scale, just the score in the horiz center
