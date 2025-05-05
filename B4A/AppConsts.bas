@@ -188,7 +188,7 @@ Sub Process_Globals
 	Public Const ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT As Double = 0.1   ' Default number of seconds to average when calculating moving average for enhanced samples'
 	Public Const USE_ENHANCED_SINGLE_MAX_DEFAULT As Boolean = True          ' Default setting that specifies if we should use a single max value to scale enhanced samples
 	Public Const USE_ENHANCED_ADAPTIVE_SCALE_DEFAULT As Boolean = True      ' Default setting specifying if we should use adaptive scaling when we declip vs const scale
-	Public Const KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT As Boolean = True ' Default setting for showing the scale in viewsession page.
+	Public Const SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT As Boolean = True ' Default setting for showing the scale in viewsession page.
 	
 	
 	' Score visualization stuff

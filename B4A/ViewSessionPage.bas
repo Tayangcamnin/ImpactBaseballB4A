@@ -32,6 +32,11 @@ Sub Class_Globals
 	Private SessBackAvatar As BackAvatar
 	
 	Private ShowAvatarMaxValues As Boolean = False
+	Private Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"
+	Private CurScoreScaleVariant As Int = 1
+	Private Const SCORE_SCALE_VARIANT_FIRST As Int = 0
+	Private Const SCORE_SCALE_VARIANT_LAST As Int = 1
+	
 	
 	
 	
@@ -95,10 +100,16 @@ Sub Class_Globals
 	Private SessScore As Int = 0
 	
 	Private ViewSessionScoreScalePanel As Panel 'ignore
+	Dim ScoreScaleVariantToBitmapMap As Map
+	
+	' an indicator that lines up with the score within the scorescale panel
+	Private ScoreIndicatorPanel As Panel 'ignore  
+	
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
+	ScoreScaleVariantToBitmapMap.Initialize
 	Return Me
 End Sub
 
@@ -251,19 +262,39 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	ViewSessionScoreScalePanel.Top = TapAndHoldLabel.Top + TapAndHoldLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 
-	Dim ScaleBitmapToUse As B4XBitmap = xui.LoadBitmapResize(File.DirAssets, "7_score_scale.png", ViewSessionScoreScalePanel.Width, ViewSessionScoreScalePanel.Height, True)
-	ViewSessionScoreScalePanel.SetBackgroundImage(ScaleBitmapToUse)
+	'ScoreIndicatorPanel.Width = Round(0.4 * ViewSessionScoreScalePanel.Width)
 	
+	Dim IndicatorBitmap As B4XBitmap
+	IndicatorBitmap = xui.LoadBitmapResize(File.DirAssets, "score_scale_indicator.png", ScoreIndicatorPanel.Width, ScoreIndicatorPanel.Height, True)
+	UiHelper.HorizCenterAndSetWidthInParent(ScoreIndicatorPanel, 0.5 * ViewSessionScoreScalePanel.Width)
+	ScoreIndicatorPanel.Height = ScoreIndicatorPanel.Width
+	ScoreIndicatorPanel.SetBackgroundImage(IndicatorBitmap)
+
+	SetScoreScaleBackground
 	
 	NewScorePanel.Width = 120dip
 	NewScorePanel.Height = NewScorePanel.Width
 	
 	UiHelper.HorizCenterInParent(NewScorePanel)
 	ScoreUi.Initialize(NewScorePanel)
-	UiHelper.VertPostionViewInRange(NewScorePanel, 0.5, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
+	UiHelper.VertPositionViewInRange(NewScorePanel, 0.5, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
 
 	NewScorePanel.BringToFront
+End Sub
+
+Private Sub SetScoreScaleBackground
+	Dim ScaleBitmapToUse As B4XBitmap = ScoreScaleVariantToBitmapMap.Get(CurScoreScaleVariant)
+	If (ScaleBitmapToUse == Null Or (Not(ScaleBitmapToUse.IsInitialized))) Then
+		Dim ScoreScaleFile As String = GetScoreScaleFileName
+		ScaleBitmapToUse = xui.LoadBitmapResize(File.DirAssets, ScoreScaleFile, ViewSessionScoreScalePanel.Width, ViewSessionScoreScalePanel.Height, True)
+		ScoreScaleVariantToBitmapMap.Put(CurScoreScaleVariant, ScaleBitmapToUse)
+	End If
 	
+	ViewSessionScoreScalePanel.SetBackgroundImage(ScaleBitmapToUse)
+End Sub
+
+Private Sub GetScoreScaleFileName As String
+	Return CurScoreScaleVariant & "_" & SCORE_SCALE_BASE_FILE_NAME
 End Sub
 
 Private Sub SetShowAvatarMaxValues(NewVal As Boolean)
@@ -866,16 +897,18 @@ Private Sub SetScoreUi
 	
 	If (AppVars.SettingsGetViewSessionShowScoreScale) Then
 		' showing the scale (left) and smaller score beside it on the right
+		SetScoreScaleBackground
 		NewScorePanel.Width = 0.18 * ViewSessionFrontAvatarPanel.Width
 		NewScorePanel.Height = NewScorePanel.Width
 		NewScorePanel.Left = ViewSessionScoreScalePanel.Left + ViewSessionScoreScalePanel.Width
-		UiHelper.VertPostionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, True)
+		UiHelper.VertPositionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, True)
+		UiHelper.VertPositionViewInRange(ScoreIndicatorPanel, SessScore/100, 0, ViewSessionScoreScalePanel.Height, True)
 		ViewSessionScoreScalePanel.Visible = True
 	Else
 		' not showing the scale, just the score in the horiz center
 		UiHelper.HorizCenterAndSetWidthInParent(NewScorePanel, 115dip)
 		NewScorePanel.Height = NewScorePanel.Width
-		UiHelper.VertPostionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
+		UiHelper.VertPositionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
 		ViewSessionScoreScalePanel.Visible = False
 	End If
 
@@ -1367,4 +1400,13 @@ Private Sub NewScorePanel_LongClick
 	SetScoreUi
 	'ResetPage(False)
 	
+End Sub
+
+Private Sub ViewSessionScoreScalePanel_Click
+	CurScoreScaleVariant = CurScoreScaleVariant + 1
+	If (CurScoreScaleVariant > SCORE_SCALE_VARIANT_LAST) Then
+		CurScoreScaleVariant = SCORE_SCALE_VARIANT_FIRST
+	End If
+	
+	SetScoreUi
 End Sub
