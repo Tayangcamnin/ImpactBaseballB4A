@@ -276,6 +276,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterAndSetWidthInParent(ScoreIndicatorPanel, 0.5 * ViewSessionScoreScalePanel.Width)
 	ScoreIndicatorPanel.Height = ScoreIndicatorPanel.Width
 	ScoreIndicatorPanel.SetBackgroundImage(IndicatorBitmap)
+	ScoreIndicatorPanel.Visible = False
 
 	SetScoreScaleBackground
 	
@@ -918,7 +919,10 @@ Private Sub SetScoreUi
 			UiHelper.HorizCenterTwoInParent(ViewSessionScoreScalePanel, NewScorePanel)
 			'ViewSessionScoreScalePanel.Left = ViewSessionFrontAvatarPanel.Left + ViewSessionFrontAvatarPanel.Width - ViewSessionScoreScalePanel.Width
 			'NewScorePanel.Left = ViewSessionScoreScalePanel.Left + ViewSessionScoreScalePanel.Width
-			ScoreIndicatorPanel.Visible = True
+			If (AppVars.SettingsGetViewSessionShowScaleIndicator) Then
+				ScoreIndicatorPanel.Visible = True
+			End If
+			
 		End If
 		UiHelper.VertPositionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, True)
 		UiHelper.VertPositionViewInRange(ScoreIndicatorPanel, SessScore/100, 0, ViewSessionScoreScalePanel.Height, True)
@@ -1476,21 +1480,8 @@ Private Sub NewScorePanel_Touch (Action As Int, X As Float, Y As Float)
 		Dim DiffX As Int = ScoreBadgeLastX - X
 		ScoreBadgeLastX = X
 		
-'		Dim MAX_DIFF_SCORE_X As Int = 10dip
-'		If (DiffX > MAX_DIFF_SCORE_X) Then
-'			DiffX = MAX_DIFF_SCORE_X
-'		End If
-'		
-'		If (DiffX < -MAX_DIFF_SCORE_X) Then
-'			DiffX = -MAX_DIFF_SCORE_X
-'		End If
 		Dim NewLeft As Int = NewScorePanel.Left - DiffX
-'		If ((NewLeft + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top) Then
-'			Return
-'		End If
-'		If (NewTop > AppConsts.DEFAULT_CONTROL_SPACING) Then
-'			Return
-'		End If
+
 		NewScorePanel.Left = NewLeft
 	End If
 
