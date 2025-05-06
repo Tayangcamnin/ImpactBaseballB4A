@@ -189,7 +189,7 @@ Sub Process_Globals
 	Public Const USE_ENHANCED_SINGLE_MAX_DEFAULT As Boolean = True          ' Default setting that specifies if we should use a single max value to scale enhanced samples
 	Public Const USE_ENHANCED_ADAPTIVE_SCALE_DEFAULT As Boolean = True      ' Default setting specifying if we should use adaptive scaling when we declip vs const scale
 	Public Const SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT As Boolean = True ' Default setting for showing the scale in viewsession page.
-	
+	Public Const SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT As Boolean = False   ' Default setting for placing the score right on top of the scale on viewsession page.
 	
 	' Score visualization stuff
 	' To add a new variant do the following

@@ -64,6 +64,7 @@ Sub Process_Globals
 	
 	Private Const KEY_SCORE_VISUAL_VARIANT As String = "ScoreVisualVariant"
 	Private Const KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE As String = "ViewSessionShowScoreScale"
+	Private Const KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE As String = "ViewSessionScoreOnTopOfScale"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -185,6 +186,7 @@ Private Sub SettingsDefaultMapInit
 	
 	SettingsDefaultMap.Put(KEY_SCORE_VISUAL_VARIANT, AppConsts.SCOREVIS_VARIANT_SHIELD_GAUGE)
 	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE, AppConsts.SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT)
+	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE, AppConsts.SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT)
 	
 End Sub
 
@@ -379,14 +381,26 @@ End Sub
 
 ''''
 
-' Gets and returns the current log level setting
+' Gets and returns the current setting that specifies if score scale is shown in view sessions page
 Public Sub SettingsGetViewSessionShowScoreScale As Boolean
 	Return SettingsGetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE)
 End Sub
 
-' Sets the Log Level etting.  It will be persisted in settings file
+' Sets the whether the score scale is shown in view sessions page.
 Public Sub SettingsSetViewSessionShowScoreScale(NewVal As Boolean)
 	SettingsSetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current setting that specifies if score should be on top of the scale in view sessions page
+Public Sub SettingsGetViewSessionScoreOnScale As Boolean
+	Return SettingsGetBoolean(KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE)
+End Sub
+
+' Sets the whether the score is shown on top of the scale in the view sessions page.
+Public Sub SettingsSetViewSessionScoreOnScale(NewVal As Boolean)
+	SettingsSetBoolean(KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE, NewVal)
 End Sub
 
 ''''

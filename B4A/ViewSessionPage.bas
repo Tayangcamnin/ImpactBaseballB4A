@@ -72,6 +72,9 @@ Sub Class_Globals
 	Private Const TO_HEAT_MAP_MAX_INSTRUCTIONS As String = "Tap & hold for max"
 	Private Const TO_HEAT_MAP_VIDEO_SYNC_INSTRUCTIONS As String = "Tap for video sync"
 	
+	
+	Private Const SCORE_BADAGE_DEFAULT_WIDTH As Int = 115dip
+	
 	'Private Const FontAwesomeHeart As String = ""
 	Private ViewSessionHeartRateLabel As Label 'ignore
 	Private ViewSessionRespitoryRateLabel As Label 'ignore
@@ -92,6 +95,10 @@ Sub Class_Globals
 	
 	Private CameraPanel2 As Panel 'ignore
 	
+	
+	Private ScoreBadgeLastX As Int = 0
+	Private ScoreBadgeDownX As Int = 0
+	Private ScoreBadgeDownTick As Long
 	Private NewScorePanel As Panel 'ignore
 	Private ScoreUi As ScoreVis 
 	'Private TextEngine As BCTextEngine
@@ -272,7 +279,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	SetScoreScaleBackground
 	
-	NewScorePanel.Width = 120dip
+	NewScorePanel.Width = SCORE_BADAGE_DEFAULT_WIDTH
 	NewScorePanel.Height = NewScorePanel.Width
 	
 	UiHelper.HorizCenterInParent(NewScorePanel)
@@ -894,19 +901,31 @@ End Sub
 ' Sets the score portion of the ui based on SessScore and considering if we 
 ' should show the scale or just the score.
 Private Sub SetScoreUi
+	Dim ScoreOnTopOfScale As Boolean = AppVars.SettingsGetViewSessionScoreOnScale
 	
 	If (AppVars.SettingsGetViewSessionShowScoreScale) Then
 		' showing the scale (left) and smaller score beside it on the right
 		SetScoreScaleBackground
 		NewScorePanel.Width = 0.18 * ViewSessionFrontAvatarPanel.Width
 		NewScorePanel.Height = NewScorePanel.Width
-		NewScorePanel.Left = ViewSessionScoreScalePanel.Left + ViewSessionScoreScalePanel.Width
+		If (ScoreOnTopOfScale) Then
+			' score centered on top of scale
+			UiHelper.HorizCenterInParent(ViewSessionScoreScalePanel)
+			UiHelper.HorizCenterInParent(NewScorePanel)
+			ScoreIndicatorPanel.Visible = False
+		Else
+			' score to right of scale
+			UiHelper.HorizCenterTwoInParent(ViewSessionScoreScalePanel, NewScorePanel)
+			'ViewSessionScoreScalePanel.Left = ViewSessionFrontAvatarPanel.Left + ViewSessionFrontAvatarPanel.Width - ViewSessionScoreScalePanel.Width
+			'NewScorePanel.Left = ViewSessionScoreScalePanel.Left + ViewSessionScoreScalePanel.Width
+			ScoreIndicatorPanel.Visible = True
+		End If
 		UiHelper.VertPositionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, True)
 		UiHelper.VertPositionViewInRange(ScoreIndicatorPanel, SessScore/100, 0, ViewSessionScoreScalePanel.Height, True)
 		ViewSessionScoreScalePanel.Visible = True
 	Else
 		' not showing the scale, just the score in the horiz center
-		UiHelper.HorizCenterAndSetWidthInParent(NewScorePanel, 115dip)
+		UiHelper.HorizCenterAndSetWidthInParent(NewScorePanel, SCORE_BADAGE_DEFAULT_WIDTH)
 		NewScorePanel.Height = NewScorePanel.Width
 		UiHelper.VertPositionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
 		ViewSessionScoreScalePanel.Visible = False
@@ -1409,4 +1428,70 @@ Private Sub ViewSessionScoreScalePanel_Click
 	End If
 	
 	SetScoreUi
+End Sub
+
+Private Sub NewScorePanel_Touch (Action As Int, X As Float, Y As Float)
+	If (Action == NewScorePanel.ACTION_DOWN) Then
+		'ImpLog.LogDebug("camera panel2 touch DOWN at Y: " & Y)
+		ScoreBadgeLastX = X
+		ScoreBadgeDownX = X
+		ScoreBadgeDownTick = DateTime.Now
+
+	Else If (Action == NewScorePanel.ACTION_UP) Then
+		'ImpLog.LogDebug("camera panel2 touch UP")
+		ScoreBadgeLastX = 0
+		Dim ScoreBadgeUpX As Int = X
+		Dim ScoreBadgeDiffX As Int = ScoreBadgeUpX - ScoreBadgeDownX
+		Dim MAX_DIFF_SCORE_X As Int = 10dip
+		If (ScoreBadgeDiffX > MAX_DIFF_SCORE_X) Then
+			AppVars.SettingsSetViewSessionScoreOnScale(False)
+			SetScoreUi
+		End If
+		
+		If (ScoreBadgeDiffX < -MAX_DIFF_SCORE_X) Then
+			AppVars.SettingsSetViewSessionScoreOnScale(True)
+			SetScoreUi
+		End If
+		
+		If (ScoreBadgeDiffX < 2 And ScoreBadgeDiffX > -2) Then
+			' it wasn't dragged far so either a click or long click
+			Dim ScoreBadgeUpTick As Long = DateTime.Now
+			Dim TicksDown As Long = ScoreBadgeUpTick - ScoreBadgeDownTick
+			If ((TicksDown / DateTime.TicksPerSecond) < 0.5) Then
+				' We will call this a click, it wasn't too long
+				NewScorePanel_Click
+			Else
+				' we will call this a long click
+				NewScorePanel_LongClick				
+			End If
+		End If
+		
+	Else If (Action == NewScorePanel.ACTION_MOVE) Then
+		'ImpLog.LogDebug("camera panel2 touch MOVE")
+		If (ScoreBadgeLastX == 0) Then
+			' We always set CamLastViewY in ACTION_DOWN so shouldn't get here, but just in case
+			ScoreBadgeLastX = X
+			Return
+		End If
+		Dim DiffX As Int = ScoreBadgeLastX - X
+		ScoreBadgeLastX = X
+		
+'		Dim MAX_DIFF_SCORE_X As Int = 10dip
+'		If (DiffX > MAX_DIFF_SCORE_X) Then
+'			DiffX = MAX_DIFF_SCORE_X
+'		End If
+'		
+'		If (DiffX < -MAX_DIFF_SCORE_X) Then
+'			DiffX = -MAX_DIFF_SCORE_X
+'		End If
+		Dim NewLeft As Int = NewScorePanel.Left - DiffX
+'		If ((NewLeft + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top) Then
+'			Return
+'		End If
+'		If (NewTop > AppConsts.DEFAULT_CONTROL_SPACING) Then
+'			Return
+'		End If
+		NewScorePanel.Left = NewLeft
+	End If
+
 End Sub
