@@ -197,7 +197,7 @@ Sub Process_Globals
 	' Score scale variant consts
 	Public Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"   ' score scale variants should be named X_score_scale.png where X is the variant number.
 	Public Const SCORE_SCALE_VARIANT_FIRST As Int = 0
-	Public Const SCORE_SCALE_VARIANT_LAST As Int = 4
+	Public Const SCORE_SCALE_VARIANT_LAST As Int = 5
 	
 	' Score visualization stuff
 	' To add a new variant do the following
