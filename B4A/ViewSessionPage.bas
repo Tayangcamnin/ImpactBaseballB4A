@@ -32,10 +32,10 @@ Sub Class_Globals
 	Private SessBackAvatar As BackAvatar
 	
 	Private ShowAvatarMaxValues As Boolean = False
-	Private Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"
-	Private CurScoreScaleVariant As Int = 4
-	Private Const SCORE_SCALE_VARIANT_FIRST As Int = 0
-	Private Const SCORE_SCALE_VARIANT_LAST As Int = 4
+'	Private Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"
+'	Private CurScoreScaleVariant As Int = 4
+'	Private Const SCORE_SCALE_VARIANT_FIRST As Int = 0
+'	Private Const SCORE_SCALE_VARIANT_LAST As Int = 4
 	
 	
 	
@@ -99,6 +99,7 @@ Sub Class_Globals
 	Private ScoreBadgeLastX As Int = 0
 	Private ScoreBadgeDownX As Int = 0
 	Private ScoreBadgeDownTick As Long
+	Private ScoreBadgeMovementDone As Boolean = False
 	Private NewScorePanel As Panel 'ignore
 	Private ScoreUi As ScoreVis 
 	'Private TextEngine As BCTextEngine
@@ -291,9 +292,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 End Sub
 
 Private Sub SetScoreScaleBackground
+	Dim CurScoreScaleVariant As Int = AppVars.SettingsGetScoreScaleVariant
 	Dim ScaleBitmapToUse As B4XBitmap = ScoreScaleVariantToBitmapMap.Get(CurScoreScaleVariant)
 	If (ScaleBitmapToUse == Null Or (Not(ScaleBitmapToUse.IsInitialized))) Then
-		Dim ScoreScaleFile As String = GetScoreScaleFileName
+		Dim ScoreScaleFile As String = GetScoreScaleFileName(CurScoreScaleVariant)
 		ScaleBitmapToUse = xui.LoadBitmapResize(File.DirAssets, ScoreScaleFile, ViewSessionScoreScalePanel.Width, ViewSessionScoreScalePanel.Height, True)
 		ScoreScaleVariantToBitmapMap.Put(CurScoreScaleVariant, ScaleBitmapToUse)
 	End If
@@ -301,8 +303,8 @@ Private Sub SetScoreScaleBackground
 	ViewSessionScoreScalePanel.SetBackgroundImage(ScaleBitmapToUse)
 End Sub
 
-Private Sub GetScoreScaleFileName As String
-	Return CurScoreScaleVariant & "_" & SCORE_SCALE_BASE_FILE_NAME
+Private Sub GetScoreScaleFileName(CurScoreScaleVariant As Int) As String
+	Return CurScoreScaleVariant & "_" & AppConsts.SCORE_SCALE_BASE_FILE_NAME
 End Sub
 
 Private Sub SetShowAvatarMaxValues(NewVal As Boolean)
@@ -1426,24 +1428,37 @@ Private Sub NewScorePanel_LongClick
 End Sub
 
 Private Sub ViewSessionScoreScalePanel_Click
+	Dim CurScoreScaleVariant As Int = AppVars.SettingsGetScoreScaleVariant
 	CurScoreScaleVariant = CurScoreScaleVariant + 1
-	If (CurScoreScaleVariant > SCORE_SCALE_VARIANT_LAST) Then
-		CurScoreScaleVariant = SCORE_SCALE_VARIANT_FIRST
+	If (CurScoreScaleVariant > AppConsts.SCORE_SCALE_VARIANT_LAST) Then
+		CurScoreScaleVariant = AppConsts.SCORE_SCALE_VARIANT_FIRST
 	End If
+	AppVars.SettingsSetScoreScaleVariant(CurScoreScaleVariant)
 	
 	SetScoreUi
 End Sub
 
 Private Sub NewScorePanel_Touch (Action As Int, X As Float, Y As Float)
+	' A click needs to be within this many pixels either way to be counted as a click or long click
+	Dim MOVE_RADIUS_FOR_CLICK As Int = 2
+	
+	' A long click happens when the user holds for this many seconds 
+	' Also the location must be within +/- MOVE_RADIUS_FOR_CLICK
+	Dim LONG_CLICK_SECS As Double = 0.5
+	
 	If (Action == NewScorePanel.ACTION_DOWN) Then
 		'ImpLog.LogDebug("camera panel2 touch DOWN at Y: " & Y)
 		ScoreBadgeLastX = X
 		ScoreBadgeDownX = X
 		ScoreBadgeDownTick = DateTime.Now
+		ScoreBadgeMovementDone = False
 
 	Else If (Action == NewScorePanel.ACTION_UP) Then
 		'ImpLog.LogDebug("camera panel2 touch UP")
 		ScoreBadgeLastX = 0
+		If (ScoreBadgeMovementDone) Then
+			Return
+		End If
 		Dim ScoreBadgeUpX As Int = X
 		Dim ScoreBadgeDiffX As Int = ScoreBadgeUpX - ScoreBadgeDownX
 		Dim MAX_DIFF_SCORE_X As Int = 10dip
@@ -1457,32 +1472,50 @@ Private Sub NewScorePanel_Touch (Action As Int, X As Float, Y As Float)
 			SetScoreUi
 		End If
 		
-		If (ScoreBadgeDiffX < 2 And ScoreBadgeDiffX > -2) Then
+		If (ScoreBadgeDiffX < MOVE_RADIUS_FOR_CLICK And ScoreBadgeDiffX > -MOVE_RADIUS_FOR_CLICK) Then
 			' it wasn't dragged far so either a click or long click
 			Dim ScoreBadgeUpTick As Long = DateTime.Now
 			Dim TicksDown As Long = ScoreBadgeUpTick - ScoreBadgeDownTick
-			If ((TicksDown / DateTime.TicksPerSecond) < 0.5) Then
+			If ((TicksDown / DateTime.TicksPerSecond) < LONG_CLICK_SECS) Then
 				' We will call this a click, it wasn't too long
 				NewScorePanel_Click
-			Else
-				' we will call this a long click
-				NewScorePanel_LongClick				
 			End If
 		End If
 		
 	Else If (Action == NewScorePanel.ACTION_MOVE) Then
 		'ImpLog.LogDebug("camera panel2 touch MOVE")
+		If (ScoreBadgeMovementDone) Then
+			' already had a long click so don't bother processing this move any more
+			Return
+		End If
+		
 		If (ScoreBadgeLastX == 0) Then
 			' We always set CamLastViewY in ACTION_DOWN so shouldn't get here, but just in case
 			ScoreBadgeLastX = X
 			Return
 		End If
-		Dim DiffX As Int = ScoreBadgeLastX - X
+		
+		' number of pixels in X direction since the last movement
+		Dim DiffXFromLast As Int = ScoreBadgeLastX - X
+		
+		' Number of pixels in X direction from the original down action
+		Dim DiffFromDownX As Int = X - ScoreBadgeDownX
+		
+		' Update the last X location to the one from this action
 		ScoreBadgeLastX = X
 		
-		Dim NewLeft As Int = NewScorePanel.Left - DiffX
-
+		' the new left location for the panel
+		Dim NewLeft As Int = NewScorePanel.Left - DiffXFromLast
 		NewScorePanel.Left = NewLeft
+		
+		Dim ScoreBadgeCurTick As Long = DateTime.Now
+		Dim TicksDown As Long = ScoreBadgeCurTick - ScoreBadgeDownTick
+		If (((TicksDown / DateTime.TicksPerSecond) > LONG_CLICK_SECS)  And (DiffFromDownX < MOVE_RADIUS_FOR_CLICK And DiffFromDownX > -MOVE_RADIUS_FOR_CLICK)) Then
+			' we will call this a long click and stop tracking movements until down again.
+			NewScorePanel_LongClick
+			ScoreBadgeMovementDone = True
+		End If
+	
 	End If
 
 End Sub
