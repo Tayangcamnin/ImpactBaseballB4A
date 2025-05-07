@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "292"
+	Public Const APP_BUILD_NUMBER As String = "293"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -218,15 +218,15 @@ Sub Process_Globals
 	
 	' how far down in the visualization should the center of the text (score number) be for the variant. 
 	' Value of 0.5 is centered vertically, greater than that and it moves down
-	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55, 0.60, 0.5, 0.5)
+	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55, 0.60, 0.52, 0.5)
 
 	' how far down to the right in visualization should the center of the text (score number) be for the variant.
 	' Value of 0.5 is centered horizontally, greater than that and it moves to the right
-	Public SCOREVIS_HORIZ_FACTOR_ARR() As Double = Array As Double(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.60, 0.5)
+	Public SCOREVIS_HORIZ_FACTOR_ARR() As Double = Array As Double(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5)
 
 	
 	' how big should the font be for the variant.  1.0 means the font should be the "normal" size determined by ScoreVis
-	Public SCOREVIS_FONT_SIZE_FACTOR_ARR() As Double = Array As Double(1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.6, 0.7, 0.8, 0.9)
+	Public SCOREVIS_FONT_SIZE_FACTOR_ARR() As Double = Array As Double(1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.6, 0.7, 0.6, 0.9)
 	
 	' what color should the score number text be for the variant
 	Public SCOREVIS_FONT_COLOR_ARR() As Int = Array As Int(Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.ARGB(255, 220, 220, 220), Colors.Black, Colors.ARGB(255, 220, 220, 220))
