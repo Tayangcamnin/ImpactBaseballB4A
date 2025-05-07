@@ -33,7 +33,7 @@ Sub Class_Globals
 	
 	Private ShowAvatarMaxValues As Boolean = False
 	Private Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"
-	Private CurScoreScaleVariant As Int = 1
+	Private CurScoreScaleVariant As Int = 4
 	Private Const SCORE_SCALE_VARIANT_FIRST As Int = 0
 	Private Const SCORE_SCALE_VARIANT_LAST As Int = 4
 	
