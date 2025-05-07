@@ -280,7 +280,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	SetScoreScaleBackground
 	
-	NewScorePanel.Width = SCORE_BADAGE_DEFAULT_WIDTH
+	NewScorePanel.Width = SCORE_BADAGE_DEFAULT_WIDTH * AppVars.GetWidthFactorPages
 	NewScorePanel.Height = NewScorePanel.Width
 	
 	UiHelper.HorizCenterInParent(NewScorePanel)
@@ -929,9 +929,9 @@ Private Sub SetScoreUi
 		ViewSessionScoreScalePanel.Visible = True
 	Else
 		' not showing the scale, just the score in the horiz center
-		UiHelper.HorizCenterAndSetWidthInParent(NewScorePanel, SCORE_BADAGE_DEFAULT_WIDTH)
+		UiHelper.HorizCenterAndSetWidthInParent(NewScorePanel, SCORE_BADAGE_DEFAULT_WIDTH * AppVars.GetWidthFactorPages)
 		NewScorePanel.Height = NewScorePanel.Width
-		UiHelper.VertPositionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
+		UiHelper.VertPositionViewInRange(NewScorePanel, 0.0, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
 		ViewSessionScoreScalePanel.Visible = False
 	End If
 
