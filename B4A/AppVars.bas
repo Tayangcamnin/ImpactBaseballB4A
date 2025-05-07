@@ -409,8 +409,7 @@ End Sub
 
 ' Gets and returns the current setting that specifies if score should be on top of the scale in view sessions page
 Public Sub SettingsGetViewSessionShowScaleIndicator As Boolean
-	Return True
-	'Return SettingsGetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR)
+	Return SettingsGetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR)
 End Sub
 
 ' Sets the whether the score is shown on top of the scale in the view sessions page.

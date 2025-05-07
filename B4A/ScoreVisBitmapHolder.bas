@@ -33,10 +33,10 @@ Public Sub Initialize(VisualVarient As Int, Width As Int, Height As Int)
 		ImpLog.LogWarn("ScoreVisBitmapHolder created with non equal height and width")
 	End If
 	
-	Dim Prefix As String = ""
-	If (VisualVarient > 0) Then
-		Prefix = VisualVarient & "_"
-	End If
+	Dim Prefix As String = VisualVarient & "_"
+	'If (VisualVarient > 0) Then
+	'	Prefix = VisualVarient & "_"
+	'End If
 	
 	BackBitmapNone = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, Width, Height, True)
 	BackBitmapVeryLow = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_VERY_LOW_FILENAME, Width, Height, True)
