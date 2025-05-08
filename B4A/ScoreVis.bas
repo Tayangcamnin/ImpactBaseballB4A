@@ -104,6 +104,9 @@ Public Sub SetScore(NewScore As Int, ForUseWithScale As Boolean)
 	Dim SizeFactorToUse As Double = Min(SizeFactorH, SizeFactorW)
 	SizeFactorToUse = SizeFactorToUse * AppConsts.SCOREVIS_FONT_SIZE_FACTOR_ARR(CurVisVariant)
 
+	' adjust for differences in page/screen size
+	SizeFactorToUse = SizeFactorToUse * AppVars.GetMinFactorPages
+
 	Dim LabelView As B4XView = GetScoreBBLabel.mBase
 	LabelView.Height = HoldingPanel.Height
 	LabelView.Width = 100%x    ' Round(100%x * LABEL_WIDTH_FACTOR)
