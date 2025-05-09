@@ -64,6 +64,9 @@ Sub Process_Globals
 	
 	Private Const KEY_SCORE_VISUAL_VARIANT As String = "ScoreVisualVariant"
 	Private Const KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE As String = "ViewSessionShowScoreScale"
+	Private Const KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE As String = "ViewSessionScoreOnTopOfScale"
+	Private Const KEY_SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR As String = "ViewSessionShowScaleIndicator"
+	Private Const KEY_SCORE_VIEW_SESS_SCALE_VARIANT As String = "ViewSessionScaleVariant"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -183,9 +186,11 @@ Private Sub SettingsDefaultMapInit
 	Dim LastExpireWarn As Long = 0
 	SettingsDefaultMap.Put(KEY_LAST_LICENSE_EXPIRE_WARN, LastExpireWarn)
 	
-	SettingsDefaultMap.Put(KEY_SCORE_VISUAL_VARIANT, AppConsts.SCOREVIS_VARIANT_FANCY_CIRCLE)
-	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE, AppConsts.KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT)
-	
+	SettingsDefaultMap.Put(KEY_SCORE_VISUAL_VARIANT, AppConsts.SCOREVIS_VARIANT_SHIELD_GAUGE)
+	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE, AppConsts.SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT)
+	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE, AppConsts.SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT)
+	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR, AppConsts.SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR_DEFAULT)
+	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SCALE_VARIANT, AppConsts.SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT)
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -377,16 +382,58 @@ Public Sub SettingsSetScoreVisualVariant(NewVal As Int)
 	SettingsSetInt(KEY_SCORE_VISUAL_VARIANT, NewVal)
 End Sub
 
+
+' Gets and returns the score scale visual variant on view sessions page
+' Valid values are between AppConsts.SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
+Public Sub SettingsGetScoreScaleVariant As Int
+	Return SettingsGetInt(KEY_SCORE_VIEW_SESS_SCALE_VARIANT)
+End Sub
+
+' Sets the score visual variant
+' Valid values are in AppConsts.SCOREVIS_XXX
+Public Sub SettingsSetScoreScaleVariant(NewVal As Int)
+	If ((NewVal < AppConsts.SCORE_SCALE_VARIANT_FIRST) Or (NewVal > AppConsts.SCORE_SCALE_VARIANT_LAST)) Then
+		ImpLog.LogWarn("SettingsSetScoreScaleVariant invalid value")
+		Return
+	End If
+	SettingsSetInt(KEY_SCORE_VIEW_SESS_SCALE_VARIANT, NewVal)
+End Sub
+
+
 ''''
 
-' Gets and returns the current log level setting
+' Gets and returns the current setting that specifies if score scale is shown in view sessions page
 Public Sub SettingsGetViewSessionShowScoreScale As Boolean
 	Return SettingsGetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE)
 End Sub
 
-' Sets the Log Level etting.  It will be persisted in settings file
+' Sets the whether the score scale is shown in view sessions page.
 Public Sub SettingsSetViewSessionShowScoreScale(NewVal As Boolean)
 	SettingsSetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current setting that specifies if score should be on top of the scale in view sessions page
+Public Sub SettingsGetViewSessionScoreOnScale As Boolean
+	Return SettingsGetBoolean(KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE)
+End Sub
+
+' Sets the whether the score is shown on top of the scale in the view sessions page.
+Public Sub SettingsSetViewSessionScoreOnScale(NewVal As Boolean)
+	SettingsSetBoolean(KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current setting that specifies if score should be on top of the scale in view sessions page
+Public Sub SettingsGetViewSessionShowScaleIndicator As Boolean
+	Return SettingsGetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR)
+End Sub
+
+' Sets the whether the score is shown on top of the scale in the view sessions page.
+Public Sub SettingsSetViewSessionShowScaleIndicator(NewVal As Boolean)
+	SettingsSetBoolean(KEY_SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR, NewVal)
 End Sub
 
 ''''

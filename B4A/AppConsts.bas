@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "290"
+	Public Const APP_BUILD_NUMBER As String = "293"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -188,8 +188,16 @@ Sub Process_Globals
 	Public Const ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT As Double = 0.1   ' Default number of seconds to average when calculating moving average for enhanced samples'
 	Public Const USE_ENHANCED_SINGLE_MAX_DEFAULT As Boolean = True          ' Default setting that specifies if we should use a single max value to scale enhanced samples
 	Public Const USE_ENHANCED_ADAPTIVE_SCALE_DEFAULT As Boolean = True      ' Default setting specifying if we should use adaptive scaling when we declip vs const scale
-	Public Const KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT As Boolean = True ' Default setting for showing the scale in viewsession page.
+	Public Const SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT As Boolean = True ' Default setting for showing the scale in viewsession page.
+	Public Const SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT As Boolean = False   ' Default setting for placing the score right on top of the scale on viewsession page.
+	Public Const SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR_DEFAULT As Boolean = True ' Default setting that determines if the scale indicator is shown on view settings page.
+	Public Const SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT As Int = 6			' the default scale variant on view session page. must be between SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
 	
+	
+	' Score scale variant consts
+	Public Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"   ' score scale variants should be named X_score_scale.png where X is the variant number.
+	Public Const SCORE_SCALE_VARIANT_FIRST As Int = 0
+	Public Const SCORE_SCALE_VARIANT_LAST As Int = 5
 	
 	' Score visualization stuff
 	' To add a new variant do the following
@@ -209,25 +217,27 @@ Sub Process_Globals
 	Public Const SCOREVIS_VARIANT_SHIELD_GAUGE As Int		= 6
 	Public Const SCOREVIS_VARIANT_SHIELD_NEEDLE As Int		= 7
 	Public Const SCOREVIS_VARIANT_CAPSULE_FLUID As Int		= 8
+	Public Const SCOREVIS_VARIANT_HEX_EQUALIZER As Int		= 9
+	Public Const SCOREVIS_VARIANT_FAT_POINTER As Int 		= 10
 
-	Public Const SCOREVIS_VARIANT_LAST As Int 				= 8
+	Public Const SCOREVIS_VARIANT_LAST As Int 				= 10
 	
 	' indicates where the center of the score label should be verticall within the image.
 	
 	' how far down in the visualization should the center of the text (score number) be for the variant. 
 	' Value of 0.5 is centered vertically, greater than that and it moves down
-	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55, 0.60, 0.5)
+	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55, 0.60, 0.52, 0.5, 0.70)
 
-	' how far down to the right in visualization should the center of the text (score number) be for the variant.
+	' how far to the right in visualization should the center of the text (score number) be for the variant.
 	' Value of 0.5 is centered horizontally, greater than that and it moves to the right
-	Public SCOREVIS_HORIZ_FACTOR_ARR() As Double = Array As Double(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.60)
+	Public SCOREVIS_HORIZ_FACTOR_ARR() As Double = Array As Double(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5)
 
 	
 	' how big should the font be for the variant.  1.0 means the font should be the "normal" size determined by ScoreVis
-	Public SCOREVIS_FONT_SIZE_FACTOR_ARR() As Double = Array As Double(1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.6, 0.7, 0.8)
+	Public SCOREVIS_FONT_SIZE_FACTOR_ARR() As Double = Array As Double(1.0, 1.0, 1.0, 1.0, 0.9, 0.5, 0.6, 0.7, 0.6, 0.9, 0.57)
 	
 	' what color should the score number text be for the variant
-	Public SCOREVIS_FONT_COLOR_ARR() As Int = Array As Int(Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.ARGB(255, 220, 220, 220), Colors.Black)
+	Public SCOREVIS_FONT_COLOR_ARR() As Int = Array As Int(Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.ARGB(255, 220, 220, 220), Colors.Black, Colors.ARGB(255, 220, 220, 220), Colors.Black)
 	
 
 End Sub
