@@ -191,7 +191,7 @@ Sub Process_Globals
 	Public Const SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT As Boolean = True ' Default setting for showing the scale in viewsession page.
 	Public Const SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT As Boolean = False   ' Default setting for placing the score right on top of the scale on viewsession page.
 	Public Const SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR_DEFAULT As Boolean = True ' Default setting that determines if the scale indicator is shown on view settings page.
-	Public Const SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT As Int = 4			' the default scale variant on view session page. must be between SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
+	Public Const SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT As Int = 6			' the default scale variant on view session page. must be between SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
 	
 	
 	' Score scale variant consts
@@ -226,7 +226,7 @@ Sub Process_Globals
 	
 	' how far down in the visualization should the center of the text (score number) be for the variant. 
 	' Value of 0.5 is centered vertically, greater than that and it moves down
-	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55, 0.60, 0.52, 0.5, 0.72)
+	Public SCOREVIS_VERT_FACTOR_ARR() As Double = Array As Double(0.55, 0.5, 0.5, 0.5, 0.5, 0.60, 0.55, 0.60, 0.52, 0.5, 0.70)
 
 	' how far to the right in visualization should the center of the text (score number) be for the variant.
 	' Value of 0.5 is centered horizontally, greater than that and it moves to the right
