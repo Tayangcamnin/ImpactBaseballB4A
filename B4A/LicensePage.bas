@@ -47,7 +47,20 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	'LicKeyImpactIdInfoLabel.Text = "Impact ID (hold to copy)"
 	
-	
+End Sub
+
+
+Sub B4XPage_Appear
+	Dim RegExForGoodLicKey As String = ImpKeyBase32Util.GetLicKeyRegEx(True)
+
+	Dim Matcher1 As Matcher
+	Matcher1 = Regex.Matcher(RegExForGoodLicKey, LicKeyFloatTextField.Text)
+	If (Matcher1.Find) Then
+		LicKeyEnterLabel.Visible = True
+	Else
+		LicKeyEnterLabel.Visible = False
+	End If
+
 End Sub
 
 
@@ -74,4 +87,18 @@ Private Sub LicKeyImpactIdLabel_LongClick
 	Dim ImpId As String = ImpKeyConUtil.GetLocalImpactId
 	Clippy.setText(ImpId)
 	ImpToast.Show(Root, "Impact ID copied: " & ImpId)
+End Sub
+
+Private Sub LicKeyFloatTextField_TextChanged (Old As String, New As String)
+	Dim RegExForGoodLicKey As String = ImpKeyBase32Util.GetLicKeyRegEx(True)
+
+    Dim Matcher1 As Matcher
+	Matcher1 = Regex.Matcher(RegExForGoodLicKey, New)
+	If (Matcher1.Find) Then
+		LicKeyEnterLabel.Visible = True
+	Else
+		LicKeyEnterLabel.Visible = False
+	End If
+
+
 End Sub
