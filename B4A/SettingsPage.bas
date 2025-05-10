@@ -524,6 +524,11 @@ End Sub
 Private Sub SettingsEnterLicenseKeyLabel_Click
 	ImpLog.LogInfo("Enter License Key button hit")
 	
+	'Dim LicPage As LicensePage = B4XPages.GetPage(PageConsts.LICENSE_PAGE_ID)
+	B4XPages.ShowPage(PageConsts.LICENSE_PAGE_ID)
+	Return
+	
+	
 	Dim ImpactIdStr As String = ImpKeyConUtil.GetLocalImpactId
 	
 	Dim EnterLicenseDialog As B4XDialog

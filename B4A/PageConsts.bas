@@ -84,6 +84,11 @@ Sub Process_Globals
 	Public LOGIN_LAYOUT_NAME As String = "LoginLayout"   ' use for LoadLayout
 	Public LOGIN_PAGE_TITLE As String = "Login"      	   ' use for SetTitle
 
+	'Settings Page Globals
+	Public LICENSE_PAGE_ID As String = "LicensePage"         ' use for AddPage, ShowPage etc
+	Public LICENSE_LAYOUT_NAME As String = "LicenseLayout"   ' use for LoadLayout
+	Public LICENSE_PAGE_TITLE As String = "License"      	 ' use for SetTitle
+
 	
 End Sub
 
