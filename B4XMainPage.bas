@@ -255,7 +255,7 @@ Private Sub TimerCheckLicenseValid As ResumableSub
 		' haven't prompted for new license yet
 		HavePromptedLicenseInTimer = True
 		Dim PromptTitle As String = ""
-		Dim PromptMessage As String = "Go to settings to enter a key now?"
+		Dim PromptMessage As String = "Enter a license key now?"
 		If (TheImpKey == Null) Then
 			' no license key
 			PromptTitle = "No License Key"
@@ -266,7 +266,7 @@ Private Sub TimerCheckLicenseValid As ResumableSub
 		Wait For (ConfirmWithUser(PromptTitle, PromptMessage)) Complete (LicKeyResult As Boolean)
 		If (LicKeyResult) Then
 			ImpLog.LogInfo("Opening to settings to enter license key")
-			B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
+			B4XPages.ShowPage(PageConsts.LICENSE_PAGE_ID)
 		Else
 			ImpLog.LogInfo("User canceled, does not want to open seetings for license key entry")
 		End If
