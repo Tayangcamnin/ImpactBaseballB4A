@@ -33,14 +33,16 @@ Follow these instructions to setup a build environment using an emulator or a ph
 4. In B4A select from the B4A menu Tools->Configure Paths
 5. In Configure Paths window set java.exe path, for me it was C:\Program Files\Java\jdk-1.8\bin\javac.exe
 6. In Configure Paths window set the Android.jar path, for me it was: C:\android\platforms\android-33\android.jar
-7. Copy the individula files from each of the following subdirectories in the repo to an empty directory like C:\Android\b4a_additional_libs
-  - Archiver
-  - BCTextEngine
-  - BCToast
-  - BouncyCastle
-  - Dialogs4.01
-  - ExoPlayer3 (not ExoPlayer2)
-  - ImpKeyLib
+7. Copy the individual files from each of the following subdirectories in the repo to an empty directory like C:\Android\b4a_additional_libs
+  - **Archiver** (https://www.b4x.com/android/forum/threads/lib-archiver.21688/)
+  - **BCTextEngine** (https://www.b4x.com/android/forum/threads/b4x-bctextengine-bbcodeview-text-engine-bbcode-parser-rich-text-view.106207/#content)
+  - **BCToast** (https://www.b4x.com/android/forum/threads/b4x-bctoast-cross-platform-custom-toast-message.111046/#content)
+  - **BouncyCastle** (https://www.b4x.com/android/forum/threads/share-encrypted-data-with-b4a.35482/#content)
+                 ( https://www.bouncycastle.org/)
+  - **Dialogs4.01** (https://www.b4x.com/android/forum/threads/dialogs-library.6776/)
+  - **ExoPlayer3** (not ExoPlayer2) (https://www.b4x.com/android/forum/threads/exoplayer-media3-video-player.158204/)
+  - **ImpKeyLib** (https://github.com/Core-Impact-Software/ImpactKeyGen)
+  - **Clipboard** (https://www.b4x.com/android/forum/threads/clipboard-library.7382/)
 9. In Configure Paths window set the Additional Library path to point to the target directory from previous step (C:\Android\b4a_additional_libs in the example)
 10. Save the paths set in above steps and close the Configure Paths window.
 11. In B4A select the Project->Choose Icon from the IDE menu and select the file ImpactBaseball\B4A\CoreImpactLogo.png file.
