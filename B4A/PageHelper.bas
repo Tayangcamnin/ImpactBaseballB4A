@@ -20,6 +20,7 @@ Sub Class_Globals
 	Private AbtPage As AboutPage
 	Private SetPage As SettingsPage
 	Private LogPage As LoginPage
+	Private LicPage As LicensePage
 	
 End Sub
 
@@ -85,5 +86,9 @@ Public Sub PreparePages
 	' Prepare the login page
 	LogPage.Initialize
 	B4XPages.AddPage(PageConsts.LOGIN_PAGE_ID, LogPage)
+	
+	' prepare the license page
+	LicPage.Initialize
+	B4XPages.AddPage(PageConsts.LICENSE_PAGE_ID, LicPage)
 	
 End Sub
