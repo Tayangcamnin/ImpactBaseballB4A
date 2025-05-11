@@ -18,7 +18,6 @@ Sub Class_Globals
 	Private LicKeyFloatTextField As B4XFloatTextField 'ignore
 	Private LicKeyInstructionLabel As Label 'ignore
 	Private LicKeyStatusLabel As Label 'ignore
-	Private LicKeyCopyImpactIdLabel As Label 'ignore
 	Private LicKeyImpactIdInfoLabel As Label 'ignore
 	Private LicKeyEnterLabel As Label 'ignore
 	Private LicKeyImpactIdLabel As Label 'ignore

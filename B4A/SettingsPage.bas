@@ -47,7 +47,6 @@ Sub Class_Globals
 	
 	Private Const SETTINGS_MENU_IMPORT_SETTINGS As String = "Import Settings"
 	Private Const SETTINGS_MENU_EXPORT_SETTINGS As String = "Export Settings"
-	Private Const SETTINGS_DELETE_LICENSE_KEY As String = "Delete License Key"
 	Private Const SETTINGS_MENU_SET_TO_DEFAULTS As String = "Default Settings"
 	
 	Public ImportSettingsContentChooser As ContentChooser
@@ -55,8 +54,6 @@ Sub Class_Globals
 	Private SettingsCoreImpactPanel As Panel 'ignore
 	Private SettingsEnterLicenseKeyLabel As Label 'ignore
 	
-	Private LastAttemptLicKeyStr As String = ""
-
 	Private SettingsLicenseStatusLabel As Label 'ignore
 	
 	Private SessionScoreVisualLabel As Label 'ignore
@@ -316,7 +313,6 @@ Sub B4XPage_Appear
 	MenuItemList.Add(SETTINGS_MENU_IMPORT_SETTINGS)
 	If (AppVars.SettingsGetDevMode) Then
 		MenuItemList.Add(SETTINGS_MENU_EXPORT_SETTINGS)
-		MenuItemList.Add(SETTINGS_DELETE_LICENSE_KEY)
 	End If
 	MenuItemList.Add(SETTINGS_MENU_SET_TO_DEFAULTS)
 	MenuItemList.Add(MenuHelper.MENU_ABOUT)
@@ -361,9 +357,6 @@ Sub b4xpage_MenuClick(Tag As String)
 			AppVars.SettingsToDefaults
 			AppVars.SettingsSetLicenseKey(HoldKey)
 			SettingsToPage
-		Else If (Tag == SETTINGS_DELETE_LICENSE_KEY) Then
-			AppVars.SettingsDeleteLicenseKey
-			UpdateKeyStatus			
 		Else
 			ImpLog.LogError("SettingsPage, Menu item " & Tag & " not handled")
 		End If
@@ -522,66 +515,10 @@ End Sub
 
 
 Private Sub SettingsEnterLicenseKeyLabel_Click
-	ImpLog.LogInfo("Enter License Key button hit")
+	ImpLog.LogInfo("License Settings button hit")
 	
-	'Dim LicPage As LicensePage = B4XPages.GetPage(PageConsts.LICENSE_PAGE_ID)
 	B4XPages.ShowPage(PageConsts.LICENSE_PAGE_ID)
 	Return
-	
-	
-	Dim ImpactIdStr As String = ImpKeyConUtil.GetLocalImpactId
-	
-	Dim EnterLicenseDialog As B4XDialog
-	EnterLicenseDialog.Initialize(Root)
-		
-	Dim InputTemplate As B4XInputTemplate
-	InputTemplate.Initialize
-		
-	' make the input dialog wider to accomodate a longer session name
-	InputTemplate.mBase.Width = 70%x  ' make the dialog 70% of screen width
-	InputTemplate.lblTitle.Width = 0.94 * InputTemplate.mBase.Width ' make title 94% of dialog width
-	InputTemplate.lblTitle.Left = 0.03 * InputTemplate.mBase.Width  ' make title left edge at 3% of dialog width
-		
-	' Allow min of 1 char, max of 40 characters where each char is one of Alphanumeric (upper or lower), underscore,
-	' space, colon, dash, or period
-	'InputTemplate.RegexPattern = "^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890\-\+\=\/]{24,27}$"
-	'InputTemplate.RegexPattern = "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789\-]{34}$"
-	'InputTemplate.RegexPattern = "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$"
-	InputTemplate.RegexPattern = ImpKeyBase32Util.GetLicKeyRegEx(True)
-		
-	' Find the edittext child view and expand it to be 94% of dialog width and
-	' put its left edge at 3% of the width of the dialog to be aligned with title left edge
-	For Each ChildView As B4XView In InputTemplate.mBase.GetAllViewsRecursive
-		If (ChildView Is EditText) Then
-			ChildView.Width = 0.94 * InputTemplate.mBase.Width
-			ChildView.Left = 0.03 * InputTemplate.mBase.Width
-		End If
-	Next
-
-	InputTemplate.lblTitle.Text = "Lic Key (Impact ID: " & ImpactIdStr & ")"
-	InputTemplate.Text = LastAttemptLicKeyStr
-		
-	Wait For (EnterLicenseDialog.ShowTemplate(InputTemplate, "OK", "", "Cancel")) Complete (Result As Int)
-	EnterLicenseDialog.Close(Result)
-	If (Result == XUI.DialogResponse_Positive) Then
-		Dim EnteredLicKeyStr As String = InputTemplate.Text
-		LastAttemptLicKeyStr = EnteredLicKeyStr
-		ImpLog.LogInfo("License Key Entered was: " & EnteredLicKeyStr)
-		'Dim CleanedLicKeyStr As String = CleanLicenseKeyString(EnteredLicKeyStr)
-		Dim LicKey As ImpKey
-		LicKey.Initialize(EnteredLicKeyStr, ImpactIdStr, AppConsts.APP_MAJOR_VERSION_NUM)
-		If (Not(LicKey.Validate)) Then
-			ImpLog.LogError("license key not valid: " & EnteredLicKeyStr & "   ->   " & EnteredLicKeyStr)
-			ImpToast.ShowError(Root, "Invalid License Key, please try again")
-		Else
-			AppVars.SettingsSetLicenseKey(LicKey)
-			ImpToast.ShowSuccess(Root, "License Key updated!")
-		End If
-	Else
-		ImpLog.LogInfo("User canceled License Key entry")
-	End If
-	
-	UpdateKeyStatus
 	
 End Sub
 
