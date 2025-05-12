@@ -354,8 +354,10 @@ Sub b4xpage_MenuClick(Tag As String)
 			DoExportSettings
 		Else If (Tag == SETTINGS_MENU_SET_TO_DEFAULTS) Then
 			Dim HoldKey As ImpKey = AppVars.SettingsGetLicenseKey
+			Dim HoldEulaAccepted As Boolean = AppVars.SettingsGetEulaAccepted
 			AppVars.SettingsToDefaults
 			AppVars.SettingsSetLicenseKey(HoldKey)
+			AppVars.SettingsSetEulaAccpeted(HoldEulaAccepted)
 			SettingsToPage
 		Else
 			ImpLog.LogError("SettingsPage, Menu item " & Tag & " not handled")

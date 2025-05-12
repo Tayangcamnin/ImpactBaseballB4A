@@ -69,6 +69,7 @@ Sub Process_Globals
 	Private Const KEY_SCORE_VIEW_SESS_SCALE_VARIANT As String = "ViewSessionScaleVariant"
 
 	Private Const KEY_SESS_BRIEF_VER As String = "SessionBriefVersion"
+	Private Const KEY_EULA_ACCEPTED As String = "EulaAccepted"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -195,6 +196,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SCALE_VARIANT, AppConsts.SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT)
 	
 	SettingsDefaultMap.Put(KEY_SESS_BRIEF_VER, AppConsts.SESS_BRIEF_VER_DEFAULT)
+	SettingsDefaultMap.Put(KEY_EULA_ACCEPTED, AppConsts.EULA_ACCEPTED_DEFAULT)
 	
 End Sub
 
@@ -641,6 +643,17 @@ End Sub
 
 ''''
 
+' Gets and returns whether the user has accepted the EULA or not
+Public Sub SettingsGetEulaAccepted As Boolean
+	Return SettingsGetBoolean(KEY_EULA_ACCEPTED)
+End Sub
+
+' Sets the the setting specifying if user has accepted the EULA
+Public Sub SettingsSetEulaAccpeted(NewVal As Boolean)
+	SettingsSetBoolean(KEY_EULA_ACCEPTED, NewVal)
+End Sub
+
+''''
 
 
 Public Sub SettingsGetLicenseKey As ImpKey

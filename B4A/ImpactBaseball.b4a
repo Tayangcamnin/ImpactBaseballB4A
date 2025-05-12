@@ -46,121 +46,122 @@ File138=demo_db.zip
 File139=DeviceTestLayout.bal
 File14=10_score_background_low.png
 File140=empty_file.txt
-File141=ExerListLayout.bal
-File142=heart_w_bolt.png
-File143=home.png
-File144=left_bicept.png
-File145=left_bicept_green.png
-File146=left_bicept_orange.png
-File147=left_bicept_red.png
-File148=left_bicept_yellow.png
-File149=left_deltoid.png
+File141=eula.txt
+File142=ExerListLayout.bal
+File143=heart_w_bolt.png
+File144=home.png
+File145=left_bicept.png
+File146=left_bicept_green.png
+File147=left_bicept_orange.png
+File148=left_bicept_red.png
+File149=left_bicept_yellow.png
 File15=10_score_background_med.png
-File150=left_deltoid_green.png
-File151=left_deltoid_orange.png
-File152=left_deltoid_red.png
-File153=left_deltoid_yellow.png
-File154=left_forearm.png
-File155=left_forearm_green.png
-File156=left_forearm_orange.png
-File157=left_forearm_red.png
-File158=left_forearm_yellow.png
-File159=left_lower_ab.png
+File150=left_deltoid.png
+File151=left_deltoid_green.png
+File152=left_deltoid_orange.png
+File153=left_deltoid_red.png
+File154=left_deltoid_yellow.png
+File155=left_forearm.png
+File156=left_forearm_green.png
+File157=left_forearm_orange.png
+File158=left_forearm_red.png
+File159=left_forearm_yellow.png
 File16=10_score_background_none.png
-File160=left_lower_ab_green.png
-File161=left_lower_ab_orange.png
-File162=left_lower_ab_red.png
-File163=left_lower_ab_yellow.png
-File164=left_peck.png
-File165=left_peck_green.png
-File166=left_peck_orange.png
-File167=left_peck_red.png
-File168=left_peck_yellow.png
-File169=left_thigh.png
+File160=left_lower_ab.png
+File161=left_lower_ab_green.png
+File162=left_lower_ab_orange.png
+File163=left_lower_ab_red.png
+File164=left_lower_ab_yellow.png
+File165=left_peck.png
+File166=left_peck_green.png
+File167=left_peck_orange.png
+File168=left_peck_red.png
+File169=left_peck_yellow.png
 File17=10_score_background_scale.png
-File170=left_thigh_green.png
-File171=left_thigh_orange.png
-File172=left_thigh_red.png
-File173=left_thigh_yellow.png
-File174=left_tib.png
-File175=left_tib_green.png
-File176=left_tib_orange.png
-File177=left_tib_red.png
-File178=left_tib_yellow.png
-File179=left_upper_ab.png
+File170=left_thigh.png
+File171=left_thigh_green.png
+File172=left_thigh_orange.png
+File173=left_thigh_red.png
+File174=left_thigh_yellow.png
+File175=left_tib.png
+File176=left_tib_green.png
+File177=left_tib_orange.png
+File178=left_tib_red.png
+File179=left_tib_yellow.png
 File18=10_score_background_very_low.png
-File180=left_upper_ab_green.png
-File181=left_upper_ab_orange.png
-File182=left_upper_ab_red.png
-File183=left_upper_ab_yellow.png
-File184=LicenseLayout.bal
-File185=LoginLayout.bal
-File186=lung.png
-File187=MainPage.bal
-File188=MetricsLayout.bal
-File189=PairingLayout.bal
+File180=left_upper_ab.png
+File181=left_upper_ab_green.png
+File182=left_upper_ab_orange.png
+File183=left_upper_ab_red.png
+File184=left_upper_ab_yellow.png
+File185=LicenseLayout.bal
+File186=LoginLayout.bal
+File187=lung.png
+File188=MainPage.bal
+File189=MetricsLayout.bal
 File19=2_score_background_high.png
-File190=profile_default_pic_general.png
-File191=profile_default_pic_hitting.png
-File192=profile_default_pic_pitching.png
-File193=RecordSessionLayout.bal
-File194=right_bicept.png
-File195=right_bicept_green.png
-File196=right_bicept_orange.png
-File197=right_bicept_red.png
-File198=right_bicept_yellow.png
-File199=right_deltoid.png
+File190=PairingLayout.bal
+File191=profile_default_pic_general.png
+File192=profile_default_pic_hitting.png
+File193=profile_default_pic_pitching.png
+File194=RecordSessionLayout.bal
+File195=right_bicept.png
+File196=right_bicept_green.png
+File197=right_bicept_orange.png
+File198=right_bicept_red.png
+File199=right_bicept_yellow.png
 File2=0_score_background_low.png
 File20=2_score_background_low.png
-File200=right_deltoid_green.png
-File201=right_deltoid_orange.png
-File202=right_deltoid_red.png
-File203=right_deltoid_yellow.png
-File204=right_forearm.png
-File205=right_forearm_green.png
-File206=right_forearm_orange.png
-File207=right_forearm_red.png
-File208=right_forearm_yellow.png
-File209=right_lower_ab.png
+File200=right_deltoid.png
+File201=right_deltoid_green.png
+File202=right_deltoid_orange.png
+File203=right_deltoid_red.png
+File204=right_deltoid_yellow.png
+File205=right_forearm.png
+File206=right_forearm_green.png
+File207=right_forearm_orange.png
+File208=right_forearm_red.png
+File209=right_forearm_yellow.png
 File21=2_score_background_med.png
-File210=right_lower_ab_green.png
-File211=right_lower_ab_orange.png
-File212=right_lower_ab_red.png
-File213=right_lower_ab_yellow.png
-File214=right_peck.png
-File215=right_peck_green.png
-File216=right_peck_orange.png
-File217=right_peck_red.png
-File218=right_peck_yellow.png
-File219=right_thigh.png
+File210=right_lower_ab.png
+File211=right_lower_ab_green.png
+File212=right_lower_ab_orange.png
+File213=right_lower_ab_red.png
+File214=right_lower_ab_yellow.png
+File215=right_peck.png
+File216=right_peck_green.png
+File217=right_peck_orange.png
+File218=right_peck_red.png
+File219=right_peck_yellow.png
 File22=2_score_background_none.png
-File220=right_thigh_green.png
-File221=right_thigh_orange.png
-File222=right_thigh_red.png
-File223=right_thigh_yellow.png
-File224=right_tib.png
-File225=right_tib_green.png
-File226=right_tib_orange.png
-File227=right_tib_red.png
-File228=right_tib_yellow.png
-File229=right_upper_ab.png
+File220=right_thigh.png
+File221=right_thigh_green.png
+File222=right_thigh_orange.png
+File223=right_thigh_red.png
+File224=right_thigh_yellow.png
+File225=right_tib.png
+File226=right_tib_green.png
+File227=right_tib_orange.png
+File228=right_tib_red.png
+File229=right_tib_yellow.png
 File23=2_score_background_very_low.png
-File230=right_upper_ab_green.png
-File231=right_upper_ab_orange.png
-File232=right_upper_ab_red.png
-File233=right_upper_ab_yellow.png
-File234=score_scale_indicator.png
-File235=ScoreVisLayout.bal
-File236=SessionSelectionLayout.bal
-File237=SettingsLayout.bal
-File238=SplashLayout.bal
-File239=SplashLogo.png
+File230=right_upper_ab.png
+File231=right_upper_ab_green.png
+File232=right_upper_ab_orange.png
+File233=right_upper_ab_red.png
+File234=right_upper_ab_yellow.png
+File235=score_scale_indicator.png
+File236=ScoreVisLayout.bal
+File237=SessionSelectionLayout.bal
+File238=SettingsLayout.bal
+File239=SplashLayout.bal
 File24=2_score_scale.png
-File240=test_vid.mp4
-File241=toast_icon.png
-File242=TrainingLayout.bal
-File243=TrendsLayout.bal
-File244=ViewSessionLayout.bal
+File240=SplashLogo.png
+File241=test_vid.mp4
+File242=toast_icon.png
+File243=TrainingLayout.bal
+File244=TrendsLayout.bal
+File245=ViewSessionLayout.bal
 File25=3_score_background_high.png
 File26=3_score_background_low.png
 File27=3_score_background_med.png
@@ -405,6 +406,7 @@ FileGroup241=Default Group
 FileGroup242=Default Group
 FileGroup243=Default Group
 FileGroup244=Default Group
+FileGroup245=Default Group
 FileGroup25=Default Group
 FileGroup26=Default Group
 FileGroup27=Default Group
@@ -559,7 +561,7 @@ Module6=AthleteSelectionPage
 Module7=AvatarHelper
 Module8=|relative|..\B4XMainPage
 Module9=BackAvatar
-NumberOfFiles=244
+NumberOfFiles=245
 NumberOfLibraries=20
 NumberOfModules=50
 Version=13.1
@@ -618,11 +620,57 @@ Sub Activity_Create(FirstTime As Boolean)
 	CompanyLogoImageView.Top = 100%y - CompanyLogoImageView.Height - 100%y * 0.1
 	CompanyLogoImageView.Visible = False
 	
-	Sleep(2000)
-	StartActivity(SecondActivity)
-	Activity.Finish
+	
+	'Eula has already been accepted.
+'	Sleep(2000)
+'	StartActivity(SecondActivity)
+'	Activity.Finish
+	
+	
+	Dim EulaHasBeenAccepted As Boolean = AppVars.SettingsGetEulaAccepted
+	'EulaHasBeenAccepted = False
+	
+	If (Not(EulaHasBeenAccepted)) Then
+		' Eula hasn't been accepted yet
+		Wait For (CheckEula) Complete (Result As Boolean)
+		If (Result) Then
+			'EULA accepted
+			AppVars.SettingsSetEulaAccpeted(True)
+			StartActivity(SecondActivity)
+			Activity.Finish
+		Else
+			'EULA declined
+			UiHelper.ExitThisApp
+		End If
+	Else
+		'Eula has already been accepted.
+		Sleep(1700)
+		StartActivity(SecondActivity)
+		Activity.Finish
+	End If
+	
 End Sub
 
+
+
+'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+' Call like this: 
+'    Wait For (CheckEula) Complete (Result As Boolean)
+' If Result is True then user confirmed
+' If Result is False then user cancled
+Private Sub CheckEula As ResumableSub
+	Dim xui As XUI
+
+	Dim EulaStr As String = File.ReadString(File.DirAssets, "eula.txt")
+
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async(EulaStr, "Read and Tap 'I Agree', or 'I Disagree'", "I Agree", "", "I Disagree", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	If (Not(Result == xui.DialogResponse_POSITIVE)) Then
+		Return False
+	End If
+	Return True
+
+End Sub
 
 
 'Program code should go into B4XMainPage and other pages.
