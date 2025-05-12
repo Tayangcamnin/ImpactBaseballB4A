@@ -134,10 +134,11 @@ Private Sub GetCSBuilderForSessBriefList(SessBrief As SessionBriefData) As CSBui
 		BitmapToUse = HittingBitmap
 	End If
 
+	Dim ScoreStr As String = " - Score: " & SessBrief.SessionScoreEnh
 	csb.Image(BitmapToUse, ListItemImgWidth, ListItemImgHeight, True)
 	csb.Append("   ").VerticalAlign(-15dip * HeightFact).Alignment("ALIGN_CENTER")
-	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(SessBrief.SessionName).Alignment("ALIGN_LEFT"). _
-		                              Size(OtherSessTextSize).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
+	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(SessBrief.SessionName).Size(OtherSessTextSize).Append(ScoreStr).Alignment("ALIGN_LEFT"). _
+		                              Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
 									  Append("   -   Duration: " & SessionBriefHelper.SessionBriefGetDurationDisplayText(SessBrief)).PopAll
 	Return csb	
 End Sub

@@ -68,6 +68,8 @@ Sub Process_Globals
 	Private Const KEY_SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR As String = "ViewSessionShowScaleIndicator"
 	Private Const KEY_SCORE_VIEW_SESS_SCALE_VARIANT As String = "ViewSessionScaleVariant"
 
+	Private Const KEY_SESS_BRIEF_VER As String = "SessionBriefVersion"
+
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -191,6 +193,9 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE, AppConsts.SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR, AppConsts.SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SCALE_VARIANT, AppConsts.SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT)
+	
+	SettingsDefaultMap.Put(KEY_SESS_BRIEF_VER, AppConsts.SESS_BRIEF_VER_DEFAULT)
+	
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -366,6 +371,18 @@ End Sub
 
 ''''
 
+' Gets and returns the version of the session brief file
+Public Sub SettingsGetSessionBriefVersion As Int
+	Return SettingsGetInt(KEY_SESS_BRIEF_VER)
+End Sub
+
+' Sets the Session brief version
+Public Sub SettingsSetSessionBriefVersion(NewVal As Int)
+	SettingsSetInt(KEY_SESS_BRIEF_VER, NewVal)
+End Sub
+
+''''
+
 ' Gets and returns the score visual variant
 ' Valid values are in AppConsts.SCOREVIS_XXX
 Public Sub SettingsGetScoreVisualVariant As Int
@@ -386,7 +403,14 @@ End Sub
 ' Gets and returns the score scale visual variant on view sessions page
 ' Valid values are between AppConsts.SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
 Public Sub SettingsGetScoreScaleVariant As Int
-	Return SettingsGetInt(KEY_SCORE_VIEW_SESS_SCALE_VARIANT)
+	Dim RetVal As Int = SettingsGetInt(KEY_SCORE_VIEW_SESS_SCALE_VARIANT)
+	If ((RetVal < AppConsts.SCORE_SCALE_VARIANT_FIRST) Or (RetVal > AppConsts.SCORE_SCALE_VARIANT_LAST)) Then
+		' should never get here, if we are here then somehow the setting was saved to an invalid value
+		' go ahead and set it to a valid value and move on.
+		RetVal = AppConsts.SCORE_SCALE_VARIANT_FIRST
+		SettingsSetInt(KEY_SCORE_VIEW_SESS_SCALE_VARIANT, AppConsts.SCORE_SCALE_VARIANT_FIRST)
+	End If
+	Return RetVal
 End Sub
 
 ' Sets the score visual variant

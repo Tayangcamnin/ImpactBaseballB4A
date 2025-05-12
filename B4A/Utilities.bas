@@ -256,6 +256,7 @@ Public Sub AthleteReindexSessionsById(AthId As String)
 	DataFactory.GetDataManager.AthleteVerifyIntegrity(AthId)
 End Sub
 
+
 ' Get and return the number for the largest session id for the current athlete
 ' return 0 if there is an error or if there are no sessions for the current athlete
 Public Sub AthleteCurrentGetLargestSessionNumber As Int
@@ -277,6 +278,7 @@ Public Sub AthleteCurrentGetNextSessionNumber As Int
 	Return DataFactory.GetDataManager.SessionGetSessionIdNumber(SessId)
 End Sub
 
+
 ' Find an athlete in the list by ID and return pointer to the Athlete
 ' Return null if none in list matches ID
 Private Sub AthleteListFindById(SearchId As String) As Athlete
@@ -286,6 +288,17 @@ Private Sub AthleteListFindById(SearchId As String) As Athlete
 		End If
 	Next
 	Return Null
+End Sub
+
+
+' Reindexes all sessions for all athletes by rebuilding the session breifs.
+' also updates the app settings to indicate that the session brief (index file) 
+' is up to date  with the current session brief version.
+Public Sub AthleteListReindexAll
+	For Each OnePair As SortableAthPair In CurSortAthleteList
+		DataFactory.GetDataManager.AthleteVerifyIntegrity(OnePair.WrappedAthlete.GetAthleteId)
+	Next
+	AppVars.SettingsSetSessionBriefVersion(SessionBriefHelper.SESS_BRIEF_VER_CURRENT)
 End Sub
 
 

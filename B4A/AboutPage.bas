@@ -195,6 +195,7 @@ Private Sub DoLoadDemoDb
 	End If
 
 	If (Utilities.DbLoadDemo) Then
+		Utilities.AthleteListReindexAll
 		ImpToast.ShowSuccess(Root, "Demo Database loaded.")
 	Else
 		ImpLog.LogError("About Page, Database could not be loaded.")
@@ -232,6 +233,7 @@ Private Sub DoRestoreDb
 	End If
 
 	If (Utilities.DbRestoreFromCopy) Then
+		Utilities.AthleteListReindexAll
 		ImpToast.ShowSuccess(Root, "Database restored.")
 	Else
 		ImpLog.LogError("About Page, Could not restore the database.  Database is in unknown state.")
@@ -381,6 +383,7 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 				ImpToast.ShowError(Root, "Import failed, could be invalid or corrupted file.")
 			Else
 				Utilities.ReInitUtilities
+				Utilities.AthleteListReindexAll
 				ImpLog.LogInfo("AboutPage, Import DB - Import Complete.")
 				ImpToast.ShowSuccess(Root, "Import Complete.")
 				
