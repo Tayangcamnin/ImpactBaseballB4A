@@ -14,13 +14,41 @@ Sub Process_Globals
 	' sample data is not required.  It has enough simple data to display and refer to the actual full session
 	' if needed.
 	Type SessionBriefData (SessionId As String, AthleteId As String, SessionDateTimeTicks As Long, SessionDurationTicks As Long, _
-	                       SessionMotion As Int, SessionHanded As Int, SessionName As String)
+	                       SessionMotion As Int, SessionHanded As Int, SessionName As String, SessionScoreEnh As Int)
 	
 	' number of fields in the SessionBriefData type
-	Private SESS_BRIEF_NUM_FIELDS As Int = 7
+	Private SESS_BRIEF_MIN_NUM_FIELDS As Int = 7
+	Private SESS_BRIEF_MAX_NUM_FIELDS As Int = 8
+	
+	' the index of the enhanced score field
+	' This field may not exist in all session brief strings since the score was added
+	' after the session brief concept was created.
+	Private SESS_BRIEF_INDEX_SCORE_ENH As Int = 7
 	
 	Private SESS_BRIEF_SEP As String = ","
 	Private SESS_BRIEF_STRING_QUOTE As String = "'"
+	
+	Public Const SESS_BRIEF_VER_ORIG As Int = 1
+	Public Const SESS_BRIEF_VER_SCORE_ENH As Int = 2
+
+	' To add something to the session brief do the following:
+	' - Inc the SESS_BRIEF_VER_CURRENT by 1
+	' - Inc SESS_BRIEF_MAX_NUM_FIELDS to the new max number of fields including the new field/s
+	' - Add the field/s to SessionBriefData
+	' - Update all the subroutines in this module to include new fields.
+	' - Update CreateSessionBriefFromString to work when new fields are in string and not in it.
+	' - There is already code in place to reindex sessions for all athletes when 
+	'     the SESS_BRIEF_VER_CURRENT is increased.  Note there is a setting in appvars
+	'     AppVars.SettingsSetSessionBriefVersion and SettingsGetSessionBriefVersion that 
+	'     maintains the version of sessionbrief file for the app's data. when this setting
+	'     is less than SESS_BRIEF_VER_CURRENT then all athletes are reindexed and
+	'     the setting is updated to be SESS_BRIEF_VER_CURRENT.
+
+
+	' If the setting for session brief ver in app vars is less that the current 
+	' version number then the session briefs for all athletes should be rebuilt and
+	' the app vars sess brief setting should be set to the current ver.
+	Public Const SESS_BRIEF_VER_CURRENT As Int = 2
 
 End Sub
 
@@ -36,6 +64,7 @@ Public Sub CloneSessionBrief(SessBrief As SessionBriefData) As SessionBriefData
 	NewSessBrief.SessionMotion = SessBrief.SessionMotion
 	NewSessBrief.SessionHanded = SessBrief.SessionHanded
 	NewSessBrief.SessionName = SessBrief.SessionName
+	NewSessBrief.SessionScoreEnh = SessBrief.SessionScoreEnh
 	
 	Return NewSessBrief
 End Sub
@@ -51,6 +80,7 @@ Public Sub SessionBriefCopy(SrcSessBrief As SessionBriefData, DestSessBrief As S
 	DestSessBrief.SessionMotion = SrcSessBrief.SessionMotion
 	DestSessBrief.SessionHanded = SrcSessBrief.SessionHanded
 	DestSessBrief.SessionName = SrcSessBrief.SessionName
+	DestSessBrief.SessionScoreEnh = SrcSessBrief.SessionScoreEnh
 End Sub
 
 
@@ -64,6 +94,7 @@ Public Sub SessionBriefCopyFromSession(SrcSess As Session, DestSessBrief As Sess
 	DestSessBrief.SessionMotion = SrcSess.GetMotion
 	DestSessBrief.SessionHanded = SrcSess.GetHanded
 	DestSessBrief.SessionName = SrcSess.GetName
+	DestSessBrief.SessionScoreEnh = SrcSess.GetSessionScoreEnhanced
 End Sub
 
 ' Creates and returns a string that has all the info in the sesson brief encoded
@@ -96,6 +127,9 @@ Public Sub SessionBriefToString(SessBrief As SessionBriefData) As String
 	BriefBuild.Append(SESS_BRIEF_STRING_QUOTE)
 	BriefBuild.Append(SessBrief.SessionName)
 	BriefBuild.Append(SESS_BRIEF_STRING_QUOTE)
+	BriefBuild.Append(SESS_BRIEF_SEP)
+
+	BriefBuild.Append(SessBrief.SessionScoreEnh)
 	
 	Return BriefBuild.ToString
 
@@ -112,8 +146,13 @@ Public Sub CreateSessionBriefFromString(BriefStr As String) As SessionBriefData
 		Dim FieldArr() As String
 		FieldArr = Regex.Split(SESS_BRIEF_SEP, BriefStr)
 	
-		If (Not(FieldArr.Length == SESS_BRIEF_NUM_FIELDS)) Then
-			ImpLog.LogError("SessionBriefHelper- Wrong number of fields in brief string")
+		If (FieldArr.Length < SESS_BRIEF_MIN_NUM_FIELDS) Then
+			ImpLog.LogError("SessionBriefHelper- Not enough fields in brief string")
+			Return Null
+		End If
+
+		If (FieldArr.Length > SESS_BRIEF_MAX_NUM_FIELDS) Then
+			ImpLog.LogError("SessionBriefHelper- Too many fields in brief string")
 			Return Null
 		End If
 
@@ -142,6 +181,15 @@ Public Sub CreateSessionBriefFromString(BriefStr As String) As SessionBriefData
 			Return Null
 		End If
 		NewSessBrief.SessionName = NameField.SubString2(1, NameField.Length-1)
+		
+		If ((FieldArr.Length - 1) >= SESS_BRIEF_INDEX_SCORE_ENH) Then
+			' we have an enhanced score to add to the brief
+			NewSessBrief.SessionScoreEnh = FieldArr(SESS_BRIEF_INDEX_SCORE_ENH).Trim
+		Else 
+			' There was no session score enhanced field in the previous session brief
+			' set the score to 0 
+			NewSessBrief.SessionScoreEnh = 0
+		End If
 		
 		Return NewSessBrief
 	Catch

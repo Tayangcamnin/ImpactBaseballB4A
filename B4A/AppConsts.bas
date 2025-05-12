@@ -191,8 +191,8 @@ Sub Process_Globals
 	Public Const SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT As Boolean = True ' Default setting for showing the scale in viewsession page.
 	Public Const SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT As Boolean = False   ' Default setting for placing the score right on top of the scale on viewsession page.
 	Public Const SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR_DEFAULT As Boolean = True ' Default setting that determines if the scale indicator is shown on view settings page.
-	Public Const SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT As Int = 6			' the default scale variant on view session page. must be between SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
-	
+	Public Const SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT As Int = 4			' the default scale variant on view session page. must be between SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
+	Public Const SESS_BRIEF_VER_DEFAULT As Int = 1                          ' the version of the session brief file
 	
 	' Score scale variant consts
 	Public Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"   ' score scale variants should be named X_score_scale.png where X is the variant number.

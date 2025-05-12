@@ -164,6 +164,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterInParentWithOffsetAbsolute(RecordSessionB4XImageView.mBase, 0 - RecordSessionB4XImageView.mBase.Width)
 	UiHelper.HorizCenterInParentWithOffsetAbsolute(RecordSessionLabel, RecordSessionB4XImageView.mBase.Width)
 	
+	Dim CurBriefVer As Int = AppVars.SettingsGetSessionBriefVersion
+	If (CurBriefVer < SessionBriefHelper.SESS_BRIEF_VER_CURRENT) Then
+		' need to rebuild the session brief file for all athletes (reindex)
+		ImpLog.LogInfo("B4XMainPage - reindexing all athlete sessions")
+		Utilities.AthleteListReindexAll
+	Else
+		ImpLog.LogInfo("B4XMainPage - not reindexing all athlete sessions")
+	End If
 	
 End Sub
 
@@ -538,6 +546,7 @@ End Sub
 Private Sub SetupSessions
 	'Utilities.SessionListLoadForCurrentAthleteFromDb(True)
 	ImpLog.LogInfo("B4XMainPage- SetupSessions calling SessionBriefListLoadForCurrentAthleteFromDb")
+	
 	Utilities.SessionBriefListLoadForCurrentAthleteFromDb(True)
 	
 	Dim LastSessBrief As SessionBriefData
@@ -656,7 +665,6 @@ Private Sub B4XPage_Appear
 			Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
 			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, imgViewWidth, imgViewHeight, True)
 		End If
-		
 	End If
 
 	If (ImpStr.StrNullOrEmpty(AthDisplay)) Then
