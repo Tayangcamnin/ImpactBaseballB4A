@@ -11,6 +11,8 @@ Sub Class_Globals
 	' When the user touches the camera view we use the last Y position to determine if
 	' we need to drag the video player up or down.
 	Private CamViewLastY As Int = 0
+	Private CamViewDownX As Int = 0
+	Private ExoPlayerDownLeft As Int = 0
 	
 	Private ViewSessionCameraPanel As Panel 'ignore
 	Private ViewSessionStatusPanel As Panel 'ignore
@@ -1373,19 +1375,49 @@ Private Sub ViewSessionShortBackLabel_Click
 	'ImpLog.LogDebug("short back")
 End Sub
 
+
+' Handle a touch in the CameraPanel2 which is basically an invisible panel on top
+' of the Exoplayer that can get touch events since neither the camera panel nor
+' the ExoPlayer send touch events back to the page.
 Private Sub CameraPanel2_Touch (Action As Int, X As Float, Y As Float)
 	'ImpLog.LogDebug("CameraPanel2_touch called")
+	
+	' How Far does user need to hold down and move to trigger a swipe
+	Dim SWIPE_MIN As Int = CameraPanel2.Width * 0.2  
+	
+	' How far should the window slide over during swipe to give feedback indicating a swipe is happening.
+	Dim SWIPE_MOVE_X As Int = CameraPanel2.Width * 0.06
 	
 	If (Action == CameraPanel2.ACTION_DOWN) Then
 		'ImpLog.LogDebug("camera panel2 touch DOWN at Y: " & Y)
 		CamViewLastY = Y
+		CamViewDownX = X
+		ExoPlayerDownLeft = ViewSessionSimpleExoPlayerView.Left
 
 	Else If (Action == CameraPanel2.ACTION_UP) Then
 		'ImpLog.LogDebug("camera panel2 touch UP")
 		CamViewLastY = 0
+		ViewSessionSimpleExoPlayerView.Left = ExoPlayerDownLeft
+		
+		Dim FinalDiffX As Int = CamViewDownX - X
+		If (FinalDiffX > SWIPE_MIN) Then
+			' Swiping next (swipe left)
+			If (Not(NextSession)) Then
+				ImpToast.ShowWarning(Root, "Reached last session")
+			End If
+			
+		End If
+		If (FinalDiffX < -SWIPE_MIN) Then
+			' Swiping previous (swipe right)
+			If (Not(PreviousSession)) Then
+				ImpToast.ShowWarning(Root, "Reached first session")
+			End If
+		End If
 		
 	Else If (Action == CameraPanel2.ACTION_MOVE) Then
 		'ImpLog.LogDebug("camera panel2 touch MOVE")
+		Dim DiffX As Int = CamViewDownX - X
+
 		If (CamViewLastY == 0) Then
 			' We always set CamLastViewY in ACTION_DOWN so shouldn't get here, but just in case
 			CamViewLastY = Y
@@ -1395,19 +1427,79 @@ Private Sub CameraPanel2_Touch (Action As Int, X As Float, Y As Float)
 		CamViewLastY = Y
 		'ImpLog.LogDebug("camera panel2 touch MOVE- Y: " & Y & "  DiffY: " & DiffY)
 		Dim NewTop As Int =  ViewSessionSimpleExoPlayerView.Top - DiffY
-		If ((NewTop + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top) Then
-			Return
+		If (Not((NewTop + ViewSessionSimpleExoPlayerView.Height) < ViewSessionStatusPanel.Top)) And (Not(NewTop > AppConsts.DEFAULT_CONTROL_SPACING)) Then
+			' new top isn't to far to up or too far down so reposition the exoplayer
+			ViewSessionSimpleExoPlayerView.Top = NewTop
 		End If
-		If (NewTop > AppConsts.DEFAULT_CONTROL_SPACING) Then
-			Return
-		End If
-		ViewSessionSimpleExoPlayerView.Top = NewTop
-	End If
+		
+		If (DiffX > SWIPE_MIN) Then
+			' In rehlm of swipe next (Swiping left)
+			'ImpToast.Show(Root, "swipe to next")
+			ViewSessionSimpleExoPlayerView.Left = ExoPlayerDownLeft - SWIPE_MOVE_X
 
-	
+		Else If (DiffX < -SWIPE_MIN) Then
+			' in rehlm fo swipe previous (swiping right)
+			'ImpToast.Show(Root, "Swipe to Previous")
+			ViewSessionSimpleExoPlayerView.Left = ExoPlayerDownLeft + SWIPE_MOVE_X
+		Else
+			ViewSessionSimpleExoPlayerView.Left = ExoPlayerDownLeft
+		End If
+	End If
 End Sub
 
-Private Sub NewScorePanel_Click
+
+' Switch the session we are viewing to the previous session from the db
+' Return true if changed session or false if didn't because already at first session
+Private Sub PreviousSession As Boolean
+	Dim RetVal As Boolean = False
+	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs
+	Dim Index As Int = 0
+	For Index = 0 To SortedSessBriefs.Size - 1
+		Dim OneSessBrief As SessionBriefData = SortedSessBriefs.Get(Index)
+		If (OneSessBrief.SessionId == SessToView.GetSessionId) Then
+			' found this session now get the next one
+			If (Index < (SortedSessBriefs.Size-1)) Then
+				Dim NewSessBrief As SessionBriefData = SortedSessBriefs.Get(Index + 1)
+				Dim NewSess As Session = Utilities.SessionGetFromDbForSessionBrief(NewSessBrief)
+				SessionToViewAssignFrom(NewSess)
+				ResetPage(True)
+				RetVal = True
+				Exit
+			End If
+		End If
+	Next
+	Return RetVal
+End Sub
+
+
+' Switch the session we are viewing to the next session from the db
+' Return true if changed session or false if didn't because already at last session
+Private Sub NextSession As Boolean
+	Dim RetVal As Boolean = False
+	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs
+	Dim Index As Int = 0
+	For Index = 0 To SortedSessBriefs.Size - 1
+		Dim OneSessBrief As SessionBriefData = SortedSessBriefs.Get(Index)
+		If (OneSessBrief.SessionId == SessToView.GetSessionId) Then
+			' found this session now get the next one
+			If (Index > 0) Then
+				Dim NewSessBrief As SessionBriefData = SortedSessBriefs.Get(Index - 1)
+				Dim NewSess As Session = Utilities.SessionGetFromDbForSessionBrief(NewSessBrief)
+				SessionToViewAssignFrom(NewSess)
+				ResetPage(True)
+				RetVal = True
+				Exit
+			End If
+		End If
+	Next
+	Return RetVal
+End Sub
+
+' Handle a short click on the score panel.  Note that 
+' since ScorePanel_Touch is implemented this isn't called by the system but
+' is called from the ScorePanel_Touch subroutine
+' This will change the score panel to show to the next score visualization variant
+Private Sub ScorePanel_Click
 	Dim CurScoreVisVariant As Int = AppVars.SettingsGetScoreVisualVariant
 	CurScoreVisVariant = CurScoreVisVariant + 1
 	If (CurScoreVisVariant > AppConsts.SCOREVIS_VARIANT_LAST) Then
@@ -1418,7 +1510,12 @@ Private Sub NewScorePanel_Click
 	ScoreUi.SetScore(SessScore, AppVars.SettingsGetViewSessionShowScoreScale)
 End Sub
 
-Private Sub NewScorePanel_LongClick
+
+' Handle a long click on the score panel.  Note that 
+' since ScorePanel_Touch is implemented this isn't called by the system but
+' is called from the ScorePanel_Touch subroutine
+' This will toggle between showing the score scale and not showing it.
+Private Sub ScorePanel_LongClick
 	Dim OldVal As Boolean = AppVars.SettingsGetViewSessionShowScoreScale
 	AppVars.SettingsSetViewSessionShowScoreScale(Not(OldVal))
 	
@@ -1427,6 +1524,9 @@ Private Sub NewScorePanel_LongClick
 	
 End Sub
 
+
+' Handles a short click/touch on the score scale panel
+' the score scale variant will change to the next one after this returns.
 Private Sub ViewSessionScoreScalePanel_Click
 	Dim CurScoreScaleVariant As Int = AppVars.SettingsGetScoreScaleVariant
 	CurScoreScaleVariant = CurScoreScaleVariant + 1
@@ -1438,6 +1538,12 @@ Private Sub ViewSessionScoreScalePanel_Click
 	SetScoreUi
 End Sub
 
+
+' Handle a touch of the score panel.  The following things are handled
+' Short touch(click) toggle between different variant of score visualizations
+' Long touch: Toggle between showing score scale and not showing the scale
+' Drag Left: snap score to scale center
+' Drag right: snap score to right side of scal
 Private Sub ScorePanel_Touch (Action As Int, X As Float, Y As Float)
 	' A click needs to be within this many pixels either way to be counted as a click or long click
 	Dim MOVE_RADIUS_FOR_CLICK As Int = 2
@@ -1478,7 +1584,7 @@ Private Sub ScorePanel_Touch (Action As Int, X As Float, Y As Float)
 			Dim TicksDown As Long = ScoreBadgeUpTick - ScoreBadgeDownTick
 			If ((TicksDown / DateTime.TicksPerSecond) < LONG_CLICK_SECS) Then
 				' We will call this a click, it wasn't too long
-				NewScorePanel_Click
+				ScorePanel_Click
 			End If
 		End If
 		
@@ -1512,7 +1618,7 @@ Private Sub ScorePanel_Touch (Action As Int, X As Float, Y As Float)
 		Dim TicksDown As Long = ScoreBadgeCurTick - ScoreBadgeDownTick
 		If (((TicksDown / DateTime.TicksPerSecond) > LONG_CLICK_SECS)  And (DiffFromDownX < MOVE_RADIUS_FOR_CLICK And DiffFromDownX > -MOVE_RADIUS_FOR_CLICK)) Then
 			' we will call this a long click and stop tracking movements until down again.
-			NewScorePanel_LongClick
+			ScorePanel_LongClick
 			ScoreBadgeMovementDone = True
 		End If
 	
