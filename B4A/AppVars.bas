@@ -70,6 +70,8 @@ Sub Process_Globals
 
 	Private Const KEY_SESS_BRIEF_VER As String = "SessionBriefVersion"
 	Private Const KEY_EULA_ACCEPTED As String = "EulaAccepted"
+	
+	Private Const KEY_LAST_VIDEO_PLAYER_TOP As String = "LastVideoPlayerTop"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -197,6 +199,7 @@ Private Sub SettingsDefaultMapInit
 	
 	SettingsDefaultMap.Put(KEY_SESS_BRIEF_VER, AppConsts.SESS_BRIEF_VER_DEFAULT)
 	SettingsDefaultMap.Put(KEY_EULA_ACCEPTED, AppConsts.EULA_ACCEPTED_DEFAULT)
+	SettingsDefaultMap.Put(KEY_LAST_VIDEO_PLAYER_TOP, AppConsts.LAST_VIDEO_PLAYER_TOP_DEFAULT)
 	
 End Sub
 
@@ -309,6 +312,20 @@ End Sub
 Public Sub SettingsSetLogLevel(NewVal As Int)
 	SettingsSetInt(KEY_LOG_LEVEL, NewVal)
 End Sub
+
+''''
+' Gets and returns the Top of the video playback window in view session page.
+Public Sub SettingsGetLastVideoPlayerTop As Int
+	Return SettingsGetInt(KEY_LAST_VIDEO_PLAYER_TOP)
+End Sub
+
+' Sets the top last set top position for the video player window in view session page
+Public Sub SettingsSetLastVideoPlayerTop(NewVal As Int)
+	SettingsSetInt(KEY_LAST_VIDEO_PLAYER_TOP, NewVal)
+End Sub
+
+
+KEY_LAST_VIDEO_PLAYER_TOP
 
 ''''
 

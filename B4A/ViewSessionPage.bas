@@ -204,26 +204,45 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionSimpleExoPlayerView.Width = 100%x
 	ViewSessionSimpleExoPlayerView.Height = 122%y  'NPS TODO compute this value need to be big enough so the width fills screen
 	
-	ViewSessionSimpleExoPlayerView.Top = 0
+	ViewSessionSimpleExoPlayerView.Top = AppVars.SettingsGetLastVideoPlayerTop
 	ViewSessionSimpleExoPlayerView.Left = (100%x / 2) - (ViewSessionSimpleExoPlayerView.Width/2)
 
 	' Center the video controls panel and place at bottom of video view	
-	ViewSessionVideoControlsPanel.Left = ViewSessionSimpleExoPlayerView.Left + 3
-	ViewSessionVideoControlsPanel.Width = ViewSessionSimpleExoPlayerView.Width - 6
+	ViewSessionVideoControlsPanel.Left = ViewSessionSimpleExoPlayerView.Left  ' ViewSessionSimpleExoPlayerView.Left + 6 ' 3
+	ViewSessionVideoControlsPanel.Width = ViewSessionSimpleExoPlayerView.Width ' - 12  ' 6
+	ViewSessionVideoControlsPanel.Height = ViewSessionSimpleExoPlayerView.Height * 0.05
 	ViewSessionVideoControlsPanel.Top = ViewSessionStatusPanel.Top - ViewSessionVideoControlsPanel.Height - AppConsts.DEFAULT_CONTROL_SPACING
 	
 	ViewSessionSimpleExoPlayerView.UseController = False
 	
 	
 	' Resize and center the seekbar scrubber within the video controls panel
-	ViewSessionVideoB4XSeekBar.Base_Resize(ViewSessionVideoControlsPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING), 20)
+	ViewSessionVideoB4XSeekBar.Base_Resize(ViewSessionVideoControlsPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING), 0.5 * ViewSessionVideoControlsPanel.Height) '20)
 	ViewSessionVideoB4XSeekBar.mBase.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	ViewSessionVideoB4XSeekBar.mBase.Top = 0
+	
+'	Log("Radius 1 is: " & ViewSessionVideoB4XSeekBar.Radius1)
+'	Log("Radius 2 is: " & ViewSessionVideoB4XSeekBar.Radius2)
+'	Log("Size 1 is: " & ViewSessionVideoB4XSeekBar.Size1)
+'	Log("Size 2 is: " & ViewSessionVideoB4XSeekBar.Size2)
+	ViewSessionVideoB4XSeekBar.Radius1 = 20
+	''ViewSessionVideoB4XSeekBar.Radius2 = 90
+	ViewSessionVideoB4XSeekBar.Size1 = 9
+	ViewSessionVideoB4XSeekBar.Size2 = 9
+
+	
+	
 	
 	' Center pause/play button in middle of video controls panel
 	ViewSessionPlayPauseLabel.Left = (ViewSessionVideoControlsPanel.Width / 2) - (ViewSessionPlayPauseLabel.Width/2)
+	ViewSessionPlayPauseLabel.Top = ViewSessionVideoControlsPanel.Height - ViewSessionPlayPauseLabel.Height
 	
 	ViewSessionShortBackLabel.Left = ViewSessionPlayPauseLabel.Left - (ViewSessionPlayPauseLabel.Width*2)
+	ViewSessionShortBackLabel.Top = ViewSessionVideoControlsPanel.Height - ViewSessionShortBackLabel.Height
+	
 	ViewSessionShortForwardLabel.Left = ViewSessionPlayPauseLabel.Left + (ViewSessionPlayPauseLabel.Width*2)
+	ViewSessionShortForwardLabel.Top = ViewSessionVideoControlsPanel.Height - ViewSessionShortForwardLabel.Height
+
 	
 	' Set the colors Range and current value for the seekbar scrubber	
 	ViewSessionVideoB4XSeekBar.Color1 = Colors.LightGray ' left of current position indicator (already played area)
@@ -1413,6 +1432,8 @@ Private Sub CameraPanel2_Touch (Action As Int, X As Float, Y As Float)
 				ImpToast.ShowWarning(Root, "Reached first session")
 			End If
 		End If
+		
+		AppVars.SettingsSetLastVideoPlayerTop(ViewSessionSimpleExoPlayerView.Top)
 		
 	Else If (Action == CameraPanel2.ACTION_MOVE) Then
 		'ImpLog.LogDebug("camera panel2 touch MOVE")
