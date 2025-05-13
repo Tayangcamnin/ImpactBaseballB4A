@@ -100,7 +100,7 @@ Sub Class_Globals
 	Private ScoreBadgeDownX As Int = 0
 	Private ScoreBadgeDownTick As Long
 	Private ScoreBadgeMovementDone As Boolean = False
-	Private NewScorePanel As Panel 'ignore
+	Private ScorePanel As Panel 'ignore
 	Private ScoreUi As ScoreVis 
 	'Private TextEngine As BCTextEngine
 	Private ScoreBackB4XImageView As B4XImageView 'ignore
@@ -281,14 +281,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	SetScoreScaleBackground
 	
-	NewScorePanel.Width = SCORE_BADAGE_DEFAULT_WIDTH * AppVars.GetWidthFactorPages
-	NewScorePanel.Height = NewScorePanel.Width
+	ScorePanel.Width = SCORE_BADAGE_DEFAULT_WIDTH * AppVars.GetWidthFactorPages
+	ScorePanel.Height = ScorePanel.Width
 	
-	UiHelper.HorizCenterInParent(NewScorePanel)
-	ScoreUi.Initialize(NewScorePanel)
-	UiHelper.VertPositionViewInRange(NewScorePanel, 0.5, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
+	UiHelper.HorizCenterInParent(ScorePanel)
+	ScoreUi.Initialize(ScorePanel)
+	UiHelper.VertPositionViewInRange(ScorePanel, 0.5, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
 
-	NewScorePanel.BringToFront
+	ScorePanel.BringToFront
 End Sub
 
 Private Sub SetScoreScaleBackground
@@ -909,16 +909,16 @@ Private Sub SetScoreUi
 	If (AppVars.SettingsGetViewSessionShowScoreScale) Then
 		' showing the scale (left) and smaller score beside it on the right
 		SetScoreScaleBackground
-		NewScorePanel.Width = 0.18 * ViewSessionFrontAvatarPanel.Width
-		NewScorePanel.Height = NewScorePanel.Width
+		ScorePanel.Width = 0.18 * ViewSessionFrontAvatarPanel.Width
+		ScorePanel.Height = ScorePanel.Width
 		If (ScoreOnTopOfScale) Then
 			' score centered on top of scale
 			UiHelper.HorizCenterInParent(ViewSessionScoreScalePanel)
-			UiHelper.HorizCenterInParent(NewScorePanel)
+			UiHelper.HorizCenterInParent(ScorePanel)
 			ScoreIndicatorPanel.Visible = False
 		Else
 			' score to right of scale
-			UiHelper.HorizCenterTwoInParent(ViewSessionScoreScalePanel, NewScorePanel)
+			UiHelper.HorizCenterTwoInParent(ViewSessionScoreScalePanel, ScorePanel)
 			'ViewSessionScoreScalePanel.Left = ViewSessionFrontAvatarPanel.Left + ViewSessionFrontAvatarPanel.Width - ViewSessionScoreScalePanel.Width
 			'NewScorePanel.Left = ViewSessionScoreScalePanel.Left + ViewSessionScoreScalePanel.Width
 			If (AppVars.SettingsGetViewSessionShowScaleIndicator) Then
@@ -926,14 +926,14 @@ Private Sub SetScoreUi
 			End If
 			
 		End If
-		UiHelper.VertPositionViewInRange(NewScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, True)
+		UiHelper.VertPositionViewInRange(ScorePanel, SessScore/100, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, True)
 		UiHelper.VertPositionViewInRange(ScoreIndicatorPanel, SessScore/100, 0, ViewSessionScoreScalePanel.Height, True)
 		ViewSessionScoreScalePanel.Visible = True
 	Else
 		' not showing the scale, just the score in the horiz center
-		UiHelper.HorizCenterAndSetWidthInParent(NewScorePanel, SCORE_BADAGE_DEFAULT_WIDTH * AppVars.GetWidthFactorPages)
-		NewScorePanel.Height = NewScorePanel.Width
-		UiHelper.VertPositionViewInRange(NewScorePanel, 0.0, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
+		UiHelper.HorizCenterAndSetWidthInParent(ScorePanel, SCORE_BADAGE_DEFAULT_WIDTH * AppVars.GetWidthFactorPages)
+		ScorePanel.Height = ScorePanel.Width
+		UiHelper.VertPositionViewInRange(ScorePanel, 0.0, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
 		ViewSessionScoreScalePanel.Visible = False
 	End If
 
@@ -1438,7 +1438,7 @@ Private Sub ViewSessionScoreScalePanel_Click
 	SetScoreUi
 End Sub
 
-Private Sub NewScorePanel_Touch (Action As Int, X As Float, Y As Float)
+Private Sub ScorePanel_Touch (Action As Int, X As Float, Y As Float)
 	' A click needs to be within this many pixels either way to be counted as a click or long click
 	Dim MOVE_RADIUS_FOR_CLICK As Int = 2
 	
@@ -1446,14 +1446,14 @@ Private Sub NewScorePanel_Touch (Action As Int, X As Float, Y As Float)
 	' Also the location must be within +/- MOVE_RADIUS_FOR_CLICK
 	Dim LONG_CLICK_SECS As Double = 0.5
 	
-	If (Action == NewScorePanel.ACTION_DOWN) Then
+	If (Action == ScorePanel.ACTION_DOWN) Then
 		'ImpLog.LogDebug("camera panel2 touch DOWN at Y: " & Y)
 		ScoreBadgeLastX = X
 		ScoreBadgeDownX = X
 		ScoreBadgeDownTick = DateTime.Now
 		ScoreBadgeMovementDone = False
 
-	Else If (Action == NewScorePanel.ACTION_UP) Then
+	Else If (Action == ScorePanel.ACTION_UP) Then
 		'ImpLog.LogDebug("camera panel2 touch UP")
 		ScoreBadgeLastX = 0
 		If (ScoreBadgeMovementDone) Then
@@ -1482,7 +1482,7 @@ Private Sub NewScorePanel_Touch (Action As Int, X As Float, Y As Float)
 			End If
 		End If
 		
-	Else If (Action == NewScorePanel.ACTION_MOVE) Then
+	Else If (Action == ScorePanel.ACTION_MOVE) Then
 		'ImpLog.LogDebug("camera panel2 touch MOVE")
 		If (ScoreBadgeMovementDone) Then
 			' already had a long click so don't bother processing this move any more
@@ -1505,8 +1505,8 @@ Private Sub NewScorePanel_Touch (Action As Int, X As Float, Y As Float)
 		ScoreBadgeLastX = X
 		
 		' the new left location for the panel
-		Dim NewLeft As Int = NewScorePanel.Left - DiffXFromLast
-		NewScorePanel.Left = NewLeft
+		Dim NewLeft As Int = ScorePanel.Left - DiffXFromLast
+		ScorePanel.Left = NewLeft
 		
 		Dim ScoreBadgeCurTick As Long = DateTime.Now
 		Dim TicksDown As Long = ScoreBadgeCurTick - ScoreBadgeDownTick
