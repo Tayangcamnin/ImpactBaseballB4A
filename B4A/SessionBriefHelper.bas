@@ -14,22 +14,28 @@ Sub Process_Globals
 	' sample data is not required.  It has enough simple data to display and refer to the actual full session
 	' if needed.
 	Type SessionBriefData (SessionId As String, AthleteId As String, SessionDateTimeTicks As Long, SessionDurationTicks As Long, _
-	                       SessionMotion As Int, SessionHanded As Int, SessionName As String, SessionScoreEnh As Int)
+	                       SessionMotion As Int, SessionHanded As Int, SessionName As String, SessionScoreEnh As Int, SessionScoreRaw As Int)
 	
 	' number of fields in the SessionBriefData type
 	Private SESS_BRIEF_MIN_NUM_FIELDS As Int = 7
-	Private SESS_BRIEF_MAX_NUM_FIELDS As Int = 8
+	Private SESS_BRIEF_MAX_NUM_FIELDS As Int = 9
 	
 	' the index of the enhanced score field
 	' This field may not exist in all session brief strings since the score was added
 	' after the session brief concept was created.
-	Private SESS_BRIEF_INDEX_SCORE_ENH As Int = 7
+	Private SESS_BRIEF_INDEX_SCORE_ENH As Int = 7	' The zero based index of the field for the enhanced score
+	Private SESS_BRIEF_INDEX_SCORE_RAW As Int = 8   ' The zero based index of the field for the raw score
 	
 	Private SESS_BRIEF_SEP As String = ","
 	Private SESS_BRIEF_STRING_QUOTE As String = "'"
 	
-	Public Const SESS_BRIEF_VER_ORIG As Int = 1
-	Public Const SESS_BRIEF_VER_SCORE_ENH As Int = 2
+	' the original version of the session brief it included
+	' SessionId, AthleteId, SessionDateTimeTicks, SessionsDurationTicks, SessionMotion, SessionHanded, SessionName
+	Public Const SESS_BRIEF_VER_ORIG As Int = 1        
+	
+	
+	Public Const SESS_BRIEF_VER_SCORE_ENH As Int = 2 ' 2nd version of session brief, same as original plus session enhanced score
+	Public Const SESS_BRIEF_VER_SCORE_RAW As Int = 3 ' 3rd version of session brief, same as 2nd plus session raw score.
 
 	' To add something to the session brief do the following:
 	' - Inc the SESS_BRIEF_VER_CURRENT by 1
@@ -48,7 +54,7 @@ Sub Process_Globals
 	' If the setting for session brief ver in app vars is less that the current 
 	' version number then the session briefs for all athletes should be rebuilt and
 	' the app vars sess brief setting should be set to the current ver.
-	Public Const SESS_BRIEF_VER_CURRENT As Int = 2
+	Public Const SESS_BRIEF_VER_CURRENT As Int = 3
 
 End Sub
 
@@ -65,6 +71,7 @@ Public Sub CloneSessionBrief(SessBrief As SessionBriefData) As SessionBriefData
 	NewSessBrief.SessionHanded = SessBrief.SessionHanded
 	NewSessBrief.SessionName = SessBrief.SessionName
 	NewSessBrief.SessionScoreEnh = SessBrief.SessionScoreEnh
+	NewSessBrief.SessionScoreRaw = SessBrief.SessionScoreRaw
 	
 	Return NewSessBrief
 End Sub
@@ -81,6 +88,8 @@ Public Sub SessionBriefCopy(SrcSessBrief As SessionBriefData, DestSessBrief As S
 	DestSessBrief.SessionHanded = SrcSessBrief.SessionHanded
 	DestSessBrief.SessionName = SrcSessBrief.SessionName
 	DestSessBrief.SessionScoreEnh = SrcSessBrief.SessionScoreEnh
+	DestSessBrief.SessionScoreRaw = SrcSessBrief.SessionScoreRaw
+
 End Sub
 
 
@@ -95,6 +104,7 @@ Public Sub SessionBriefCopyFromSession(SrcSess As Session, DestSessBrief As Sess
 	DestSessBrief.SessionHanded = SrcSess.GetHanded
 	DestSessBrief.SessionName = SrcSess.GetName
 	DestSessBrief.SessionScoreEnh = SrcSess.GetSessionScoreEnhanced
+	DestSessBrief.SessionScoreRaw = SrcSess.GetSessionScore
 End Sub
 
 ' Creates and returns a string that has all the info in the sesson brief encoded
@@ -130,6 +140,8 @@ Public Sub SessionBriefToString(SessBrief As SessionBriefData) As String
 	BriefBuild.Append(SESS_BRIEF_SEP)
 
 	BriefBuild.Append(SessBrief.SessionScoreEnh)
+	BriefBuild.Append(SESS_BRIEF_SEP)
+	BriefBuild.Append(SessBrief.SessionScoreRaw)
 	
 	Return BriefBuild.ToString
 
@@ -186,9 +198,19 @@ Public Sub CreateSessionBriefFromString(BriefStr As String) As SessionBriefData
 			' we have an enhanced score to add to the brief
 			NewSessBrief.SessionScoreEnh = FieldArr(SESS_BRIEF_INDEX_SCORE_ENH).Trim
 		Else 
-			' There was no session score enhanced field in the previous session brief
-			' set the score to 0 
+			' There was no session enhanced score field in the previous session brief
+			' set the enhanced score to 0 
 			NewSessBrief.SessionScoreEnh = 0
+		End If
+		
+		
+		If ((FieldArr.Length - 1) >= SESS_BRIEF_INDEX_SCORE_RAW) Then
+			' we have a raw score to add to the brief
+			NewSessBrief.SessionScoreRaw = FieldArr(SESS_BRIEF_INDEX_SCORE_RAW).Trim
+		Else
+			' There was no session raw score field in the previous session brief
+			' set the raw score to 0
+			NewSessBrief.SessionScoreRaw = 0
 		End If
 		
 		Return NewSessBrief

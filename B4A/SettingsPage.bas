@@ -190,7 +190,7 @@ Private Sub SettingsToPage
 	' Enhanced Samples with moving avg
 	SettingsEnhancedMovingAvgB4XSwitch.Value = AppVars.SettingsGetUseMovingAvgForEnhancedSamples
 	' only enable the moving avg switch when enhanced samples are enabled
-	SettingsEnhancedMovingAvgB4XSwitch.Enabled = SettingsEnhancedSamplesB4XSwitch.Value
+	SettingsEnhancedMovingAvgB4XSwitch.Enabled = False ' SettingsEnhancedSamplesB4XSwitch.Value
 
 	' Session Export as zip file
 	'SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
@@ -508,7 +508,7 @@ Private Sub SettingsEnhancedSamplesB4XSwitch_ValueChanged (Value As Boolean)
 	PageHasChanged = True
 	
 	' only enable the moving avg switch when enhanced samples are enabled
-	SettingsEnhancedMovingAvgB4XSwitch.Enabled = Value
+	'SettingsEnhancedMovingAvgB4XSwitch.Enabled = Value
 End Sub
 
 Private Sub SettingsEnhancedMovingAvgB4XSwitch_ValueChanged (Value As Boolean)

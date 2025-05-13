@@ -134,7 +134,14 @@ Private Sub GetCSBuilderForSessBriefList(SessBrief As SessionBriefData) As CSBui
 		BitmapToUse = HittingBitmap
 	End If
 
-	Dim ScoreStr As String = " - Score: " & SessBrief.SessionScoreEnh
+	Dim ScoreStr As String = " - Score: " 
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		ScoreStr = ScoreStr & SessBrief.SessionScoreEnh
+	Else
+		ScoreStr = ScoreStr & SessBrief.SessionScoreRaw
+	End If
+	
+	
 	csb.Image(BitmapToUse, ListItemImgWidth, ListItemImgHeight, True)
 	csb.Append("   ").VerticalAlign(-15dip * HeightFact).Alignment("ALIGN_CENTER")
 	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(SessBrief.SessionName).Size(OtherSessTextSize).Append(ScoreStr).Alignment("ALIGN_LEFT"). _
