@@ -77,7 +77,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	B4XPages.SetTitle(Me, PageConsts.METRICS_PAGE_TITLE)
 	
 	Dim TempScrollView As ScrollView = MetricsScrollView
-	Dim TempHeight As Int = MuscleActiviationPanel.Height + MetricsHeartRatePanel.Height + MetricsRespitoryRatePanel.Height + (5 * AppConsts.DEFAULT_CONTROL_SPACING)
+	Dim TempHeight As Int = MuscleActivationPanelPlus.Height + MuscleActiviationPanel.Height + MetricsHeartRatePanel.Height + MetricsRespitoryRatePanel.Height + (6 * AppConsts.DEFAULT_CONTROL_SPACING)
+	
 	MetricsBigPanel.RemoveView
 	TempScrollView.Panel.AddView(MetricsBigPanel, 0, 0, MetricsScrollView.Width-(2*AppConsts.DEFAULT_CONTROL_SPACING), MetricsBigPanel.Height)
 	MetricsScrollView.Height = 100%y
