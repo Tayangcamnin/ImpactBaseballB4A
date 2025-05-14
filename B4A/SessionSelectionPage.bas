@@ -19,8 +19,11 @@ Sub Class_Globals
 	
 	Private HittingBitmap As B4XBitmap
 	Private PitchingBitmap As B4XBitmap
-	Private ListItemImgWidth As Int			' width to size list item bitmap to
-	Private ListItemImgHeight As Int		' height to size list item bitmap to
+	Private ListItemImgWidth As Int	= 0		' width to size list item bitmap to
+	Private ListItemImgHeight As Int = 0		' height to size list item bitmap to
+	
+	' list of bitmaps with one for each level
+	Private ScoreBitmapList As List
 
 End Sub
 
@@ -29,6 +32,18 @@ Public Sub Initialize As Object
 	MultiSelectionMode = False
 	SelectedSessionBriefList.Initialize
 	
+	ScoreBitmapList.Initialize
+	Dim ScoreBitmap As B4XBitmap
+	
+	Dim MinFact As Double = AppVars.GetMinFactorPages
+	ListItemImgWidth = 60dip * MinFact
+	ListItemImgHeight = 60dip * MinFact
+	
+	Dim ScoreLevel As Int
+	For ScoreLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
+		ScoreBitmap = xui.LoadBitmapResize(File.DirAssets, "0_sess_list_score_" & ScoreLevel & ".png", ListItemImgWidth, ListItemImgHeight, True)
+		ScoreBitmapList.Add(ScoreBitmap)
+	Next
 	Return Me
 End Sub
 
@@ -66,11 +81,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
-	Dim MinFact As Double = AppVars.GetMinFactorPages
-	ListItemImgWidth = 60dip * MinFact
-	ListItemImgHeight = 60dip * MinFact
+
 	PitchingBitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME, ListItemImgWidth, ListItemImgHeight, True)
 	HittingBitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, ListItemImgWidth, ListItemImgHeight, True)
+
+	
 
 End Sub
 
@@ -133,16 +148,21 @@ Private Sub GetCSBuilderForSessBriefList(SessBrief As SessionBriefData) As CSBui
 	Else
 		BitmapToUse = HittingBitmap
 	End If
-
+	
+	Dim ScoreToUse As Int
 	Dim ScoreStr As String = " - Score: " 
 	If (AppVars.SettingsGetUseEnhancedSamples) Then
-		ScoreStr = ScoreStr & SessBrief.SessionScoreEnh
+		ScoreToUse = SessBrief.SessionScoreEnh
 	Else
-		ScoreStr = ScoreStr & SessBrief.SessionScoreRaw
+		ScoreToUse = SessBrief.SessionScoreRaw
 	End If
+	ScoreStr = ScoreStr & ScoreToUse
+
+	Dim ScoreLevel As Int = SessionHelper.SensorValueToMuscleLevel(ScoreToUse)
+	Dim BitmapScoreToUse As B4XBitmap
+	BitmapScoreToUse = ScoreBitmapList.Get(ScoreLevel)
 	
-	
-	csb.Image(BitmapToUse, ListItemImgWidth, ListItemImgHeight, True)
+	csb.Image(BitmapToUse, ListItemImgWidth, ListItemImgHeight, True).Append(" ").Image(BitmapScoreToUse, ListItemImgWidth, ListItemImgHeight, True)
 	csb.Append("   ").VerticalAlign(-15dip * HeightFact).Alignment("ALIGN_CENTER")
 	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(SessBrief.SessionName).Size(OtherSessTextSize).Append(ScoreStr).Alignment("ALIGN_LEFT"). _
 		                              Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
