@@ -53,6 +53,7 @@ Sub Class_Globals
 	Private Const CHART_MODE_MUSCLE_ACTIVATION As Int = 0
 	Private Const CHART_MODE_HEART_RATE As Int = 1
 	Private Const CHART_MODE_RESPITORY_RATE As Int = 2
+	Private Const CHART_MODE_SCORE As Int = 3
 	
 	Private ChartMode As Int
 	Private UniversalMuscleIdsList As List		'List of universal muscle IDs to chart, only applicable to CHART_MODE_MUSCLE_ACTIVATION
@@ -407,7 +408,14 @@ Private Sub DrawMaxBars(DoInvalidate As Boolean)
 			' Avg HR
 			'Dim AvgHeartRate As Int = Round((BotAvgSensorSample.HeartRate + TopAvgSensorSample.HeartRate) / 2)
 			'DrawMarkerInCol(Col, AvgHeartRate, MARKER_AVG_COLOR, False)
+
+		Else If (ChartMode == CHART_MODE_SCORE) Then
 			
+			' One score
+			Dim SessScore As Int = SessionHelper.CalcSessionScore(OneSess)
+			DrawBarInCol(Col, SessScore, MAX_BAR_COLOR, False)
+
+		
 		Else If (ChartMode == CHART_MODE_RESPITORY_RATE) Then
 			
 			' Max RR
@@ -480,6 +488,11 @@ Private Sub DrawMarkersMinMaxAvg(DoInvalidate As Boolean) 'ignore
 			' Avg HR
 			Dim AvgHeartRate As Int = Round((BotAvgSensorSample.HeartRate + TopAvgSensorSample.HeartRate) / 2)
 			DrawMarkerInCol(Col, AvgHeartRate, MARKER_AVG_COLOR, False)
+		
+		Else If (ChartMode == CHART_MODE_SCORE) Then
+			' Score doesn't have min/max/avg within a single session
+			' so nothing to do here.
+			
 			
 		Else If (ChartMode == CHART_MODE_RESPITORY_RATE) Then
 			
@@ -845,6 +858,14 @@ Public Sub ConfigureForMuscleActivation(NewUniversalMuscleIdList As List)
 		Dim NewVal As Int = OneUnivId
 		UniversalMuscleIdsList.Add(NewVal)
 	Next
+End Sub
+
+' Configure the chart for session scores
+' One of the ConfigureForXxxx subroutines must be called before DrawChart is called
+Public Sub ConfigureForScore
+	ChartMode = CHART_MODE_SCORE
+	MinAxisY = 0.0
+	MaxAxisY = 100.0
 End Sub
 
 

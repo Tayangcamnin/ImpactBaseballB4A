@@ -33,6 +33,7 @@ Sub Class_Globals
 	Private HeartRateChart As SessionMetricChart
 	Private RespitoryRateChart As SessionMetricChart
 	Private MuscleChart As SessionMetricChart
+	Private ScoreChart As SessionMetricChart
 
 
 	Private MetricsMuscleActivationLabel As Label 'ignore
@@ -54,6 +55,9 @@ Sub Class_Globals
 	Private Const METRICS_MENU_TRENDS As String = "Trends"
 
 
+	Private MetricsScorePanel As Panel 'ignore
+	Private MetricsScoreLabel As Label 'ignore
+	
 End Sub
 
 'You can add more parameters here.
@@ -87,6 +91,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MuscleActiviationPanel.Width = MetricsBigPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	MetricsHeartRatePanel.Width = MuscleActiviationPanel.Width
 	MetricsRespitoryRatePanel.Width = MuscleActiviationPanel.Width
+	MetricsScorePanel.Width = MuscleActiviationPanel.Width
 
 	' set up the combobox for muscles
 	If (MetricsForHitting) Then
@@ -111,6 +116,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	HeartRateChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	HeartRateChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	HeartRateChart.ConfigureForHeartRate
+	
+	
+	' ScoreChart
+	ScoreChart.Initialize(MetricsScorePanel)
+	ScoreChart.SetTopPad(MetricsScorePanel.Top + MetricsScoreLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
+	ScoreChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	ScoreChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	ScoreChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	ScoreChart.ConfigureForScore
+	
+	
 	
 	' Respitory Rate Chart
 	RespitoryRateChart.Initialize(MetricsRespitoryRatePanel)
@@ -202,6 +218,9 @@ Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
 	SetupMuscleCombo
+
+	ScoreChart.SetSessionList(SessionList)
+	ScoreChart.DrawChart(True)
 
 	HeartRateChart.SetSessionList(SessionList)
 	HeartRateChart.DrawChart(True)
