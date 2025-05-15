@@ -25,6 +25,11 @@ Sub Class_Globals
 	' list of bitmaps with one for each level
 	Private ScoreBitmapList As List
 
+	Private SessionClvItemNameLabel As Label
+	Private SessionClvItemMotionB4XImageView As B4XImageView
+	Private SessionClvItemDateTimeLabel As Label
+	Private SessionClvItemScorePanel As Panel
+	
 End Sub
 
 'You can add more parameters here.
@@ -114,14 +119,70 @@ Private Sub B4XPage_Appear
 		ImpToast.ShowError(Root, "No Sessions recorded for currently selected athlete.")
 	Else
 		For Each SessBrief As SessionBriefData In SessBriefList
-			Dim csb As CSBuilder = GetCSBuilderForSessBriefList(SessBrief)
-			SessionSelectionCustomListView.AddTextItem(csb, SessBrief)
+			'Dim csb As CSBuilder = GetCSBuilderForSessBriefList(SessBrief)
+			'SessionSelectionCustomListView.AddTextItem(csb, SessBrief)
+			Dim ItemPanel As Panel = CreateItemPanel(SessBrief)
+			SessionSelectionCustomListView.Add(ItemPanel, SessBrief)
 		Next
 	End If
 
 	SessionSelectionSubmitButton.Visible = MultiSelectionMode
+	
 End Sub
 
+
+Private Sub CreateItemPanel(SessBrief As SessionBriefData) As Panel
+	Dim NewItemPanel As B4XView = xui.CreatePanel("")
+	NewItemPanel.LoadLayout("SessionClvItemLayout")
+	NewItemPanel.Height = 100dip
+	NewItemPanel.Width = SessionSelectionCustomListView.AsView.Width
+
+
+	' Session Name
+	NewItemPanel.SetColorAndBorder(Colors.ARGB(255, 255, 255, 255), 1dip, Colors.ARGB(255, 0, 0, 0), 0dip)
+	SessionClvItemNameLabel.Text = SessBrief.SessionName
+	SessionClvItemNameLabel.Top = 2dip
+	SessionClvItemNameLabel.Height = NewItemPanel.Height * 0.65
+	UiHelper.HorizCenterAndSetWidthInParent(SessionClvItemNameLabel, 0.5 * NewItemPanel.Width)
+	
+	
+	' Date and Time
+	Dim SessDateTime As String
+	SessDateTime = DateTime.Date(SessBrief.SessionDateTimeTicks) & "  " & DateTime.Time(SessBrief.SessionDateTimeTicks)
+	SessionClvItemDateTimeLabel.Text = SessDateTime
+	SessionClvItemDateTimeLabel.Height = NewItemPanel.Height * 0.30
+	SessionClvItemDateTimeLabel.Top = NewItemPanel.Height - SessionClvItemDateTimeLabel.Height -2dip
+	UiHelper.HorizCenterAndSetWidthInParent(SessionClvItemDateTimeLabel, 0.5 * NewItemPanel.Width)
+	
+	' Motion (hitting or pitching) image
+	Dim MotionBitmapToUse As B4XBitmap
+	If (SessionBriefHelper.SessionBriefIsMotionPitching(SessBrief)) Then
+		MotionBitmapToUse = PitchingBitmap
+	Else
+		MotionBitmapToUse = HittingBitmap
+	End If
+	SessionClvItemMotionB4XImageView.Bitmap = MotionBitmapToUse
+	UiHelper.VertCenterViewInParent(SessionClvItemMotionB4XImageView.mBase)
+	
+	' Score visualization
+	SessionClvItemScorePanel.Color = Colors.ARGB(255, 0, 0, 255)
+	SessionClvItemScorePanel.Height = NewItemPanel.Height * 0.98
+	SessionClvItemScorePanel.Width = SessionClvItemScorePanel.Height
+	SessionClvItemScorePanel.Left = NewItemPanel.Width - SessionClvItemScorePanel.Width - 10dip
+	UiHelper.VertCenterViewInParent(SessionClvItemScorePanel)
+	
+	Dim TheScore As ScoreVis
+	TheScore.Initialize(SessionClvItemScorePanel)
+	Dim ScoreToUse As Int
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		ScoreToUse = SessBrief.SessionScoreEnh
+	Else
+		ScoreToUse = SessBrief.SessionScoreRaw
+	End If
+	TheScore.SetScore(ScoreToUse, False)
+	
+	Return NewItemPanel
+End Sub
 
 Private Sub B4XPage_Disappear
 	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
