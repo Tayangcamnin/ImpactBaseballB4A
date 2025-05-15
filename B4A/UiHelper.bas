@@ -102,6 +102,7 @@ Public Sub VertPositionViewInParent(ViewToPosition As B4XView, VertCenterFactor 
 	ViewToPosition.Top = NewTop
 End Sub
 
+
 Public Sub VertPositionViewInRange(ViewToPosition As B4XView, VertCenterFactor As Double, RangeTop As Int, RangeBottom As Int, AllowOutOfRangePostion As Boolean)
 	If (RangeBottom < RangeTop) Then
 		ImpLog.LogError("UiHelper VertPositionViewInRange, Range top was greater than range bottom")

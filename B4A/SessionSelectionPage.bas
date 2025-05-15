@@ -19,36 +19,22 @@ Sub Class_Globals
 	
 	Private HittingBitmap As B4XBitmap
 	Private PitchingBitmap As B4XBitmap
-	Private ListItemImgWidth As Int	= 0		' width to size list item bitmap to
-	Private ListItemImgHeight As Int = 0		' height to size list item bitmap to
+	Private ListItemMotionBitmapWidth As Int  = 0		' width to size list item bitmap to
+	Private ListItemMotionBitmapHeight As Int = 0		' height to size list item bitmap to
 	
-	' list of bitmaps with one for each level
-	Private ScoreBitmapList As List
+	Private Const ITEM_PANEL_HEIGHT As Int = 80dip
 
 	Private SessionClvItemNameLabel As Label
 	Private SessionClvItemMotionB4XImageView As B4XImageView
 	Private SessionClvItemDateTimeLabel As Label
 	Private SessionClvItemScorePanel As Panel
-	
+	Private SessionClvItemDurationLabel As Label
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
 	MultiSelectionMode = False
 	SelectedSessionBriefList.Initialize
-	
-	ScoreBitmapList.Initialize
-	Dim ScoreBitmap As B4XBitmap
-	
-	Dim MinFact As Double = AppVars.GetMinFactorPages
-	ListItemImgWidth = 60dip * MinFact
-	ListItemImgHeight = 60dip * MinFact
-	
-	Dim ScoreLevel As Int
-	For ScoreLevel = AppConsts.MUSCLE_LEVEL_FIRST To AppConsts.MUSCLE_LEVEL_LAST
-		ScoreBitmap = xui.LoadBitmapResize(File.DirAssets, "0_sess_list_score_" & ScoreLevel & ".png", ListItemImgWidth, ListItemImgHeight, True)
-		ScoreBitmapList.Add(ScoreBitmap)
-	Next
 	Return Me
 End Sub
 
@@ -86,12 +72,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
-
-	PitchingBitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME, ListItemImgWidth, ListItemImgHeight, True)
-	HittingBitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, ListItemImgWidth, ListItemImgHeight, True)
-
-	
-
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
@@ -99,6 +79,13 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
+
+	Dim MinFact As Double = AppVars.GetMinFactorPages
+	ListItemMotionBitmapHeight = ITEM_PANEL_HEIGHT * 0.65 * MinFact
+	ListItemMotionBitmapWidth = ListItemMotionBitmapHeight
+	
+	PitchingBitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME, ListItemMotionBitmapWidth, ListItemMotionBitmapHeight, True)
+	HittingBitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, ListItemMotionBitmapWidth, ListItemMotionBitmapHeight, True)
 
 	Dim CurAth As Athlete 
 	CurAth.Initialize
@@ -134,25 +121,47 @@ End Sub
 Private Sub CreateItemPanel(SessBrief As SessionBriefData) As Panel
 	Dim NewItemPanel As B4XView = xui.CreatePanel("")
 	NewItemPanel.LoadLayout("SessionClvItemLayout")
-	NewItemPanel.Height = 100dip
-	NewItemPanel.Width = SessionSelectionCustomListView.AsView.Width
 
+	' Height for the whole list item	
+	Dim ItemHeight As Int = ITEM_PANEL_HEIGHT
+	
+	' Width for the whole list item
+	Dim ItemWidth As Int = SessionSelectionCustomListView.AsView.Width
+	
+	' Set the height and width for the panel to hold the whole list item
+	NewItemPanel.Height = ItemHeight
+	NewItemPanel.Width = ItemWidth
+	
+	
+	' The Name and date labels will be 75% of the whole width
+	Dim MiddleWidth As Int = 0.70 * ItemWidth
+	
+	' The motion bitmap and duration stacked vertically on the left and the score on the right will each be 
+	' each have a width of SideWidth and this will be calculated based on whats left after setting MiddleWidth
+	Dim SideWidth As Int = (ItemWidth - MiddleWidth) / 2
+
+	' The top row (session name and motion bitmap) will have this height
+	Dim TopRowHeight As Int = ItemHeight * 0.65
+	
+	' The duration and date will have BottomRowHeight
+	Dim BottomRowHeight As Int = ItemHeight - TopRowHeight
+	
 
 	' Session Name
 	NewItemPanel.SetColorAndBorder(Colors.ARGB(255, 255, 255, 255), 1dip, Colors.ARGB(255, 0, 0, 0), 0dip)
 	SessionClvItemNameLabel.Text = SessBrief.SessionName
-	SessionClvItemNameLabel.Top = 2dip
-	SessionClvItemNameLabel.Height = NewItemPanel.Height * 0.65
-	UiHelper.HorizCenterAndSetWidthInParent(SessionClvItemNameLabel, 0.5 * NewItemPanel.Width)
+	SessionClvItemNameLabel.Top = 0
+	SessionClvItemNameLabel.Height = TopRowHeight
+	UiHelper.HorizCenterAndSetWidthInParent(SessionClvItemNameLabel, MiddleWidth)
 	
 	
 	' Date and Time
 	Dim SessDateTime As String
 	SessDateTime = DateTime.Date(SessBrief.SessionDateTimeTicks) & "  " & DateTime.Time(SessBrief.SessionDateTimeTicks)
 	SessionClvItemDateTimeLabel.Text = SessDateTime
-	SessionClvItemDateTimeLabel.Height = NewItemPanel.Height * 0.30
-	SessionClvItemDateTimeLabel.Top = NewItemPanel.Height - SessionClvItemDateTimeLabel.Height -2dip
-	UiHelper.HorizCenterAndSetWidthInParent(SessionClvItemDateTimeLabel, 0.5 * NewItemPanel.Width)
+	SessionClvItemDateTimeLabel.Height = BottomRowHeight
+	SessionClvItemDateTimeLabel.Top = ItemHeight - BottomRowHeight
+	UiHelper.HorizCenterAndSetWidthInParent(SessionClvItemDateTimeLabel, MiddleWidth)
 	
 	' Motion (hitting or pitching) image
 	Dim MotionBitmapToUse As B4XBitmap
@@ -161,14 +170,29 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData) As Panel
 	Else
 		MotionBitmapToUse = HittingBitmap
 	End If
+	
+	SessionClvItemMotionB4XImageView.mBase.Height = TopRowHeight
+	SessionClvItemMotionB4XImageView.mBase.Width = SideWidth
+	UiHelper.VertPositionViewInRange(SessionClvItemMotionB4XImageView.mBase, 0.5, 0, TopRowHeight, False)
+	UiHelper.HorizCenterViewInRange(SessionClvItemMotionB4XImageView.mBase, 0, SideWidth)
 	SessionClvItemMotionB4XImageView.Bitmap = MotionBitmapToUse
-	UiHelper.VertCenterViewInParent(SessionClvItemMotionB4XImageView.mBase)
+	
+	' session duration
+	SessionClvItemDurationLabel.Width = SideWidth
+	SessionClvItemDurationLabel.Height = BottomRowHeight
+	'SessionClvItemDurationLabel.Left = SessionClvItemMotionB4XImageView.mBase.Left
+	UiHelper.HorizCenterViewInRange(SessionClvItemDurationLabel, 0, SideWidth)
+	UiHelper.VertPositionViewInRange(SessionClvItemDurationLabel, 0.5, SessionClvItemDateTimeLabel.Top, SessionClvItemDateTimeLabel.Top + SessionClvItemDateTimeLabel.Height, False)
+	SessionClvItemDurationLabel.Text = SessionBriefHelper.SessionBriefGetDurationDisplayText(SessBrief)
 	
 	' Score visualization
-	SessionClvItemScorePanel.Color = Colors.ARGB(255, 0, 0, 255)
-	SessionClvItemScorePanel.Height = NewItemPanel.Height * 0.98
-	SessionClvItemScorePanel.Width = SessionClvItemScorePanel.Height
-	SessionClvItemScorePanel.Left = NewItemPanel.Width - SessionClvItemScorePanel.Width - 10dip
+	Dim ScoreDimensionToUse As Int = SideWidth
+	If (ScoreDimensionToUse > NewItemPanel.Height * 0.98) Then
+		ScoreDimensionToUse = NewItemPanel.Height * 0.98
+	End If
+	SessionClvItemScorePanel.Width = ScoreDimensionToUse
+	SessionClvItemScorePanel.Height = ScoreDimensionToUse
+	UiHelper.HorizCenterViewInRange(SessionClvItemScorePanel, SideWidth + MiddleWidth, SideWidth)
 	UiHelper.VertCenterViewInParent(SessionClvItemScorePanel)
 	
 	Dim TheScore As ScoreVis
@@ -189,47 +213,47 @@ Private Sub B4XPage_Disappear
 End Sub
 
 
-' Create and return a CSBuilder for a single session that can then be added to 
-' a custom list view
-Private Sub GetCSBuilderForSessBriefList(SessBrief As SessionBriefData) As CSBuilder
-
-	Dim Const SessNameTextSize As Int = 30
-	Dim Const OtherSessTextSize As Int = 28
-	
-	Dim csb As CSBuilder
-	Dim SessDateTime As String
-	SessDateTime = DateTime.Date(SessBrief.SessionDateTimeTicks) & "  " & DateTime.Time(SessBrief.SessionDateTimeTicks)
-	csb = csb.Initialize
-
-	Dim HeightFact As Double = AppVars.GetHeightFactorPages
-
-	Dim BitmapToUse As B4XBitmap
-	If (SessionBriefHelper.SessionBriefIsMotionPitching(SessBrief)) Then
-		BitmapToUse = PitchingBitmap
-	Else
-		BitmapToUse = HittingBitmap
-	End If
-	
-	Dim ScoreToUse As Int
-	Dim ScoreStr As String = " - Score: " 
-	If (AppVars.SettingsGetUseEnhancedSamples) Then
-		ScoreToUse = SessBrief.SessionScoreEnh
-	Else
-		ScoreToUse = SessBrief.SessionScoreRaw
-	End If
-	ScoreStr = ScoreStr & ScoreToUse
-
-	Dim ScoreLevel As Int = SessionHelper.SensorValueToMuscleLevel(ScoreToUse)
-	Dim BitmapScoreToUse As B4XBitmap
-	BitmapScoreToUse = ScoreBitmapList.Get(ScoreLevel)
-	
-	csb.Image(BitmapToUse, ListItemImgWidth, ListItemImgHeight, True).Append(" ").Image(BitmapScoreToUse, ListItemImgWidth, ListItemImgHeight, True)
-	csb.Append("   ").VerticalAlign(-15dip * HeightFact).Alignment("ALIGN_CENTER")
-	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(SessBrief.SessionName).Size(OtherSessTextSize).Append(ScoreStr).Alignment("ALIGN_LEFT"). _
-		                              Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
-									  Append("   -   Duration: " & SessionBriefHelper.SessionBriefGetDurationDisplayText(SessBrief)).PopAll
-	Return csb	
-End Sub
+'' Create and return a CSBuilder for a single session that can then be added to 
+'' a custom list view
+'Private Sub GetCSBuilderForSessBriefList(SessBrief As SessionBriefData) As CSBuilder
+'
+'	Dim Const SessNameTextSize As Int = 30
+'	Dim Const OtherSessTextSize As Int = 28
+'	
+'	Dim csb As CSBuilder
+'	Dim SessDateTime As String
+'	SessDateTime = DateTime.Date(SessBrief.SessionDateTimeTicks) & "  " & DateTime.Time(SessBrief.SessionDateTimeTicks)
+'	csb = csb.Initialize
+'
+'	Dim HeightFact As Double = AppVars.GetHeightFactorPages
+'
+'	Dim BitmapToUse As B4XBitmap
+'	If (SessionBriefHelper.SessionBriefIsMotionPitching(SessBrief)) Then
+'		BitmapToUse = PitchingBitmap
+'	Else
+'		BitmapToUse = HittingBitmap
+'	End If
+'	
+'	Dim ScoreToUse As Int
+'	Dim ScoreStr As String = " - Score: " 
+'	If (AppVars.SettingsGetUseEnhancedSamples) Then
+'		ScoreToUse = SessBrief.SessionScoreEnh
+'	Else
+'		ScoreToUse = SessBrief.SessionScoreRaw
+'	End If
+'	ScoreStr = ScoreStr & ScoreToUse
+'
+'	Dim ScoreLevel As Int = SessionHelper.SensorValueToMuscleLevel(ScoreToUse)
+'	Dim BitmapScoreToUse As B4XBitmap
+'	BitmapScoreToUse = ScoreBitmapList.Get(ScoreLevel)
+'	
+'	csb.Image(BitmapToUse, ListItemMotionBitmapWidth, ListItemMotionBitmapHeight, True).Append(" ").Image(BitmapScoreToUse, ListItemMotionBitmapWidth, ListItemMotionBitmapHeight, True)
+'	csb.Append("   ").VerticalAlign(-15dip * HeightFact).Alignment("ALIGN_CENTER")
+'	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(SessBrief.SessionName).Size(OtherSessTextSize).Append(ScoreStr).Alignment("ALIGN_LEFT"). _
+'		                              Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
+'									  Append("   -   Duration: " & SessionBriefHelper.SessionBriefGetDurationDisplayText(SessBrief)).PopAll
+'	Return csb	
+'End Sub
 
 
 ' a particular item in the session list was selected.  
