@@ -29,12 +29,16 @@ Sub Class_Globals
 	Private SessionClvItemDateTimeLabel As Label
 	Private SessionClvItemScorePanel As Panel
 	Private SessionClvItemDurationLabel As Label
+	
+	Private UseScoreVariantInSettings As Boolean
+	Private ScoreBitmapHolder As ScoreVisBitmapHolder
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
 	MultiSelectionMode = False
 	SelectedSessionBriefList.Initialize
+	UseScoreVariantInSettings = True
 	Return Me
 End Sub
 
@@ -80,6 +84,10 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
+	
+	ScoreBitmapHolder.Initialize(AppConsts.SCOREVIS_VARIANT_CIRCLE_ONLY, ITEM_PANEL_HEIGHT * 0.9, ITEM_PANEL_HEIGHT * 0.9)
+	
+
 	Dim MinFact As Double = AppVars.GetMinFactorPages
 	ListItemMotionBitmapHeight = ITEM_PANEL_HEIGHT * 0.65 * MinFact
 	ListItemMotionBitmapWidth = ListItemMotionBitmapHeight
@@ -119,15 +127,16 @@ End Sub
 
 
 Private Sub CreateItemPanel(SessBrief As SessionBriefData) As Panel
-	Dim NewItemPanel As B4XView = xui.CreatePanel("")
-	NewItemPanel.LoadLayout("SessionClvItemLayout")
-
-	' Height for the whole list item	
+	' Height for the whole list item
 	Dim ItemHeight As Int = ITEM_PANEL_HEIGHT
 	
 	' Width for the whole list item
 	Dim ItemWidth As Int = SessionSelectionCustomListView.AsView.Width
 	
+	Dim NewItemPanel As B4XView = xui.CreatePanel("")
+	NewItemPanel.SetLayoutAnimated(20, 0, 0, ItemWidth, ItemHeight)
+	NewItemPanel.LoadLayout("SessionClvItemLayout")
+
 	' Set the height and width for the panel to hold the whole list item
 	NewItemPanel.Height = ItemHeight
 	NewItemPanel.Width = ItemWidth
@@ -195,15 +204,32 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData) As Panel
 	UiHelper.HorizCenterViewInRange(SessionClvItemScorePanel, SideWidth + MiddleWidth, SideWidth)
 	UiHelper.VertCenterViewInParent(SessionClvItemScorePanel)
 	
-	Dim TheScore As ScoreVis
-	TheScore.Initialize(SessionClvItemScorePanel)
 	Dim ScoreToUse As Int
 	If (AppVars.SettingsGetUseEnhancedSamples) Then
 		ScoreToUse = SessBrief.SessionScoreEnh
 	Else
 		ScoreToUse = SessBrief.SessionScoreRaw
 	End If
-	TheScore.SetScore(ScoreToUse, False)
+
+	If (UseScoreVariantInSettings) Then
+		' else if using the visualization in setttings (can be slow to load if many sessions in the list.)
+		Dim TheScore As ScoreVis
+		TheScore.Initialize(SessionClvItemScorePanel)
+		TheScore.SetScore(ScoreToUse, False)
+	Else
+		' force to one hardcoded visualization (its faster to load)
+		Dim BitmapToUse As B4XBitmap = ScoreBitmapHolder.GetBackgroundBitmapForScore(ScoreToUse, False)
+		Dim ScorePanelDraw As BitmapDrawable = SessionClvItemScorePanel.SetBackgroundImage(BitmapToUse)
+		ScorePanelDraw.Gravity = Gravity.CENTER
+		Dim ScoreLabel As Label
+		ScoreLabel.Initialize("")
+		ScoreLabel.Text = ScoreToUse
+		ScoreLabel.Gravity = Gravity.CENTER
+		ScoreLabel.TextColor = Colors.Black
+		ScoreLabel.TextSize = 24
+		ScoreLabel.Typeface = Typeface.DEFAULT_BOLD
+		SessionClvItemScorePanel.AddView(ScoreLabel, 0, 0, SessionClvItemScorePanel.Width, SessionClvItemScorePanel.Height)
+	End If	
 	
 	Return NewItemPanel
 End Sub
