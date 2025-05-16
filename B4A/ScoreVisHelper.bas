@@ -27,6 +27,7 @@ Public Sub GetBackgroundBitmapForScore(Score As Int, Height As Int, Width As Int
 	
 	Dim Holder As ScoreVisBitmapHolder = LongToBitmapHolderMap.Get(Key)
 	If ((Holder == Null) Or (Not(Holder.IsInitialized))) Then 
+		ImpLog.LogInfo("Creating New bitmap holder")
 		Dim NewHolder As ScoreVisBitmapHolder
 		NewHolder.Initialize(ScoreVisualVariant, Width, Height)
 		LongToBitmapHolderMap.Put(Key, NewHolder)

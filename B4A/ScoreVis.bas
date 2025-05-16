@@ -134,5 +134,5 @@ Public Sub SetScore(NewScore As Int, ForUseWithScale As Boolean)
 	ColorHexStr = "#" & ColorHexStr
 	GetScoreBBLabel.Text = $"[B][Color=${ColorHexStr}][TextSize=${FontSizeToUse}]${NewScore}[/TextSize][/Color][/B]"$
 
-	GetScoreBBLabel.Redraw
+	'GetScoreBBLabel.Redraw
 End Sub
