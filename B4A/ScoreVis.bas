@@ -48,8 +48,8 @@ Sub Class_Globals
 
 	Private FastScoreBitmapHolder As ScoreVisBitmapHolder
 	Private FastScoreFontSize As Int
-	Private FastScoreColorHexStr As String
-	Private FastScoreColor As Int
+	Private FastScoreFontColorHexStr As String
+	Private FastScoreFontColor As Int
 	Private FastScoreLabelLeft As Int
 	Private FastScoreLabelTop As Int
 	Private FastScoreLabelWidth As Int
@@ -83,12 +83,6 @@ End Sub
 ' Set the background image for a passed score. the image will be based on the level of the score
 ' very low, low, med, high, or none.
 Private Sub SetBackgroundForScore(Score As Int, ForUseWithScale As Boolean)
-'	Dim Level As Int = SessionHelper.SensorValueToMuscleLevel(SCORE)
-'	Dim BitmapToUse As B4XBitmap = LevelToBackBitmapMap.Get(Level)
-'	If (BitmapToUse == Null) Then
-'		BitmapToUse = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, HoldingPanel.Width, HoldingPanel.Height, True)
-'	End If
-'	
 	Dim BitmapToUse As B4XBitmap = ScoreVisHelper.GetBackgroundBitmapForScore(Score, HoldingPanel.Height, HoldingPanel.Height, ForUseWithScale)
 	HoldingPanel.SetBackgroundImage(BitmapToUse)
 End Sub
@@ -105,11 +99,11 @@ End Sub
 ' variant set in app settings
 Public Sub SetupFastScore
 	Dim CurVisVariant As Int = AppVars.SettingsGetScoreVisualVariant
-	SetVariantForFastScore(CurVisVariant)
+	SetFastScoreVariant(CurVisVariant)
 End Sub
 
-' Sets internal state for passed variant
-Public Sub SetVariantForFastScore(VariantToUse As Int)
+' Sets internal state for passed variant.  
+Public Sub SetFastScoreVariant(VariantToUse As Int)
 
 	Dim NewHolder As ScoreVisBitmapHolder
 	NewHolder.Initialize
@@ -128,9 +122,8 @@ Public Sub SetVariantForFastScore(VariantToUse As Int)
 
 	Dim LabelView As B4XView = GetScoreBBLabel.mBase
 	LabelView.Height = HoldingPanel.Height
-	LabelView.Width = 100%x    ' Round(100%x * LABEL_WIDTH_FACTOR)
+	LabelView.Width = HoldingPanel.Width ' 100%x    ' Round(100%x * LABEL_WIDTH_FACTOR)
 
-	'UiHelper.HorizCenterInParent(LabelView)
 	UiHelper.HorizPositionInParent(LabelView, AppConsts.SCOREVIS_HORIZ_FACTOR_ARR(VariantToUse))
 	
 	Dim LABEL_VERT_CENTER_FACTOR As Double = AppConsts.SCOREVIS_VERT_FACTOR_ARR(VariantToUse)
@@ -141,22 +134,26 @@ Public Sub SetVariantForFastScore(VariantToUse As Int)
 	FastScoreLabelWidth = LabelView.Width
 	FastScoreLabelHeight = LabelView.Height
 
-	FastScoreColor = AppConsts.SCOREVIS_FONT_COLOR_ARR(VariantToUse)
+	FastScoreFontColor = AppConsts.SCOREVIS_FONT_COLOR_ARR(VariantToUse)
 	Dim ByteConv As ByteConverter
 	
-	Dim ColorHexStr As String = ByteConv.HexFromBytes(ByteConv.IntsToBytes(Array As Int(FastScoreColor)))
+	Dim ColorHexStr As String = ByteConv.HexFromBytes(ByteConv.IntsToBytes(Array As Int(FastScoreFontColor)))
 	' add the # and remove the alpha value from the hex string
 	If (ColorHexStr.Length > 6) Then
 		ColorHexStr = ColorHexStr.SubString(2)
 	End If
 	ColorHexStr = "#" & ColorHexStr
-	FastScoreColorHexStr = ColorHexStr
+	FastScoreFontColorHexStr = ColorHexStr
 	
 End Sub
 
 ' Sets the score fast.  It must have been setup via 
-' SetVariantForFastScore prior to calling.  Also its assumed that 
-' it is not to be used with a Score Scale, just the score badge by itself
+' SetVariantForFastScore prior to calling.  Only the text and background will change
+' to match the score.  the size and position and all variant variables like
+' font size and color will match how they were set in SetVariantForFastScore.  
+' Also its assumed that it is not to be used with a Score Scale, just the score badge 
+' by itself so if there is a separate background image for use with scale it won't be
+' used.
 ' NewScore is the new score to display
 Public Sub SetScoreFast(NewScore As Int)
 	HoldingPanel.SetBackgroundImage(FastScoreBitmapHolder.GetBackgroundBitmapForScore(NewScore, False))
@@ -167,17 +164,15 @@ Public Sub SetScoreFast(NewScore As Int)
 	LabelView.Width = FastScoreLabelWidth
 	LabelView.Height = FastScoreLabelHeight
 	
-	GetScoreBBLabel.Text = $"[B][Color=${FastScoreColorHexStr}][TextSize=${FastScoreFontSize}]${NewScore}[/TextSize][/Color][/B]"$
-    'GetScoreBBLabel.Text = "NPS"
-	
+	GetScoreBBLabel.Text = $"[B][Color=${FastScoreFontColorHexStr}][TextSize=${FastScoreFontSize}]${NewScore}[/TextSize][/Color][/B]"$
 End Sub
 
 ' copy the fast score settings from a source score visualization instance
 ' this should be faster than recacluating the settings.
 Public Sub CopyFastScoreSetupFrom(SrcScoreVis As ScoreVis)
 	FastScoreBitmapHolder = SrcScoreVis.FastScoreBitmapHolder.ShallowClone
-	FastScoreColor = SrcScoreVis.FastScoreColor
-	FastScoreColorHexStr = SrcScoreVis.FastScoreColorHexStr
+	FastScoreFontColor = SrcScoreVis.FastScoreFontColor
+	FastScoreFontColorHexStr = SrcScoreVis.FastScoreFontColorHexStr
 	FastScoreFontSize = SrcScoreVis.FastScoreFontSize
 	
 	FastScoreLabelLeft = SrcScoreVis.FastScoreLabelLeft
@@ -186,43 +181,22 @@ Public Sub CopyFastScoreSetupFrom(SrcScoreVis As ScoreVis)
 	FastScoreLabelHeight = SrcScoreVis.FastScoreLabelHeight
 End Sub
 
+
+' Sets a label control to match position size and other characteristics
+' of the score visualization that was saved previously in SetFastScoreVariant
+Public Sub SetLabelToMatchFastScore(LabelToSet As Label)
+	LabelToSet.TextColor = FastScoreFontColor
+	LabelToSet.TextSize = FastScoreFontSize
+	LabelToSet.Left = FastScoreLabelLeft
+	LabelToSet.Top = FastScoreLabelTop
+	LabelToSet.Width = FastScoreLabelWidth
+	LabelToSet.Height = FastScoreLabelHeight
+End Sub
+
+' Returns the bitmap holder for the fast score that was previsously set via
+' calling the SetFastScoreVariant subroutine.
 Public Sub GetFastScoreBitmapHolder As ScoreVisBitmapHolder
 	Return FastScoreBitmapHolder
-End Sub
-
-Public Sub GetFastScoreFontSize As Int
-	Return FastScoreFontSize
-End Sub
-
-Public Sub GetFastScoreFontColorHexStr As String
-	Return FastScoreColorHexStr
-End Sub
-
-PUblic Sub GetFastScoreLabelLeft As Int
-	Return FastScoreLabelLeft
-End Sub
-
-Public Sub GetFastScoreLabelTop As Int
-	Return FastScoreLabelTop
-End Sub
-
-Public Sub GetFastScoreLabelHeight As Int
-	Return FastScoreLabelHeight
-End Sub
-
-
-Public Sub GetFastScoreLabelWidth As Int
-	Return FastScoreLabelWidth
-End Sub
-
-
-Public Sub SetViewToMatchFastScore(ViewToSet As B4XView)
-	ViewToSet.Color = FastScoreColor
-	ViewToSet.TextSize = FastScoreFontSize
-	ViewToSet.Left = FastScoreLabelLeft
-	ViewToSet.Top = FastScoreLabelTop
-	ViewToSet.Width = FastScoreLabelWidth
-	ViewToSet.Height = FastScoreLabelHeight
 End Sub
 
 ' Set the score for this instance.  This includes changing the background 
@@ -230,41 +204,6 @@ End Sub
 ' NewScore is the score to which this instance will be set.
 Public Sub SetScore(NewScore As Int, ForUseWithScale As Boolean)
 	SetBackgroundForScore(NewScore, ForUseWithScale)
-	Dim CurVisVariant As Int = AppVars.SettingsGetScoreVisualVariant
-
-	Dim SizeFactorH As Double =  HoldingPanel.Height/HOLDING_PANEL_DEFAULT_HEIGHT
-	Dim SizeFactorW As Double =  HoldingPanel.Width/HOLDING_PANEL_DEFAULT_WIDTH
-	Dim SizeFactorToUse As Double = Min(SizeFactorH, SizeFactorW)
-	SizeFactorToUse = SizeFactorToUse * AppConsts.SCOREVIS_FONT_SIZE_FACTOR_ARR(CurVisVariant)
-
-	' adjust for differences in page/screen size
-	SizeFactorToUse = SizeFactorToUse * AppVars.GetMinFactorPages
-
-	Dim LabelView As B4XView = GetScoreBBLabel.mBase
-	LabelView.Height = HoldingPanel.Height
-	LabelView.Width = HoldingPanel.Width '100%x    ' Round(100%x * LABEL_WIDTH_FACTOR)
-	
-	
-
-	UiHelper.HorizCenterInParent(LabelView)
-	UiHelper.HorizPositionInParent(LabelView, AppConsts.SCOREVIS_HORIZ_FACTOR_ARR(CurVisVariant))
-	
-	Dim LABEL_VERT_CENTER_FACTOR As Double = AppConsts.SCOREVIS_VERT_FACTOR_ARR(CurVisVariant)
-	UiHelper.VertPositionViewInParent(LabelView, LABEL_VERT_CENTER_FACTOR)
-	
-	Dim FontSizeToUse As Int
-	FontSizeToUse = Round(SizeFactorToUse * SCORE_DEFAULT_FONT_SIZE)
-	
-	Dim ColorToUse As Int = AppConsts.SCOREVIS_FONT_COLOR_ARR(CurVisVariant)
-	Dim ByteConv As ByteConverter
-	
-	Dim ColorHexStr As String = ByteConv.HexFromBytes(ByteConv.IntsToBytes(Array As Int(ColorToUse)))
-	' add the # and remove the alpha value from the hex string
-	If (ColorHexStr.Length > 6) Then 
-		ColorHexStr = ColorHexStr.SubString(2)
-	End If
-	ColorHexStr = "#" & ColorHexStr
-	GetScoreBBLabel.Text = $"[B][Color=${ColorHexStr}][TextSize=${FontSizeToUse}]${NewScore}[/TextSize][/Color][/B]"$
-
-	'GetScoreBBLabel.Redraw
+	SetupFastScore
+	GetScoreBBLabel.Text = $"[B][Color=${FastScoreFontColorHexStr}][TextSize=${FastScoreFontSize}]${NewScore}[/TextSize][/Color][/B]"$
 End Sub

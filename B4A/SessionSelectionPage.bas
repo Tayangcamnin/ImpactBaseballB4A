@@ -30,7 +30,6 @@ Sub Class_Globals
 	Private SessionClvItemScorePanel As Panel
 	Private SessionClvItemDurationLabel As Label
 	
-	Private UseScoreVariantInSettings As Boolean
 	Private ScoreBitmapHolder As ScoreVisBitmapHolder
 	
 	Dim TemplateScoreVis As ScoreVis
@@ -41,7 +40,6 @@ End Sub
 Public Sub Initialize As Object
 	MultiSelectionMode = False
 	SelectedSessionBriefList.Initialize
-	UseScoreVariantInSettings = True
 	Return Me
 End Sub
 
@@ -194,7 +192,6 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData, SetScoreVisTemplate A
 	' session duration
 	SessionClvItemDurationLabel.Width = SideWidth
 	SessionClvItemDurationLabel.Height = BottomRowHeight
-	'SessionClvItemDurationLabel.Left = SessionClvItemMotionB4XImageView.mBase.Left
 	UiHelper.HorizCenterViewInRange(SessionClvItemDurationLabel, 0, SideWidth)
 	UiHelper.VertPositionViewInRange(SessionClvItemDurationLabel, 0.5, SessionClvItemDateTimeLabel.Top, SessionClvItemDateTimeLabel.Top + SessionClvItemDateTimeLabel.Height, False)
 	SessionClvItemDurationLabel.Text = SessionBriefHelper.SessionBriefGetDurationDisplayText(SessBrief)
@@ -216,82 +213,29 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData, SetScoreVisTemplate A
 		ScoreToUse = SessBrief.SessionScoreRaw
 	End If
 
-	If (UseScoreVariantInSettings) Then
-		' else if using the visualization in setttings (can be slow to load if many sessions in the list.)
-		If (SetScoreVisTemplate) Then
-			TemplateScoreVis.Initialize(SessionClvItemScorePanel)
-			TemplateScoreVis.SetupFastScore
-			TemplateScoreVis.SetScoreFast(ScoreToUse)
-		Else
-			Dim TheScore As ScoreVis
-			TheScore.Initialize(SessionClvItemScorePanel)
-			TheScore.CopyFastScoreSetupFrom(TemplateScoreVis)
-			TheScore.SetScoreFast(ScoreToUse)			
-		End If
-	Else
-		' force to one hardcoded visualization (its faster to load)
-		Dim BitmapToUse As B4XBitmap = ScoreBitmapHolder.GetBackgroundBitmapForScore(ScoreToUse, False)
-		Dim ScorePanelDraw As BitmapDrawable = SessionClvItemScorePanel.SetBackgroundImage(BitmapToUse)
-		ScorePanelDraw.Gravity = Gravity.CENTER
-		Dim ScoreLabel As Label
-		ScoreLabel.Initialize("")
-		ScoreLabel.Text = ScoreToUse
-		ScoreLabel.Gravity = Gravity.CENTER
-		ScoreLabel.TextColor = Colors.Black
-		ScoreLabel.TextSize = 24
-		ScoreLabel.Typeface = Typeface.DEFAULT_BOLD
-		SessionClvItemScorePanel.AddView(ScoreLabel, 0, 0, SessionClvItemScorePanel.Width, SessionClvItemScorePanel.Height)
-	End If	
+	' else if using the visualization in setttings (can be slow to load if many sessions in the list.)
+	If (SetScoreVisTemplate) Then
+		TemplateScoreVis.Initialize(SessionClvItemScorePanel)
+		TemplateScoreVis.SetupFastScore
+	End If
+	Dim BitmapToUse As B4XBitmap = TemplateScoreVis.GetFastScoreBitmapHolder.GetBackgroundBitmapForScore(ScoreToUse, False)
+	Dim ScorePanelDraw As BitmapDrawable = SessionClvItemScorePanel.SetBackgroundImage(BitmapToUse)
+	ScorePanelDraw.Gravity = Gravity.CENTER
+	Dim ScoreLabel As Label
+	ScoreLabel.Initialize("")
+	ScoreLabel.Gravity = Gravity.CENTER
+	ScoreLabel.Typeface = Typeface.DEFAULT_BOLD
+	TemplateScoreVis.SetLabelToMatchFastScore(ScoreLabel)
+	ScoreLabel.Text = ScoreToUse
+	SessionClvItemScorePanel.AddView(ScoreLabel, ScoreLabel.Left, ScoreLabel.Top, ScoreLabel.Width, ScoreLabel.Height)
 	
 	Return NewItemPanel
 End Sub
 
+
 Private Sub B4XPage_Disappear
 	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
 End Sub
-
-
-'' Create and return a CSBuilder for a single session that can then be added to 
-'' a custom list view
-'Private Sub GetCSBuilderForSessBriefList(SessBrief As SessionBriefData) As CSBuilder
-'
-'	Dim Const SessNameTextSize As Int = 30
-'	Dim Const OtherSessTextSize As Int = 28
-'	
-'	Dim csb As CSBuilder
-'	Dim SessDateTime As String
-'	SessDateTime = DateTime.Date(SessBrief.SessionDateTimeTicks) & "  " & DateTime.Time(SessBrief.SessionDateTimeTicks)
-'	csb = csb.Initialize
-'
-'	Dim HeightFact As Double = AppVars.GetHeightFactorPages
-'
-'	Dim BitmapToUse As B4XBitmap
-'	If (SessionBriefHelper.SessionBriefIsMotionPitching(SessBrief)) Then
-'		BitmapToUse = PitchingBitmap
-'	Else
-'		BitmapToUse = HittingBitmap
-'	End If
-'	
-'	Dim ScoreToUse As Int
-'	Dim ScoreStr As String = " - Score: " 
-'	If (AppVars.SettingsGetUseEnhancedSamples) Then
-'		ScoreToUse = SessBrief.SessionScoreEnh
-'	Else
-'		ScoreToUse = SessBrief.SessionScoreRaw
-'	End If
-'	ScoreStr = ScoreStr & ScoreToUse
-'
-'	Dim ScoreLevel As Int = SessionHelper.SensorValueToMuscleLevel(ScoreToUse)
-'	Dim BitmapScoreToUse As B4XBitmap
-'	BitmapScoreToUse = ScoreBitmapList.Get(ScoreLevel)
-'	
-'	csb.Image(BitmapToUse, ListItemMotionBitmapWidth, ListItemMotionBitmapHeight, True).Append(" ").Image(BitmapScoreToUse, ListItemMotionBitmapWidth, ListItemMotionBitmapHeight, True)
-'	csb.Append("   ").VerticalAlign(-15dip * HeightFact).Alignment("ALIGN_CENTER")
-'	csb.Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(SessNameTextSize).Append(SessBrief.SessionName).Size(OtherSessTextSize).Append(ScoreStr).Alignment("ALIGN_LEFT"). _
-'		                              Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & SessDateTime). _
-'									  Append("   -   Duration: " & SessionBriefHelper.SessionBriefGetDurationDisplayText(SessBrief)).PopAll
-'	Return csb	
-'End Sub
 
 
 ' a particular item in the session list was selected.  
