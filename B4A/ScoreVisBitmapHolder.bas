@@ -5,29 +5,32 @@ Type=Class
 Version=13.1
 @EndOfDesignText@
 Sub Class_Globals
-	
-	Private BackBitmapNone As B4XBitmap
-	Private BackBitmapVeryLow As B4XBitmap
-	Private BackBitmapLow As B4XBitmap
-	Private BackBitmapMed As B4XBitmap
-	Private BackBitmapHigh As B4XBitmap
-	Private BackBitmapScale As B4XBitmap
-	
+
+	Private BitmapWidth As Int
+	Private BitmapHeight As Int
+	Dim BackBitmapScale As B4XBitmap
 	Private LevelToBackBitmapMap As Map
 	
 	Private xui As XUI
 	
-	Private BitmapWidth As Int
-	Private BitmapHeight As Int
-
 End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
-Public Sub Initialize(VisualVarient As Int, Width As Int, Height As Int)
+Public Sub Initialize
 	LevelToBackBitmapMap.Initialize
-	
+End Sub
+
+
+Public Sub SetupForVariant(VisualVarient As Int, Width As Int, Height As Int)
 	BitmapWidth = Width
 	BitmapHeight = Height
+	
+	Dim BackBitmapNone As B4XBitmap
+	Dim BackBitmapVeryLow As B4XBitmap
+	Dim BackBitmapLow As B4XBitmap
+	Dim BackBitmapMed As B4XBitmap
+	Dim BackBitmapHigh As B4XBitmap
+	
 	
 	If (Not(Width == Height)) Then
 		ImpLog.LogWarn("ScoreVisBitmapHolder created with non equal height and width")
@@ -55,7 +58,9 @@ Public Sub Initialize(VisualVarient As Int, Width As Int, Height As Int)
 	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_LOW, BackBitmapLow)
 	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_MED, BackBitmapMed)
 	LevelToBackBitmapMap.Put(AppConsts.MUSCLE_LEVEL_HIGH, BackBitmapHigh)
+	
 End Sub
+
 
 Public Sub GetBitmapWidth As Int
 	Return BitmapWidth
@@ -83,4 +88,20 @@ Public Sub GetBackgroundBitmapForScore(Score As Int, ForUseWithScale As Boolean)
 	End If
 	
 	Return BitmapToUse
+End Sub
+
+
+' Clone a bitmap holder.  Note that new bitmaps are not created for the new 
+' bitmap holder, rather the new bitmap holder will just point to the same bitmaps
+' that this instance points to.
+Public Sub ShallowClone As ScoreVisBitmapHolder
+	Dim NewHolder As ScoreVisBitmapHolder
+	NewHolder.Initialize
+	NewHolder.BitmapWidth = BitmapWidth
+	NewHolder.BitmapHeight = BitmapHeight
+	NewHolder.BackBitmapScale = BackBitmapScale
+	For Each OneLevel As Int In LevelToBackBitmapMap.Keys
+		NewHolder.LevelToBackBitmapMap.Put(OneLevel, LevelToBackBitmapMap.Get(OneLevel))
+	Next
+	Return NewHolder
 End Sub

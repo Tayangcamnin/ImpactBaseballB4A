@@ -32,6 +32,9 @@ Sub Class_Globals
 	
 	Private UseScoreVariantInSettings As Boolean
 	Private ScoreBitmapHolder As ScoreVisBitmapHolder
+	
+	Dim TemplateScoreVis As ScoreVis
+
 End Sub
 
 'You can add more parameters here.
@@ -84,8 +87,8 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
-	
-	ScoreBitmapHolder.Initialize(AppConsts.SCOREVIS_VARIANT_CIRCLE_ONLY, ITEM_PANEL_HEIGHT * 0.9, ITEM_PANEL_HEIGHT * 0.9)
+	ScoreBitmapHolder.Initialize
+	ScoreBitmapHolder.SetupForVariant(AppConsts.SCOREVIS_VARIANT_CIRCLE_ONLY, ITEM_PANEL_HEIGHT * 0.9, ITEM_PANEL_HEIGHT * 0.9)
 	
 
 	Dim MinFact As Double = AppVars.GetMinFactorPages
@@ -113,10 +116,12 @@ Private Sub B4XPage_Appear
 	If (SessBriefList.Size <= 0) Then
 		ImpToast.ShowError(Root, "No Sessions recorded for currently selected athlete.")
 	Else
+		Dim FirstSess As Boolean = True
 		For Each SessBrief As SessionBriefData In SessBriefList
 			'Dim csb As CSBuilder = GetCSBuilderForSessBriefList(SessBrief)
 			'SessionSelectionCustomListView.AddTextItem(csb, SessBrief)
-			Dim ItemPanel As Panel = CreateItemPanel(SessBrief)
+			Dim ItemPanel As Panel = CreateItemPanel(SessBrief, FirstSess)
+			FirstSess = False
 			SessionSelectionCustomListView.Add(ItemPanel, SessBrief)
 		Next
 	End If
@@ -126,7 +131,7 @@ Private Sub B4XPage_Appear
 End Sub
 
 
-Private Sub CreateItemPanel(SessBrief As SessionBriefData) As Panel
+Private Sub CreateItemPanel(SessBrief As SessionBriefData, SetScoreVisTemplate As Boolean) As Panel
 	' Height for the whole list item
 	Dim ItemHeight As Int = ITEM_PANEL_HEIGHT
 	
@@ -213,9 +218,16 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData) As Panel
 
 	If (UseScoreVariantInSettings) Then
 		' else if using the visualization in setttings (can be slow to load if many sessions in the list.)
-		Dim TheScore As ScoreVis
-		TheScore.Initialize(SessionClvItemScorePanel)
-		TheScore.SetScore(ScoreToUse, False)
+		If (SetScoreVisTemplate) Then
+			TemplateScoreVis.Initialize(SessionClvItemScorePanel)
+			TemplateScoreVis.SetupFastScore
+			TemplateScoreVis.SetScoreFast(ScoreToUse)
+		Else
+			Dim TheScore As ScoreVis
+			TheScore.Initialize(SessionClvItemScorePanel)
+			TheScore.CopyFastScoreSetupFrom(TemplateScoreVis)
+			TheScore.SetScoreFast(ScoreToUse)			
+		End If
 	Else
 		' force to one hardcoded visualization (its faster to load)
 		Dim BitmapToUse As B4XBitmap = ScoreBitmapHolder.GetBackgroundBitmapForScore(ScoreToUse, False)
