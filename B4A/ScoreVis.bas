@@ -39,7 +39,7 @@ Version=13.1
 Sub Class_Globals
 	Private HoldingPanel As Panel
 
-	Private Const SCORE_BBLABEL_INDEX As Int = 0
+	Private Const SCORE_VIS_LABEL_INDEX As Int = 0
 	
 	' Font size of 50 is the "normal" font size for a panel that is 120dip x 120dip
 	Private Const SCORE_DEFAULT_FONT_SIZE As Int = 50
@@ -71,12 +71,8 @@ Public Sub Initialize (PanelForVisual As Panel)
 	Else 
 		'LABEL_VERT_CENTER_FACTOR = AppConsts.SCOREVIS_VERT_FACTOR_ARR(CurVisualVarient)
 	End If
-
-	Dim TextEng As BCTextEngine
-	TextEng.Initialize(PanelForVisual)
 	
-	GetScoreBBLabel.Text = $"[B][TextSize=50] [/TextSize][/B]"$
-
+	GetScoreVisLabel.Text = ""
 End Sub
 
 
@@ -89,9 +85,14 @@ End Sub
 
 
 ' Get the BBLabel for the layout.
-Private Sub GetScoreBBLabel As BBLabel
-	Dim TempView As View = HoldingPanel.GetView(SCORE_BBLABEL_INDEX)
-	Return TempView.Tag.As(BBLabel)
+'Private Sub GetScoreBBLabel As BBLabel
+'	Dim TempView As View = HoldingPanel.GetView(SCORE_BBLABEL_INDEX)
+'	Return TempView.Tag.As(BBLabel)
+'End Sub
+
+Private Sub GetScoreVisLabel As Label
+	Dim TempView As View = HoldingPanel.GetView(SCORE_VIS_LABEL_INDEX)
+	Return TempView	
 End Sub
 
 
@@ -120,9 +121,9 @@ Public Sub SetFastScoreVariant(VariantToUse As Int)
 	FastScoreFontSize = Round(SizeFactorToUse * SCORE_DEFAULT_FONT_SIZE)
 
 
-	Dim LabelView As B4XView = GetScoreBBLabel.mBase
+	Dim LabelView As B4XView = GetScoreVisLabel
 	LabelView.Height = HoldingPanel.Height
-	LabelView.Width = HoldingPanel.Width ' 100%x    ' Round(100%x * LABEL_WIDTH_FACTOR)
+	LabelView.Width = HoldingPanel.Width 
 
 	UiHelper.HorizPositionInParent(LabelView, AppConsts.SCOREVIS_HORIZ_FACTOR_ARR(VariantToUse))
 	
@@ -147,6 +148,7 @@ Public Sub SetFastScoreVariant(VariantToUse As Int)
 	
 End Sub
 
+
 ' Sets the score fast.  It must have been setup via 
 ' SetVariantForFastScore prior to calling.  Only the text and background will change
 ' to match the score.  the size and position and all variant variables like
@@ -157,15 +159,22 @@ End Sub
 ' NewScore is the new score to display
 Public Sub SetScoreFast(NewScore As Int)
 	HoldingPanel.SetBackgroundImage(FastScoreBitmapHolder.GetBackgroundBitmapForScore(NewScore, False))
-
-	Dim LabelView As B4XView = GetScoreBBLabel.mBase
-	LabelView.Left = FastScoreLabelLeft
-	LabelView.Top = FastScoreLabelTop
-	LabelView.Width = FastScoreLabelWidth
-	LabelView.Height = FastScoreLabelHeight
+	Dim ScoreLabel As Label = GetScoreVisLabel
+	ScoreLabel.Left = FastScoreLabelLeft
+	ScoreLabel.Top = FastScoreLabelTop
+	ScoreLabel.Width = FastScoreLabelWidth
+	ScoreLabel.Height = FastScoreLabelHeight
+	ScoreLabel.TextColor = FastScoreFontColor
+	ScoreLabel.TextSize = FastScoreFontSize
 	
-	GetScoreBBLabel.Text = $"[B][Color=${FastScoreFontColorHexStr}][TextSize=${FastScoreFontSize}]${NewScore}[/TextSize][/Color][/B]"$
+	' Typeface and gravity are set in the designer
+	' so not setting here
+	'ScoreLabel.Typeface = Typeface.DEFAULT_BOLD
+	'ScoreLabel.Gravity = Gravity.CENTER
+	
+	ScoreLabel.Text = NewScore
 End Sub
+
 
 ' copy the fast score settings from a source score visualization instance
 ' this should be faster than recacluating the settings.
@@ -191,6 +200,8 @@ Public Sub SetLabelToMatchFastScore(LabelToSet As Label)
 	LabelToSet.Top = FastScoreLabelTop
 	LabelToSet.Width = FastScoreLabelWidth
 	LabelToSet.Height = FastScoreLabelHeight
+	LabelToSet.Typeface = Typeface.DEFAULT_BOLD
+	LabelToSet.Gravity = Gravity.CENTER
 End Sub
 
 ' Returns the bitmap holder for the fast score that was previsously set via
@@ -204,6 +215,9 @@ End Sub
 ' NewScore is the score to which this instance will be set.
 Public Sub SetScore(NewScore As Int, ForUseWithScale As Boolean)
 	SetBackgroundForScore(NewScore, ForUseWithScale)
+	'GetScoreVisLabel.Gravity = Gravity.CENTER
 	SetupFastScore
-	GetScoreBBLabel.Text = $"[B][Color=${FastScoreFontColorHexStr}][TextSize=${FastScoreFontSize}]${NewScore}[/TextSize][/Color][/B]"$
+	SetScoreFast(NewScore)
+	'GetScoreVisLabel.Text = NewScore
+	'GetScoreBBLabel.Text = $"[B][Color=${FastScoreFontColorHexStr}][TextSize=${FastScoreFontSize}]${NewScore}[/TextSize][/Color][/B]"$
 End Sub
