@@ -146,6 +146,9 @@ Public Sub SetFastScoreVariant(VariantToUse As Int)
 	ColorHexStr = "#" & ColorHexStr
 	FastScoreFontColorHexStr = ColorHexStr
 	
+	LabelView.TextColor = FastScoreFontColor
+	LabelView.TextSize = FastScoreFontSize
+	
 End Sub
 
 
@@ -215,9 +218,7 @@ End Sub
 ' NewScore is the score to which this instance will be set.
 Public Sub SetScore(NewScore As Int, ForUseWithScale As Boolean)
 	SetBackgroundForScore(NewScore, ForUseWithScale)
-	'GetScoreVisLabel.Gravity = Gravity.CENTER
 	SetupFastScore
-	SetScoreFast(NewScore)
-	'GetScoreVisLabel.Text = NewScore
-	'GetScoreBBLabel.Text = $"[B][Color=${FastScoreFontColorHexStr}][TextSize=${FastScoreFontSize}]${NewScore}[/TextSize][/Color][/B]"$
+	GetScoreVisLabel.Text = NewScore
+	'SetScoreFast(NewScore)
 End Sub
