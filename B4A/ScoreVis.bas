@@ -48,7 +48,6 @@ Sub Class_Globals
 
 	Private FastScoreBitmapHolder As ScoreVisBitmapHolder
 	Private FastScoreFontSize As Int
-	Private FastScoreFontColorHexStr As String
 	Private FastScoreFontColor As Int
 	Private FastScoreLabelLeft As Int
 	Private FastScoreLabelTop As Int
@@ -64,14 +63,9 @@ Public Sub Initialize (PanelForVisual As Panel)
 	HoldingPanel = PanelForVisual
 	HoldingPanel.LoadLayout("ScoreVisLayout")
 	
-	'CurVisualVarient = AppVars.SettingsGetScoreVisualVariant
 	If (AppConsts.SCOREVIS_VERT_FACTOR_ARR.Length <> (AppConsts.SCOREVIS_VARIANT_LAST + 1)) Then
 		ImpLog.LogError("ScoreVis Initialize VertCenterFactorForVisVarArr is wrong size")
-		'LABEL_VERT_CENTER_FACTOR = AppConsts.SCOREVIS_VARIANT_FIRST
-	Else 
-		'LABEL_VERT_CENTER_FACTOR = AppConsts.SCOREVIS_VERT_FACTOR_ARR(CurVisualVarient)
-	End If
-	
+	End If	
 	GetScoreVisLabel.Text = ""
 End Sub
 
@@ -83,13 +77,8 @@ Private Sub SetBackgroundForScore(Score As Int, ForUseWithScale As Boolean)
 	HoldingPanel.SetBackgroundImage(BitmapToUse)
 End Sub
 
-
-' Get the BBLabel for the layout.
-'Private Sub GetScoreBBLabel As BBLabel
-'	Dim TempView As View = HoldingPanel.GetView(SCORE_BBLABEL_INDEX)
-'	Return TempView.Tag.As(BBLabel)
-'End Sub
-
+' get the Label to hold the score text from the layout.  
+' its identified by its index.
 Private Sub GetScoreVisLabel As Label
 	Dim TempView As View = HoldingPanel.GetView(SCORE_VIS_LABEL_INDEX)
 	Return TempView	
@@ -103,7 +92,14 @@ Public Sub SetupFastScore
 	SetFastScoreVariant(CurVisVariant)
 End Sub
 
-' Sets internal state for passed variant.  
+
+' Sets internal state for passed variant.  All the FastScoreXxx class variables
+' are updated as well as the label for this object.
+' After calling this the FastScore state instance members will all be set and
+' SetScoreFast can be called to set the score.  also after calling this, the 
+' fast score state can be copied to another instance via CopyFastScoreSetupFrom
+' After calling this internally, the score label text can simply be set to the
+' appropriate value.
 Public Sub SetFastScoreVariant(VariantToUse As Int)
 
 	Dim NewHolder As ScoreVisBitmapHolder
@@ -136,15 +132,6 @@ Public Sub SetFastScoreVariant(VariantToUse As Int)
 	FastScoreLabelHeight = LabelView.Height
 
 	FastScoreFontColor = AppConsts.SCOREVIS_FONT_COLOR_ARR(VariantToUse)
-	Dim ByteConv As ByteConverter
-	
-	Dim ColorHexStr As String = ByteConv.HexFromBytes(ByteConv.IntsToBytes(Array As Int(FastScoreFontColor)))
-	' add the # and remove the alpha value from the hex string
-	If (ColorHexStr.Length > 6) Then
-		ColorHexStr = ColorHexStr.SubString(2)
-	End If
-	ColorHexStr = "#" & ColorHexStr
-	FastScoreFontColorHexStr = ColorHexStr
 	
 	LabelView.TextColor = FastScoreFontColor
 	LabelView.TextSize = FastScoreFontSize
@@ -184,7 +171,6 @@ End Sub
 Public Sub CopyFastScoreSetupFrom(SrcScoreVis As ScoreVis)
 	FastScoreBitmapHolder = SrcScoreVis.FastScoreBitmapHolder.ShallowClone
 	FastScoreFontColor = SrcScoreVis.FastScoreFontColor
-	FastScoreFontColorHexStr = SrcScoreVis.FastScoreFontColorHexStr
 	FastScoreFontSize = SrcScoreVis.FastScoreFontSize
 	
 	FastScoreLabelLeft = SrcScoreVis.FastScoreLabelLeft
@@ -207,18 +193,23 @@ Public Sub SetLabelToMatchFastScore(LabelToSet As Label)
 	LabelToSet.Gravity = Gravity.CENTER
 End Sub
 
+
 ' Returns the bitmap holder for the fast score that was previsously set via
 ' calling the SetFastScoreVariant subroutine.
 Public Sub GetFastScoreBitmapHolder As ScoreVisBitmapHolder
 	Return FastScoreBitmapHolder
 End Sub
 
+
 ' Set the score for this instance.  This includes changing the background 
 ' and the text appropriately
 ' NewScore is the score to which this instance will be set.
 Public Sub SetScore(NewScore As Int, ForUseWithScale As Boolean)
 	SetBackgroundForScore(NewScore, ForUseWithScale)
+	
+	' set up up the label size and position, colors etc.
 	SetupFastScore
+	
+	' set the score text with the score value
 	GetScoreVisLabel.Text = NewScore
-	'SetScoreFast(NewScore)
 End Sub
