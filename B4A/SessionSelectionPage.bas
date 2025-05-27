@@ -32,7 +32,9 @@ Sub Class_Globals
 	
 	Private ScoreBitmapHolder As ScoreVisBitmapHolder
 	
-	Dim TemplateScoreVis As ScoreVis
+	Dim TemplateScoreVis As ScoreVis = Null
+	
+	Dim CurSessBriefList As List
 
 End Sub
 
@@ -40,6 +42,7 @@ End Sub
 Public Sub Initialize As Object
 	MultiSelectionMode = False
 	SelectedSessionBriefList.Initialize
+	CurSessBriefList.Initialize
 	Return Me
 End Sub
 
@@ -106,23 +109,25 @@ Private Sub B4XPage_Appear
 		B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE & " for " & CurAth.GetDisplayText)
 	End If
 
-	Dim SessBriefList As List = Utilities.SessionBriefListGetSortedSessionBriefs
+	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs
 
 	SessionSelectionCustomListView.Clear
 	SelectedSessionBriefList.Clear
 
-	If (SessBriefList.Size <= 0) Then
-		ImpToast.ShowError(Root, "No Sessions recorded for currently selected athlete.")
-	Else
-		Dim FirstSess As Boolean = True
-		For Each SessBrief As SessionBriefData In SessBriefList
-			'Dim csb As CSBuilder = GetCSBuilderForSessBriefList(SessBrief)
-			'SessionSelectionCustomListView.AddTextItem(csb, SessBrief)
-			Dim ItemPanel As Panel = CreateItemPanel(SessBrief, FirstSess)
-			FirstSess = False
-			SessionSelectionCustomListView.Add(ItemPanel, SessBrief)
-		Next
-	End If
+	' Fill up the list with empty place holder panels that will be exchanged
+	' for the actual panels	with sessino brief info in them in the 
+	' Visible_range_changed event.
+	Dim TempBack As ColorDrawable
+	TempBack.Initialize2(Colors.Transparent, 3dip, 0dip, Colors.Black)
+	For ListIndex = 0 To CurSessBriefList.Size - 1
+		Dim EmptyPanel As Panel
+		EmptyPanel = xui.CreatePanel("")
+		EmptyPanel.Color = Colors.White
+		EmptyPanel.Height = ITEM_PANEL_HEIGHT
+		EmptyPanel.Width = SessionSelectionCustomListView.AsView.Width
+		EmptyPanel.Background = TempBack
+		SessionSelectionCustomListView.Add(EmptyPanel, CurSessBriefList.Get(ListIndex))
+	Next
 
 	SessionSelectionSubmitButton.Visible = MultiSelectionMode
 	
@@ -215,6 +220,8 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData, SetScoreVisTemplate A
 
 	' else if using the visualization in setttings (can be slow to load if many sessions in the list.)
 	If (SetScoreVisTemplate) Then
+		Dim ScoreTemplate As ScoreVis
+		TemplateScoreVis = ScoreTemplate
 		TemplateScoreVis.Initialize(SessionClvItemScorePanel)
 		TemplateScoreVis.SetupFastScore
 	End If
@@ -321,4 +328,24 @@ Private Sub SessionSelectionSubmitButton_Click
 		MetPg.SetSessionList(SessList)
 		B4XPages.ShowPage(PageConsts.METRICS_PAGE_ID)
 	End If
+End Sub
+
+
+' called when the visible range in the list changes
+Private Sub SessionSelectionCustomListView_VisibleRangeChanged (FirstIndex As Int, LastIndex As Int)
+	
+	For ListIndex = FirstIndex To LastIndex
+		Dim CurPanel As Panel = SessionSelectionCustomListView.GetPanel(ListIndex)
+		If (CurPanel.NumberOfViews == 0) Then
+			' If the current panel has 0 views then it is just an empty placeholder view
+			If ((ListIndex <= (CurSessBriefList.Size - 1)) And (CurSessBriefList.Size <> 0)) Then
+				Dim SessBrief As SessionBriefData = CurSessBriefList.Get(ListIndex)
+				Dim ItemPanel As Panel = CreateItemPanel(SessBrief, (TemplateScoreVis == Null))
+				SessionSelectionCustomListView.RemoveAt(ListIndex)
+				SessionSelectionCustomListView.InsertAt(ListIndex, ItemPanel, SessBrief)
+			End If
+		' Else it already has a proper view in it
+		End If
+	Next
+	
 End Sub
