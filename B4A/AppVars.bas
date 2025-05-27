@@ -96,6 +96,7 @@ Public Sub InitAppVars
 			SettingsMapToDefaults
 			SettingsSave
 		End Try
+		ForceNewDefaults
 		SettingsMapAddMissingDefaults
 	Else
 		' no setting file exists so set everything in map to default values
@@ -104,7 +105,22 @@ Public Sub InitAppVars
 		SettingsMapToDefaults
 		SettingsSave
 	End If
+	
+	
 	SettingsLog
+End Sub
+
+' If there are any settings where the default changed from previous releases but
+' that setting has no UI to update it.  Then it can be forced to the new default value here
+' by removing it from the settings map.  All such settings should be removed from the 
+' settings map here in which case the default will become the new setting.
+' Note that if there is a UI to change a setting that UI value will be ignored 
+' if its removed from the settings map here.
+Private Sub ForceNewDefaults
+	' In case we increase the default max sessions per athlete then the old 
+	' setting should be removed and subsequently the default will be used.
+	SettingsMap.Remove(KEY_SESSIONS_MAX_PER_ATHLETE)
+	
 End Sub
 
 ' fixes the settingsmap in the case that it was improperly attempted to be 
@@ -133,6 +149,7 @@ Public Sub RefreshAppVarsFromFile(UseDefaultsForMissingFile As Boolean) As Boole
 			End If
 			SettingsMap.Clear
 			SettingsMap = File.ReadMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)
+			ForceNewDefaults
 			SettingsMapAddMissingDefaults
 			SettingsSave
 			SettingsLog
