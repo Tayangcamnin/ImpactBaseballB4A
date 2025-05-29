@@ -77,6 +77,7 @@ Private Sub AddOneMenuItem(MenuItem As String)
 		HomeMenuItem.AddToBar = True
 		HomeMenuItem.Bitmap = xui.LoadBitmapResize(File.DirAssets, MENU_BAR_HOME_IMAGE_FILE, 64dip, 64dip, True)
 	Else
+		
 		B4XPages.AddMenuItem(B4XPage, MenuItem)
 	End If
 	
@@ -96,6 +97,14 @@ Public Sub SetItems(Items() As String)
 	End If
 End Sub
 
+
+' Set all the items to see in the menu for this page.  Call this from B4XPage_Created after Initialize is called.
+' Items is an array of strings.  The elements of the array should be from this class such as MENU_ABOUT etc.
+Public Sub SetItemsIgnoreDevMode(Items() As String)
+	For index = 0 To Items.Length-1
+		AddOneMenuItem(Items(index))
+	Next
+End Sub
 
 ' Set all the items to see in the menu for this page.  Call this from B4XPage_Created after Initialize is called.
 ' ItemList is a list of strings.  
@@ -133,6 +142,17 @@ Public Sub ChangeItems(Root As B4XView, Items() As String)
 	ctxt.RunMethod("invalidateOptionsMenu", Null)
 End Sub
 
+
+Public Sub ChangeItemsIgnoreDevMode(Root As B4XView, Items() As String)
+	Dim MenuS As List = B4XPages.GetManager.GetPageInfoFromRoot(Root).Parent.MenuItems
+	MenuS.Clear
+
+	SetItemsIgnoreDevMode(Items)
+
+	Dim ctxt As JavaObject
+	ctxt.InitializeContext
+	ctxt.RunMethod("invalidateOptionsMenu", Null)
+End Sub
 
 ' Call to change the current menu on the current page.
 ' Any existing menu items will be cleared and menu built from the list

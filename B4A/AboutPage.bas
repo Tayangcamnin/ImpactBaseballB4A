@@ -25,6 +25,11 @@ Sub Class_Globals
 
 	'Private AboutDeviceIdLabel As Label 'ignore
 	Private AboutImpactIdLabel As Label 'ignore
+	Private WorkingB4XLoadingIndicator As B4XLoadingIndicator 'ignore
+	Private CurrentlyWorking As Boolean = False
+	Private WorkDescription As String = ""
+	Private ExportNumFiles As Int = 0
+	Private WorkingLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -62,6 +67,18 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterInParent(AboutAppNameB4XImageView.mBase)
 	UiHelper.HorizCenterInParent(AboutAppVerNum)
 
+
+	'UiHelper.HorizCenterAndSetWidthInParent(WorkingB4XLoadingIndicator.mBase, 25%x)
+	WorkingB4XLoadingIndicator.mBase.Width = 25%X
+	WorkingB4XLoadingIndicator.mBase.Height = WorkingB4XLoadingIndicator.mBase.Width
+	WorkingB4XLoadingIndicator.mBase.Top = AboutVersionLabel.Top + AboutVersionLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	WorkingLabel.Height = WorkingB4XLoadingIndicator.mBase.Height
+	WorkingLabel.Width = 40%X
+	UiHelper.VertPositionViewInRange(WorkingLabel, 0.5, WorkingB4XLoadingIndicator.mBase.Top, WorkingB4XLoadingIndicator.mBase.Top + WorkingB4XLoadingIndicator.mBase.Height, False)
+	UiHelper.HorizCenterTwoInParent(WorkingLabel, WorkingB4XLoadingIndicator.mBase)
+	
+	StopWorking
+
 	SetVersion
 	SetAppVerNum
 	SetUrl
@@ -72,9 +89,13 @@ End Sub
 Public Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
-	If (AppVars.SettingsGetDevMode) Then
-		MenuHelper.SetDevMode(True)
-		MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+	If (CurrentlyWorking) Then
+		MenuHelper.ChangeItemsIgnoreDevMode(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+	Else
+ 		If (AppVars.SettingsGetDevMode) Then
+			MenuHelper.SetDevMode(True)
+			MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+		End If
 	End If
 End Sub
 
@@ -305,6 +326,11 @@ End Sub
 Private Sub DoExportDbWithSaveAs As ResumableSub
 	ImpLog.LogInfo("DoExportDbWithSaveAs, starting export")
 	ImpToast.Show(Root, "Preparing DB for export")
+	
+	StartWorking("Preparing Export")
+	
+	ExportNumFiles = 0
+	
 	Dim DbExportDir As String = FileHelper.GetTempDirPath
 	
 	Dim NowTicks As Long = DateTime.Now
@@ -317,17 +343,38 @@ Private Sub DoExportDbWithSaveAs As ResumableSub
 	DateTime.TimeFormat = SaveTimeFormat
 	
 	Dim DbExportFileName As String = "ImpactBaseballDb_" & DateTimeStr & ".zip"
-	Dim NumFiles As Int = DataFactory.GetDataManager.ExportDataStore(DbExportDir, DbExportFileName)
-	ImpLog.LogInfo("DoExportDbWithSaveAs, zipped " & NumFiles & " files for export")
-	If (NumFiles < 1) Then
+	DataFactory.GetDataManager.ExportDataStoreAsync(DbExportDir, DbExportFileName, Me)
+	ImpLog.LogInfo("DoExportDbWithSaveAs, zip started.")
+	
+	Do While (CurrentlyWorking)
+		Sleep(1)
+	Loop
+	
+	If (ExportNumFiles <= 0) Then
+		ImpLog.LogError("AboutPage Export zip had no files")
 		Return False
 	End If
+	
+	Dim TopPageId As String = B4XPages.GetManager.GetTopPage.Id.ToLowerCase
+	ImpLog.LogInfo("the top page ID is: " & TopPageId)
+	ImpLog.LogInfo("the about page id is:  " & PageConsts.ABOUT_PAGE_ID)
+	
+	If (TopPageId <> PageConsts.ABOUT_PAGE_ID.ToLowerCase) Then
+		ImpLog.LogWarn("AboutPage Export canceled, about page not on top when zip file ready.")
+		File.Delete(DbExportDir, DbExportFileName)
+		Return False
+	End If
+
+	StartWorking("Finishing Export")
 	
 	Dim ExportSaver As Saver
 	ExportSaver.Initialize
 	
 	' now we have a temp zip file of the db that we can copy to where the user wants it.
 	Wait For (ExportSaver.SaveAs(File.OpenInput(DbExportDir, DbExportFileName), "application/zip", DbExportFileName)) Complete (Success As Boolean)
+
+	StopWorking
+	
 	If (Not(Success)) Then
 		ImpToast.Show(Root, "Export canceled")
 	    Return False	
@@ -338,6 +385,13 @@ Private Sub DoExportDbWithSaveAs As ResumableSub
 	
 End Sub
 
+
+' Called from the DataManager after an export zip file has been created...
+Public Sub ExportDone(Success As Boolean, NumFiles As Int)	
+	ImpLog.LogInfo("AboutPage export is done.  success: " & Success & " Number of files: " & NumFiles)
+	StopWorking
+	ExportNumFiles = NumFiles
+End Sub
 
 ' Import the database from a zip file that the user selects from the content chooser
 Private Sub DoImportDb
@@ -400,6 +454,34 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 		
 End Sub
 
+Private Sub StartWorking(TextDescription As String)
+	WorkingB4XLoadingIndicator.Show
+	WorkingLabel.Text = TextDescription
+	WorkDescription = TextDescription
+	WorkingLabel.Visible = True
+	CurrentlyWorking = True
+	
+	' disable all the menu items
+	'MenuHelper.ChangeItemsFromList
+	MenuHelper.ChangeItemsIgnoreDevMode(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+	
+End Sub
+
+Private Sub StopWorking
+	WorkingB4XLoadingIndicator.Hide
+	WorkingLabel.Text = ""
+	WorkingLabel.Visible = False
+	WorkDescription = ""
+	CurrentlyWorking = False
+	
+	If (AppVars.SettingsGetDevMode) Then
+		MenuHelper.SetDevMode(True)
+		MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+	End If
+
+End Sub
+
+
 Private Sub DoBrowse
 	Dim PickFileDialog As FileDialog
 	PickFileDialog.FilePath = File.DirInternal
@@ -412,6 +494,11 @@ End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
 	If (MenuHelper.HandleClick(Tag)) Then
+		Return
+	End If
+	
+	If (CurrentlyWorking) Then
+		ImpToast.ShowError(Root, "Waiting for operation: " & WorkDescription)
 		Return
 	End If
 	
@@ -439,8 +526,8 @@ Sub b4xpage_MenuClick(Tag As String)
 			
 	Else If (Tag == MenuHelper.MENU_DEV_DELETE_ALL_ATHLETES) Then
 		DoDeleteAllAthletes
-		
 	End If	
+	
 End Sub
 
 
