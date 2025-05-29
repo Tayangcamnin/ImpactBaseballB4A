@@ -38,6 +38,9 @@ Sub Class_Globals
 	
 	' All Sessions will use this filename.
 	Dim Const SESSION_VIDEO_FILE_NAME As String = "SessionVideo.mp4"
+	
+	
+	Private ExportDoneCallbackObj As Object = Null
 End Sub
 
 '''' Subroutines for the DataManager in general
@@ -161,7 +164,6 @@ Public Sub RestoreDataStoreFromSnapshot(SnapshotName As String) As Boolean
 End Sub
 
 
-
 ' Create an exportable copy of the datastore in the form of a single file
 ' ExportDir is the full path of the directory into which the export file will go
 ' ExportFileName is the file name for the exported database.  this will be a zip file
@@ -179,6 +181,32 @@ Public Sub ExportDataStore(ExportDir As String, ExportFileName As String) As Int
 		Return 0
 	End Try
 	Return NumFiles
+End Sub
+
+
+' Create an exportable copy of the datastore in the form of a single file
+' ExportDir is the full path of the directory into which the export file will go
+' ExportFileName is the file name for the exported database.  this will be a zip file
+' CallBackObj is an object that must have a method with the following signature:
+'     Public Sub ExportDone(Success As Boolean, NumFiles As Int)
+' Success will be true if worked or false if not and NumFiles will be the 
+' number of files in the exported zip file.	
+' After the export (zip file creation) is done the ExportDone method will be called on 
+' the CallBackObj.
+' This is not reentrant, It should not be called again until the ExportDone call back 
+' has been called.
+Public Sub ExportDataStoreAsync(ExportDir As String, ExportFileName As String, CallBackObj As Object)
+	Try
+		Dim Arc As Archiver
+		ExportDoneCallbackObj = CallBackObj
+		Arc.AsyncZipFolder(DM_BASE_DIR_FULL_PATH, ExportDir, ExportFileName, "Export")
+	Catch
+		LogErrorDataMgr("ExportDataStore encountered exception: " & LastException.Message)
+		If (File.Exists(ExportDir, ExportFileName)) Then
+			File.Delete(ExportDir, ExportFileName)
+		End If
+	End Try
+
 End Sub
 
 
@@ -218,13 +246,29 @@ Public Sub ImportDataStore(ImportDir As String, ImportFileName As String) As Int
 End Sub
 
 
+
+' Called automatically from archiver as files are added to the export zip file
 Sub Export_ZipProgression(Count As Int, Filename As String)
 	LogVerboseDataMgr("In ZipProgression, Count: " & Count & " File: " & Filename)
 End Sub
 
+
+' Called automatically from the archiver after the creation of an export zipfile via
+' the ExportDataStoreAsync is done.
+' This will in turn call back to the object specified in the call to ExportDataStoreAsync
+' to let the caller know that the export zip file has been created.
+Sub Export_ZipDone(Success As Boolean, NumFiles As Int)
+	ImpLog.LogInfo("DataManager, export zip done success: " & Success & "  Num Files: " & NumFiles)
+	CallSub3(ExportDoneCallbackObj, "ExportDone", Success, NumFiles)
+	ExportDoneCallbackObj = Null
+End Sub
+
+
+' Called automatically from archiver as files are added to the export zip file
 Sub Import_UnZipProgression(Count As Int, Filename As String)
 	LogVerboseDataMgr("In UnZipProgression, Count: " & Count & " File: " & Filename)
 End Sub
+
 
 '''''' Subroutines that are not data type (Coach/Athlete/etc) specific
 
