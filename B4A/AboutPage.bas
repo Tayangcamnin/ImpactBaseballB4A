@@ -30,11 +30,18 @@ Sub Class_Globals
 	Private WorkDescription As String = ""
 	Private ExportNumFiles As Int = 0
 	Private WorkingLabel As Label 'ignore
+	
+	Private TEMP_IMPORT_FILENAME As String
+	Private TEMP_IMPORT_DIR As String
+
+	
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
 	ImportContentChooser.Initialize("ImportContentChooser")
+	Private TEMP_IMPORT_FILENAME As String = "TempImportDb.Zip"
+	Private TEMP_IMPORT_DIR As String = FileHelper.GetTempDirPath
 	
 	Return Me
 End Sub
@@ -355,15 +362,17 @@ Private Sub DoExportDbWithSaveAs As ResumableSub
 		Return False
 	End If
 	
-	Dim TopPageId As String = B4XPages.GetManager.GetTopPage.Id.ToLowerCase
-	ImpLog.LogInfo("the top page ID is: " & TopPageId)
-	ImpLog.LogInfo("the about page id is:  " & PageConsts.ABOUT_PAGE_ID)
-	
-	If (TopPageId <> PageConsts.ABOUT_PAGE_ID.ToLowerCase) Then
-		ImpLog.LogWarn("AboutPage Export canceled, about page not on top when zip file ready.")
-		File.Delete(DbExportDir, DbExportFileName)
-		Return False
-	End If
+'	Dim TopPageId As String = B4XPages.GetManager.GetTopPage.Id.ToLowerCase
+'	ImpLog.LogInfo("the top page ID is: " & TopPageId)
+'	ImpLog.LogInfo("the about page id is:  " & PageConsts.ABOUT_PAGE_ID)
+'	
+'	If (TopPageId <> PageConsts.ABOUT_PAGE_ID.ToLowerCase) Then
+'		ImpLog.LogWarn("AboutPage Export canceled, about page not on top when zip file ready.")
+'		File.Delete(DbExportDir, DbExportFileName)
+'		Return False
+'	End If
+
+	B4XPages.GetManager.IsForeground = True
 
 	StartWorking("Finishing Export")
 	
@@ -371,7 +380,8 @@ Private Sub DoExportDbWithSaveAs As ResumableSub
 	ExportSaver.Initialize
 	
 	' now we have a temp zip file of the db that we can copy to where the user wants it.
-	Wait For (ExportSaver.SaveAs(File.OpenInput(DbExportDir, DbExportFileName), "application/zip", DbExportFileName)) Complete (Success As Boolean)
+	Wait For (ExportSaver.AsyncSaveAs(File.OpenInput(DbExportDir, DbExportFileName), "application/zip", DbExportFileName)) Complete (Success As Boolean)
+	'Wait For (AsyncSaveAs(File.OpenInput(DbExportDir, DbExportFileName), "application/zip", DbExportFileName)) Complete (Success As Boolean)
 
 	StopWorking
 	
@@ -384,6 +394,7 @@ Private Sub DoExportDbWithSaveAs As ResumableSub
 	Return True
 	
 End Sub
+
 
 
 ' Called from the DataManager after an export zip file has been created...
@@ -409,18 +420,19 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 
 	If Success = True Then
 		Dim Uri As String = FileName
-		Dim TempFileName As String = "TempImportDb.Zip" 
-		Dim TempDir As String = FileHelper.GetTempDirPath
 		
 		' just in case the temp file exists from previous import, we'll delete it
-		If (File.Exists(TempDir, TempFileName)) Then
-			File.Delete(TempDir, TempFileName)
+		If (File.Exists(TEMP_IMPORT_DIR, TEMP_IMPORT_FILENAME)) Then
+			File.Delete(TEMP_IMPORT_DIR, TEMP_IMPORT_FILENAME)
 		End If
 		
 		' copy the uri to local directory so that we can unzip it.
-		File.Copy("ContentDir", Uri, TempDir, TempFileName)
+		StartWorking("Preparing Import")		
+		Wait For (File.CopyAsync("ContentDir", Uri, TEMP_IMPORT_DIR, TEMP_IMPORT_FILENAME)) Complete (Success As Boolean)
+		StopWorking
+		'File.CopyAsync("ContentDir", Uri, TEMP_IMPORT_DIR, TEMP_IMPORT_FILENAME)
 		
-		If (Not(File.Exists(TempDir, TempFileName))) Then
+		If (Not(File.Exists(TEMP_IMPORT_DIR, TEMP_IMPORT_FILENAME))) Then
 			ImpLog.LogError("AboutPage, Import DB - Import failed, could not copy to temp dir.")
 			ImpToast.ShowError(Root, "Import failed, could not copy to temp dir.")
 			Return
@@ -428,21 +440,24 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 	
 		ImpToast.Show(Root, "Starting Import")
 		ImpLog.LogInfo("AboutPage, Chooser Result - Dir: " & Dir & "  Filename: " & FileName)
-		ImpLog.LogInfo("AboutPage, Temp Dir: " & TempDir & "  Temp Filename: " & TempFileName)
+		ImpLog.LogInfo("AboutPage, Temp Dir: " & TEMP_IMPORT_DIR & "  Temp Filename: " & TEMP_IMPORT_FILENAME)
 		
-		If ((Not(ImpStr.StrNullOrEmpty(TempDir))) And (Not(ImpStr.StrNullOrEmpty(TempFileName)))) Then
-			Dim NumFiles As Int = DataFactory.GetDataManager.ImportDataStore(TempDir, TempFileName)
-			If (NumFiles == -1) Then
+		If ((Not(ImpStr.StrNullOrEmpty(TEMP_IMPORT_DIR))) And (Not(ImpStr.StrNullOrEmpty(TEMP_IMPORT_FILENAME)))) Then
+			StartWorking("Importing Database")
+			Dim AsyncResult As Boolean = DataFactory.GetDataManager.ImportDataStoreAsync(TEMP_IMPORT_DIR, TEMP_IMPORT_FILENAME, Me)
+			If (Not(AsyncResult)) Then
 				ImpLog.LogError("AboutPage, Import DB - Import failed. maybe invalid or corrupted file.")
 				ImpToast.ShowError(Root, "Import failed, could be invalid or corrupted file.")
+				StopWorking
 			Else
-				Utilities.ReInitUtilities
-				Utilities.AthleteListReindexAll
-				ImpLog.LogInfo("AboutPage, Import DB - Import Complete.")
-				ImpToast.ShowSuccess(Root, "Import Complete.")
-				
-				' clean up the temp file
-				File.Delete(TempDir, TempFileName)
+				' Asynchronously importing
+'				Utilities.ReInitUtilities
+'				Utilities.AthleteListReindexAll
+'				ImpLog.LogInfo("AboutPage, Import DB - Import Complete.")
+'				ImpToast.ShowSuccess(Root, "Import Complete.")
+'				
+'				' clean up the temp file
+'				File.Delete(TEMP_IMPORT_DIR, TEMP_IMPORT_FILENAME)
 			End If
 		Else
 			ImpLog.LogInfo("AboutPage, Import DB - Invalid or no import file selected")
@@ -454,16 +469,33 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 		
 End Sub
 
+' Called from the DataManager after an export zip file has been created...
+Public Sub ImportDone(Success As Boolean, NumFiles As Int)	
+	ImpLog.LogInfo("AboutPage import is done.  success: " & Success & " Number of files: " & NumFiles)
+	Utilities.ReInitUtilities
+	Utilities.AthleteListReindexAll
+	ImpLog.LogInfo("AboutPage, Import DB - Import Complete.")
+	ImpToast.ShowSuccess(Root, "Import Complete.")
+
+	' clean up the temp file
+	File.Delete(TEMP_IMPORT_DIR, TEMP_IMPORT_FILENAME)
+
+	StopWorking
+End Sub
+
+
+
 Private Sub StartWorking(TextDescription As String)
+	CurrentlyWorking = True
 	WorkingB4XLoadingIndicator.Show
 	WorkingLabel.Text = TextDescription
 	WorkDescription = TextDescription
 	WorkingLabel.Visible = True
-	CurrentlyWorking = True
 	
 	' disable all the menu items
 	'MenuHelper.ChangeItemsFromList
 	MenuHelper.ChangeItemsIgnoreDevMode(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+	
 	
 End Sub
 
@@ -472,12 +504,12 @@ Private Sub StopWorking
 	WorkingLabel.Text = ""
 	WorkingLabel.Visible = False
 	WorkDescription = ""
-	CurrentlyWorking = False
 	
 	If (AppVars.SettingsGetDevMode) Then
 		MenuHelper.SetDevMode(True)
 		MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
 	End If
+	CurrentlyWorking = False
 
 End Sub
 
@@ -493,12 +525,13 @@ Private Sub DoBrowse
 End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
-	If (MenuHelper.HandleClick(Tag)) Then
-		Return
-	End If
-	
+
 	If (CurrentlyWorking) Then
 		ImpToast.ShowError(Root, "Waiting for operation: " & WorkDescription)
+		Return
+	End If
+
+	If (MenuHelper.HandleClick(Tag)) Then
 		Return
 	End If
 	
@@ -559,6 +592,17 @@ Private Sub AboutVersionLabel_Click
 	
 	End If
 	
+End Sub
+
+
+
+Sub B4XPage_CloseRequest As ResumableSub
+
+	If (CurrentlyWorking) Then
+		ImpToast.ShowError(Root, "Waiting for operation: " & WorkDescription)
+		Return False
+	End If
 	
+	Return True
 End Sub
 

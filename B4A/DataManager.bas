@@ -41,6 +41,8 @@ Sub Class_Globals
 	
 	
 	Private ExportDoneCallbackObj As Object = Null
+	Private ImportDoneCallbackObj As Object = Null
+	
 End Sub
 
 '''' Subroutines for the DataManager in general
@@ -246,6 +248,39 @@ Public Sub ImportDataStore(ImportDir As String, ImportFileName As String) As Int
 End Sub
 
 
+' Replace the current datastore with a previously exported data store
+' ImportDir is the directory in which the file exists
+' ImportFileName is the file name of the file to import.  This file must
+'   be in the format that ExportDataStore creates (a zip file with the DataMgr directory 
+'   the only thing in the top level.
+' Return true if worked or false if didn't work
+Public Sub ImportDataStoreAsync(ImportDir As String, ImportFileName As String, CallBackObj As Object) As Boolean
+	Try
+		Dim Arc As Archiver
+		
+		' Check validity of the zip file by making sure every entry is under DmDirName directory
+		Dim ZipEnteries As Map = Arc.ListZipEntries(ImportDir, ImportFileName)
+		For Each Key As String In ZipEnteries.Keys
+			If (Key.StartsWith(DmDirName) == False) Then
+				' This entry doesn't start with the name of the data store directory.  Every entry should start with this
+				LogErrorDataMgr("DataManagerAsync, ImportDataStore failed, invalid zip file, Invalid Entry:  " & Key)
+				Return False
+			End If
+		Next
+		ImportDoneCallbackObj = CallBackObj
+		FileHelper.DeleteDir(DM_BASE_DIR_FULL_PATH)
+		Arc.AsyncUnZip(ImportDir, ImportFileName, APP_BASE_DIR_FULL_PATH, "Import")
+'		If(VerifyDataManagerDir == False) Then 
+'			LogErrorDataMgr("ImportDataStoreAsync - Missing data manager directory after attempted import")
+'			Return False
+'		End If
+		
+	Catch
+		LogErrorDataMgr("ImportDataStoreAsync- exception encountered during import: " & LastException.Message)
+	End Try
+	Return True
+End Sub
+
 
 ' Called automatically from archiver as files are added to the export zip file
 Sub Export_ZipProgression(Count As Int, Filename As String)
@@ -269,6 +304,12 @@ Sub Import_UnZipProgression(Count As Int, Filename As String)
 	LogVerboseDataMgr("In UnZipProgression, Count: " & Count & " File: " & Filename)
 End Sub
 
+' Called from the archiver when import is done.
+Sub Import_UnZipDone(Success As Boolean, NumFiles As Int)
+	ImpLog.LogInfo("DataManager import zip done, success: " & Success & " Num Files: " & NumFiles)
+	CallSub3(ImportDoneCallbackObj, "ImportDone", Success, NumFiles)
+	ImportDoneCallbackObj = Null
+End Sub
 
 '''''' Subroutines that are not data type (Coach/Athlete/etc) specific
 

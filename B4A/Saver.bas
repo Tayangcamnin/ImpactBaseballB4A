@@ -40,6 +40,30 @@ Public Sub SaveAs (SrcStream As InputStream, MimeType As String, Title As String
 End Sub
 
 
+Sub AsyncSaveAs (Source As InputStream, MimeType As String, Title As String) As ResumableSub
+	Dim intent As Intent
+	intent.Initialize("android.intent.action.CREATE_DOCUMENT", "")
+	intent.AddCategory("android.intent.category.OPENABLE")
+	intent.PutExtra("android.intent.extra.TITLE", Title)
+	intent.SetType(MimeType)
+	StartActivityForResult(intent)
+	Wait For ion_Event (MethodName As String, Args() As Object)
+	If -1 = Args(0) Then 'resultCode = RESULT_OK
+		Dim result As Intent = Args(1)
+		Dim jo As JavaObject = result
+		Dim ctxt As JavaObject
+		Dim ContentResolver As JavaObject = ctxt.InitializeContext.RunMethodJO("getContentResolver", Null)
+		Dim out As OutputStream = ContentResolver.RunMethod("openOutputStream", Array(jo.RunMethod("getData", Null), "wt")) 'wt = Write+Trim
+		
+		Wait For (File.Copy2Async(Source, out)) Complete (Success As Boolean)
+		'File.Copy2Async(Source, out)
+		out.Close
+		Return True
+	End If
+	Return False
+End Sub
+
+
 ' Start activity for passed Intent
 Private Sub StartActivityForResult(TheIntent As Intent)
 	Dim JavaObj As JavaObject = GetBA
