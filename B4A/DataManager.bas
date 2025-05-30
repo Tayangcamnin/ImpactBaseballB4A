@@ -306,8 +306,13 @@ End Sub
 
 ' Called from the archiver when import is done.
 Sub Import_UnZipDone(Success As Boolean, NumFiles As Int)
+	Dim RetVal As Boolean = Success
 	ImpLog.LogInfo("DataManager import zip done, success: " & Success & " Num Files: " & NumFiles)
-	CallSub3(ImportDoneCallbackObj, "ImportDone", Success, NumFiles)
+	If(VerifyDataManagerDir == False) Then
+		LogErrorDataMgr("ImportDataStoreAsync - Missing data manager directory after attempted import")
+		RetVal = False
+	End If
+	CallSub3(ImportDoneCallbackObj, "ImportDone", RetVal, NumFiles)
 	ImportDoneCallbackObj = Null
 End Sub
 
