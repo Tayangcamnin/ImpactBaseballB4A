@@ -572,7 +572,7 @@ Module9=BackAvatar
 NumberOfFiles=249
 NumberOfLibraries=20
 NumberOfModules=50
-Version=13.1
+Version=13.3
 @EndOfDesignText@
 #Region  Project Attributes 
 	#ApplicationLabel: CoreImpact Baseball
