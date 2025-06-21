@@ -28,19 +28,19 @@ Sub Process_Globals
 	' Single garment model constants for top (shirt)
 	Public Const TOP_SEN_LF_LOW_AB As Int  = TOP_SEN_FIRST + 0  '1  in doc, aka oblique. Left Lower Ab
 	Public Const TOP_SEN_RT_LOW_AB As Int  = TOP_SEN_FIRST + 1  '2  in doc, aka oblique. Right Lower Ab
-	Public Const TOP_SEN_RT_TRICEPT As Int = TOP_SEN_FIRST + 2 ' 3  in doc, Right Tricept
-	Public Const TOP_SEN_RT_BICEPT As Int  = TOP_SEN_FIRST + 3  '4  in doc, Right Bicept
-	Public Const TOP_SEN_RT_PECK As Int    = TOP_SEN_FIRST + 4  '5  in doc, Right Peck
-	Public Const TOP_SEN_RT_FOREARM As Int = TOP_SEN_FIRST + 5  '6  in doc, Right Forearm
-	Public Const TOP_SEN_RT_TRAP As Int    = TOP_SEN_FIRST + 6  '7  in doc, Right Trap
-	Public Const TOP_SEN_RT_DELT As Int    = TOP_SEN_FIRST + 7  '8  in doc, Right Deltoid
-	Public Const TOP_SEN_LF_TRICEPT As Int = TOP_SEN_FIRST + 8  '9  in doc, Left Tricept
-	Public Const TOP_SEN_LF_TRAP As Int    = TOP_SEN_FIRST + 9  '10 in doc, Left Trap
-	Public Const TOP_SEN_LF_DELT As Int    = TOP_SEN_FIRST + 10 '11 in doc, Left Deltoid
+	Public Const TOP_SEN_RT_TRAP As Int    = TOP_SEN_FIRST + 2  '3  in doc, Right Trap
+	Public Const TOP_SEN_RT_PECK As Int    = TOP_SEN_FIRST + 3  '4  in doc, Right Peck
+	Public Const TOP_SEN_RT_BICEPT As Int  = TOP_SEN_FIRST + 4  '5  in doc, Right Bicept
+	Public Const TOP_SEN_RT_DELT As Int    = TOP_SEN_FIRST + 5  '6  in doc, Right Deltoid
+	Public Const TOP_SEN_RT_TRICEPT As Int = TOP_SEN_FIRST + 6 ' 7  in doc, Right Tricept
+	Public Const TOP_SEN_RT_FOREARM As Int = TOP_SEN_FIRST + 7  '8  in doc, Right Forearm
+	Public Const TOP_SEN_LF_TRAP As Int    = TOP_SEN_FIRST + 8  '9 in doc, Left Trap
+	Public Const TOP_SEN_LF_TRICEPT As Int = TOP_SEN_FIRST + 9  '10  in doc, Left Tricept
+	Public Const TOP_SEN_LF_FOREARM As Int = TOP_SEN_FIRST + 10 '11 in doc, Left Forearm
 	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 11 '12 in doc, ???
-	Public Const TOP_SEN_LF_FOREARM As Int = TOP_SEN_FIRST + 12 '13 in doc, Left Forearm
-	Public Const TOP_SEN_LF_PECK As Int    = TOP_SEN_FIRST + 13 '14 in doc, Left Peck
-	Public Const TOP_SEN_LF_BICEPT As Int  = TOP_SEN_FIRST + 14 '15 in doc, Left Bicept
+	Public Const TOP_SEN_LF_DELT As Int    = TOP_SEN_FIRST + 12 '13 in doc, Left Deltoid
+	Public Const TOP_SEN_LF_BICEPT As Int  = TOP_SEN_FIRST + 13 '14 in doc, Left Bicept
+	Public Const TOP_SEN_LF_PECK As Int    = TOP_SEN_FIRST + 14 '15 in doc, Left Peck
 	' No longer valid: TOP_SEN_LF_UP_AB and TOP_SEN_RT_UP_AB
 
 ' Two garment model (one for pitching and one for hitting) constants for top garment (shirt)

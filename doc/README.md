@@ -1,5 +1,5 @@
 # Documentation
-[Sensor Mapping for Single Garment Model](./sensor_single.md)
+[Sensor Mapping for Single Garment Model - Blue Samples](./sensor_single.md)
 
 [Sensor Mapping for Dual Garment Model (old)](./sensors.md)
 
