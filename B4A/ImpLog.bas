@@ -420,6 +420,7 @@ Public Sub LogPageDisappear(PageId As String)
 End Sub
 
 
+' Log an entire map.  Each map Key and Value appears on a single line by converting key and values to strings
 Public Sub LogMap(TheMap As Map, Level As Int) 
 	For Each OneKey As Object In TheMap.Keys
 		Dim Val As Object = TheMap.Get(OneKey)
@@ -427,6 +428,13 @@ Public Sub LogMap(TheMap As Map, Level As Int)
 	Next
 End Sub
 
+' Log an entire set of values, each value will appear on a line by itself converted to a string.
+Public Sub LogSet(TheSet As B4XSet, Level As Int) 
+	Dim TheList As List = TheSet.AsList
+	For Each OneItem As Object In TheList
+		LogMsg("   " & OneItem, Level, LOG_CAT_GENERAL)
+	Next
+End Sub
 
 
 

@@ -751,9 +751,9 @@ Public Sub LogConfiguration
 ''''Private MuscleNameToIdPitchingMap As Map
 '	Private MuscleNameToIdDefaultMap As Map = Null
 
-'	Private AllMuscleNameIdsSet As B4XSet		' set of all muscle name IDs that are supported
-'	Private TopMuscleNameIdsSet As B4XSet		' Set of all top muscles that are supported
-'	Private BottomMuscleNameIdsSet As B4XSet	' Set of all bottom muscles that are supported
+''''Private AllMuscleNameIdsSet As B4XSet		' set of all muscle name IDs that are supported
+''''Private TopMuscleNameIdsSet As B4XSet		' Set of all top muscles that are supported
+''''Private BottomMuscleNameIdsSet As B4XSet	' Set of all bottom muscles that are supported
 ''''Private MuscleNameIdToFrontAvatarMap As Map ' Map of muscle name id strings to front avatar muscles
 ''''Private MuscleNameIdToBackAvatarMap As Map  ' Map of muscle name id strings to back avatar muscles
 
@@ -820,9 +820,17 @@ Public Sub LogConfiguration
 	ImpLog.LogMap(MuscleNameToIdPitchingMap, ImpLog.LOG_LEVEL_INFO)
 	ImpLog.LogInfo("----")
 	
-'	Private MuscleNameToIdHittingMap As Map
-'	Private MuscleNameToIdPitchingMap As Map
+	ImpLog.LogInfo("TopMuscleNameIdsSet:")
+	ImpLog.LogSet(TopMuscleNameIdsSet, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
 
+	ImpLog.LogInfo("BottomMuscleNameIdsSet:")
+	ImpLog.LogSet(BottomMuscleNameIdsSet, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("AllMuscleNameIdsSet:")
+	ImpLog.LogSet(AllMuscleNameIdsSet, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
 
 
 End Sub
