@@ -718,6 +718,113 @@ Public Sub LogConfiguration
 		ConfigLineList.Add(ConfigLine)
 		LogColor(ConfigLine, Colors.RGB(76, 105, 173))
 	Next
+	
+	
+'	
+''''Private TopSensorToFrontAvatarHittingMap As Map
+''''Private TopSensorToFrontAvatarPitchingMap As Map
+'	Private TopSensorToFrontAvatarDefaultMap As Map = Null
+'	
+'	' Map the Top sensor indices (0 to SESSION_TOP_NUM_SENSORS) to the Back avatar muscle IDs
+''''Private TopSensorToBackAvatarHittingMap As Map
+''''Private TopSensorToBackAvatarPitchingMap As Map
+'	Private TopSensorToBackAvatarDefaultMap As Map = Null
+	'
+'	' Map the bottom sensor indices (0 to SESSION_BOTTOM_NUM_SENSORS) to the Front avatar muscle IDs
+''''Private BottomSensorToFrontAvatarHittingMap As Map
+''''Private BottomSensorToFrontAvatarPitchingMap As Map
+'	Private BottomSensorToFrontAvatarDefaultMap As Map = Null
+	'
+'	' Map the bottom sensor indices (0 to SESSION_BOTTOM_NUM_SENSORS) to the Back avatar muscle IDs
+''''Private BottomSensorToBackAvatarHittingMap As Map
+''''Private BottomSensorToBackAvatarPitchingMap As Map
+'	Private BottomSensorToBackAvatarDefaultMap As Map = Null
+'	
+'	' The Keys For these maps are are universal muscle Ids
+'	' The Values for these maps are the Muscle Name Ids.
+''''Private MuscleIdToNameHittingMap As Map
+''''Private MuscleIdToNamePitchingMap As Map
+'	Private MuscleIdToNameDefaultMap As Map = Null
+'	
+'	' Muscle Name Id String is key and Universal muscle Id is the value for these
+''''Private MuscleNameToIdHittingMap As Map
+''''Private MuscleNameToIdPitchingMap As Map
+'	Private MuscleNameToIdDefaultMap As Map = Null
+
+'	Private AllMuscleNameIdsSet As B4XSet		' set of all muscle name IDs that are supported
+'	Private TopMuscleNameIdsSet As B4XSet		' Set of all top muscles that are supported
+'	Private BottomMuscleNameIdsSet As B4XSet	' Set of all bottom muscles that are supported
+''''Private MuscleNameIdToFrontAvatarMap As Map ' Map of muscle name id strings to front avatar muscles
+''''Private MuscleNameIdToBackAvatarMap As Map  ' Map of muscle name id strings to back avatar muscles
+
+	ImpLog.LogInfo("")
+	ImpLog.LogInfo("MuscleNameIdToFrontAvatarMap:")
+	ImpLog.LogMap(MuscleNameIdToFrontAvatarMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("TopSensorToFrontAvatarHittingMap:")
+	ImpLog.LogMap(TopSensorToFrontAvatarHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("TopSensorToFrontAvatarPitchingMap:")
+	ImpLog.LogMap(TopSensorToFrontAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("")
+	ImpLog.LogInfo("MuscleNameIdToBackAvatarMap:")
+	ImpLog.LogMap(MuscleNameIdToBackAvatarMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("TopSensorToBackAvatarHittingMap:")
+	ImpLog.LogMap(TopSensorToBackAvatarHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("TopSensorToBackAvatarPitchingMap:")
+	ImpLog.LogMap(TopSensorToBackAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	
+	ImpLog.LogInfo("BottomSensorToFrontAvatarHittingMap:")
+	ImpLog.LogMap(BottomSensorToFrontAvatarHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("BottomSensorToFrontAvatarPitchingMap:")
+	ImpLog.LogMap(BottomSensorToFrontAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("BottomSensorToBackAvatarPitchingMap:")
+	ImpLog.LogMap(BottomSensorToBackAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("BottomSensorToBackAvatarHittingMap:")
+	ImpLog.LogMap(BottomSensorToBackAvatarHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("BottomSensorToBackAvatarPitchingMap:")
+	ImpLog.LogMap(BottomSensorToBackAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("MuscleIdToNameHittingMap: (Univ Muscle IDs to Muscle Name IDs)")
+	ImpLog.LogMap(MuscleIdToNameHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("MuscleIdToNamePitchingMap (Univ Muscle IDs to Muscle Name IDs):")
+	ImpLog.LogMap(MuscleIdToNamePitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("MuscleNameToIdHittingMap: (Muscle Name IDs to Univ Muscle IDs)")
+	ImpLog.LogMap(MuscleNameToIdHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("MuscleNameToIdPitchingMap (Muscle Name IDs to Univ Muscle IDs):")
+	ImpLog.LogMap(MuscleNameToIdPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+'	Private MuscleNameToIdHittingMap As Map
+'	Private MuscleNameToIdPitchingMap As Map
+
+
+
 End Sub
 
 

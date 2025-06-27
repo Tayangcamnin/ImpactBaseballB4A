@@ -420,6 +420,13 @@ Public Sub LogPageDisappear(PageId As String)
 End Sub
 
 
+Public Sub LogMap(TheMap As Map, Level As Int) 
+	For Each OneKey As Object In TheMap.Keys
+		Dim Val As Object = TheMap.Get(OneKey)
+		LogMsg("   " & OneKey & " -> " & Val, Level, LOG_CAT_GENERAL)
+	Next
+End Sub
+
 
 
 
