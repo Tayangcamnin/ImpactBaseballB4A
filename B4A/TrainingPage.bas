@@ -17,10 +17,10 @@ Sub Class_Globals
 	Private Const DYNAMIC_VIEW_TAG As String = "TrainingPageDynView"
 	
 	' list of strings that are muscle names 
-	Private MuscleNameList As List
+	Private MuscleNameIdList As List
 	
-	' Map of the dynamically created muscle panels to the muscle name it represents
-	Private MusclePanelToMuscleNameMap As Map
+	' Map of the dynamically created muscle panels to the muscle name id that it represents
+	Private MusclePanelToMuscleNameIdMap As Map
 
 	' Panel to pop up and display a list of exercises
 	Private ExerListPanel As Panel 'ignore
@@ -33,8 +33,8 @@ Sub Class_Globals
 	Private Const CLICK_X_MAX_DELTA As Int = 5dip
 	Private Const CLICK_Y_MAX_DELTA As Int = 5dip
 	
-	' list of muscle names with average max values that indicate training is needed.
-	Private MuscleNamesThatNeedTraining As List
+	' list of muscle names IDs with average max values that indicate training is needed.
+	Private MuscleNameIdsThatNeedTraining As List
 	
 	Private TrainingScrollView As B4XView 'ignore
 	Private TrainingBigPanel As Panel 'ignore
@@ -69,8 +69,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	TrainingScrollView.Height = 100%y
 	TrainingScrollView.ScrollViewContentHeight = TrainingBigPanel.Height
 
-	MuscleNamesThatNeedTraining.Initialize
-	MusclePanelToMuscleNameMap.Initialize
+	MuscleNameIdsThatNeedTraining.Initialize
+	MusclePanelToMuscleNameIdMap.Initialize
 	
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
@@ -107,13 +107,13 @@ End Sub
 ' Sets up our muscle name list based on the default motion
 ' Since SetSessionList is called 
 Private Sub SetupMuscleNameList
-	If (Not(MuscleNameList.IsInitialized)) Then
+	If (Not(MuscleNameIdList.IsInitialized)) Then
 		' Its Not already been initialized
-		MuscleNameList.Initialize
+		MuscleNameIdList.Initialize
 	End If
 
-	MuscleNameList.Clear
-	MuscleNameList = SessionHelper.CreateMuscleNameDefaultList
+	MuscleNameIdList.Clear
+	MuscleNameIdList = SessionHelper.CreateMuscleNameIdDefaultList
 End Sub
 
 ' This should be called before the page is shown.
@@ -185,15 +185,16 @@ End Sub
 
 
 ' Create and return a panel and all the views inside it
-' that for training suggestions for a muscle
-Private Sub CreateMusclePanel(MuscleName As String) As Panel
+' that for training suggestions for a muscle.
+' MuscleNameId is the muscle name id as defined in sessionhelper for the muscle
+Private Sub CreateMusclePanel(MuscleNameId As String) As Panel
 
 	Dim Const TITLE_LABEL_HEIGHT As Int = 45dip
 	Dim Const EXERCIZE_LABEL_HEIGHT As Int = 90dip
 	Dim Const MUSCLE_PANEL_HEIGHT As Int = TITLE_LABEL_HEIGHT + EXERCIZE_LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
 
 	Dim OnePanel As Panel
-	OnePanel.Initialize(MuscleName.Replace(" ", "") & "Panel")
+	OnePanel.Initialize(MuscleNameId.Replace(" ", "") & "Panel")
 	OnePanel.Width = TrainingBigPanel.Width
 	OnePanel.Height = MUSCLE_PANEL_HEIGHT
 	OnePanel.Color = Colors.Green
@@ -204,12 +205,14 @@ Private Sub CreateMusclePanel(MuscleName As String) As Panel
 	PanDraw.Initialize2(Colors.Transparent, 0, 0, Colors.Black)
 	OnePanel.Background = PanDraw
 	
+	Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
+	
 	' The muscle title Label
 	Dim TitleLabel As Label
 	Dim TitleLabelCsb As CSBuilder
 	TitleLabelCsb.Initialize
-	TitleLabelCsb.Bold.RelativeSize(1.2).Append(MuscleName).PopAll
-	TitleLabel.Initialize(MuscleName.Replace(" ", "") & "MuscleNameLabel")
+	TitleLabelCsb.Bold.RelativeSize(1.2).Append(MuscleDisplayName).PopAll
+	TitleLabel.Initialize(MuscleNameId.Replace(" ", "") & "MuscleNameLabel")
 	TitleLabel.Text = TitleLabelCsb
 	TitleLabel.TextSize = 20
 	TitleLabel.TextColor = Colors.Black
@@ -240,13 +243,13 @@ Private Sub CreateMusclePanel(MuscleName As String) As Panel
 
 	Dim ExerLabelCsb As CSBuilder
 	ExerLabelCsb.Initialize
-	Dim MuscleLevel As Int = MuscleAvgMaxLevel(MuscleName)
-	Dim MuscleSensorVal As Int = MuscleAvgMaxSensorLevel(MuscleName)
+	Dim MuscleLevel As Int = MuscleAvgMaxLevel(MuscleNameId)
+	Dim MuscleSensorVal As Int = MuscleAvgMaxSensorLevel(MuscleNameId)
 	Dim MuscleARGB As Int = SessionHelper.MuscleLevelToARGB(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
 	Dim ColorText As String = SessionHelper.MuscleLevelToColorText(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
 	ExerLabelCsb.RelativeSize(1.2).Append("Perfermed at level: ("  & MuscleSensorVal & ") ").Color(MuscleARGB).Underline.Bold.Append(ColorText).PopAll
 	
-	ExerLabel.Initialize(MuscleName.Replace(" ", "") & "MuscleExerLabel")
+	ExerLabel.Initialize(MuscleNameId.Replace(" ", "") & "MuscleExerLabel")
 	ExerLabel.Text = ExerLabelCsb
 	ExerLabel.TextSize = 18
 	ExerLabel.TextColor = Colors.DarkGray
@@ -262,16 +265,16 @@ End Sub
 
 
 
-' Add a muscle name to MuscleNamesThatNeedTraining List if its needed
+' Add a muscle name ID to MuscleNameIdsThatNeedTraining List if its needed
 ' Return true if the muscle needs training false if not
-Private Sub AddMuscleForTrainingToListIfNeeded(MuscleName As String) As Boolean
-	ImpLog.LogVerbose("TrainingPage, Checking on " & MuscleName)
+Private Sub AddMuscleForTrainingToListIfNeeded(MuscleNameId As String) As Boolean
+	ImpLog.LogVerbose("TrainingPage, Checking on " & MuscleNameId)
 	Dim RetVal As Boolean = False
 	
-	'If (MuscleNeedsTraining(MuscleName)) Then
+	'If (MuscleNeedsTraining(MuscleNameId)) Then
 		RetVal = True
-		MuscleNamesThatNeedTraining.Add(MuscleName)
-		ImpLog.LogInfo("TrainingPage, Muscle needs training: " & MuscleName)
+		MuscleNameIdsThatNeedTraining.Add(MuscleNameId)
+		ImpLog.LogInfo("TrainingPage, Muscle needs training: " & MuscleNameId)
 	'End If
 	
 	Return RetVal
@@ -284,23 +287,23 @@ Sub B4XPage_Appear
 
 	UiHelper.RemoveAllChildViewsWithTag(TrainingBigPanel, DYNAMIC_VIEW_TAG)
 	
-	MuscleNamesThatNeedTraining.Clear
-	MusclePanelToMuscleNameMap.Clear
+	MuscleNameIdsThatNeedTraining.Clear
+	MusclePanelToMuscleNameIdMap.Clear
 	
 	Dim Index As Int
-	For Index = 0 To MuscleNameList.Size - 1
-		If (AddMuscleForTrainingToListIfNeeded(MuscleNameList.Get(Index))) Then
-			ImpLog.LogVerbose("TrainingPage, Muscle needs training: "  & MuscleNameList.Get(Index))
+	For Index = 0 To MuscleNameIdList.Size - 1
+		If (AddMuscleForTrainingToListIfNeeded(MuscleNameIdList.Get(Index))) Then
+			ImpLog.LogVerbose("TrainingPage, Muscle needs training: "  & MuscleNameIdList.Get(Index))
 		End If
 	Next
 
-	MuscleNamesThatNeedTraining.Sort(True)
+	MuscleNameIdsThatNeedTraining.Sort(True)
 	
 	' CurTop is the top position for the next panel to add.  its updated as panels are added.
 	Dim CurTop As Int = TrainingTopLabel.Top + TrainingTopLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
-	For Each MuscleName As String In MuscleNamesThatNeedTraining
-		Dim OnePanel As Panel = CreateMusclePanel(MuscleName)
-		MusclePanelToMuscleNameMap.Put(OnePanel, MuscleName)
+	For Each MuscleNameId As String In MuscleNameIdsThatNeedTraining
+		Dim OnePanel As Panel = CreateMusclePanel(MuscleNameId)
+		MusclePanelToMuscleNameIdMap.Put(OnePanel, MuscleNameId)
 		TrainingBigPanel.AddView(OnePanel, 0, CurTop, TrainingBigPanel.Width, OnePanel.Height)
 		
 		' Update the current top to be ready for the next muscle panel if there is another.
@@ -326,7 +329,7 @@ End Sub
 
 
 Private Sub FindMusclePanelByBigPanelXY(LocX As Int, LocY As Int) As Panel
-	For Each OnePanel As Panel In MusclePanelToMuscleNameMap.Keys
+	For Each OnePanel As Panel In MusclePanelToMuscleNameIdMap.Keys
 		If ((LocY > OnePanel.Top) And (LocY < (OnePanel.Top + OnePanel.Height)) And _
 			((LocX > OnePanel.Left) And (LocX < (OnePanel.Left + OnePanel.Width))))Then
 			Return OnePanel
@@ -372,19 +375,20 @@ Private Sub TrainingBigPanel_Touch (Action As Int, X As Float, Y As Float)
 				Return
 			End If
 
-			If (Not(MusclePanelToMuscleNameMap.ContainsKey(TouchedPanel))) Then
+			If (Not(MusclePanelToMuscleNameIdMap.ContainsKey(TouchedPanel))) Then
 				' Touched panel seems to be a muscle panel but its not in our map?  Punt.
 				ImpLog.LogError("TrainingPage, TrainingBigPanel_Touch - Panel not mapped to a muscle Name")
 				Return
 			End If
 	
 			' if we get here then TouchedPanel is a muscle panel
-			Dim MuscleName As String = MusclePanelToMuscleNameMap.Get(TouchedPanel)
+			Dim MuscleNameId As String = MusclePanelToMuscleNameIdMap.Get(TouchedPanel)
 			'TouchedPanel.Color = AppConsts.CORE_IMPACT_GREEN_ARGB
-			ImpLog.LogVerbose("Muscle touched was: " & MuscleName)
-			ExerListTitleLabel.Text = "Exercises for " & MuscleName
+			ImpLog.LogVerbose("Muscle touched was: " & MuscleNameId)
+			Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
+			ExerListTitleLabel.Text = "Exercises for " & MuscleDisplayName
 			
-			Dim ExerList As List = TrainingHelper.GetExerListForMuscleName(MuscleName)
+			Dim ExerList As List = TrainingHelper.GetExerListForMuscleNameId(MuscleNameId)
 			ExerListView.Clear
 			For Each ExerName As String In ExerList
 				Dim csb As CSBuilder
