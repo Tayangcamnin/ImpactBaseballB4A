@@ -61,16 +61,28 @@ Sub Class_Globals
 	Private ScoreUi As ScoreVis
 	Private ScoreVariantToSet As Int
 
-	Private SettingsShowScoreScaleLabel As Label            'ignore
-	Private SettingsShowScoreScaleB4XSwitch As B4XSwitch	'ignore
-	Private SettingsUseObsoleteSensorConfigLabel As Label	'ignore
-	Private SettingsUseObsoleteSensorConfigB4XSwitch As B4XSwitch 'ignore
+	Private SettingsShowScoreScaleLabel As Label            	'ignore
+	Private SettingsShowScoreScaleB4XSwitch As B4XSwitch		'ignore
+	Private SettingsSensorConfigB4XPlusMinus As B4XPlusMinus	'ignore
+	Private SettingsSensorConfigVerLabel As Label 				'ignore
+	Private SettingsSensorConfigDescriptionLabel As Label		'ignore
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
 	ImportSettingsContentChooser.Initialize("ImportSettingsContentChooser")
 	Return Me
+End Sub
+
+Private Sub SetSensorConfigDescription(SensorConfigVer As Int)
+	If (SensorConfigVer == 1) Then
+		SettingsSensorConfigDescriptionLabel.Text = "Dual garment config"
+	Else If (SensorConfigVer == 2) Then
+		SettingsSensorConfigDescriptionLabel.Text = "Single garment config"
+	End If
+	If (SensorConfigVer == AppConsts.SENSOR_CONFIG_VERSION_DEFAULT) Then
+		SettingsSensorConfigDescriptionLabel.Text = SettingsSensorConfigDescriptionLabel.Text & " (Default)"
+	End If
 End Sub
 
 'This event will be called once, before the page becomes visible.
@@ -146,7 +158,21 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsLogEnabledLabel, SettingsLogEnabledB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogToFileLabel, SettingsLogToFileB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
-	UiHelper.HorizCenterTwoInParent(SettingsUseObsoleteSensorConfigLabel, SettingsUseObsoleteSensorConfigB4XSwitch.mBase)
+
+	' The sensor configuration version	
+	SettingsSensorConfigB4XPlusMinus.lblMinus.TextSize = 40
+	SettingsSensorConfigB4XPlusMinus.lblMinus.TextColor = Colors.Black
+	SettingsSensorConfigB4XPlusMinus.lblPlus.TextSize = 40
+	SettingsSensorConfigB4XPlusMinus.lblPlus.TextColor = Colors.Black
+	Dim ConfigLabelMidY As Int = SettingsSensorConfigVerLabel.Top + (0.5 * SettingsSensorConfigVerLabel.Height)
+	SettingsSensorConfigB4XPlusMinus.mBase.Top = ConfigLabelMidY - (SettingsSensorConfigB4XPlusMinus.mBase.Height / 2.0)
+	SettingsSensorConfigB4XPlusMinus.SetNumericRange(1, 2, 1)
+	SettingsSensorConfigB4XPlusMinus.SelectedValue = 2
+	UiHelper.HorizCenterTwoInParent(SettingsSensorConfigVerLabel, SettingsSensorConfigB4XPlusMinus.mBase)
+
+	' Sensor Config description label
+	SettingsSensorConfigDescriptionLabel.Width = SettingsDevicePanel.Width * 0.9
+	UiHelper.HorizCenterInParent(SettingsSensorConfigDescriptionLabel)
 	
 	' Populate log level combo box
 	Dim LogLevelsList As List
@@ -167,18 +193,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ScoreVisPanel.Top = SessionScoreVisualLabel.Top + SessionScoreVisualLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	
 	ScoreUi.Initialize(ScoreVisPanel)
-	
 
 	' Show score scale in view sessions
 	SettingsShowScoreScaleLabel.Top = ScoreVisPanel.Top + ScoreVisPanel.Height + (3*AppConsts.DEFAULT_CONTROL_SPACING)
 	Dim ScaleLabelMidY As Int = SettingsShowScoreScaleLabel.Top + (0.5 * SettingsShowScoreScaleLabel.Height)
 	SettingsShowScoreScaleB4XSwitch.mBase.Top = ScaleLabelMidY - (SettingsShowScoreScaleB4XSwitch.mBase.Height / 2.0)
 	UiHelper.HorizCenterTwoInParent(SettingsShowScoreScaleLabel, SettingsShowScoreScaleB4XSwitch.mBase)
-
-	' use obsolete sensor config
-	'SettingsUseObsoleteSensorConfigLabel.Top = SettingsAllowSkipPairingLabel.Top + SettingsAllowSkipPairingLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
-	'SettingsUseObsoleteSensorConfigB4XSwitch.mBase.Top = SettingsAllowSkipPairingB4XSwitch.mBase.Top + SettingsAllowSkipPairingB4XSwitch.mBase.Height + AppConsts.DEFAULT_CONTROL_SPACING
-	'UiHelper.HorizCenterTwoInParent(SettingsUseObsoleteSensorConfigLabel, SettingsUseObsoleteSensorConfigB4XSwitch.mBase)
 	
 End Sub
 
@@ -226,11 +246,9 @@ Private Sub SettingsToPage
 	
 	' prior sensor config
 	Dim SensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
-	If (SensorConfigVer == AppConsts.SENSOR_CONFIG_VERSION_DEFAULT) Then
-		SettingsUseObsoleteSensorConfigB4XSwitch.Value = False
-	Else
-		SettingsUseObsoleteSensorConfigB4XSwitch.Value = True
-	End If
+	SettingsSensorConfigB4XPlusMinus.SelectedValue = SensorConfigVer
+	SetSensorConfigDescription(SensorConfigVer)
+	
 End Sub
 
 
@@ -258,12 +276,8 @@ Private Sub PageToSettings
 	AppVars.SettingsSetAllowSkipPairing(SettingsAllowSkipPairingB4XSwitch.Value)
 	
 	' Prior Sensor config
-	Dim SwitchVal As Boolean = SettingsUseObsoleteSensorConfigB4XSwitch.Value
-	Dim NewVer As Int = AppConsts.SENSOR_CONFIG_VERSION_DEFAULT
-	If (SwitchVal) Then
-		NewVer = NewVer - 1
-	End If
-	AppVars.SettingsSetSensorConfigVer(NewVer)
+	Dim NewConfigVerVal As Int = SettingsSensorConfigB4XPlusMinus.SelectedValue
+	AppVars.SettingsSetSensorConfigVer(NewConfigVerVal)
 	SessionHelper.SetSensorConfigForCurrentVersion
 
 	' Logging enabled
@@ -560,6 +574,7 @@ Private Sub ScoreVisPanel_Click
 
 End Sub
 
-Private Sub SettingsUseObsoleteSensorConfigB4XSwitch_ValueChanged (Value As Boolean)
-	
+
+Private Sub SettingsSensorConfigB4XPlusMinus_ValueChanged (Value As Object)
+	SetSensorConfigDescription(Value)
 End Sub
