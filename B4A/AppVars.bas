@@ -72,6 +72,8 @@ Sub Process_Globals
 	Private Const KEY_EULA_ACCEPTED As String = "EulaAccepted"
 	
 	Private Const KEY_LAST_VIDEO_PLAYER_TOP As String = "LastVideoPlayerTop"
+	
+	Private Const KEY_SENSOR_CONFIG_VERSION As String = "SensorConfigVersion"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -218,6 +220,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_EULA_ACCEPTED, AppConsts.EULA_ACCEPTED_DEFAULT)
 	SettingsDefaultMap.Put(KEY_LAST_VIDEO_PLAYER_TOP, AppConsts.LAST_VIDEO_PLAYER_TOP_DEFAULT)
 	
+	SettingsDefaultMap.Put(KEY_SENSOR_CONFIG_VERSION, AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
+	
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -342,7 +346,17 @@ Public Sub SettingsSetLastVideoPlayerTop(NewVal As Int)
 End Sub
 
 
-KEY_LAST_VIDEO_PLAYER_TOP
+''''
+' Gets and returns the sensor config version that is in use
+Public Sub SettingsGetSensorConfigVer As Int
+	Return SettingsGetInt(KEY_SENSOR_CONFIG_VERSION)
+End Sub
+
+' Sets the sensor config version that is in use
+Public Sub SettingsSetSensorConfigVer(NewVal As Int)
+	SettingsSetInt(KEY_SENSOR_CONFIG_VERSION, NewVal)
+End Sub
+
 
 ''''
 

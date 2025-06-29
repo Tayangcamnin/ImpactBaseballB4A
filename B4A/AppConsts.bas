@@ -195,6 +195,7 @@ Sub Process_Globals
 	Public Const SESS_BRIEF_VER_DEFAULT As Int = 1                          ' the version of the session brief file
 	Public Const EULA_ACCEPTED_DEFAULT As Boolean = False					' default setting specifying if the user has accepted the EULA
 	Public Const LAST_VIDEO_PLAYER_TOP_DEFAULT As Int = 0					' default setting for the last top for video player.
+	Public Const SENSOR_CONFIG_VERSION_DEFAULT As Int = 2					' default sensor config version.
 	
 	' Score scale variant consts
 	Public Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"   ' score scale variants should be named X_score_scale.png where X is the variant number.

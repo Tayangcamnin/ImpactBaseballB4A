@@ -268,9 +268,11 @@ Sub Process_Globals
 	Private MuscleNameIdToMuscleDisplayNameMap As Map 	' Map of muscle name id strings to a display name suitable for the user
 	Private MuscleDisplayNameToMuscleNameIdMap As Map 	' map of muscle display name strings to muscle name id strings
 
-	Private CURRENT_SENSOR_CONFIG_VERSION As Int = 1
+	Private CURRENT_SENSOR_CONFIG_FILE_FORMAT_VERSION As Int = 1
+	Private SENSOR_CONFIG_BASE_FILENAME As String = "sensor_config"
+	Private SENSOR_CONFIG_EXTENSION As String = ".txt"
 	Private SENSOR_CONFIG_FILENAME As String = "sensor_config.txt"
-	Private SENSOR_CONFIG_DEFAULT_FILENAME As String = "sensor_config.txt"
+	Private SENSOR_CONFIG_DEFAULT_FILENAME As String = "sensor_config_2.txt"
 	Private SENSOR_CONFIG_DEFAULT_DIR As String
 	Private SENSOR_CONFIG_DIR As String
 	
@@ -574,16 +576,65 @@ Public Sub InitSessionHelper
 		Next
 	End If
 	
-	' If there is no configuration file then copy the default file over.
-	'If (Not(File.Exists(SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME))) Then
-		File.Copy(SENSOR_CONFIG_DEFAULT_DIR, SENSOR_CONFIG_DEFAULT_FILENAME, SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME)
-	'End If
 	
-	ReadConfiguration
-	LogConfiguration
+	Dim SetConfigOk As Boolean = SetSensorConfigForCurrentVersion
+	If (Not(SetConfigOk)) Then
+		' No configuration file so use the default configuration
+		ImpLog.LogInfo("SessionHelper - Could not set sensor config based on app settings")
+		If (Not(SetSensorConfigToDefault)) Then
+			ImpLog.LogFatal("SessionHelper - Could not set sensor configuration")
+			ExitApplication
+		End If
+	End If
 
+	LogConfiguration
 End Sub
 
+
+' Set the configuration for sensors to the default version and read in the configuration
+Public Sub SetSensorConfigToDefault As Boolean
+	File.Copy(SENSOR_CONFIG_DEFAULT_DIR, SENSOR_CONFIG_DEFAULT_FILENAME, SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME)
+	If (ReadConfiguration) Then
+		AppVars.SettingsSetSensorConfigVer(AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
+		Return True
+	End If
+	Return False
+End Sub
+
+
+' copies a configuration file from the assets directory to be the current sensor config file
+' also reads the configuration in that file
+' The configuration version to be used will come from app settings.  This version is different than
+'           the file format version within the sensor config file
+' Returns true if it works, or false if not.  If an error occurred setting the configuration
+'         then will try to set the configuration to the default configuration and will return false
+'         If the configuration file for the passed version isn't found then will return false and
+'         configuration will remain as it was.
+Public Sub SetSensorConfigForCurrentVersion As Boolean
+'	If ((ConfigVer < SENSOR_CONFIG_VERSION_FIRST) Or (ConfigVer > SENSOR_CONFIG_VERSION_LAST)) Then
+'		ImpLog.LogError("SessionHelper - SetSensorConfigByVersion received invalid config version: " & ConfigVer)
+'		Return False
+'	End If
+	
+	Dim ConfigVer As Int = AppVars.SettingsGetSensorConfigVer
+	ImpLog.LogInfo("SessionHelper setting sensor configuration for config ver: " & ConfigVer)
+	Dim FileName As String = SENSOR_CONFIG_BASE_FILENAME & "_" & ConfigVer & SENSOR_CONFIG_EXTENSION
+	If (Not(File.Exists(File.DirAssets, FileName))) Then
+		ImpLog.LogError("SessionHelper - Could not find config file for version: " & ConfigVer)
+		Return False
+	End If
+	File.Copy(File.DirAssets, FileName, SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME)
+	
+	Dim RetVal As Boolean = ReadConfiguration
+	If (Not(RetVal)) Then
+		ImpLog.LogError("SessionHelper - Could not read config version " & ConfigVer & " reverting to default config.")
+		SetSensorConfigToDefault
+		Return False
+	End If
+	
+	ImpLog.LogInfo("SessionHelper - Sensor configuration successful for config ver: " & ConfigVer)
+	Return True
+End Sub
 
 ' Gets a front avatar muscle id (FrontAvatarHelper.FT_XXX) for a muscle name id
 ' MuscleNameId is the muscle name string identifier to use
@@ -769,7 +820,7 @@ Public Sub SaveConfiguration(Dir As String, FileName As String)
 	ConfigLineList.Initialize
 	
 	' file format version
-	ConfigLineList.Add("FileFormatVersion=" & CURRENT_SENSOR_CONFIG_VERSION)
+	ConfigLineList.Add("FileFormatVersion=" & CURRENT_SENSOR_CONFIG_FILE_FORMAT_VERSION)
 	LogColor(ConfigLineList.Get(0), Colors.RGB(76, 105, 173))
 	
 	' column headers
@@ -797,7 +848,7 @@ Public Sub LogConfiguration
 	ConfigLineList.Initialize
 	
 	' file format version
-	ConfigLineList.Add("FileFormatVersion=" & CURRENT_SENSOR_CONFIG_VERSION)
+	ConfigLineList.Add("FileFormatVersion=" & CURRENT_SENSOR_CONFIG_FILE_FORMAT_VERSION)
 	LogColor(ConfigLineList.Get(0), Colors.RGB(76, 105, 173))
 	
 	' column headers
