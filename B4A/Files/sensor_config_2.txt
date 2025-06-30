@@ -1,5 +1,5 @@
 FileFormatVersion=1
-'MuscleNameId', 'DisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'
+'MuscleNameId', 'MuscleDisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'
 'Left Ab','Left Ab',-1,-1
 'Left Delt','Left Delt',12,12
 'Left Forearm','Left Forearm',10,10

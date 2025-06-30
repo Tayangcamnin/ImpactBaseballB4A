@@ -824,7 +824,7 @@ Public Sub SaveConfiguration(Dir As String, FileName As String)
 	LogColor(ConfigLineList.Get(0), Colors.RGB(76, 105, 173))
 	
 	' column headers
-	ConfigLineList.Add("'MuscleNameId', 'DisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'")
+	ConfigLineList.Add("'MuscleNameId', 'MuscleDisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'")
 	LogColor(ConfigLineList.Get(1), Colors.RGB(76, 105, 173))
 	
 	' the csv data
@@ -852,7 +852,7 @@ Public Sub LogConfiguration
 	LogColor(ConfigLineList.Get(0), Colors.RGB(76, 105, 173))
 	
 	' column headers
-	ConfigLineList.Add("'MuscleNameId', 'DisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'")
+	ConfigLineList.Add("'MuscleNameId', 'MuscleDisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'")
 	LogColor(ConfigLineList.Get(1), Colors.RGB(76, 105, 173))
 	
 	' the csv data
@@ -969,20 +969,36 @@ Private Sub CreateConfigLineForMuscleNameId(MuscleNameId As String) As String
 	' MuscleNameId
 	CsvHelper.AddStringField(StrBld, MuscleNameId)
 	
-	' DisplayName (for now just use MuscleNameId as the display name
+	' MuscleDisplayName (for now just use MuscleNameId as the display name
 	CsvHelper.AddStringField(StrBld, MuscleNameId)
 	
 	' Hitting Sensor Id
+	Dim HittingUnivMuscleId As Int = -1
 	Dim HittingSensorId As Int = -1
 	If (MuscleNameIdToUnivMuscleIdHittingMap.ContainsKey(MuscleNameId)) Then
-		HittingSensorId = MuscleNameIdToUnivMuscleIdHittingMap.Get(MuscleNameId)
+		HittingUnivMuscleId = MuscleNameIdToUnivMuscleIdHittingMap.Get(MuscleNameId)
+		If (UniversalMuscleIdIsTop(HittingUnivMuscleId)) Then
+			' top muscle
+			HittingSensorId = UniversalMuscleIdToTopMuscleId(HittingUnivMuscleId)
+		Else If (UniversalMuscleIdIsBottom(HittingUnivMuscleId)) Then
+			' Bottom muscle
+			HittingSensorId = UniversalMuscleIdToBottomMuscleId(HittingUnivMuscleId)
+		End If
 	End If
 	CsvHelper.AddIntField(StrBld, HittingSensorId)
 	
 	' Pitching Sensor Id
+	Dim PitchingUnivMuscleId As Int = -1
 	Dim PitchingSensorId As Int = -1
 	If (MuscleNameIdToUnivMuscleIdPitchingMap.ContainsKey(MuscleNameId)) Then
-		PitchingSensorId = MuscleNameIdToUnivMuscleIdPitchingMap.Get(MuscleNameId)
+		PitchingUnivMuscleId = MuscleNameIdToUnivMuscleIdPitchingMap.Get(MuscleNameId)
+		If (UniversalMuscleIdIsTop(PitchingUnivMuscleId)) Then
+			' top muscle
+			PitchingSensorId = UniversalMuscleIdToTopMuscleId(PitchingUnivMuscleId)
+		Else If (UniversalMuscleIdIsBottom(PitchingUnivMuscleId)) Then
+			' Bottom muscle
+			PitchingSensorId = UniversalMuscleIdToBottomMuscleId(PitchingUnivMuscleId)
+		End If
 	End If
 	CsvHelper.AddIntField(StrBld, PitchingSensorId)
 	
@@ -996,6 +1012,18 @@ Private Sub ReadConfiguration As Boolean
 	
 	Dim ConfigLineList As List
 	ConfigLineList = File.ReadList(SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME)
+	
+	' Remove all comments from the configuration lines
+	Dim Index As Int = 0
+	Do While (Index < ConfigLineList.Size)
+		Dim CurLine As String = ConfigLineList.Get(Index).As(String).Trim
+		If ((CurLine.StartsWith("#")) Or (CurLine.Length < 1)) Then
+			ConfigLineList.RemoveAt(Index)
+		Else
+			Index = Index + 1
+		End If
+	Loop
+	
 	Dim VerLine As String = ConfigLineList.Get(0)
 	If (VerLine.Length<3) Then 
 		Return False
