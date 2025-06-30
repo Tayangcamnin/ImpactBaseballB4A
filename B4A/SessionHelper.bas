@@ -821,27 +821,27 @@ Public Sub SaveConfiguration(Dir As String, FileName As String)
 	
 	' file format version
 	ConfigLineList.Add("FileFormatVersion=" & CURRENT_SENSOR_CONFIG_FILE_FORMAT_VERSION)
-	LogColor(ConfigLineList.Get(0), Colors.RGB(76, 105, 173))
+	'LogColor(ConfigLineList.Get(0), Colors.RGB(76, 105, 173))
 	
 	' column headers
 	ConfigLineList.Add("'MuscleNameId', 'MuscleDisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'")
-	LogColor(ConfigLineList.Get(1), Colors.RGB(76, 105, 173))
+	'LogColor(ConfigLineList.Get(1), Colors.RGB(76, 105, 173))
 	
 	' the csv data
 	For Each MuscleNameId As String In AllMuscleNameIdsSet.AsList
 		Dim ConfigLine As String = CreateConfigLineForMuscleNameId(MuscleNameId)
 		ConfigLineList.Add(ConfigLine)
-		LogColor(ConfigLine, Colors.RGB(76, 105, 173))
+		'LogColor(ConfigLine, Colors.RGB(76, 105, 173))
 	Next
 	
 	File.WriteList(Dir, FileName, ConfigLineList)
 End Sub
 
 
-' Saves a configuration file containing the current configuration
-' of the sensors.  Note that if the file exists it will be overwriten
-' Dir is the directory in which to create the file
-' FileName is the name of the file to create.
+' Logs the current sensor configuration.  This is not the current
+' configuration file although they should roughly match, this is what 
+' the app understands to be the current sensor configuration
+' of the sensors.  
 Public Sub LogConfiguration
 
 	Dim ConfigLineList As List
@@ -849,17 +849,17 @@ Public Sub LogConfiguration
 	
 	' file format version
 	ConfigLineList.Add("FileFormatVersion=" & CURRENT_SENSOR_CONFIG_FILE_FORMAT_VERSION)
-	LogColor(ConfigLineList.Get(0), Colors.RGB(76, 105, 173))
+	ImpLog.LogInfo(ConfigLineList.Get(0))
 	
 	' column headers
 	ConfigLineList.Add("'MuscleNameId', 'MuscleDisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'")
-	LogColor(ConfigLineList.Get(1), Colors.RGB(76, 105, 173))
+	ImpLog.LogInfo(ConfigLineList.Get(1))
 	
 	' the csv data
 	For Each MuscleNameId As String In AllMuscleNameIdsSet.AsList
 		Dim ConfigLine As String = CreateConfigLineForMuscleNameId(MuscleNameId)
 		ConfigLineList.Add(ConfigLine)
-		LogColor(ConfigLine, Colors.RGB(76, 105, 173))
+		ImpLog.LogInfo(ConfigLine)
 	Next
 	
 	ImpLog.LogInfo("")
@@ -1013,7 +1013,7 @@ Private Sub ReadConfiguration As Boolean
 	Dim ConfigLineList As List
 	ConfigLineList = File.ReadList(SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME)
 	
-	' Remove all comments from the configuration lines
+	' Remove all comment lines and blank lines from the configuration lines
 	Dim Index As Int = 0
 	Do While (Index < ConfigLineList.Size)
 		Dim CurLine As String = ConfigLineList.Get(Index).As(String).Trim
