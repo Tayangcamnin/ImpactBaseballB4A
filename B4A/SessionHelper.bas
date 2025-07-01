@@ -2353,6 +2353,7 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim FoundVid As Boolean = False
 		
 		Dim EnhancedFilesFound As Int = 0
+		Dim FoundExtendedDataMap As Boolean = False
 		
 		' Check validity of the zip file by making sure every entry is under DmDirName directory
 		Dim ZipEnteries As Map = Arc.ListZipEntries(ImportDir, ImportFileName)
@@ -2379,6 +2380,8 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 				' Found video sensor file
 				VidFileName = Key
 				FoundVid = True
+			Else If (Key == DataFactory.GetDataManager.SESSION_EXT_DATA_MAP_FILE_NAME) Then
+				FoundExtendedDataMap = True
 			Else
 				' Unexpected file encountered
 				ImpToast.ShowError(Null, "Could not Import Session")
@@ -2436,6 +2439,9 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		
 		' we expect a top, bottom, video, and header file plus any enhanced files
 		Dim ExpectedNumberOfFilesInZip As Int = 4 + EnhancedFilesFound
+		If (FoundExtendedDataMap) Then
+			ExpectedNumberOfFilesInZip = ExpectedNumberOfFilesInZip + 1
+		End If
 		
 		NumFiles = Arc.UnZip(ImportDir, ImportFileName, UnzipDirPath, "ImportSess")
 		If (Not(NumFiles == ExpectedNumberOfFilesInZip)) Then
@@ -2593,13 +2599,28 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 				End If
 			End If
 
-			Dim NumZipped As Int = Arc.ZipFiles(DirPath, ZipFileArr, DirPathIn, ZipFileName, "ExportZip")
-			If (Not(NumZipped == ZipFileArr.Length)) Then
+			Dim ZipFileList As List
+			ZipFileList.Initialize
+			For Each OneFileName In ZipFileArr
+				ZipFileList.Add(OneFileName)
+			Next
+			If (Sess.GetSessionDataVersion >= AppConsts.SESSION_DATA_VER_EXT) Then
+				File.WriteMap(DirPath, DataFactory.GetDataManager.SESSION_EXT_DATA_MAP_FILE_NAME, Sess.GetExtendedDataMap)
+				ZipFileList.Add(DataFactory.GetDataManager.SESSION_EXT_DATA_MAP_FILE_NAME)
+			End If
+			
+			Dim ZipFileArrToUse(ZipFileList.Size) As String
+			For FileNameIndex = 0 To ZipFileArrToUse.Length - 1
+				ZipFileArrToUse(FileNameIndex) = ZipFileList.Get(FileNameIndex)		
+			Next
+
+			Dim NumZipped As Int = Arc.ZipFiles(DirPath, ZipFileArrToUse, DirPathIn, ZipFileName, "ExportZip")
+			If (Not(NumZipped == ZipFileArrToUse.Length)) Then
 				Return False
 			Else
 				' worked, so delete our temp files.  if any particular files dont get deleted
 				' they will be deleted when the temp dir is cleaned at app start.
-				For Each FileToDelete As String In ZipFileArr
+				For Each FileToDelete As String In ZipFileArrToUse
 					File.Delete(DirPath, FileToDelete)
 				Next
 			End If
