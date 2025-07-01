@@ -246,6 +246,7 @@ Sub Process_Globals
 	Dim Const KEY_SESS_EXP_IS_LEFT_HANDED As String = "IsLeftHanded"
 	Dim Const KEY_SESS_EXP_IS_RIGHT_HANDED As String = "IsRightHanded"
 	Dim Const KEY_SESS_EXP_DB_VID_FILENAME As String = "VideoFileName"
+	Dim Const KEY_SESS_EXP_SENSOR_CONFIG_VER As String = "SensorConfigVersion"
 	
 	' Session import/export header file fields that are meta data.
 	' Meta data fields are not meant to be imported back in but are there for
@@ -1678,7 +1679,7 @@ Public Sub SessionCreateRandom2(Ath As Athlete, NumSamples As Int, SamplesPerSec
 	
 	'Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
-	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks)
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks, AppVars.SettingsGetSensorConfigVer)
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
@@ -1812,7 +1813,7 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 	
 	'Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
-	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks) 
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks, AppVars.SettingsGetSensorConfigVer) 
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
@@ -2247,6 +2248,7 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_TOP_SAMPLES_FILENAME, SessionExportGetTopSamplesFileName(BaseFileName))
 	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME, SessionExportGetBottomSamplesFileName(BaseFileName))
 	MapToWrite.Put(KEY_SESS_EXP_EXTRA_APP_VER, AppConsts.APP_VER_DISPLAY_STR)
+	MapToWrite.Put(KEY_SESS_EXP_SENSOR_CONFIG_VER, Sess.GetSensorConfigVer)
 	
 	Dim SaveDateFormat As String = DateTime.DateFormat
 	Dim SaveTimeFormat As String = DateTime.TimeFormat
@@ -2476,7 +2478,12 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim SessStartTicks As Long = HeaderMap.Get(KEY_SESS_EXP_TICKS)
 		Dim SessDbVidFileName As String = HeaderMap.Get(KEY_SESS_EXP_DB_VID_FILENAME)
 		
-		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessStartTicks)
+		Dim SessSensorConfigVer As Int = AppConsts.SENSOR_CONFIG_VER_DUAL_GARMENT
+		If (HeaderMap.ContainsKey(KEY_SESS_EXP_SENSOR_CONFIG_VER)) Then
+			SessSensorConfigVer = HeaderMap.Get(KEY_SESS_EXP_SENSOR_CONFIG_VER)
+		End If
+		
+		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessStartTicks, SessSensorConfigVer)
 		
 		' Now the new session is ready except we still need to populate the samples for the session
 		
