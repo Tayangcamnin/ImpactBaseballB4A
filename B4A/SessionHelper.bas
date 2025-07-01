@@ -10,6 +10,7 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 	
+	'------------------------------------------------------------------------
 	' Terminology
 	'------------------------------------------------------------------------
 	' Universal Muscle ID:
@@ -18,29 +19,32 @@ Sub Process_Globals
 	' then you can create a universal ID for it.  Also if you have universal muscle ID you can determine if it came
 	' from the top or bottom and which sensor it came from.  
 	'
-	' Sensor ID or Sensor Index 
-	' This is an Int between 0 and SESSION_TOP_NUM_SENSORS for top sensors or
-	' between 0 and SESSION_BOTTOM_NUM_SENSORS.  When a sample is read from the top or bottom core
+	' Sensor ID or Sensor Index:
+	' This is an Int between 0 and SESSION_TOP_NUM_SENSORS-1 for top sensors or
+	' between 0 and SESSION_BOTTOM_NUM_SENSORS-1.  When a sample is read from the top or bottom core
 	' it will provide values for each sensor in an array and the index of the value is what indicates
 	' which sensor each sample came from.
 	
-	' Top Sensor ID or Top Sensor Index
+	' Top Sensor ID or Top Sensor Index:
 	' This is a Sensor ID from the top (shirt) garment's core device
 	
-	' Bottom Sensor ID or Bottom Sensor Index
+	' Bottom Sensor ID or Bottom Sensor Index:
 	' This is a Sensor ID from the bottom (pants) garment's core device
 
-	' Muscle Name ID 
+	' Muscle Name ID:
 	' Is a string that uniquely identifies a muscle that is supported by the app
 	' The valid MuscleNameIds are in the constants MUSCLE_NAME_XXX in this file.
 	' Not every supported muscle in this set of muscles needs to be configured for
 	' For or even have a corresponding sensor in the garments.  But this set of muscles
 	' are the only muscles possible to configure and the only muscles for which
-	' the avatars have corresponding color levels.
+	' the avatars have corresponding color levels.  This is used as a key to get other info
+	' for a muscle.  If MuscleNameIds are changed via the MUSCLE_NAME_ID_XXX consts
+	' then contents of the sensor_config_X.txt files in the Assets dir must be changed to match
 	
-	' Muscle Display Name or Display Name
+	' Muscle Display Name or Display Name:
 	' Is the name for a muscle that is suitable to display to the user.  It should also be unique 
 	' but should be clear and consise for user so it can be displayed in a list or dropdown
+	'------------------------------------------------------------------------
 	
 
 	Public Const SESSION_DEFAULT_VIDEO_FILE_NAME As String = "SessionVideo.mp4"
@@ -587,7 +591,6 @@ Public Sub InitSessionHelper
 		End If
 	End If
 
-	LogConfiguration
 End Sub
 
 
@@ -596,6 +599,7 @@ Public Sub SetSensorConfigToDefault As Boolean
 	File.Copy(SENSOR_CONFIG_DEFAULT_DIR, SENSOR_CONFIG_DEFAULT_FILENAME, SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME)
 	If (ReadConfiguration) Then
 		AppVars.SettingsSetSensorConfigVer(AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
+		LogConfiguration
 		Return True
 	End If
 	Return False
@@ -633,6 +637,9 @@ Public Sub SetSensorConfigForCurrentVersion As Boolean
 	End If
 	
 	ImpLog.LogInfo("SessionHelper - Sensor configuration successful for config ver: " & ConfigVer)
+	
+	LogConfiguration
+	
 	Return True
 End Sub
 
@@ -821,17 +828,14 @@ Public Sub SaveConfiguration(Dir As String, FileName As String)
 	
 	' file format version
 	ConfigLineList.Add("FileFormatVersion=" & CURRENT_SENSOR_CONFIG_FILE_FORMAT_VERSION)
-	'LogColor(ConfigLineList.Get(0), Colors.RGB(76, 105, 173))
 	
 	' column headers
 	ConfigLineList.Add("'MuscleNameId', 'MuscleDisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'")
-	'LogColor(ConfigLineList.Get(1), Colors.RGB(76, 105, 173))
 	
 	' the csv data
 	For Each MuscleNameId As String In AllMuscleNameIdsSet.AsList
 		Dim ConfigLine As String = CreateConfigLineForMuscleNameId(MuscleNameId)
 		ConfigLineList.Add(ConfigLine)
-		'LogColor(ConfigLine, Colors.RGB(76, 105, 173))
 	Next
 	
 	File.WriteList(Dir, FileName, ConfigLineList)

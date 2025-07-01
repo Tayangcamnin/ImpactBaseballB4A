@@ -123,6 +123,11 @@ Private Sub ForceNewDefaults
 	' setting should be removed and subsequently the default will be used.
 	SettingsMap.Remove(KEY_SESSIONS_MAX_PER_ATHLETE)
 	
+	If (SettingsMap.ContainsKey(KEY_SENSOR_CONFIG_VERSION) And (SettingsGetSensorConfigVer > AppConsts.SENSOR_CONFIG_VER_LAST)) Then
+		SettingsMap.Remove(KEY_SENSOR_CONFIG_VERSION)
+	End If
+	
+	
 End Sub
 
 ' fixes the settingsmap in the case that it was improperly attempted to be 

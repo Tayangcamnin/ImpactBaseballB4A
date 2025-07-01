@@ -197,6 +197,17 @@ Sub Process_Globals
 	Public Const LAST_VIDEO_PLAYER_TOP_DEFAULT As Int = 0					' default setting for the last top for video player.
 	Public Const SENSOR_CONFIG_VERSION_DEFAULT As Int = 2					' default sensor config version.
 	
+	
+	' To add a new sensor configuration do the following:
+	'   - Add one to SENSOR_CONFIG_VER_LAST
+	'   - Create a new file in assets directory named "sensor_config_X.text" where X is the new incremented SENSOR_CONFIG_VER_LAST
+	'   - Add values to the end of the arrays below for your new sensor configuration
+	Public Const SENSOR_CONFIG_VER_FIRST As Int = 0							' the first sensor config version value
+	Public Const SENSOR_CONFIG_VER_LAST As Int = 2							' The last sensor config version
+	Public Const SENSOR_CONFIG_VER_SHORT_DESC() As String = Array As String ("Unknown", "Dual garment", "Single garment")
+	Public Const SENSOR_CONFIG_VER_LONG_DESC() As String = Array As String ("Unknown", "Separate garments for pitching and hitting.  Used before 2025.", "Single garment for pitching and hitting.  Introduced in 2025.")
+	Public Const SENSOR_CONFIG_VER_SHOW_IN_UI() As Boolean  = Array As Boolean (False, True, True)
+	
 	' Score scale variant consts
 	Public Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"   ' score scale variants should be named X_score_scale.png where X is the variant number.
 	Public Const SCORE_SCALE_VARIANT_FIRST As Int = 0
