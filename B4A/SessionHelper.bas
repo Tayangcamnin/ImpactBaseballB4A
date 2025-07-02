@@ -281,6 +281,12 @@ Sub Process_Globals
 	Private SENSOR_CONFIG_DEFAULT_DIR As String
 	Private SENSOR_CONFIG_DIR As String
 	
+	' Keys for the extended data map go here.  These are public so that the
+	' session can access them and they are in this file so that import/export 
+	' subroutines can access them
+	Public Const EXT_KEY_SESS_SENSOR_CONFIG_VER As String = "SensorConfigVersion"
+
+	
 End Sub
 
 Public Sub InitSessionHelper
@@ -2485,9 +2491,15 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim SessDbVidFileName As String = HeaderMap.Get(KEY_SESS_EXP_DB_VID_FILENAME)
 		
 		Dim SessSensorConfigVer As Int = AppConsts.SENSOR_CONFIG_VER_DUAL_GARMENT
-		If (HeaderMap.ContainsKey(KEY_SESS_EXP_SENSOR_CONFIG_VER)) Then
-			SessSensorConfigVer = HeaderMap.Get(KEY_SESS_EXP_SENSOR_CONFIG_VER)
+		If (FoundExtendedDataMap) Then
+			Dim TempExtDataMap As Map = File.ReadMap(UnzipDirPath, DataFactory.GetDataManager.SESSION_EXT_DATA_MAP_FILE_NAME)
+			If (TempExtDataMap.ContainsKey(EXT_KEY_SESS_SENSOR_CONFIG_VER)) Then
+				SessSensorConfigVer = TempExtDataMap.Get(EXT_KEY_SESS_SENSOR_CONFIG_VER)
+			End If
 		End If
+'		If (HeaderMap.ContainsKey(KEY_SESS_EXP_SENSOR_CONFIG_VER)) Then
+'			SessSensorConfigVer = HeaderMap.Get(KEY_SESS_EXP_SENSOR_CONFIG_VER)
+'		End If
 		
 		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessStartTicks, SessSensorConfigVer)
 		

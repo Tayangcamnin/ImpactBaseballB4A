@@ -85,10 +85,6 @@ Sub Class_Globals
 	' the session
 	Private ExtendedDataMap As Map
 
-	' Keys for the extended data map
-	Dim Const EXT_KEY_SESS_SENSOR_CONFIG_VER As String = "SensorConfigVersion"
-
-
 End Sub
 
 'Initializes the object.
@@ -320,7 +316,7 @@ Public Sub SetSensorConfigVer(SensorConfigVer As Int) As Boolean
 		End If
 	End If
 	
-	ExtendedDataMap.Put(EXT_KEY_SESS_SENSOR_CONFIG_VER, SensorConfigVer)
+	ExtendedDataMap.Put(SessionHelper.EXT_KEY_SESS_SENSOR_CONFIG_VER, SensorConfigVer)
 	Return True
 End Sub
 
@@ -331,8 +327,8 @@ Public Sub GetSensorConfigVer As Int
 		Return AppConsts.SENSOR_CONFIG_VER_DUAL_GARMENT
 	End If
 	Dim SensorConfigVer As Int = AppConsts.SENSOR_CONFIG_VER_DUAL_GARMENT
-	If (ExtendedDataMap.ContainsKey(EXT_KEY_SESS_SENSOR_CONFIG_VER)) Then
-		SensorConfigVer = ExtendedDataMap.Get(EXT_KEY_SESS_SENSOR_CONFIG_VER)
+	If (ExtendedDataMap.ContainsKey(SessionHelper.EXT_KEY_SESS_SENSOR_CONFIG_VER)) Then
+		SensorConfigVer = ExtendedDataMap.Get(SessionHelper.EXT_KEY_SESS_SENSOR_CONFIG_VER)
 	End If
 	Return SensorConfigVer
 End Sub
