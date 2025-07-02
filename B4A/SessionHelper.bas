@@ -2497,9 +2497,6 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 				SessSensorConfigVer = TempExtDataMap.Get(EXT_KEY_SESS_SENSOR_CONFIG_VER)
 			End If
 		End If
-'		If (HeaderMap.ContainsKey(KEY_SESS_EXP_SENSOR_CONFIG_VER)) Then
-'			SessSensorConfigVer = HeaderMap.Get(KEY_SESS_EXP_SENSOR_CONFIG_VER)
-'		End If
 		
 		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessStartTicks, SessSensorConfigVer)
 		
