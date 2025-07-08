@@ -115,7 +115,7 @@ Private Sub B4XPage_Appear
 	SelectedSessionBriefList.Clear
 
 	' Fill up the list with empty place holder panels that will be exchanged
-	' for the actual panels	with sessino brief info in them in the 
+	' for the actual panels	with sessinon brief info in them in the 
 	' Visible_range_changed event.
 	Dim TempBack As ColorDrawable
 	TempBack.Initialize2(Colors.Transparent, 3dip, 0dip, Colors.Black)
@@ -166,11 +166,13 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData, SetScoreVisTemplate A
 
 	' Session Name
 	NewItemPanel.SetColorAndBorder(Colors.ARGB(255, 255, 255, 255), 1dip, Colors.ARGB(255, 0, 0, 0), 0dip)
-	SessionClvItemNameLabel.Text = SessBrief.SessionName
+
+	' NPS TODO, remove sensor config version from name
+	'SessionClvItemNameLabel.Text = SessBrief.SessionName
+	SessionClvItemNameLabel.Text = SessBrief.SessionName & "SensorCfgVer: " & SessBrief.SessionSensorConfigVer
 	SessionClvItemNameLabel.Top = 0
 	SessionClvItemNameLabel.Height = TopRowHeight
 	UiHelper.HorizCenterAndSetWidthInParent(SessionClvItemNameLabel, MiddleWidth)
-	
 	
 	' Date and Time
 	Dim SessDateTime As String

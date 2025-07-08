@@ -14,17 +14,20 @@ Sub Process_Globals
 	' sample data is not required.  It has enough simple data to display and refer to the actual full session
 	' if needed.
 	Type SessionBriefData (SessionId As String, AthleteId As String, SessionDateTimeTicks As Long, SessionDurationTicks As Long, _
-	                       SessionMotion As Int, SessionHanded As Int, SessionName As String, SessionScoreEnh As Int, SessionScoreRaw As Int)
+	                       SessionMotion As Int, SessionHanded As Int, SessionName As String, SessionScoreEnh As Int, SessionScoreRaw As Int, _
+						   SessionSensorConfigVer As Int)
 	
 	' number of fields in the SessionBriefData type
 	Private SESS_BRIEF_MIN_NUM_FIELDS As Int = 7
-	Private SESS_BRIEF_MAX_NUM_FIELDS As Int = 9
+	Private SESS_BRIEF_MAX_NUM_FIELDS As Int = 10
 	
 	' the index of the enhanced score field
 	' This field may not exist in all session brief strings since the score was added
 	' after the session brief concept was created.
 	Private SESS_BRIEF_INDEX_SCORE_ENH As Int = 7	' The zero based index of the field for the enhanced score
 	Private SESS_BRIEF_INDEX_SCORE_RAW As Int = 8   ' The zero based index of the field for the raw score
+	
+	Private SESS_BRIEF_INDEX_SENSOR_CONFIG_VER As Int = 9 'the zero based index of the field with the sensor config version
 	
 	Private SESS_BRIEF_SEP As String = ","
 	Private SESS_BRIEF_STRING_QUOTE As String = "'"
@@ -36,6 +39,7 @@ Sub Process_Globals
 	
 	Public Const SESS_BRIEF_VER_SCORE_ENH As Int = 2 ' 2nd version of session brief, same as original plus session enhanced score
 	Public Const SESS_BRIEF_VER_SCORE_RAW As Int = 3 ' 3rd version of session brief, same as 2nd plus session raw score.
+	Public Const SESS_BRIEF_VER_SENSOR_CONFIG As Int = 4 ' 4th version of session brief adds the sensor conig version
 
 	' To add something to the session brief do the following:
 	' - Inc the SESS_BRIEF_VER_CURRENT by 1
@@ -54,7 +58,7 @@ Sub Process_Globals
 	' If the setting for session brief ver in app vars is less that the current 
 	' version number then the session briefs for all athletes should be rebuilt and
 	' the app vars sess brief setting should be set to the current ver.
-	Public Const SESS_BRIEF_VER_CURRENT As Int = 3
+	Public Const SESS_BRIEF_VER_CURRENT As Int = 4
 
 End Sub
 
@@ -72,6 +76,7 @@ Public Sub CloneSessionBrief(SessBrief As SessionBriefData) As SessionBriefData
 	NewSessBrief.SessionName = SessBrief.SessionName
 	NewSessBrief.SessionScoreEnh = SessBrief.SessionScoreEnh
 	NewSessBrief.SessionScoreRaw = SessBrief.SessionScoreRaw
+	NewSessBrief.SessionSensorConfigVer = SessBrief.SessionSensorConfigVer
 	
 	Return NewSessBrief
 End Sub
@@ -89,6 +94,7 @@ Public Sub SessionBriefCopy(SrcSessBrief As SessionBriefData, DestSessBrief As S
 	DestSessBrief.SessionName = SrcSessBrief.SessionName
 	DestSessBrief.SessionScoreEnh = SrcSessBrief.SessionScoreEnh
 	DestSessBrief.SessionScoreRaw = SrcSessBrief.SessionScoreRaw
+	DestSessBrief.SessionSensorConfigVer = SrcSessBrief.SessionSensorConfigVer
 
 End Sub
 
@@ -105,6 +111,7 @@ Public Sub SessionBriefCopyFromSession(SrcSess As Session, DestSessBrief As Sess
 	DestSessBrief.SessionName = SrcSess.GetName
 	DestSessBrief.SessionScoreEnh = SrcSess.GetSessionScoreEnhanced
 	DestSessBrief.SessionScoreRaw = SrcSess.GetSessionScore
+	DestSessBrief.SessionSensorConfigVer = SrcSess.GetSensorConfigVer
 End Sub
 
 ' Creates and returns a string that has all the info in the sesson brief encoded
@@ -142,6 +149,9 @@ Public Sub SessionBriefToString(SessBrief As SessionBriefData) As String
 	BriefBuild.Append(SessBrief.SessionScoreEnh)
 	BriefBuild.Append(SESS_BRIEF_SEP)
 	BriefBuild.Append(SessBrief.SessionScoreRaw)
+	BriefBuild.Append(SESS_BRIEF_SEP)
+
+	BriefBuild.Append(SessBrief.SessionSensorConfigVer)
 	
 	Return BriefBuild.ToString
 
@@ -213,6 +223,15 @@ Public Sub CreateSessionBriefFromString(BriefStr As String) As SessionBriefData
 			NewSessBrief.SessionScoreRaw = 0
 		End If
 		
+		If ((FieldArr.Length - 1) >= SESS_BRIEF_INDEX_SENSOR_CONFIG_VER) Then
+			' there should be a sensor config version for the session so set it
+			NewSessBrief.SessionSensorConfigVer = FieldArr(SESS_BRIEF_INDEX_SENSOR_CONFIG_VER).Trim
+		Else
+			' if there was no sensor config version saved with the session it must have been recorded with dual
+			' garment config
+			NewSessBrief.SessionSensorConfigVer = AppConsts.SENSOR_CONFIG_VER_DUAL_GARMENT
+		End If
+		
 		Return NewSessBrief
 	Catch
 		ImpLog.LogError("SessionBriefHelper- Invalid Brief string")
@@ -257,3 +276,6 @@ Public Sub SessionBriefGetDurationDisplayText(SessBrief As SessionBriefData) As 
 	
 	Return NumberFormat(SessMin, 2, 0) & ":" & NumberFormat(SessSec, 2, 0)
 End Sub
+
+
+
