@@ -109,6 +109,8 @@ Private Sub B4XPage_Appear
 		B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE & " for " & CurAth.GetDisplayText)
 	End If
 
+	' get all the session Briefs for the current athlete and then filter out 
+	' the sessions that have a different sensor config than the current sensor config
 	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs
 
 	SessionSelectionCustomListView.Clear
@@ -169,7 +171,7 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData, SetScoreVisTemplate A
 
 	' NPS TODO, remove sensor config version from name
 	'SessionClvItemNameLabel.Text = SessBrief.SessionName
-	SessionClvItemNameLabel.Text = SessBrief.SessionName & "SensorCfgVer: " & SessBrief.SessionSensorConfigVer
+	SessionClvItemNameLabel.Text = SessBrief.SessionName & " SensorCfgVer: " & SessBrief.SessionSensorConfigVer
 	SessionClvItemNameLabel.Top = 0
 	SessionClvItemNameLabel.Height = TopRowHeight
 	UiHelper.HorizCenterAndSetWidthInParent(SessionClvItemNameLabel, MiddleWidth)

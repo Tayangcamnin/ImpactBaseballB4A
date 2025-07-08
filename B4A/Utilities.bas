@@ -933,21 +933,29 @@ Public Sub SessionBriefListDeleteOldest(NumSessionsToDelete As Int) As Int
 	Return DeletedCount
 End Sub
 
-
-Public Sub SessionBriefListGetSize As Int
+' get the size of all session briefs
+Public Sub SessionBriefListGetSizeAll As Int
 	Return CurSortSessBriefList.Size
+End Sub
+
+
+' get the size of the session brief list for just those with the current sensor config
+Public Sub SessionBriefListGetSize As Int
+	'Dim CurSensorCfgVer As in = AppVars.SettingsGetSensorConfigVer
+	Dim TempList As List = SessionBriefListGetSortedSessionBriefs
+	Return TempList.Size
 End Sub
 
 ' clone and return a new SessionBriefData for the most recent session
 ' If it works return the newly created SessionBriefData
 ' If There are no session briefs in the list or some other error occurs return Null
 Public Sub SessionBriefListCloneMostRecent As SessionBriefData
-	
-	If (CurSortSessBriefList.Size <= 1) Then
+	Dim TempSessBriefList As List = SessionBriefListGetSortedSessionBriefs
+	If (TempSessBriefList.Size <= 1) Then
 		Return Null
 	End If
-	Return CurSortSessBriefList.Get(0).As(SortableSessBriefPair).WrappedSessionBrief
-
+	'Return CurSortSessBriefList.Get(0).As(SortableSessBriefPair).WrappedSessionBrief
+	Return TempSessBriefList.Get(0)
 End Sub
 
 ' Loads a list of SessionBriefData instances for the current athlete from the data store
@@ -978,10 +986,40 @@ End Sub
 
 
 ' Return a list of SessionBriefData instances that are sorted in the internal order we 
+' maintain in the CurSortSessBriefList List and of a specific sensor config version
+' SensorConfigVerToInclude is the sensor configuration version to include in the list.
+'                 session briefs with some other sensor configuration version will
+'                 not be included in the list.
+' The caller should not modify the SessionBriefData instances as they are not copies
+' but are the actual instances in the internal current list.
+Private Sub SessionBriefListGetSortedSessionBriefsForSensorCfg(SensorConfigVerToInclude As Int) As List
+	Dim SortedSessBriefList As List
+	SortedSessBriefList.Initialize
+	
+	For Each OnePair As SortableSessBriefPair In CurSortSessBriefList
+		If (OnePair.WrappedSessionBrief.SessionSensorConfigVer == SensorConfigVerToInclude) Then
+			SortedSessBriefList.Add(OnePair.WrappedSessionBrief)			
+		End If
+	Next
+	
+	Return SortedSessBriefList
+End Sub
+
+
+' creates a new list of sesion briefs sorted  in the internal orderand only including
+' the session briefs that were recorded with the current sensor config version.  
+' Caller should not modify the session briefs in the list as they are not copies
+' but are pointers to the current session brief list.
+Public Sub SessionBriefListGetSortedSessionBriefs As List
+	Dim CurSensorCfgVer As Int = AppVars.SettingsGetSensorConfigVer
+	Return SessionBriefListGetSortedSessionBriefsForSensorCfg(CurSensorCfgVer)
+End Sub
+
+' Return a list of SessionBriefData instances that are sorted in the internal order we 
 ' maintain in the CurSortSessBriefList List
 ' The caller should not modify the SessionBriefData instances as they are not copies
 ' but are the actual instances in the internal current list.
-Public Sub SessionBriefListGetSortedSessionBriefs As List
+Private Sub SessionBriefListGetAllSortedSessionBriefs As List
 	Dim SortedSessBriefList As List
 	SortedSessBriefList.Initialize
 	
@@ -991,7 +1029,6 @@ Public Sub SessionBriefListGetSortedSessionBriefs As List
 	
 	Return SortedSessBriefList
 End Sub
-
 
 Private Sub SessionBriefListAddSessionBrief(SessBriefToAdd As SessionBriefData, SortIt As Boolean)
 	Dim OnePair As SortableSessBriefPair
