@@ -169,9 +169,7 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData, SetScoreVisTemplate A
 	' Session Name
 	NewItemPanel.SetColorAndBorder(Colors.ARGB(255, 255, 255, 255), 1dip, Colors.ARGB(255, 0, 0, 0), 0dip)
 
-	' NPS TODO, remove sensor config version from name
-	'SessionClvItemNameLabel.Text = SessBrief.SessionName
-	SessionClvItemNameLabel.Text = SessBrief.SessionName & " SensorCfgVer: " & SessBrief.SessionSensorConfigVer
+	SessionClvItemNameLabel.Text = SessBrief.SessionName
 	SessionClvItemNameLabel.Top = 0
 	SessionClvItemNameLabel.Height = TopRowHeight
 	UiHelper.HorizCenterAndSetWidthInParent(SessionClvItemNameLabel, MiddleWidth)

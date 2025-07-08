@@ -815,8 +815,8 @@ Private Sub SetTitleForSessToView
 		SessName = SessName & "..."
 	End If
 	
-	'B4XPages.SetTitle(Me, "Viewing: " & SessName)
-	B4XPages.SetTitle(Me, "Viewing: " & SessName & " SensorConfigVer: " & SessToView.GetSensorConfigVer)
+	B4XPages.SetTitle(Me, "Viewing: " & SessName)
+	'B4XPages.SetTitle(Me, "Viewing: " & SessName & " SensorConfigVer: " & SessToView.GetSensorConfigVer)
 	
 
 End Sub
