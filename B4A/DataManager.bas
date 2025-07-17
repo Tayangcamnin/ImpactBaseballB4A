@@ -36,6 +36,9 @@ Sub Class_Globals
 	
 	Dim Const SESSION_BRIEF_FILE_NAME As String = "SessionBriefs.txt"
 	
+	' filename for extended data
+	Dim Const SESSION_EXT_DATA_MAP_FILE_NAME As String = "SessionExtendedData.txt"
+	
 	' All Sessions will use this filename.
 	Dim Const SESSION_VIDEO_FILE_NAME As String = "SessionVideo.mp4"
 	
@@ -56,7 +59,7 @@ Public Sub Initialize
 	
 	COACH_FILENAME_POSTFIX = ".v" & AppConsts.COACH_DATA_VERSION & ".ibcd"  ' Impact Baseball Coach Data file
 	ATHLETE_FILENAME_POSTFIX  = ".v" & AppConsts.ATHLETE_DATA_VERSION & ".ibad"  ' Impact Baseball Athlete Data file
-	SESSION_FILENAME_POSTFIX = ".v" & AppConsts.SESSION_DATA_VERSION & ".ibsd"  ' Impact Baseball Session Data file
+	SESSION_FILENAME_POSTFIX = ".v" & AppConsts.SESSION_DATA_VER_ORIG & ".ibsd"  ' Impact Baseball Session Data file
 
 	
 	LogInfoDataMgr("Data manager directory is: " & DM_BASE_DIR_FULL_PATH)
@@ -1170,8 +1173,16 @@ Public Sub SessionCreate(SessionToStore As Session, Overwrite As Boolean, Create
 	
 	Dim Serializer As B4XSerializator
 	Dim ByteArr() As Byte = Serializer.ConvertObjectToBytes(SessionToStore.GetSessionDataPtr)
-	Dim OutStream As OutputStream = File.OpenOutput(SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId), FileName, False)
+	Dim SessDir As String = SessionGetDirFullPathForId(SessionToStore.GetSessionId, AthId)
+	Dim OutStream As OutputStream = File.OpenOutput(SessDir, FileName, False)
 	OutStream.WriteBytes(ByteArr, 0, ByteArr.Length)
+	
+	If (SessionToStore.GetSessionDataVersion >= AppConsts.SESSION_DATA_VER_EXT) Then
+		' we are storing a session that includes the extended session data map
+		' so write its Extended data map to the same directory
+		File.WriteMap(SessDir, SESSION_EXT_DATA_MAP_FILE_NAME, SessionToStore.GetExtendedDataMap)
+	End If
+	
 	OutStream.Close
 	
 	' Keep a paralell copy of the session as text files to allow for easy human readability.  The text files are never read back in to the app.
@@ -1454,6 +1465,14 @@ Public Sub SessionGetForAthleteAndSessionId(SessId As String, AthId As String) A
 	Dim TheSession As Session
 	TheSession.Initialize
 	TheSession.SetSessionDataPtr(Data)
+
+	If (Data.SessionDataVer >= AppConsts.SESSION_DATA_VER_EXT) Then
+		' need to read the extended data map now
+		If (File.Exists(SessFullPath, SESSION_EXT_DATA_MAP_FILE_NAME)) Then
+			Dim ExtDataMap As Map = File.ReadMap(SessFullPath, SESSION_EXT_DATA_MAP_FILE_NAME)
+			TheSession.SetExtendedDataMap(ExtDataMap)
+		End If
+	End If
 	
 
 	' read Top sample data from separate file

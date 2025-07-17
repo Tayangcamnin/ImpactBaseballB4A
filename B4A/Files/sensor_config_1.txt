@@ -1,0 +1,34 @@
+FileFormatVersion=1
+'MuscleNameId', 'MuscleDisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'
+'Left Ab','Left Ab',14,14
+#'Left Delt','Left Delt',10,10
+'Left Delt','Left Delt',7,10
+'Left Forearm','Left Forearm',12,12
+'Left Oblique','Left Oblique',0,-1
+'Left Pec','Left Pec',4,-1
+# 'Left Pec','Left Pec',13,-1
+#'Left Trap','Left Trap',9,-1
+'Left Trap','Left Trap',6,-1
+'Left Bicept','Left Bicept',-1,13
+'Left Tricept','Left Tricept',-1,9
+'Left Back Thigh','Left Back Thigh',2,2
+'Left Front Thigh','Left Front Thigh',9,9
+'Left Glute','Left Glute',6,6
+'Left Tib','Left Tib',-1,8
+'Left Calf','Left Calf',-1,11
+'Right Ab','Right Ab',3,3
+#'Right Delt','Right Delt',7,7
+'Right Delt','Right Delt',10,7
+'Right Forearm','Right Forearm',5,5
+'Right Oblique','Right Oblique',1,-1
+# 'Right Pec','Right Pec',4,-1
+'Right Pec','Right Pec',13,-1
+#'Right Trap','Right Trap',6,-1
+'Right Trap','Right Trap',9,-1
+'Right Bicept','Right Bicept',-1,4
+'Right Tricept','Right Tricept',-1,6
+'Right Back Thigh','Right Back Thigh',5,5
+'Right Front Thigh','Right Front Thigh',1,1
+'Right Glute','Right Glute',7,7
+'Right Tib','Right Tib',-1,3
+'Right Calf','Right Calf',-1,4

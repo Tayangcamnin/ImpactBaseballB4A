@@ -96,9 +96,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 
 	' set up the combobox for muscles
 	If (MetricsForHitting) Then
-		MetricsMusclesB4XComboBox.SetItems(SessionHelper.CreateMuscleNameHittingList)
+		MetricsMusclesB4XComboBox.SetItems(SessionHelper.CreateMuscleDisplayNameHittingList)
 	Else
-		MetricsMusclesB4XComboBox.SetItems(SessionHelper.CreateMuscleNamePitchingList)
+		MetricsMusclesB4XComboBox.SetItems(SessionHelper.CreateMuscleDisplayNamePitchingList)
 	End If
 	
 	' setup muscle combo box
@@ -107,7 +107,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 '	MetricsMusclesB4XComboBox.cmbBox.Background = ComboDraw
 
 	UniversalMuscleIdsForChartList.Initialize
-	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForName(MetricsMusclesB4XComboBox.SelectedItem, MetricsForHitting)
+	Dim MuscleNameId As String = SessionHelper.MapMuscleDisplayNameToMuscleNameId(MetricsMusclesB4XComboBox.SelectedItem)
+	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForName(MuscleNameId, MetricsForHitting)
 	UniversalMuscleIdsForChartList.Add(UniversalMuscleId)
 	
 	' Heart Rate Chart
@@ -276,16 +277,16 @@ Private Sub SetupMuscleCombo
 		
 		Dim ComboList As List 
 		If (MetricsForHitting) Then
-			ComboList = SessionHelper.CreateMuscleNameHittingList
+			ComboList = SessionHelper.CreateMuscleDisplayNameHittingList
 		Else
-			ComboList = SessionHelper.CreateMuscleNamePitchingList
+			ComboList = SessionHelper.CreateMuscleDisplayNamePitchingList
 		End If
 		'ComboList.InsertAt(0, "All")
 		Dim SortedComboList As List
 		SortedComboList.Initialize
-		For Each MuscleName As String In ComboList
+		For Each MuscleDisplayName As String In ComboList
 			'Dim MuscleNameStr As String = MuscleName
-			SortedComboList.Add(MuscleName)
+			SortedComboList.Add(MuscleDisplayName)
 			SortedComboList.SortCaseInsensitive(True)
 		Next
 		MetricsMusclesB4XComboBox.SetItems(SortedComboList)
@@ -350,7 +351,8 @@ End Sub
 Private Sub MetricsMusclesB4XComboBox_SelectedIndexChanged (Index As Int)
 	ImpLog.LogInfo("Metrics Page, ComboBox changed")
 	UniversalMuscleIdsForChartList.Clear
-	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForName(MetricsMusclesB4XComboBox.SelectedItem, MetricsForHitting)
+	Dim MuscleNameId As String = SessionHelper.MapMuscleDisplayNameToMuscleNameId(MetricsMusclesB4XComboBox.SelectedItem)
+	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForName(MuscleNameId, MetricsForHitting)
 	UniversalMuscleIdsForChartList.Add(UniversalMuscleId)
 	
 	MuscleChart.ConfigureForMuscleActivation(UniversalMuscleIdsForChartList)

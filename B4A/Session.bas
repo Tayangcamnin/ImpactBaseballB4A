@@ -77,7 +77,13 @@ Sub Class_Globals
 	
 	Private TopAvgSensorSampleEnhanced As SensorSampleData
 	Private BottomAvgSensorSampleEnhanced As SensorSampleData
-
+	
+	' Map of key->val where key is a string and val is simple type depending on 
+	' which key it could be an int or string etc.
+	' This is intended to hold extra info that wasn't included in the 
+	' original SessionData struct but needs to be stored and read with
+	' the session
+	Private ExtendedDataMap As Map
 
 End Sub
 
@@ -93,7 +99,7 @@ Public Sub Initialize
 	SESSION_HANDED_NOT_SET = AppConsts.HANDED_UNKNOWN
 
 	Data.Initialize
-	Data.SessionDataVer = AppConsts.SESSION_DATA_VERSION
+	Data.SessionDataVer = AppConsts.SESSION_DATA_VER_CUR
 	Data.SessionId = AppConsts.SESSION_INVALID_ID
 	Data.SessionName = ""
 	Data.SessionHanded = SESSION_HANDED_NOT_SET
@@ -101,6 +107,8 @@ Public Sub Initialize
 	Data.AthleteId = AppConsts.ATHLETE_INVALID_ID
 	Data.SessionVideoFileName = SessionHelper.SESSION_DEFAULT_VIDEO_FILE_NAME
 	Data.SessionDateTimeTicks = SESSION_DATE_TIME_TICKS_NOT_SET
+	ExtendedDataMap.Initialize
+	'SetSensorConfigVer(AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
 	
 	TopConstRateSampleList.Initialize
 	BottomConstRateSampleList.Initialize
@@ -203,7 +211,7 @@ End Sub
 
 ' Clear the entire session including all samples
 Public Sub Clear
-	Data.SessionDataVer = AppConsts.SESSION_DATA_VERSION
+	Data.SessionDataVer = AppConsts.SESSION_DATA_VER_CUR
 	Data.SessionId = AppConsts.SESSION_INVALID_ID
 	Data.SessionName = ""
 	Data.SessionHanded = SESSION_HANDED_NOT_SET
@@ -279,8 +287,8 @@ End Sub
 ' Top and Bottom sensor sample lists will remain unchanged.
 ' Returns True if works or false if doesn't
 Public Sub SetAllExceptSamples (InSessionId As String, InSessionName As String, InSessionHanded As Int, InSessionMotion As Int, _
-	               				InAthleteId As String, InSessionDateTimeTicks As Long) As Boolean
-	Data.SessionDataVer = AppConsts.SESSION_DATA_VERSION
+	               				InAthleteId As String, InSessionDateTimeTicks As Long, InSessSensorConfigVer As Int) As Boolean
+	Data.SessionDataVer = AppConsts.SESSION_DATA_VER_CUR
 	Data.SessionId = InSessionId
 	Data.SessionName = InSessionName
 	Data.SessionHanded = InSessionHanded
@@ -290,9 +298,41 @@ Public Sub SetAllExceptSamples (InSessionId As String, InSessionName As String, 
 	Data.SessionDateTimeTicks = InSessionDateTimeTicks
 	AnalyzeRawDone = False
 	AnalyzeEnhancedDone = False
+	SetSensorConfigVer(InSessSensorConfigVer)
 	Return True
-
 End Sub
+
+
+Public Sub SetSensorConfigVer(SensorConfigVer As Int) As Boolean
+	If ((SensorConfigVer < AppConsts.SENSOR_CONFIG_VER_FIRST) Or (SensorConfigVer > AppConsts.SENSOR_CONFIG_VER_LAST)) Then
+		Return False
+	End If
+	
+	If (Data.SessionDataVer <= AppConsts.SESSION_DATA_VER_ORIG) Then
+		' no extended data in the original session data, we will convert it to the version with extended data
+		Data.SessionDataVer = AppConsts.SESSION_DATA_VER_EXT
+		If (Not(ExtendedDataMap.IsInitialized)) Then
+			ExtendedDataMap.Initialize
+		End If
+	End If
+	
+	ExtendedDataMap.Put(SessionHelper.EXT_KEY_SESS_SENSOR_CONFIG_VER, SensorConfigVer)
+	Return True
+End Sub
+
+
+Public Sub GetSensorConfigVer As Int
+	If (Data.SessionDataVer <= AppConsts.SESSION_DATA_VER_ORIG) Then
+		' no extended data here but we know sensor config for this was the dual garment
+		Return AppConsts.SENSOR_CONFIG_VER_DUAL_GARMENT
+	End If
+	Dim SensorConfigVer As Int = AppConsts.SENSOR_CONFIG_VER_DUAL_GARMENT
+	If (ExtendedDataMap.ContainsKey(SessionHelper.EXT_KEY_SESS_SENSOR_CONFIG_VER)) Then
+		SensorConfigVer = ExtendedDataMap.Get(SessionHelper.EXT_KEY_SESS_SENSOR_CONFIG_VER)
+	End If
+	Return SensorConfigVer
+End Sub
+
 
 ' Set the internal TopSensorSampleList to the list passed in.  
 ' Note: this does not make a copy of the list it just sets the internal 
@@ -381,7 +421,6 @@ Private Sub CopySession(SrcSess As Session, DestSess As Session) As Boolean
 	DestSess.BottomAvgSensorSample = SessionHelper.CloneSensorSampleData(SrcSess.BottomAvgSensorSample)
 
 
-
 	DestSess.TopMaxSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.TopMaxSensorSampleEnhanced)
 	DestSess.BottomMaxSensorSampleEnhanced = SessionHelper.CloneSensorSampleData(SrcSess.BottomMaxSensorSampleEnhanced)
 
@@ -394,19 +433,27 @@ Private Sub CopySession(SrcSess As Session, DestSess As Session) As Boolean
 	DestSess.AnalyzeRawDone = SrcSess.AnalyzeRawDone
 	DestSess.AnalyzeEnhancedDone = SrcSess.AnalyzeEnhancedDone
 	
+	DestSess.ExtendedDataMap.Clear
+	For Each OneKey As String In SrcSess.ExtendedDataMap.Keys
+		Dim OneValObj As Object = SrcSess.ExtendedDataMap.Get(OneKey)
+		If (OneValObj <> Null) Then
+			DestSess.ExtendedDataMap.Put(OneKey, OneValObj)
+		End If
+	Next
+	
 	Return True
 End Sub
 
 
 ' Copy the passed SessionData to this instance's Session data
 ' also updates the SampleList to match
-Public Sub AssignSessionDataFrom(SrcSessData As SessionData) As Boolean
-	If (SessionHelper.CopySessionData(SrcSessData, Data) == False) Then
-		Return False
-	End If
-	
-	Return True
-End Sub
+'Private Sub AssignSessionDataFrom(SrcSessData As SessionData) As Boolean
+'	If (SessionHelper.CopySessionData(SrcSessData, Data) == False) Then
+'		Return False
+'	End If
+'	
+'	Return True
+'End Sub
 
 ' Copy all values of the passed source session to this instance
 Public Sub AssignFrom(Src As Session) As Boolean
@@ -415,14 +462,14 @@ End Sub
 
 
 ' Create a copy of this session's SessionData instance and return it
-Public Sub GetSessionData() As SessionData
-	Dim RetData As SessionData
-	RetData.Initialize
-	If (SessionHelper.CopySessionData(Data, RetData) == False) Then
-		Return Null
-	End If
-	Return RetData
-End Sub
+'Private Sub GetSessionData() As SessionData
+'	Dim RetData As SessionData
+'	RetData.Initialize
+'	If (SessionHelper.CopySessionData(Data, RetData) == False) Then
+'		Return Null
+'	End If
+'	Return RetData
+'End Sub
 
 ' Only public for setting after reading from file
 Public Sub SetSessionDataPtr(DataPtr As SessionData)
@@ -430,8 +477,18 @@ Public Sub SetSessionDataPtr(DataPtr As SessionData)
 End Sub
 
 ' Only public for saving to file.
-Public Sub GetSessionDataPtr() As SessionData
+Public Sub GetSessionDataPtr As SessionData
 	Return Data
+End Sub
+
+' Only public for saving to file.
+Public Sub GetExtendedDataMap As Map
+	Return ExtendedDataMap
+End Sub
+
+' Only public for setting after reading from file
+Public Sub SetExtendedDataMap(ExtMap As Map)
+	ExtendedDataMap = ExtMap
 End Sub
 
 

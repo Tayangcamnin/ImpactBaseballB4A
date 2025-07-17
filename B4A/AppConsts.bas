@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "315"
+	Public Const APP_BUILD_NUMBER As String = "322"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -61,7 +61,10 @@ Sub Process_Globals
 	Public Const HANDED_LAST_VALUE As Int  = HANDED_LEFT
 	Public Const HANDED_UNKNOWN As Int     = 0
 	
-	Public Const SESSION_DATA_VERSION As Int = 1
+	Public Const SESSION_DATA_VER_CUR As Int = 2	' Current version for session data
+	Public Const SESSION_DATA_VER_ORIG As Int = 1	' Original version of session data (no extended attributes)
+	Public Const SESSION_DATA_VER_EXT As Int = 2	' Extended version of session data (with extended attributes)
+	
 	Public Const SESSION_INVALID_ID As String = "S-0"
 	
 	
@@ -195,6 +198,20 @@ Sub Process_Globals
 	Public Const SESS_BRIEF_VER_DEFAULT As Int = 1                          ' the version of the session brief file
 	Public Const EULA_ACCEPTED_DEFAULT As Boolean = False					' default setting specifying if the user has accepted the EULA
 	Public Const LAST_VIDEO_PLAYER_TOP_DEFAULT As Int = 0					' default setting for the last top for video player.
+	Public Const SENSOR_CONFIG_VERSION_DEFAULT As Int = 1					' default sensor config version.
+	
+	
+	' To add a new sensor configuration do the following:
+	'   - Add one to SENSOR_CONFIG_VER_LAST
+	'   - Create a new file in assets directory named "sensor_config_X.text" where X is the new incremented SENSOR_CONFIG_VER_LAST
+	'   - Add values to the end of the arrays below for your new sensor configuration
+	Public Const SENSOR_CONFIG_VER_FIRST As Int = 0							' the first sensor config version value.  Its not shown in the UI
+	Public Const SENSOR_CONFIG_VER_DUAL_GARMENT As Int = 1					' separate garments for hitting/pitching
+	Public Const SENSOR_CONFIG_VER_SINGLE_GARMENT As Int = 2				' single garment for pitching and hitting
+	Public Const SENSOR_CONFIG_VER_LAST As Int = 2							' The last sensor config version
+	Public Const SENSOR_CONFIG_VER_SHORT_DESC() As String = Array As String ("Unknown", "Dual garment", "Single garment")
+	Public Const SENSOR_CONFIG_VER_LONG_DESC() As String = Array As String ("Unknown", "Separate pitching and hitting garments.  Pre H2 2025.", "Single garment for pitching and hitting.  Introduced H2 2025.")
+	Public Const SENSOR_CONFIG_VER_SHOW_IN_UI() As Boolean  = Array As Boolean (False, True, True)
 	
 	' Score scale variant consts
 	Public Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"   ' score scale variants should be named X_score_scale.png where X is the variant number.

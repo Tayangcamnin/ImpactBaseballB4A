@@ -72,6 +72,8 @@ Sub Process_Globals
 	Private Const KEY_EULA_ACCEPTED As String = "EulaAccepted"
 	
 	Private Const KEY_LAST_VIDEO_PLAYER_TOP As String = "LastVideoPlayerTop"
+	
+	Private Const KEY_SENSOR_CONFIG_VERSION As String = "SensorConfigVersion"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -120,6 +122,11 @@ Private Sub ForceNewDefaults
 	' In case we increase the default max sessions per athlete then the old 
 	' setting should be removed and subsequently the default will be used.
 	SettingsMap.Remove(KEY_SESSIONS_MAX_PER_ATHLETE)
+	
+	If (SettingsMap.ContainsKey(KEY_SENSOR_CONFIG_VERSION) And (SettingsGetSensorConfigVer > AppConsts.SENSOR_CONFIG_VER_LAST)) Then
+		SettingsMap.Remove(KEY_SENSOR_CONFIG_VERSION)
+	End If
+	
 	
 End Sub
 
@@ -217,6 +224,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_SESS_BRIEF_VER, AppConsts.SESS_BRIEF_VER_DEFAULT)
 	SettingsDefaultMap.Put(KEY_EULA_ACCEPTED, AppConsts.EULA_ACCEPTED_DEFAULT)
 	SettingsDefaultMap.Put(KEY_LAST_VIDEO_PLAYER_TOP, AppConsts.LAST_VIDEO_PLAYER_TOP_DEFAULT)
+	
+	SettingsDefaultMap.Put(KEY_SENSOR_CONFIG_VERSION, AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
 	
 End Sub
 
@@ -342,7 +351,17 @@ Public Sub SettingsSetLastVideoPlayerTop(NewVal As Int)
 End Sub
 
 
-KEY_LAST_VIDEO_PLAYER_TOP
+''''
+' Gets and returns the sensor config version that is in use
+Public Sub SettingsGetSensorConfigVer As Int
+	Return SettingsGetInt(KEY_SENSOR_CONFIG_VERSION)
+End Sub
+
+' Sets the sensor config version that is in use
+Public Sub SettingsSetSensorConfigVer(NewVal As Int)
+	SettingsSetInt(KEY_SENSOR_CONFIG_VERSION, NewVal)
+End Sub
+
 
 ''''
 

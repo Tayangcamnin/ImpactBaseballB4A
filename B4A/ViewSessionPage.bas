@@ -816,6 +816,7 @@ Private Sub SetTitleForSessToView
 	End If
 	
 	B4XPages.SetTitle(Me, "Viewing: " & SessName)
+	'B4XPages.SetTitle(Me, "Viewing: " & SessName & " SensorConfigVer: " & SessToView.GetSensorConfigVer)
 	
 
 End Sub
@@ -1473,7 +1474,9 @@ End Sub
 ' Return true if changed session or false if didn't because already at first session
 Private Sub PreviousSession As Boolean
 	Dim RetVal As Boolean = False
+	
 	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs
+	
 	Dim Index As Int = 0
 	For Index = 0 To SortedSessBriefs.Size - 1
 		Dim OneSessBrief As SessionBriefData = SortedSessBriefs.Get(Index)
@@ -1498,6 +1501,7 @@ End Sub
 Private Sub NextSession As Boolean
 	Dim RetVal As Boolean = False
 	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs
+	
 	Dim Index As Int = 0
 	For Index = 0 To SortedSessBriefs.Size - 1
 		Dim OneSessBrief As SessionBriefData = SortedSessBriefs.Get(Index)

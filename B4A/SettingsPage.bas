@@ -61,14 +61,26 @@ Sub Class_Globals
 	Private ScoreUi As ScoreVis
 	Private ScoreVariantToSet As Int
 
-	Private SettingsShowScoreScaleLabel As Label            'ignore
-	Private SettingsShowScoreScaleB4XSwitch As B4XSwitch	'ignore
+	Private SettingsShowScoreScaleLabel As Label            	'ignore
+	Private SettingsShowScoreScaleB4XSwitch As B4XSwitch		'ignore
+	
+	Private SettingsSensorConfigB4XPlusMinus As B4XPlusMinus	'ignore
+	Private SettingsSensorConfigVerLabel As Label 				'ignore
+	Private SettingsSensorConfigDescriptionLabel As Label		'ignore
+	Private InitSensorConfigVer As Int = -1                     'sensor config version when page opened
 End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
 	ImportSettingsContentChooser.Initialize("ImportSettingsContentChooser")
 	Return Me
+End Sub
+
+Private Sub SetSensorConfigLongDescription(SensorConfigVer As Int)
+	SettingsSensorConfigDescriptionLabel.Text = AppConsts.SENSOR_CONFIG_VER_LONG_DESC(SensorConfigVer)
+	If (SensorConfigVer == AppConsts.SENSOR_CONFIG_VERSION_DEFAULT) Then
+		SettingsSensorConfigDescriptionLabel.Text = SettingsSensorConfigDescriptionLabel.Text & " (Default)"
+	End If
 End Sub
 
 'This event will be called once, before the page becomes visible.
@@ -145,7 +157,37 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsLogToFileLabel, SettingsLogToFileB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
 
+	' The sensor configuration version	
+	SettingsSensorConfigVerLabel.Top = SettingsAllowSkipPairingLabel.Top + SettingsAllowSkipPairingLabel.Height + (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterInParent(SettingsSensorConfigVerLabel)
+	
+	SettingsSensorConfigB4XPlusMinus.lblMinus.TextSize = 40
+	SettingsSensorConfigB4XPlusMinus.lblMinus.TextColor = Colors.Black
+	SettingsSensorConfigB4XPlusMinus.lblPlus.TextSize = 40
+	SettingsSensorConfigB4XPlusMinus.lblPlus.TextColor = Colors.Black
+	SettingsSensorConfigB4XPlusMinus.mBase.Top = SettingsSensorConfigVerLabel.Top + SettingsSensorConfigVerLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	
+	Dim SensorConfigShortDescList As List
+	SensorConfigShortDescList.Initialize
+	Dim ConfigIndex As Int = 0
+	For ConfigIndex = AppConsts.SENSOR_CONFIG_VER_FIRST To AppConsts.SENSOR_CONFIG_VER_LAST
+		If (AppConsts.SENSOR_CONFIG_VER_SHOW_IN_UI(ConfigIndex) == False) Then
+			Continue
+		End If
+		SensorConfigShortDescList.Add(AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(ConfigIndex))
+	Next
+	SettingsSensorConfigB4XPlusMinus.SetStringItems(SensorConfigShortDescList)
+	SettingsSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
 
+	SettingsSensorConfigB4XPlusMinus.mBase.Width = 0.9 * SettingsDevicePanel.Width
+	SettingsSensorConfigB4XPlusMinus.Base_Resize(0.9 * SettingsDevicePanel.Width, SettingsSensorConfigB4XPlusMinus.mBase.Height)
+	UiHelper.HorizCenterInParent(SettingsSensorConfigB4XPlusMinus.mBase)
+
+	' Sensor Config description label
+	SettingsSensorConfigDescriptionLabel.Top = SettingsSensorConfigB4XPlusMinus.mBase.Top + SettingsSensorConfigB4XPlusMinus.mBase.Height + 2dip
+	SettingsSensorConfigDescriptionLabel.Width = SettingsDevicePanel.Width * 0.9
+	UiHelper.HorizCenterInParent(SettingsSensorConfigDescriptionLabel)
+	
 	' Populate log level combo box
 	Dim LogLevelsList As List
 	LogLevelsList.Initialize
@@ -165,15 +207,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ScoreVisPanel.Top = SessionScoreVisualLabel.Top + SessionScoreVisualLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	
 	ScoreUi.Initialize(ScoreVisPanel)
-	
 
 	' Show score scale in view sessions
 	SettingsShowScoreScaleLabel.Top = ScoreVisPanel.Top + ScoreVisPanel.Height + (3*AppConsts.DEFAULT_CONTROL_SPACING)
 	Dim ScaleLabelMidY As Int = SettingsShowScoreScaleLabel.Top + (0.5 * SettingsShowScoreScaleLabel.Height)
 	SettingsShowScoreScaleB4XSwitch.mBase.Top = ScaleLabelMidY - (SettingsShowScoreScaleB4XSwitch.mBase.Height / 2.0)
 	UiHelper.HorizCenterTwoInParent(SettingsShowScoreScaleLabel, SettingsShowScoreScaleB4XSwitch.mBase)
-
-
+	
 End Sub
 
 
@@ -218,6 +258,11 @@ Private Sub SettingsToPage
 	
 	SettingsShowScoreScaleB4XSwitch.Value = AppVars.SettingsGetViewSessionShowScoreScale
 	
+	' Sensor config
+	Dim SensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
+	SettingsSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(SensorConfigVer)
+	SetSensorConfigLongDescription(SensorConfigVer)
+	InitSensorConfigVer = SensorConfigVer
 End Sub
 
 
@@ -243,6 +288,13 @@ Private Sub PageToSettings
 
 	' Allow skip pairing step
 	AppVars.SettingsSetAllowSkipPairing(SettingsAllowSkipPairingB4XSwitch.Value)
+	
+	' config
+	Dim NewSensorConfigVer As Int = GetSensorConfigVerFromPage
+	If (NewSensorConfigVer <> -1) Then
+		AppVars.SettingsSetSensorConfigVer(NewSensorConfigVer)
+		SessionHelper.SetSensorConfigForCurrentVersion
+	End If
 
 	' Logging enabled
 	AppVars.SettingsSetLogEnabled(SettingsLogEnabledB4XSwitch.Value)
@@ -261,6 +313,21 @@ Private Sub PageToSettings
 
 End Sub
 
+
+' Returns the currently selected sensor config version from the page or -1 if error
+Private Sub GetSensorConfigVerFromPage As Int
+	Dim NewConfigVerShortDesc As String = SettingsSensorConfigB4XPlusMinus.SelectedValue
+	For ConfigIndex = AppConsts.SENSOR_CONFIG_VER_FIRST To AppConsts.SENSOR_CONFIG_VER_LAST
+		If (NewConfigVerShortDesc == AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(ConfigIndex)) Then
+			' this is the short description that was selected in the UI, get the index, it is the config version to use
+			Return ConfigIndex
+		End If
+	Next
+	
+	' Should really never get here
+	ImpLog.LogError("SettingsPage - could not find the sensor config short description")
+	Return -1
+End Sub
 
 
 ' Call like this: 
@@ -536,4 +603,11 @@ Private Sub ScoreVisPanel_Click
 	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
 	ScoreUi.SetScore(90, False)
 
+End Sub
+
+
+Private Sub SettingsSensorConfigB4XPlusMinus_ValueChanged (Value As Object)
+	Dim NewSensorConfigVer As Int = GetSensorConfigVerFromPage
+	SetSensorConfigLongDescription(NewSensorConfigVer)
+	PageHasChanged = True
 End Sub

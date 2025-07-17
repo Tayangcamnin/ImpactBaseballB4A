@@ -73,21 +73,21 @@ Private Sub SetupBaseNameList
 	End If
 
 	LeftVsRightBaseNameList.Clear
-	Dim MuscleNameList As List
-	MuscleNameList.Initialize
-	MuscleNameList = SessionHelper.CreateMuscleNameDefaultList 
+	Dim MuscleDisplayNameList As List
+	MuscleDisplayNameList.Initialize
+	MuscleDisplayNameList = SessionHelper.CreateMuscleDisplayNameDefaultList
 	
 	Dim MuscleNameMap As Map
 	MuscleNameMap.Initialize
 	Dim Index As Int
-	For Index = 0 To MuscleNameList.Size - 1
-		Dim MuscleName As String = MuscleNameList.Get(Index)
-		MuscleNameMap.Put(MuscleName.Trim.ToLowerCase, Index)
+	For Index = 0 To MuscleDisplayNameList.Size - 1
+		Dim MuscleNameId As String = MuscleDisplayNameList.Get(Index)
+		MuscleNameMap.Put(MuscleNameId.Trim.ToLowerCase, Index)
 	Next
-	For Index = 0 To MuscleNameList.Size - 1
-		MuscleName = MuscleNameList.Get(Index)
-		If (MuscleName.Trim.ToLowerCase.StartsWith("left ")) Then
-			Dim BaseName As String = MuscleName.Trim.SubString(5)
+	For Index = 0 To MuscleDisplayNameList.Size - 1
+		MuscleNameId = MuscleDisplayNameList.Get(Index)
+		If (MuscleNameId.Trim.ToLowerCase.StartsWith("left ")) Then
+			Dim BaseName As String = MuscleNameId.Trim.SubString(5)
 			If (MuscleNameMap.ContainsKey("right " & BaseName.Trim.ToLowerCase)) Then
 				' we have a base name to save
 				LeftVsRightBaseNameList.Add(BaseName)
@@ -129,7 +129,7 @@ End Sub
 
 ' Adds left vs right comparison for muscle with a basename to the page.  Controls will be dynamically
 ' Added  to the page as needed.
-' BaseName is the universal name for the muscle minus the "Left " or "Right " at the beginning
+' BaseName is the muscle display name for the muscle minus the "Left " or "Right " at the beginning
 ' Index a zero based index that determins where the comparison will be placed on the page.  
 '       if Index is zero then its the first comparison, if its 1 then its the second comparison
 '       on the page and so on.
@@ -208,11 +208,14 @@ End Sub
 Private Sub GetRightDomForBasename(BaseName As String) As Float
 	Dim RightAvgMax As Int
 	Dim LeftAvgMax As Int
-	Dim RightMuscleName As String = "Right " & BaseName
-	Dim LeftMuscleName As String = "Left " & BaseName
+	Dim RightMuscleDisplayName As String = "Right " & BaseName
+	Dim LeftMuscleDisplayName As String = "Left " & BaseName
 	
-	Dim LeftUniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(LeftMuscleName)
-	Dim RightUniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(RightMuscleName)
+	Dim RightMuscleNameId As String = SessionHelper.MapMuscleDisplayNameToMuscleNameId(RightMuscleDisplayName)
+	Dim LeftMuscleNameId As String = SessionHelper.MapMuscleDisplayNameToMuscleNameId(LeftMuscleDisplayName)
+	
+	Dim LeftUniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(LeftMuscleNameId)
+	Dim RightUniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(RightMuscleNameId)
 
 	LeftAvgMax = SessionHelper.UniversalMuscleIdValue(LeftUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
 	RightAvgMax = SessionHelper.UniversalMuscleIdValue(RightUniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)

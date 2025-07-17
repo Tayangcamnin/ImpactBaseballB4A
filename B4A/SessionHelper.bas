@@ -10,6 +10,43 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 	
+	'------------------------------------------------------------------------
+	' Terminology
+	'------------------------------------------------------------------------
+	' Universal Muscle ID:
+	' This is a single Int that can be used to identify a muscle sensor from either the top
+	' or bottom garment core.  If you know a muscle sensor index and if it came from the top or bottom garment
+	' then you can create a universal ID for it.  Also if you have universal muscle ID you can determine if it came
+	' from the top or bottom and which sensor it came from.  
+	'
+	' Sensor ID or Sensor Index:
+	' This is an Int between 0 and SESSION_TOP_NUM_SENSORS-1 for top sensors or
+	' between 0 and SESSION_BOTTOM_NUM_SENSORS-1.  When a sample is read from the top or bottom core
+	' it will provide values for each sensor in an array and the index of the value is what indicates
+	' which sensor each sample came from.
+	
+	' Top Sensor ID or Top Sensor Index:
+	' This is a Sensor ID from the top (shirt) garment's core device
+	
+	' Bottom Sensor ID or Bottom Sensor Index:
+	' This is a Sensor ID from the bottom (pants) garment's core device
+
+	' Muscle Name ID:
+	' Is a string that uniquely identifies a muscle that is supported by the app
+	' The valid MuscleNameIds are in the constants MUSCLE_NAME_XXX in this file.
+	' Not every supported muscle in this set of muscles needs to be configured for
+	' For or even have a corresponding sensor in the garments.  But this set of muscles
+	' are the only muscles possible to configure and the only muscles for which
+	' the avatars have corresponding color levels.  This is used as a key to get other info
+	' for a muscle.  If MuscleNameIds are changed via the MUSCLE_NAME_ID_XXX consts
+	' then contents of the sensor_config_X.txt files in the Assets dir must be changed to match
+	
+	' Muscle Display Name or Display Name:
+	' Is the name for a muscle that is suitable to display to the user.  It should also be unique 
+	' but should be clear and consise for user so it can be displayed in a list or dropdown
+	'------------------------------------------------------------------------
+	
+
 	Public Const SESSION_DEFAULT_VIDEO_FILE_NAME As String = "SessionVideo.mp4"
 	
 	' Number of sensors per core and hence the number of data values per sample
@@ -22,32 +59,54 @@ Sub Process_Globals
 	' definitions share the same values usch as right bicept and 
 	' right peck.  The type of session hitting or pitching must be known
 	' to know how to interpret the data at that index and map it to a muscle
-	Public Const TOP_SEN_FIRST As Int  = 0  ' First sensor
-	Public Const TOP_SEN_INVALID As Int = -1 ' an invalid Sensor ID
+	Private Const TOP_SEN_FIRST As Int  = 0  ' First sensor
+	Private Const TOP_SEN_INVALID As Int = -1 ' an invalid Sensor ID
 	
-	Public Const TOP_SEN_LF_LOW_AB As Int  = TOP_SEN_FIRST + 0 ' 1 in doc, aka oblique.Hitting.. Left Lower Ab
-	Public Const TOP_SEN_RT_LOW_AB As Int  = TOP_SEN_FIRST + 1 ' 2 in doc, aka oblique.Hitting.. Right Lower Ab
-	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 2 ' 3 in doc?
-	Public Const TOP_SEN_RT_UP_AB As Int   = TOP_SEN_FIRST + 3 ' 4 in doc, aka just ab.......... Right Upper Ab
-	Public Const TOP_SEN_RT_BICEPT As Int  = TOP_SEN_FIRST + 4 ' 5 in doc, Pitching only........ Right Bicept
-	Public Const TOP_SEN_RT_PECK As Int    = TOP_SEN_FIRST + 4 ' 5 in doc, Hitting only......... Right Peck
-	Public Const TOP_SEN_RT_FOREARM As Int = TOP_SEN_FIRST + 5 ' 6 in doc....................... Right Forearm
-	Public Const TOP_SEN_RT_TRAP As Int    = TOP_SEN_FIRST + 6 ' 7 in doc. Hitting Only......... Right Trap
-	Public Const TOP_SEN_RT_TRICEPT As Int = TOP_SEN_FIRST + 6 ' 7 in doc. Pitching Only........ Right Tricept
-	Public Const TOP_SEN_RT_DELT As Int    = TOP_SEN_FIRST + 7 ' 8 in doc....................... Right Deltoid
-	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 8 ' 9 in doc?
-	Public Const TOP_SEN_LF_TRAP As Int    = TOP_SEN_FIRST + 9 ' 10 in doc. Hitting Only........ Left Trap
-	Public Const TOP_SEN_LF_TRICEPT As Int = TOP_SEN_FIRST + 9 ' 10 in doc. Pitching Only....... Left Tricept
-	Public Const TOP_SEN_LF_DELT As Int    = TOP_SEN_FIRST + 10 ' 11 in doc..................... Left Deltoid
-	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 11 ' 12 in doc?
-	Public Const TOP_SEN_LF_FOREARM As Int = TOP_SEN_FIRST + 12 ' 13 in doc..................... Left Forearm
-	Public Const TOP_SEN_LF_BICEPT As Int  = TOP_SEN_FIRST + 13 ' 14 in doc, Pitching Only...... Left Bicept
-	Public Const TOP_SEN_LF_PECK As Int    = TOP_SEN_FIRST + 13 ' 14 in doc, Hitting Only....... Left Peck
-	Public Const TOP_SEN_LF_UP_AB As Int   = TOP_SEN_FIRST + 14 ' 15 in doc, aka just ab ....... Left Upper Ab
-	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 15 ' 16 in doc?
-								   
-	Public Const TOP_SEN_LAST As Int  = SESSION_TOP_NUM_SENSORS-1        ' last muscle,  but its unknown
-	Public Const TOP_SEN_COUNT As Int = TOP_SEN_LAST - TOP_SEN_FIRST + 1 ' number of muscles
+	' Single garment model constants for top (shirt)
+	Private TOP_SEN_LF_LOW_AB As Int  = TOP_SEN_FIRST + 0  '1  in doc, aka oblique. Left Lower Ab
+	Private TOP_SEN_RT_LOW_AB As Int  = TOP_SEN_FIRST + 1  '2  in doc, aka oblique. Right Lower Ab
+	Private TOP_SEN_RT_TRAP As Int    = TOP_SEN_FIRST + 2  '3  in doc, Right Trap
+	Private TOP_SEN_RT_PECK As Int    = TOP_SEN_FIRST + 3  '4  in doc, Right Peck
+	Private TOP_SEN_RT_BICEPT As Int  = TOP_SEN_FIRST + 4  '5  in doc, Right Bicept
+	Private TOP_SEN_RT_DELT As Int    = TOP_SEN_FIRST + 5  '6  in doc, Right Deltoid
+	Private TOP_SEN_RT_TRICEPT As Int = TOP_SEN_FIRST + 6 ' 7  in doc, Right Tricept
+	Private TOP_SEN_RT_FOREARM As Int = TOP_SEN_FIRST + 7  '8  in doc, Right Forearm
+	Private TOP_SEN_LF_TRAP As Int    = TOP_SEN_FIRST + 8  '9 in doc, Left Trap
+	Private TOP_SEN_LF_TRICEPT As Int = TOP_SEN_FIRST + 9  '10  in doc, Left Tricept
+	Private TOP_SEN_LF_FOREARM As Int = TOP_SEN_FIRST + 10 '11 in doc, Left Forearm
+	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 11 '12 in doc, ???
+	Private TOP_SEN_LF_DELT As Int    = TOP_SEN_FIRST + 12 '13 in doc, Left Deltoid
+	Private TOP_SEN_LF_BICEPT As Int  = TOP_SEN_FIRST + 13 '14 in doc, Left Bicept
+	Private TOP_SEN_LF_PECK As Int    = TOP_SEN_FIRST + 14 '15 in doc, Left Peck
+	' No longer valid: TOP_SEN_LF_UP_AB and TOP_SEN_RT_UP_AB
+	Private TOP_SEN_LF_UP_AB As Int = TOP_SEN_INVALID
+	Private TOP_SEN_RT_UP_AB As Int = TOP_SEN_INVALID
+	
+
+' Two garment model (one for pitching and one for hitting) constants for top garment (shirt)
+'	Public Const TOP_SEN_LF_LOW_AB As Int  = TOP_SEN_FIRST + 0 ' 1 in doc, aka oblique.Hitting.. Left Lower Ab
+'	Public Const TOP_SEN_RT_LOW_AB As Int  = TOP_SEN_FIRST + 1 ' 2 in doc, aka oblique.Hitting.. Right Lower Ab
+'	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 2 ' 3 in doc?
+'	Public Const TOP_SEN_RT_UP_AB As Int   = TOP_SEN_FIRST + 3 ' 4 in doc, aka just ab.......... Right Upper Ab
+'	Public Const TOP_SEN_RT_BICEPT As Int  = TOP_SEN_FIRST + 4 ' 5 in doc, Pitching only........ Right Bicept
+'	Public Const TOP_SEN_RT_PECK As Int    = TOP_SEN_FIRST + 4 ' 5 in doc, Hitting only......... Right Peck
+'	Public Const TOP_SEN_RT_FOREARM As Int = TOP_SEN_FIRST + 5 ' 6 in doc....................... Right Forearm
+'	Public Const TOP_SEN_RT_TRAP As Int    = TOP_SEN_FIRST + 6 ' 7 in doc. Hitting Only......... Right Trap
+'	Public Const TOP_SEN_RT_TRICEPT As Int = TOP_SEN_FIRST + 6 ' 7 in doc. Pitching Only........ Right Tricept
+'	Public Const TOP_SEN_RT_DELT As Int    = TOP_SEN_FIRST + 7 ' 8 in doc....................... Right Deltoid
+'	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 8 ' 9 in doc?
+'	Public Const TOP_SEN_LF_TRAP As Int    = TOP_SEN_FIRST + 9 ' 10 in doc. Hitting Only........ Left Trap
+'	Public Const TOP_SEN_LF_TRICEPT As Int = TOP_SEN_FIRST + 9 ' 10 in doc. Pitching Only....... Left Tricept
+'	Public Const TOP_SEN_LF_DELT As Int    = TOP_SEN_FIRST + 10 ' 11 in doc..................... Left Deltoid
+'	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 11 ' 12 in doc?
+'	Public Const TOP_SEN_LF_FOREARM As Int = TOP_SEN_FIRST + 12 ' 13 in doc..................... Left Forearm
+'	Public Const TOP_SEN_LF_BICEPT As Int  = TOP_SEN_FIRST + 13 ' 14 in doc, Pitching Only...... Left Bicept
+'	Public Const TOP_SEN_LF_PECK As Int    = TOP_SEN_FIRST + 13 ' 14 in doc, Hitting Only....... Left Peck
+'	Public Const TOP_SEN_LF_UP_AB As Int   = TOP_SEN_FIRST + 14 ' 15 in doc, aka just ab ....... Left Upper Ab
+'	' What is    TOP_SEN_XXXXXXX As Int      TOP_SEN_FIRST + 15 ' 16 in doc?
+'								   
+	Public Const TOP_SEN_LAST As Int  = SESSION_TOP_NUM_SENSORS-1        ' last sensor,  but its unknown
+	Public Const TOP_SEN_COUNT As Int = TOP_SEN_LAST - TOP_SEN_FIRST + 1 ' number of possible top sensors
 
 
 	' Bottom Sensor muscle definitions
@@ -59,81 +118,111 @@ Sub Process_Globals
 	Public Const BOT_SEN_FIRST As Int  = 0  ' First sensor
 	Public Const BOT_SEN_INVALID As Int = -1 ' an invalid Sensor ID
 	
+' Two garment model (one for pitching and one for hitting) constants for bottom garment (pants)
+'	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 0 ' 1 in doc?
+'	Public Const BOT_SEN_RT_THIGH As Int      = BOT_SEN_FIRST + 1 ' 2 in doc. AKA Rectus Femoris.. Right Thigh
+'	Public Const BOT_SEN_LF_BACK_THIGH As Int = BOT_SEN_FIRST + 2 ' 3 in doc. AKA Femoris in doc.. Left Back Thigh
+'	Public Const BOT_SEN_RT_TIB As Int        = BOT_SEN_FIRST + 3 ' 4 in doc, Pitching only ...... Right Tibialis
+'	Public Const BOT_SEN_RT_CALF As Int       = BOT_SEN_FIRST + 4 ' 5 in doc, Pitching only ...... Right Calf
+'	Public Const BOT_SEN_RT_BACK_THIGH As Int = BOT_SEN_FIRST + 5 ' 6 in doc. AKA Femoris in doc.. Right Back thigh
+'	Public Const BOT_SEN_LF_GLUTE As Int      = BOT_SEN_FIRST + 6 ' 7 in doc...................... Left Glute
+'	Public Const BOT_SEN_RT_GLUTE As Int      = BOT_SEN_FIRST + 7 ' 8 in doc...................... Right Glute
+'	Public Const BOT_SEN_LF_TIB As Int        = BOT_SEN_FIRST + 8 ' 9 in doc, Pitching only....... Left Tibialis
+'	Public Const BOT_SEN_LF_THIGH As Int      = BOT_SEN_FIRST + 9 ' 10 in doc AKA Rectus Femoris.. Left Thigh
+'	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 10 '11 in doc?
+'	Public Const BOT_SEN_LF_CALF As Int       = BOT_SEN_FIRST + 11 '12 in doc, Pitching only ..... Left Calf
+'	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 12 '13 in doc?
+'	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 13 '14 in doc?
+'	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 14 '15 in doc?
+'	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 15 '16 in doc?
+
+' Single garment model (blue samples) consts for bottom garment (pants)
 	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 0 ' 1 in doc?
-	Public Const BOT_SEN_RT_THIGH As Int      = BOT_SEN_FIRST + 1 ' 2 in doc. AKA Rectus Femoris.. Right Thigh
-	Public Const BOT_SEN_LF_BACK_THIGH As Int = BOT_SEN_FIRST + 2 ' 3 in doc. AKA Femoris in doc.. Left Back Thigh
-	Public Const BOT_SEN_RT_TIB As Int        = BOT_SEN_FIRST + 3 ' 4 in doc, Pitching only ...... Right Tibialis
-	Public Const BOT_SEN_RT_CALF As Int       = BOT_SEN_FIRST + 4 ' 5 in doc, Pitching only ...... Right Calf
-	Public Const BOT_SEN_RT_BACK_THIGH As Int = BOT_SEN_FIRST + 5 ' 6 in doc. AKA Femoris in doc.. Right Back thigh
-	Public Const BOT_SEN_LF_GLUTE As Int      = BOT_SEN_FIRST + 6 ' 7 in doc...................... Left Glute
-	Public Const BOT_SEN_RT_GLUTE As Int      = BOT_SEN_FIRST + 7 ' 8 in doc...................... Right Glute
-	Public Const BOT_SEN_LF_TIB As Int        = BOT_SEN_FIRST + 8 ' 9 in doc, Pitching only....... Left Tibialis
-	Public Const BOT_SEN_LF_THIGH As Int      = BOT_SEN_FIRST + 9 ' 10 in doc AKA Rectus Femoris.. Left Thigh
-	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 10 '11 in doc?
-	Public Const BOT_SEN_LF_CALF As Int       = BOT_SEN_FIRST + 11 '12 in doc, Pitching only ..... Left Calf
-	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 12 '13 in doc?
-	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 13 '14 in doc?
-	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 14 '15 in doc?
-	' What is    BOT_SEN_XXXXXXX As Int         BOT_SEN_FIRST + 15 '16 in doc?
+	Private BOT_SEN_RT_THIGH As Int      = BOT_SEN_FIRST + 1 ' 2 in doc. AKA Rectus Femoris.. Right Thigh
+	Private BOT_SEN_LF_BACK_THIGH As Int = BOT_SEN_FIRST + 2 ' 3 in doc. AKA Femoris in doc.. Left Back Thigh
+	'What is    BOT_SEN_XXXXXXX As Int        = BOT_SEN_FIRST + 3 ' 4 in doc, Pitching only ...... Right Tibialis
+	'What is    BOT_SEN_XXXXXXX As Int        = BOT_SEN_FIRST + 4 ' 5 in doc, Pitching only ...... Right Calf
+	Private BOT_SEN_RT_BACK_THIGH As Int = BOT_SEN_FIRST + 5 ' 6 in doc. AKA Femoris in doc.. Right Back thigh
+	Private BOT_SEN_LF_GLUTE As Int      = BOT_SEN_FIRST + 6 ' 7 in doc...................... Left Glute
+	Private BOT_SEN_RT_GLUTE As Int      = BOT_SEN_FIRST + 7 ' 8 in doc...................... Right Glute
+	'What is    BOT_SEN_XXXXXXX As Int          BOT_SEN_FIRST + 8 ' 9 in doc, ?
+	Private BOT_SEN_LF_THIGH As Int      = BOT_SEN_FIRST + 9 ' 10 in doc AKA Rectus Femoris.. Left Thigh
+	'What is    BOT_SEN_XXXXXXX As Int          BOT_SEN_FIRST + 10 '11 in doc, ?
+	'What is    BOT_SEN_XXXXXXX As Int          BOT_SEN_FIRST + 11 '12 in doc, ?
+	'What is    BOT_SEN_XXXXXXX As Int          BOT_SEN_FIRST + 12 '13 in doc, ?
+	'What is    BOT_SEN_XXXXXXX As Int          BOT_SEN_FIRST + 13 '14 in doc, ?
+	'What is    BOT_SEN_XXXXXXX As Int          BOT_SEN_FIRST + 14 '15 in doc, ?
+	'What is    BOT_SEN_XXXXXXX As Int          BOT_SEN_FIRST + 15 '16 in doc, ?
+	' no longer valid: BOT_SEN_RT_TIB, BOT_SEN_LF_TIB, BOT_SEN_RT_CALF, BOT_SEN_LF_CALF
+	Private BOT_SEN_RT_TIB As Int = BOT_SEN_INVALID
+	Private BOT_SEN_LF_TIB As Int = BOT_SEN_INVALID
+	Private BOT_SEN_RT_CALF As Int = BOT_SEN_INVALID
+	Private BOT_SEN_LF_CALF As Int = BOT_SEN_INVALID
 	
-	Public Const BOT_SEN_LAST As Int  = SESSION_TOP_NUM_SENSORS-1        ' last muscle, but its known
-	Public Const BOT_SEN_COUNT As Int = BOT_SEN_LAST - BOT_SEN_FIRST + 1 ' number of sensors
+	Public Const BOT_SEN_LAST As Int  = SESSION_BOTTOM_NUM_SENSORS-1        ' last muscle, but its known
+	Public Const BOT_SEN_COUNT As Int = BOT_SEN_LAST - BOT_SEN_FIRST + 1    ' number of possible bottom sensors
 	
-	' All the muscle names
-	Public Const MUSCLE_NAME_LF_AB As String = "Left Ab"
-	Public Const MUSCLE_NAME_LF_BACK_THIGH As String = "Left Back Thigh"
-	Public Const MUSCLE_NAME_LF_DELT As String = "Left Delt"
-	Public Const MUSCLE_NAME_LF_FOREARM As String = "Left Forearm"
-	Public Const MUSCLE_NAME_LF_FRONT_THIGH As String = "Left Front Thigh"
-	Public Const MUSCLE_NAME_LF_GLUTE As String = "Left Glute"
-	Public Const MUSCLE_NAME_LF_OBLIQUE As String = "Left Oblique"
-	Public Const MUSCLE_NAME_LF_PEC As String = "Left Pec"
-	Public Const MUSCLE_NAME_LF_TRAP As String = "Left Trap"
-	Public Const MUSCLE_NAME_LF_BICEPT As String = "Left Bicept"
-	Public Const MUSCLE_NAME_LF_TRICEPT As String = "Left Tricept"
-	Public Const MUSCLE_NAME_LF_TIB As String = "Left Tib"
-	Public Const MUSCLE_NAME_LF_CALF As String = "Left Calf"
+	' All the muscle name Ids  These are Unique IDs for each supported muscle.
+	' Not all supported muscles must be configured as an actively configured muscle
+	Public Const MUSCLE_NAME_ID_LF_AB As String = "Left Ab"
+	Public Const MUSCLE_NAME_ID_LF_BACK_THIGH As String = "Left Back Thigh"
+	Public Const MUSCLE_NAME_ID_LF_DELT As String = "Left Delt"
+	Public Const MUSCLE_NAME_ID_LF_FOREARM As String = "Left Forearm"
+	Public Const MUSCLE_NAME_ID_LF_FRONT_THIGH As String = "Left Front Thigh"
+	Public Const MUSCLE_NAME_ID_LF_GLUTE As String = "Left Glute"
+	Public Const MUSCLE_NAME_ID_LF_OBLIQUE As String = "Left Oblique"
+	Public Const MUSCLE_NAME_ID_LF_PEC As String = "Left Pec"
+	Public Const MUSCLE_NAME_ID_LF_TRAP As String = "Left Trap"
+	Public Const MUSCLE_NAME_ID_LF_BICEPT As String = "Left Bicept"
+	Public Const MUSCLE_NAME_ID_LF_TRICEPT As String = "Left Tricept"
+	Public Const MUSCLE_NAME_ID_LF_TIB As String = "Left Tib"
+	Public Const MUSCLE_NAME_ID_LF_CALF As String = "Left Calf"
 	
-	Public Const MUSCLE_NAME_RT_AB As String = "Right Ab"
-	Public Const MUSCLE_NAME_RT_BACK_THIGH As String = "Right Back Thigh"
-	Public Const MUSCLE_NAME_RT_DELT As String = "Right Delt"
-	Public Const MUSCLE_NAME_RT_FOREARM As String = "Right Forearm"
-	Public Const MUSCLE_NAME_RT_FRONT_THIGH As String = "Right Front Thigh"
-	Public Const MUSCLE_NAME_RT_GLUTE As String = "Right Glute"
-	Public Const MUSCLE_NAME_RT_OBLIQUE As String = "Right Oblique"
-	Public Const MUSCLE_NAME_RT_PEC As String = "Right Pec"
-	Public Const MUSCLE_NAME_RT_TRAP As String = "Right Trap"
-	Public Const MUSCLE_NAME_RT_BICEPT As String = "Right Bicept"
-	Public Const MUSCLE_NAME_RT_TRICEPT As String = "Right Tricept"
-	Public Const MUSCLE_NAME_RT_TIB As String = "Right Tib"
-	Public Const MUSCLE_NAME_RT_CALF As String = "Right Calf"
+	Public Const MUSCLE_NAME_ID_RT_AB As String = "Right Ab"
+	Public Const MUSCLE_NAME_ID_RT_BACK_THIGH As String = "Right Back Thigh"
+	Public Const MUSCLE_NAME_ID_RT_DELT As String = "Right Delt"
+	Public Const MUSCLE_NAME_ID_RT_FOREARM As String = "Right Forearm"
+	Public Const MUSCLE_NAME_ID_RT_FRONT_THIGH As String = "Right Front Thigh"
+	Public Const MUSCLE_NAME_ID_RT_GLUTE As String = "Right Glute"
+	Public Const MUSCLE_NAME_ID_RT_OBLIQUE As String = "Right Oblique"
+	Public Const MUSCLE_NAME_ID_RT_PEC As String = "Right Pec"
+	Public Const MUSCLE_NAME_ID_RT_TRAP As String = "Right Trap"
+	Public Const MUSCLE_NAME_ID_RT_BICEPT As String = "Right Bicept"
+	Public Const MUSCLE_NAME_ID_RT_TRICEPT As String = "Right Tricept"
+	Public Const MUSCLE_NAME_ID_RT_TIB As String = "Right Tib"
+	Public Const MUSCLE_NAME_ID_RT_CALF As String = "Right Calf"
 	
 	
-	Private TopSensorToFrontAvatarHittingMap As Map
-	Private TopSensorToFrontAvatarPitchingMap As Map
-	Private TopSensorToFrontAvatarDefaultMap As Map = Null
+	' Map the Top sensor Ids (indices) (0 to SESSION_TOP_NUM_SENSORS) to the Front avatar muscle IDs from FrontAvatarHelper.FT_XXX
+	Private TopSensorIdToFrontAvatarHittingMap As Map
+	Private TopSensorIdToFrontAvatarPitchingMap As Map
+	Private TopSensorIdToFrontAvatarDefaultMap As Map = Null
 	
-	Private TopSensorToBackAvatarHittingMap As Map
-	Private TopSensorToBackAvatarPitchingMap As Map	
-	Private TopSensorToBackAvatarDefaultMap As Map = Null
+	' Map the Top sensor Ids (indices) (0 to SESSION_TOP_NUM_SENSORS) to the Back avatar muscle IDs from BackAvatarHelper.BK_XXX
+	Private TopSensorIdToBackAvatarHittingMap As Map
+	Private TopSensorIdToBackAvatarPitchingMap As Map	
+	Private TopSensorIdToBackAvatarDefaultMap As Map = Null
 
-	Private BottomSensorToFrontAvatarHittingMap As Map
-	Private BottomSensorToFrontAvatarPitchingMap As Map
-	Private BottomSensorToFrontAvatarDefaultMap As Map = Null
+	' Map the bottom sensor Ids (indices) (0 to SESSION_BOTTOM_NUM_SENSORS) to the Front avatar muscle IDs from FrontAvatarHelper.FT_XXX
+	Private BottomSensorIdToFrontAvatarHittingMap As Map
+	Private BottomSensorIdToFrontAvatarPitchingMap As Map
+	Private BottomSensorIdToFrontAvatarDefaultMap As Map = Null
 
-	Private BottomSensorToBackAvatarHittingMap As Map
-	Private BottomSensorToBackAvatarPitchingMap As Map
-	Private BottomSensorToBackAvatarDefaultMap As Map = Null
+	' Map the bottom sensor Ids (indices) (0 to SESSION_BOTTOM_NUM_SENSORS) to the Back avatar muscle IDs from BackAvatarHelper.BK_XXX
+	Private BottomSensorIdToBackAvatarHittingMap As Map
+	Private BottomSensorIdToBackAvatarPitchingMap As Map
+	Private BottomSensorIdToBackAvatarDefaultMap As Map = Null
 	
 	' The Keys For these maps are are universal muscle Ids
-	' The Values for these maps are the muscle names.
-	Private MuscleIdToNameHittingMap As Map
-	Private MuscleIdToNamePitchingMap As Map
-	Private MuscleIdToNameDefaultMap As Map = Null
+	' The Values for these maps are the Muscle Name Ids.
+	Private UnivMuscleIdToMuscleNameIdHittingMap As Map
+	Private UnivMuscleIdToMuscleNameIdPitchingMap As Map
+	Private UnivMuscleIdToMuscleNameIdDefaultMap As Map = Null
 	
-	Private MuscleNameToIdHittingMap As Map
-	Private MuscleNameToIdPitchingMap As Map
-	Private MuscleNameToIdDefaultMap As Map = Null
+	' Muscle Name Id String is key and Universal muscle Id is the value for these
+	Private MuscleNameIdToUnivMuscleIdHittingMap As Map
+	Private MuscleNameIdToUnivMuscleIdPitchingMap As Map
+	Private MuscleNameIdToUnivMuscleIdDefaultMap As Map = Null
 	
 	' Session Import/Export filename suffixes that are appended onto
 	' the base file name when importing and exporting a session
@@ -157,6 +246,7 @@ Sub Process_Globals
 	Dim Const KEY_SESS_EXP_IS_LEFT_HANDED As String = "IsLeftHanded"
 	Dim Const KEY_SESS_EXP_IS_RIGHT_HANDED As String = "IsRightHanded"
 	Dim Const KEY_SESS_EXP_DB_VID_FILENAME As String = "VideoFileName"
+	Dim Const KEY_SESS_EXP_SENSOR_CONFIG_VER As String = "SensorConfigVersion"
 	
 	' Session import/export header file fields that are meta data.
 	' Meta data fields are not meant to be imported back in but are there for
@@ -175,174 +265,466 @@ Sub Process_Globals
 	Dim Const KEY_SESS_EXP_EXTRA_SESS_ENHANCED_MOVING_AVG_SECS As String = "EnhancedSamplesMovingAvgSeconds"
 
 	
+	Private AllMuscleNameIdsSet As B4XSet				' set of all muscle name IDs that are supported
+	Private TopMuscleNameIdsSet As B4XSet				' Set of all top muscles that are supported
+	Private BottomMuscleNameIdsSet As B4XSet			' Set of all bottom muscles that are supported
+	Private MuscleNameIdToFrontAvatarMap As Map 		' Map of muscle name id strings to front avatar muscles in FrontAvatarHelper
+	Private MuscleNameIdToBackAvatarMap As Map  		' Map of muscle name id strings to back avatar muscles in BackAvatarHelper
+	Private MuscleNameIdToMuscleDisplayNameMap As Map 	' Map of muscle name id strings to a display name suitable for the user
+	Private MuscleDisplayNameToMuscleNameIdMap As Map 	' map of muscle display name strings to muscle name id strings
+
+	Private CURRENT_SENSOR_CONFIG_FILE_FORMAT_VERSION As Int = 1
+	Private SENSOR_CONFIG_BASE_FILENAME As String = "sensor_config"
+	Private SENSOR_CONFIG_EXTENSION As String = ".txt"
+	Private SENSOR_CONFIG_FILENAME As String = "sensor_config.txt"
+	Private SENSOR_CONFIG_DEFAULT_FILENAME As String = "sensor_config_2.txt"
+	Private SENSOR_CONFIG_DEFAULT_DIR As String
+	Private SENSOR_CONFIG_DIR As String
+	
+	' Keys for the extended data map go here.  These are public so that the
+	' session can access them and they are in this file so that import/export 
+	' subroutines can access them
+	Public Const EXT_KEY_SESS_SENSOR_CONFIG_VER As String = "SensorConfigVersion"
+
+	
 End Sub
 
 Public Sub InitSessionHelper
 	
-	' Top sensor to front avatar map for HITTING
-	If (Not(TopSensorToFrontAvatarHittingMap.IsInitialized)) Then
-		TopSensorToFrontAvatarHittingMap.Initialize
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_LOW_AB, FrontAvatarHelper.FT_LF_LOW_AB)
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_LOW_AB, FrontAvatarHelper.FT_RT_LOW_AB)
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_UP_AB, FrontAvatarHelper.FT_RT_UP_AB)
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_PECK, FrontAvatarHelper.FT_RT_PECK)
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_FOREARM, FrontAvatarHelper.FT_RT_FOREARM)
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_DELT, FrontAvatarHelper.FT_RT_DELT)
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_DELT, FrontAvatarHelper.FT_LF_DELT)
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_FOREARM, FrontAvatarHelper.FT_LF_FOREARM)
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_PECK, FrontAvatarHelper.FT_LF_PECK)
-		TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_LF_UP_AB, FrontAvatarHelper.FT_LF_UP_AB)
-	End If
-	
-	' Top Sensor to front avatar map for PITCHING
-	If (Not(TopSensorToFrontAvatarPitchingMap.IsInitialized)) Then
-		TopSensorToFrontAvatarPitchingMap.Initialize
-		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_LF_BICEPT, FrontAvatarHelper.FT_LF_BICEPT)
-		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_RT_BICEPT, FrontAvatarHelper.FT_RT_BICEPT)
-		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_RT_UP_AB, FrontAvatarHelper.FT_RT_UP_AB)
-		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_RT_FOREARM, FrontAvatarHelper.FT_RT_FOREARM)
-		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_RT_DELT, FrontAvatarHelper.FT_RT_DELT)
-		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_LF_DELT, FrontAvatarHelper.FT_LF_DELT)
-		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_LF_FOREARM, FrontAvatarHelper.FT_LF_FOREARM)
-		TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_LF_UP_AB, FrontAvatarHelper.FT_LF_UP_AB)
+	' initialize the muscle name id to front avatar map
+	If (Not(MuscleNameIdToFrontAvatarMap.IsInitialized)) Then
+		MuscleNameIdToFrontAvatarMap.Initialize
+		
+		' Front Left Muscles
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_LF_AB, FrontAvatarHelper.FT_LF_UP_AB)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_LF_DELT, FrontAvatarHelper.FT_LF_DELT)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_LF_FOREARM, FrontAvatarHelper.FT_LF_FOREARM)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_LF_FRONT_THIGH, FrontAvatarHelper.FT_LF_THIGH)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_LF_OBLIQUE, FrontAvatarHelper.FT_LF_LOW_AB)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_LF_PEC, FrontAvatarHelper.FT_LF_PECK)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_LF_BICEPT, FrontAvatarHelper.FT_LF_BICEPT)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_LF_TIB, FrontAvatarHelper.FT_LF_TIB)
+		
+		'Front Right Muscles
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_RT_AB, FrontAvatarHelper.FT_RT_UP_AB)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_RT_DELT, FrontAvatarHelper.FT_RT_DELT)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_RT_FOREARM, FrontAvatarHelper.FT_RT_FOREARM)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_RT_FRONT_THIGH, FrontAvatarHelper.FT_RT_THIGH)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_RT_OBLIQUE, FrontAvatarHelper.FT_RT_LOW_AB)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_RT_PEC, FrontAvatarHelper.FT_RT_PECK)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_RT_BICEPT, FrontAvatarHelper.FT_RT_BICEPT)
+		MuscleNameIdToFrontAvatarMap.Put(MUSCLE_NAME_ID_RT_TIB, FrontAvatarHelper.FT_RT_TIB)
 	End If
 
-	' Bottom Sensor to front avatar map for HITTING
-	If (Not(BottomSensorToFrontAvatarHittingMap.IsInitialized)) Then
-		BottomSensorToFrontAvatarHittingMap.Initialize
-		BottomSensorToFrontAvatarHittingMap.Put(BOT_SEN_RT_THIGH, FrontAvatarHelper.FT_RT_THIGH)
-		BottomSensorToFrontAvatarHittingMap.Put(BOT_SEN_LF_THIGH, FrontAvatarHelper.FT_LF_THIGH)
+	' initialize the muscle name id to back avatar map
+	If (Not(MuscleNameIdToBackAvatarMap.IsInitialized)) Then
+		MuscleNameIdToBackAvatarMap.Initialize
+
+		' Back Left muscles
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_LF_BACK_THIGH, BackAvatarHelper.BK_LF_THIGH)
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_LF_GLUTE, BackAvatarHelper.BK_LF_GLUTE)
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_LF_TRAP, BackAvatarHelper.BK_LF_TRAP)
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_LF_TRICEPT, BackAvatarHelper.BK_LF_TRICEPT)
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_LF_CALF, BackAvatarHelper.BK_LF_CALF)
+
+		' Back Right muscles
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_RT_BACK_THIGH, BackAvatarHelper.BK_RT_THIGH)
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_RT_GLUTE, BackAvatarHelper.BK_RT_GLUTE)
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_RT_TRAP, BackAvatarHelper.BK_RT_TRAP)
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_RT_TRICEPT, BackAvatarHelper.BK_RT_TRICEPT)
+		MuscleNameIdToBackAvatarMap.Put(MUSCLE_NAME_ID_RT_CALF, BackAvatarHelper.BK_RT_CALF)
 	End If
 
-	' Bottom Sensor to front avatar map for PITCHING
-	If (Not(BottomSensorToFrontAvatarPitchingMap.IsInitialized)) Then
-		BottomSensorToFrontAvatarPitchingMap.Initialize
-		BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_RT_THIGH, FrontAvatarHelper.FT_RT_THIGH)
-		BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_LF_THIGH, FrontAvatarHelper.FT_LF_THIGH)
-		BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_RT_TIB, FrontAvatarHelper.FT_RT_TIB)
-		BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_LF_TIB, FrontAvatarHelper.FT_LF_TIB)
+	
+	SENSOR_CONFIG_DEFAULT_DIR = File.DirAssets
+	SENSOR_CONFIG_DIR = File.DirInternal
+	
+	If (Not(TopMuscleNameIdsSet.IsInitialized)) Then
+		TopMuscleNameIdsSet.Initialize
+
+		' Left side top muscles
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_AB)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_DELT)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_FOREARM)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_OBLIQUE)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_PEC)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_TRAP)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_BICEPT)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_TRICEPT)
+
+		' Right side top muscles
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_AB)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_DELT)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_FOREARM)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_OBLIQUE)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_PEC)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_TRAP)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_BICEPT)
+		TopMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_TRICEPT)
+	
+	End If
+	
+	If (Not(BottomMuscleNameIdsSet.IsInitialized)) Then
+		BottomMuscleNameIdsSet.Initialize
+		
+		' left side bottom muscles
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_BACK_THIGH)
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_FRONT_THIGH)
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_GLUTE)
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_TIB)
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_LF_CALF)
+
+		' Right Side bottom muscles
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_BACK_THIGH)
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_FRONT_THIGH)
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_GLUTE)
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_TIB)
+		BottomMuscleNameIdsSet.Add(MUSCLE_NAME_ID_RT_CALF)
+		
+	End If
+	
+	If  (Not(AllMuscleNameIdsSet.IsInitialized)) Then
+		' Initialize the list of all possible muscles.  Note that each muscle here
+		' can be highlighted in the avatars but garments may not support each one.
+		AllMuscleNameIdsSet.Initialize
+	
+		' Add all the top muscles	
+		For Each TopMuscle In TopMuscleNameIdsSet.AsList
+			AllMuscleNameIdsSet.Add(TopMuscle)
+		Next
+
+		' Add all the bottom muscles
+		For Each BottomMuscle In BottomMuscleNameIdsSet.AsList
+			AllMuscleNameIdsSet.Add(BottomMuscle)
+		Next
 	End If
 
-	' Top Sensor to back avatar for HITTING
-	If (Not(TopSensorToBackAvatarHittingMap.IsInitialized)) Then
-		TopSensorToBackAvatarHittingMap.Initialize
-		TopSensorToBackAvatarHittingMap.Put(TOP_SEN_RT_TRAP, BackAvatarHelper.BK_RT_TRAP)
-		TopSensorToBackAvatarHittingMap.Put(TOP_SEN_LF_TRAP, BackAvatarHelper.BK_LF_TRAP)
+
+	' Initialize the MuscleNameIdToDisplayNameMap
+	' until configured otherwise the display name will be the MuscleNameId
+	If (Not(MuscleNameIdToMuscleDisplayNameMap.IsInitialized)) Then
+		MuscleNameIdToMuscleDisplayNameMap.Initialize
+		For Each NameId As String In AllMuscleNameIdsSet.AsList
+			MuscleNameIdToMuscleDisplayNameMap.Put(NameId, NameId)
+		Next
+	End If
+
+	' Initialize the MuscleDisplayNameToMuscleNameIdMap
+	' until configured otherwise the display name and muscle name id will be the same
+	If (Not(MuscleDisplayNameToMuscleNameIdMap.IsInitialized)) Then
+		MuscleDisplayNameToMuscleNameIdMap.Initialize
+		For Each NameId As String In AllMuscleNameIdsSet.AsList
+			MuscleDisplayNameToMuscleNameIdMap.Put(NameId, NameId)
+		Next
+	End If
+
+
+	' Top sensor to front avatar map for HITTING (note hitting and pitching are now the same maps)
+	If (Not(TopSensorIdToFrontAvatarHittingMap.IsInitialized)) Then
+		TopSensorIdToFrontAvatarHittingMap.Initialize
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_LF_LOW_AB, FrontAvatarHelper.FT_LF_LOW_AB)
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_RT_LOW_AB, FrontAvatarHelper.FT_RT_LOW_AB)
+		'TopSensorToFrontAvatarHittingMap.Put(TOP_SEN_RT_UP_AB, FrontAvatarHelper.FT_RT_UP_AB)
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_RT_PECK, FrontAvatarHelper.FT_RT_PECK)
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_RT_FOREARM, FrontAvatarHelper.FT_RT_FOREARM)
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_RT_DELT, FrontAvatarHelper.FT_RT_DELT)
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_LF_DELT, FrontAvatarHelper.FT_LF_DELT)
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_LF_FOREARM, FrontAvatarHelper.FT_LF_FOREARM)
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_LF_PECK, FrontAvatarHelper.FT_LF_PECK)
+		'TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_LF_UP_AB, FrontAvatarHelper.FT_LF_UP_AB)
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_LF_BICEPT, FrontAvatarHelper.FT_LF_BICEPT)
+		TopSensorIdToFrontAvatarHittingMap.Put(TOP_SEN_RT_BICEPT, FrontAvatarHelper.FT_RT_BICEPT)
+
+	End If
+	
+	' Top Sensor to front avatar map for PITCHING (note hitting and pitching are now the same maps)
+	If (Not(TopSensorIdToFrontAvatarPitchingMap.IsInitialized)) Then
+		TopSensorIdToFrontAvatarPitchingMap.Initialize
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_LF_LOW_AB, FrontAvatarHelper.FT_LF_LOW_AB)
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_RT_LOW_AB, FrontAvatarHelper.FT_RT_LOW_AB)
+		'TopSensorToFrontAvatarPitchingMap.Put(TOP_SEN_RT_UP_AB, FrontAvatarHelper.FT_RT_UP_AB)
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_RT_PECK, FrontAvatarHelper.FT_RT_PECK)
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_RT_FOREARM, FrontAvatarHelper.FT_RT_FOREARM)
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_RT_DELT, FrontAvatarHelper.FT_RT_DELT)
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_LF_DELT, FrontAvatarHelper.FT_LF_DELT)
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_LF_FOREARM, FrontAvatarHelper.FT_LF_FOREARM)
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_LF_PECK, FrontAvatarHelper.FT_LF_PECK)
+		'TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_LF_UP_AB, FrontAvatarHelper.FT_LF_UP_AB)
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_LF_BICEPT, FrontAvatarHelper.FT_LF_BICEPT)
+		TopSensorIdToFrontAvatarPitchingMap.Put(TOP_SEN_RT_BICEPT, FrontAvatarHelper.FT_RT_BICEPT)
+	End If
+
+	' Bottom Sensor to front avatar map for HITTING (note hitting and pitching are now the same maps)
+	If (Not(BottomSensorIdToFrontAvatarHittingMap.IsInitialized)) Then
+		BottomSensorIdToFrontAvatarHittingMap.Initialize
+		BottomSensorIdToFrontAvatarHittingMap.Put(BOT_SEN_RT_THIGH, FrontAvatarHelper.FT_RT_THIGH)
+		BottomSensorIdToFrontAvatarHittingMap.Put(BOT_SEN_LF_THIGH, FrontAvatarHelper.FT_LF_THIGH)
+	End If
+
+	' Bottom Sensor to front avatar map for PITCHING (note hitting and pitching are now the same maps)
+	If (Not(BottomSensorIdToFrontAvatarPitchingMap.IsInitialized)) Then
+		BottomSensorIdToFrontAvatarPitchingMap.Initialize
+		BottomSensorIdToFrontAvatarPitchingMap.Put(BOT_SEN_RT_THIGH, FrontAvatarHelper.FT_RT_THIGH)
+		BottomSensorIdToFrontAvatarPitchingMap.Put(BOT_SEN_LF_THIGH, FrontAvatarHelper.FT_LF_THIGH)
+		'BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_RT_TIB, FrontAvatarHelper.FT_RT_TIB)
+		'BottomSensorToFrontAvatarPitchingMap.Put(BOT_SEN_LF_TIB, FrontAvatarHelper.FT_LF_TIB)
+	End If
+
+	' Top Sensor to back avatar for HITTING (note hitting and pitching are now the same maps)
+	If (Not(TopSensorIdToBackAvatarHittingMap.IsInitialized)) Then
+		TopSensorIdToBackAvatarHittingMap.Initialize
+		TopSensorIdToBackAvatarHittingMap.Put(TOP_SEN_RT_TRAP, BackAvatarHelper.BK_RT_TRAP)
+		TopSensorIdToBackAvatarHittingMap.Put(TOP_SEN_LF_TRAP, BackAvatarHelper.BK_LF_TRAP)
+		TopSensorIdToBackAvatarHittingMap.Put(TOP_SEN_RT_TRICEPT, BackAvatarHelper.BK_RT_TRICEPT)
+		TopSensorIdToBackAvatarHittingMap.Put(TOP_SEN_LF_TRICEPT, BackAvatarHelper.BK_LF_TRICEPT)
 	End If
 	
 	
-	'Top Sensor to back avatar for PITCHING
-	If (Not(TopSensorToBackAvatarPitchingMap.IsInitialized)) Then
-		TopSensorToBackAvatarPitchingMap.Initialize
-		TopSensorToBackAvatarPitchingMap.Put(TOP_SEN_RT_TRICEPT, BackAvatarHelper.BK_RT_TRICEPT)
-		TopSensorToBackAvatarPitchingMap.Put(TOP_SEN_LF_TRICEPT, BackAvatarHelper.BK_LF_TRICEPT)
+	'Top Sensor to back avatar for PITCHING (note hitting and pitching are now the same maps)
+	If (Not(TopSensorIdToBackAvatarPitchingMap.IsInitialized)) Then
+		TopSensorIdToBackAvatarPitchingMap.Initialize
+		TopSensorIdToBackAvatarPitchingMap.Put(TOP_SEN_RT_TRAP, BackAvatarHelper.BK_RT_TRAP)
+		TopSensorIdToBackAvatarPitchingMap.Put(TOP_SEN_LF_TRAP, BackAvatarHelper.BK_LF_TRAP)
+		TopSensorIdToBackAvatarPitchingMap.Put(TOP_SEN_RT_TRICEPT, BackAvatarHelper.BK_RT_TRICEPT)
+		TopSensorIdToBackAvatarPitchingMap.Put(TOP_SEN_LF_TRICEPT, BackAvatarHelper.BK_LF_TRICEPT)
 	End If
 	
 	' Bottom Sensor to back avatar HITTING
-	If (Not(BottomSensorToBackAvatarHittingMap.IsInitialized)) Then
-		BottomSensorToBackAvatarHittingMap.Initialize
-		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_RT_GLUTE, BackAvatarHelper.BK_RT_GLUTE)
-		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_LF_GLUTE, BackAvatarHelper.BK_LF_GLUTE)
-		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_RT_BACK_THIGH, BackAvatarHelper.BK_RT_THIGH)
-		BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_LF_BACK_THIGH, BackAvatarHelper.BK_LF_THIGH)
-
-		' These are front avatar muscles		
-		'BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_RT_THIGH, BackAvatarHelper.BK_RT_THIGH)
-		'BottomSensorToBackAvatarHittingMap.Put(BOT_SEN_LF_THIGH, BackAvatarHelper.BK_LF_THIGH)
-
-
+	If (Not(BottomSensorIdToBackAvatarHittingMap.IsInitialized)) Then
+		BottomSensorIdToBackAvatarHittingMap.Initialize
+		BottomSensorIdToBackAvatarHittingMap.Put(BOT_SEN_RT_GLUTE, BackAvatarHelper.BK_RT_GLUTE)
+		BottomSensorIdToBackAvatarHittingMap.Put(BOT_SEN_LF_GLUTE, BackAvatarHelper.BK_LF_GLUTE)
+		BottomSensorIdToBackAvatarHittingMap.Put(BOT_SEN_RT_BACK_THIGH, BackAvatarHelper.BK_RT_THIGH)
+		BottomSensorIdToBackAvatarHittingMap.Put(BOT_SEN_LF_BACK_THIGH, BackAvatarHelper.BK_LF_THIGH)
 	End If
 	
 	' Bottom Sensor to Back Avatar PITCHING
-	If (Not(BottomSensorToBackAvatarPitchingMap.IsInitialized)) Then
-		BottomSensorToBackAvatarPitchingMap.Initialize
-		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_GLUTE, BackAvatarHelper.BK_RT_GLUTE)
-		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_GLUTE, BackAvatarHelper.BK_LF_GLUTE)
+	If (Not(BottomSensorIdToBackAvatarPitchingMap.IsInitialized)) Then
+		BottomSensorIdToBackAvatarPitchingMap.Initialize
+		BottomSensorIdToBackAvatarPitchingMap.Put(BOT_SEN_RT_GLUTE, BackAvatarHelper.BK_RT_GLUTE)
+		BottomSensorIdToBackAvatarPitchingMap.Put(BOT_SEN_LF_GLUTE, BackAvatarHelper.BK_LF_GLUTE)
 
-		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_BACK_THIGH, BackAvatarHelper.BK_RT_THIGH)
-		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_BACK_THIGH, BackAvatarHelper.BK_LF_THIGH)
+		BottomSensorIdToBackAvatarPitchingMap.Put(BOT_SEN_RT_BACK_THIGH, BackAvatarHelper.BK_RT_THIGH)
+		BottomSensorIdToBackAvatarPitchingMap.Put(BOT_SEN_LF_BACK_THIGH, BackAvatarHelper.BK_LF_THIGH)
 
+		' not in single garment 
 		'BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_THIGH, BackAvatarHelper.BK_RT_THIGH)
 		'BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_THIGH, BackAvatarHelper.BK_LF_THIGH)
-
-		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_CALF, BackAvatarHelper.BK_RT_CALF)
-		BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_CALF, BackAvatarHelper.BK_LF_CALF)
+		'BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_RT_CALF, BackAvatarHelper.BK_RT_CALF)
+		'BottomSensorToBackAvatarPitchingMap.Put(BOT_SEN_LF_CALF, BackAvatarHelper.BK_LF_CALF)
 	End If
 
 
 	' map for universal muscle id to muscle name.  
 	' to get the bottom muscles add SESSION_TOP_NUM_SENSORS to the key
-	If (Not(MuscleIdToNameHittingMap.IsInitialized)) Then
-		MuscleIdToNameHittingMap.Initialize
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_LOW_AB, MUSCLE_NAME_LF_OBLIQUE)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_LOW_AB, MUSCLE_NAME_RT_OBLIQUE)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_UP_AB, MUSCLE_NAME_RT_AB)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_PECK, MUSCLE_NAME_RT_PEC)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_FOREARM, MUSCLE_NAME_RT_FOREARM)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_TRAP, MUSCLE_NAME_RT_TRAP)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_RT_DELT, MUSCLE_NAME_RT_DELT)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_TRAP, MUSCLE_NAME_LF_TRAP)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_DELT, MUSCLE_NAME_LF_DELT)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_FOREARM, MUSCLE_NAME_LF_FOREARM)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_PECK, MUSCLE_NAME_LF_PEC)
-		MuscleIdToNameHittingMap.Put(TOP_SEN_LF_UP_AB, MUSCLE_NAME_LF_AB)
+	If (Not(UnivMuscleIdToMuscleNameIdHittingMap.IsInitialized)) Then
+		UnivMuscleIdToMuscleNameIdHittingMap.Initialize
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_LOW_AB), MUSCLE_NAME_ID_LF_OBLIQUE)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_LOW_AB), MUSCLE_NAME_ID_RT_OBLIQUE)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_BICEPT), MUSCLE_NAME_ID_RT_BICEPT)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_BICEPT), MUSCLE_NAME_ID_LF_BICEPT)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_FOREARM), MUSCLE_NAME_ID_RT_FOREARM)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_FOREARM), MUSCLE_NAME_ID_LF_FOREARM)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_TRICEPT), MUSCLE_NAME_ID_RT_TRICEPT)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_TRICEPT), MUSCLE_NAME_ID_LF_TRICEPT)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_DELT), MUSCLE_NAME_ID_RT_DELT)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_DELT), MUSCLE_NAME_ID_LF_DELT)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_PECK), MUSCLE_NAME_ID_RT_PEC)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_PECK), MUSCLE_NAME_ID_LF_PEC)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_TRAP), MUSCLE_NAME_ID_RT_TRAP)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_TRAP), MUSCLE_NAME_ID_LF_TRAP)
 
 		' For the bottom muscles add number of top sensors to the key for the bottom sensors		
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_THIGH, MUSCLE_NAME_RT_FRONT_THIGH)
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_BACK_THIGH, MUSCLE_NAME_LF_BACK_THIGH)
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_BACK_THIGH, MUSCLE_NAME_RT_BACK_THIGH)
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_GLUTE, MUSCLE_NAME_LF_GLUTE)
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_GLUTE, MUSCLE_NAME_RT_GLUTE)
-		MuscleIdToNameHittingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_THIGH, MUSCLE_NAME_LF_FRONT_THIGH)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_RT_THIGH), MUSCLE_NAME_ID_RT_FRONT_THIGH)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_LF_BACK_THIGH), MUSCLE_NAME_ID_LF_BACK_THIGH)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_RT_BACK_THIGH), MUSCLE_NAME_ID_RT_BACK_THIGH)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_LF_GLUTE), MUSCLE_NAME_ID_LF_GLUTE)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_RT_GLUTE), MUSCLE_NAME_ID_RT_GLUTE)
+		UnivMuscleIdToMuscleNameIdHittingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_LF_THIGH), MUSCLE_NAME_ID_LF_FRONT_THIGH)
 	End If
 
 	' Set up a map to lookup hitting Muscle Ids based on muscle names
-	If (Not(MuscleNameToIdHittingMap.IsInitialized)) Then
-		MuscleNameToIdHittingMap.Initialize
-		For Each MuscleId As Int In MuscleIdToNameHittingMap.Keys
-			MuscleNameToIdHittingMap.Put(MuscleIdToNameHittingMap.Get(MuscleId), MuscleId)
+	If (Not(MuscleNameIdToUnivMuscleIdHittingMap.IsInitialized)) Then
+		MuscleNameIdToUnivMuscleIdHittingMap.Initialize
+		For Each MuscleId As Int In UnivMuscleIdToMuscleNameIdHittingMap.Keys
+			MuscleNameIdToUnivMuscleIdHittingMap.Put(UnivMuscleIdToMuscleNameIdHittingMap.Get(MuscleId), MuscleId)
 		Next
 	End If
 
 	' map for muscle id to muscle name.
 	' to get the bottom muscles add SESSION_TOP_NUM_SENSORS to the key
-	If (Not(MuscleIdToNamePitchingMap.IsInitialized)) Then
-		MuscleIdToNamePitchingMap.Initialize
-	
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_UP_AB,   MUSCLE_NAME_RT_AB)
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_BICEPT,  MUSCLE_NAME_RT_BICEPT)
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_FOREARM, MUSCLE_NAME_RT_FOREARM)
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_TRICEPT, MUSCLE_NAME_RT_TRICEPT)
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_RT_DELT,    MUSCLE_NAME_RT_DELT)
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_TRICEPT, MUSCLE_NAME_LF_TRICEPT)
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_DELT,    MUSCLE_NAME_LF_DELT)
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_BICEPT,  MUSCLE_NAME_LF_BICEPT)
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_UP_AB,   MUSCLE_NAME_LF_AB)
-		MuscleIdToNamePitchingMap.Put(TOP_SEN_LF_FOREARM, MUSCLE_NAME_LF_FOREARM)
+	If (Not(UnivMuscleIdToMuscleNameIdPitchingMap.IsInitialized)) Then
+		UnivMuscleIdToMuscleNameIdPitchingMap.Initialize
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_LOW_AB), MUSCLE_NAME_ID_LF_OBLIQUE)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_LOW_AB), MUSCLE_NAME_ID_RT_OBLIQUE)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_BICEPT),  MUSCLE_NAME_ID_RT_BICEPT)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_BICEPT),  MUSCLE_NAME_ID_LF_BICEPT)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_FOREARM), MUSCLE_NAME_ID_RT_FOREARM)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_FOREARM), MUSCLE_NAME_ID_LF_FOREARM)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_TRICEPT), MUSCLE_NAME_ID_RT_TRICEPT)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_TRICEPT), MUSCLE_NAME_ID_LF_TRICEPT)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_DELT),    MUSCLE_NAME_ID_RT_DELT)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_DELT),    MUSCLE_NAME_ID_LF_DELT)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_PECK), MUSCLE_NAME_ID_RT_PEC)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_PECK), MUSCLE_NAME_ID_LF_PEC)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_RT_TRAP), MUSCLE_NAME_ID_RT_TRAP)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForTop(TOP_SEN_LF_TRAP), MUSCLE_NAME_ID_LF_TRAP)
 		
 		' For the bottom muscles add number of top sensors to the key for the bottom sensors
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_THIGH, 		MUSCLE_NAME_RT_FRONT_THIGH)
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_BACK_THIGH, 	MUSCLE_NAME_LF_BACK_THIGH)
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_TIB, 		MUSCLE_NAME_RT_TIB)
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_CALF, 		MUSCLE_NAME_RT_CALF)
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_BACK_THIGH, 	MUSCLE_NAME_RT_BACK_THIGH)
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_GLUTE, 		MUSCLE_NAME_LF_GLUTE)
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_RT_GLUTE, 		MUSCLE_NAME_RT_GLUTE)
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_TIB, 		MUSCLE_NAME_LF_TIB)
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_THIGH, 		MUSCLE_NAME_LF_FRONT_THIGH)
-		MuscleIdToNamePitchingMap.Put(SESSION_TOP_NUM_SENSORS + BOT_SEN_LF_CALF, 		MUSCLE_NAME_LF_CALF)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_RT_THIGH), 		MUSCLE_NAME_ID_RT_FRONT_THIGH)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_LF_BACK_THIGH), 	MUSCLE_NAME_ID_LF_BACK_THIGH)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_RT_BACK_THIGH), 	MUSCLE_NAME_ID_RT_BACK_THIGH)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_LF_GLUTE), 		MUSCLE_NAME_ID_LF_GLUTE)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_RT_GLUTE), 		MUSCLE_NAME_ID_RT_GLUTE)
+		UnivMuscleIdToMuscleNameIdPitchingMap.Put(CreateUnivMuscleIdForBottom(BOT_SEN_LF_THIGH), 		MUSCLE_NAME_ID_LF_FRONT_THIGH)
 	End If
 	
 	' Set up a map to lookup Pitching muscle Ids based on muscle names
-	If (Not(MuscleNameToIdPitchingMap.IsInitialized)) Then
-		MuscleNameToIdPitchingMap.Initialize
-		For Each MuscleId As Int In MuscleIdToNamePitchingMap.Keys
-			MuscleNameToIdPitchingMap.Put(MuscleIdToNamePitchingMap.Get(MuscleId), MuscleId)
+	If (Not(MuscleNameIdToUnivMuscleIdPitchingMap.IsInitialized)) Then
+		MuscleNameIdToUnivMuscleIdPitchingMap.Initialize
+		For Each MuscleId As Int In UnivMuscleIdToMuscleNameIdPitchingMap.Keys
+			MuscleNameIdToUnivMuscleIdPitchingMap.Put(UnivMuscleIdToMuscleNameIdPitchingMap.Get(MuscleId), MuscleId)
 		Next
 	End If
-
+	
+	
+	Dim SetConfigOk As Boolean = SetSensorConfigForCurrentVersion
+	If (Not(SetConfigOk)) Then
+		' No configuration file so use the default configuration
+		ImpLog.LogInfo("SessionHelper - Could not set sensor config based on app settings")
+		If (Not(SetSensorConfigToDefault)) Then
+			ImpLog.LogFatal("SessionHelper - Could not set sensor configuration")
+			ExitApplication
+		End If
+	End If
 
 End Sub
+
+
+' Set the configuration for sensors to the default version and read in the configuration
+Public Sub SetSensorConfigToDefault As Boolean
+	File.Copy(SENSOR_CONFIG_DEFAULT_DIR, SENSOR_CONFIG_DEFAULT_FILENAME, SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME)
+	If (ReadConfiguration) Then
+		AppVars.SettingsSetSensorConfigVer(AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
+		LogConfiguration
+		Return True
+	End If
+	Return False
+End Sub
+
+
+' copies a configuration file from the assets directory to be the current sensor config file
+' also reads the configuration in that file
+' The configuration version to be used will come from app settings.  This version is different than
+'           the file format version within the sensor config file
+' Returns true if it works, or false if not.  If an error occurred setting the configuration
+'         then will try to set the configuration to the default configuration and will return false
+'         If the configuration file for the passed version isn't found then will return false and
+'         configuration will remain as it was.
+Public Sub SetSensorConfigForCurrentVersion As Boolean
+'	If ((ConfigVer < SENSOR_CONFIG_VERSION_FIRST) Or (ConfigVer > SENSOR_CONFIG_VERSION_LAST)) Then
+'		ImpLog.LogError("SessionHelper - SetSensorConfigByVersion received invalid config version: " & ConfigVer)
+'		Return False
+'	End If
+	
+	Dim ConfigVer As Int = AppVars.SettingsGetSensorConfigVer
+	Return SetSensorConfigVersion(ConfigVer)
+	
+End Sub
+
+' Sets Sensor Config to a specific version disregarding the 
+' app setting for sensor config.
+Public Sub SetSensorConfigVersion(ConfigVer As Int) As Boolean
+	If ((ConfigVer < AppConsts.SENSOR_CONFIG_VER_FIRST) Or (ConfigVer > AppConsts.SENSOR_CONFIG_VER_LAST)) Then
+		Return False
+	End If
+	
+	ImpLog.LogInfo("SessionHelper setting sensor configuration for config ver: " & ConfigVer)
+	Dim FileName As String = SENSOR_CONFIG_BASE_FILENAME & "_" & ConfigVer & SENSOR_CONFIG_EXTENSION
+	If (Not(File.Exists(File.DirAssets, FileName))) Then
+		ImpLog.LogError("SessionHelper - Could not find config file for version: " & ConfigVer)
+		Return False
+	End If
+	File.Copy(File.DirAssets, FileName, SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME)
+	
+	Dim RetVal As Boolean = ReadConfiguration
+	If (Not(RetVal)) Then
+		ImpLog.LogError("SessionHelper - Could not read config version " & ConfigVer & " reverting to default config.")
+		SetSensorConfigToDefault
+		Return False
+	End If
+	
+	ImpLog.LogInfo("SessionHelper - Sensor configuration successful for config ver: " & ConfigVer)
+	
+	LogConfiguration
+	
+	Return True
+	
+End Sub
+
+' Gets a front avatar muscle id (FrontAvatarHelper.FT_XXX) for a muscle name id
+' MuscleNameId is the muscle name string identifier to use
+' Returns the corresponding FrontAvatar muscle id if there is one or
+'         FrontAvatarHelper.FT_INVALID if there is not one. 
+Private Sub MuscleNameIdToFrontAvatarId(MuscleNameId As String) As Int
+	If (Not(MuscleNameIdToFrontAvatarMap.ContainsKey(MuscleNameId))) Then
+		Return FrontAvatarHelper.FT_INVALID
+	End If
+	
+	Dim RetVal As Int = MuscleNameIdToFrontAvatarMap.Get(MuscleNameId)
+	Return RetVal
+End Sub
+
+' Gets a back avatar muscle id (BackAvatarHelper.FT_XXX) for a muscle name id
+' MuscleNameId is the muscle name string identifier to use
+' Returns the corresponding BackAvatar muscle id if there is one or
+'         BackAvatarHelper.BK_INVALID if there is not one. 
+Private Sub MuscleNameIdToBackAvatarId(MuscleNameId As String) As Int
+	If (Not(MuscleNameIdToBackAvatarMap.ContainsKey(MuscleNameId))) Then
+		Return BackAvatarHelper.BK_INVALID
+	End If
+	
+	Dim RetVal As Int = MuscleNameIdToBackAvatarMap.Get(MuscleNameId)
+	Return RetVal
+End Sub
+
+
+' Creates a universal sensor id for a sensor index that is on the top (shirt)
+' TopSensorIndex is the sensor index should be between 0 and SESSION_TOP_NUM_SENSORS - 1
+' Returns the universal sensor ID for the passed top sensor index
+' Note for top sensor the sensor index is the universal sensor id
+Private Sub CreateUnivMuscleIdForTop(TopSensorIndex As Int) As Int
+	Return TopSensorIndex
+End Sub
+
+
+' Creates a universal sensor id for a sensor index that is on the bottom (pants)
+' BottomSensorIndex is the sensor index should be between 0 and SESSION_BOTTOM_NUM_SENSORS - 1
+' Returns the universal sensor ID for the passed bottom sensor index
+' Note for bottom sensors the sensor index + number of top sensors is the universal sensor id
+Private Sub CreateUnivMuscleIdForBottom(BottomSensorIndex As Int) As Int
+	Return SESSION_TOP_NUM_SENSORS + BottomSensorIndex
+End Sub
+
+' Determines if a muscle name identifier is a top muscle 
+' MuscleNameId is the muscle name id to check
+' returns True if the passed muscle name id is a top (shirt) muscle
+'         False if it is not a top muscle, or if its an invalid
+'               or unknown muscle name id
+Private Sub MuscleNameIdIsTop(MuscleNameId As String) As Boolean
+	Return TopMuscleNameIdsSet.Contains(MuscleNameId)
+End Sub
+
+' Determines if a muscle name identifier is a Bottom muscle 
+' MuscleNameId is the muscle name id to check
+' returns True if the passed muscle name id is a bottom (pants) muscle
+'         False if it is not a bottom muscle, or if its an invalid
+'               or unknown muscle name id
+Private Sub MuscleNameIdIsBottom(MuscleNameId As String) As Boolean
+	Return BottomMuscleNameIdsSet.Contains(MuscleNameId)
+End Sub
+
+
 
 Private Sub GetUniversalMuscleIdForTopSensorId(SensorId As Int) As Int
 	Return SensorId
@@ -357,13 +739,13 @@ End Sub
 ' After calling this all the default mapping function will use pitching maps 
 ' until SetDefaultMapsToHitting is called.
 Public Sub SetDefaultMapsToPitching
-	TopSensorToBackAvatarDefaultMap = TopSensorToBackAvatarPitchingMap
-	BottomSensorToBackAvatarDefaultMap = BottomSensorToBackAvatarPitchingMap
-	MuscleNameToIdDefaultMap = MuscleNameToIdPitchingMap
-	BottomSensorToFrontAvatarDefaultMap = BottomSensorToFrontAvatarPitchingMap
-	TopSensorToFrontAvatarDefaultMap = TopSensorToFrontAvatarPitchingMap
-	MuscleIdToNameDefaultMap = MuscleIdToNamePitchingMap
-	MuscleNameToIdDefaultMap = MuscleNameToIdPitchingMap
+	TopSensorIdToBackAvatarDefaultMap = TopSensorIdToBackAvatarPitchingMap
+	BottomSensorIdToBackAvatarDefaultMap = BottomSensorIdToBackAvatarPitchingMap
+	MuscleNameIdToUnivMuscleIdDefaultMap = MuscleNameIdToUnivMuscleIdPitchingMap
+	BottomSensorIdToFrontAvatarDefaultMap = BottomSensorIdToFrontAvatarPitchingMap
+	TopSensorIdToFrontAvatarDefaultMap = TopSensorIdToFrontAvatarPitchingMap
+	UnivMuscleIdToMuscleNameIdDefaultMap = UnivMuscleIdToMuscleNameIdPitchingMap
+	MuscleNameIdToUnivMuscleIdDefaultMap = MuscleNameIdToUnivMuscleIdPitchingMap
 
 
 End Sub
@@ -373,31 +755,31 @@ End Sub
 ' After calling this all the default mapping function will use hitting maps 
 ' until SetDefaultMapsToPitching is called.
 Public Sub SetDefaultMapsToHitting
-	TopSensorToBackAvatarDefaultMap = TopSensorToBackAvatarHittingMap
-	BottomSensorToBackAvatarDefaultMap = BottomSensorToBackAvatarHittingMap
-	MuscleNameToIdDefaultMap = MuscleNameToIdHittingMap
-	BottomSensorToFrontAvatarDefaultMap = BottomSensorToFrontAvatarHittingMap
-	TopSensorToFrontAvatarDefaultMap = TopSensorToFrontAvatarHittingMap
-	MuscleIdToNameDefaultMap = MuscleIdToNameHittingMap
-	MuscleNameToIdDefaultMap = MuscleNameToIdHittingMap
+	TopSensorIdToBackAvatarDefaultMap = TopSensorIdToBackAvatarHittingMap
+	BottomSensorIdToBackAvatarDefaultMap = BottomSensorIdToBackAvatarHittingMap
+	MuscleNameIdToUnivMuscleIdDefaultMap = MuscleNameIdToUnivMuscleIdHittingMap
+	BottomSensorIdToFrontAvatarDefaultMap = BottomSensorIdToFrontAvatarHittingMap
+	TopSensorIdToFrontAvatarDefaultMap = TopSensorIdToFrontAvatarHittingMap
+	UnivMuscleIdToMuscleNameIdDefaultMap = UnivMuscleIdToMuscleNameIdHittingMap
+	MuscleNameIdToUnivMuscleIdDefaultMap = MuscleNameIdToUnivMuscleIdHittingMap
 End Sub
 
 ' creates a new list of muscle names for pitching motion and returns it
-Public Sub CreateMuscleNameHittingList As List
+Public Sub CreateMuscleNameIdHittingList As List
 	Dim RetList As List
 	RetList.Initialize
-	For Each MuscleName As String In MuscleNameToIdHittingMap.Keys
-		RetList.Add(MuscleName)
+	For Each MuscleNameId As String In MuscleNameIdToUnivMuscleIdHittingMap.Keys
+		RetList.Add(MuscleNameId)
 	Next
 	Return RetList
 End Sub
 
 ' creates a new list of muscle names for pitching motion and returns it
-Public Sub CreateMuscleNamePitchingList As List
+Public Sub CreateMuscleNameIdPitchingList As List
 	Dim RetList As List
 	RetList.Initialize
-	For Each MuscleName As String In MuscleNameToIdPitchingMap.Keys
-		RetList.Add(MuscleName)
+	For Each MuscleNameId As String In MuscleNameIdToUnivMuscleIdPitchingMap.Keys
+		RetList.Add(MuscleNameId)
 	Next
 	Return RetList
 End Sub
@@ -406,14 +788,481 @@ End Sub
 ' creates a new list of muscle names for default motion (hitting or pitchin) and returns it
 ' The default motion maps must be set prior to calling this routine via
 ' SetDefaultMapsToPitching or SetDefaultMapsToHitting
-Public Sub CreateMuscleNameDefaultList As List
+Public Sub CreateMuscleNameIdDefaultList As List
 	Dim RetList As List
 	RetList.Initialize
-	For Each MuscleName As String In MuscleNameToIdDefaultMap.Keys
-		RetList.Add(MuscleName)
+	For Each MuscleNameId As String In MuscleNameIdToUnivMuscleIdDefaultMap.Keys
+		RetList.Add(MuscleNameId)
 	Next
 	Return RetList
 End Sub
+
+
+' Creates a new list of muscle display names for hitting motion and returns it
+Public Sub CreateMuscleDisplayNameHittingList As List
+	Dim MuscleDisplayNameHittingList As List
+	MuscleDisplayNameHittingList.Initialize
+	For Each MuscleNameId As String In MuscleNameIdToUnivMuscleIdHittingMap.Keys
+		Dim MuscleDisplayName As String = MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
+		MuscleDisplayNameHittingList.Add(MuscleDisplayName)
+	Next
+	Return MuscleDisplayNameHittingList
+End Sub
+
+
+' creates a new list of muscle display names for pitching motion and returns it
+Public Sub CreateMuscleDisplayNamePitchingList As List
+	Dim RetList As List
+	RetList.Initialize
+	For Each MuscleNameId As String In MuscleNameIdToUnivMuscleIdPitchingMap.Keys
+		Dim MuscleDisplayName As String = MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
+		RetList.Add(MuscleDisplayName)
+	Next
+	Return RetList
+End Sub
+
+
+' creates a new list of muscle display names for the default motion and returns it.
+' The default motion must have been set prior to calling this subroutind via 
+' SetDefaultMapsToPitching or SetDefaultMapsToHitting
+Public Sub CreateMuscleDisplayNameDefaultList As List
+	Dim RetList As List
+	RetList.Initialize
+	For Each MuscleNameId As String In MuscleNameIdToUnivMuscleIdDefaultMap.Keys
+		Dim MuscleDisplayName As String = MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
+		RetList.Add(MuscleDisplayName)
+	Next
+	Return RetList
+End Sub
+
+
+' Saves a configuration file containing the current configuration
+' of the sensors.  Note that if the file exists it will be overwriten
+' Dir is the directory in which to create the file
+' FileName is the name of the file to create.
+Public Sub SaveConfiguration(Dir As String, FileName As String)
+
+	Dim ConfigLineList As List
+	ConfigLineList.Initialize
+	
+	' file format version
+	ConfigLineList.Add("FileFormatVersion=" & CURRENT_SENSOR_CONFIG_FILE_FORMAT_VERSION)
+	
+	' column headers
+	ConfigLineList.Add("'MuscleNameId', 'MuscleDisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'")
+	
+	' the csv data
+	For Each MuscleNameId As String In AllMuscleNameIdsSet.AsList
+		Dim ConfigLine As String = CreateConfigLineForMuscleNameId(MuscleNameId)
+		ConfigLineList.Add(ConfigLine)
+	Next
+	
+	File.WriteList(Dir, FileName, ConfigLineList)
+End Sub
+
+
+' Logs the current sensor configuration.  This is not the current
+' configuration file although they should roughly match, this is what 
+' the app understands to be the current sensor configuration
+' of the sensors.  
+Public Sub LogConfiguration
+
+	Dim ConfigLineList As List
+	ConfigLineList.Initialize
+	
+	' file format version
+	ConfigLineList.Add("FileFormatVersion=" & CURRENT_SENSOR_CONFIG_FILE_FORMAT_VERSION)
+	ImpLog.LogInfo(ConfigLineList.Get(0))
+	
+	' column headers
+	ConfigLineList.Add("'MuscleNameId', 'MuscleDisplayName', 'HittingSensorIndex', 'PitchingSensorIndex'")
+	ImpLog.LogInfo(ConfigLineList.Get(1))
+	
+	' the csv data
+	For Each MuscleNameId As String In AllMuscleNameIdsSet.AsList
+		Dim ConfigLine As String = CreateConfigLineForMuscleNameId(MuscleNameId)
+		ConfigLineList.Add(ConfigLine)
+		ImpLog.LogInfo(ConfigLine)
+	Next
+	
+	ImpLog.LogInfo("")
+	ImpLog.LogInfo("MuscleNameIdToFrontAvatarMap:")
+	ImpLog.LogMap(MuscleNameIdToFrontAvatarMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("TopSensorToFrontAvatarHittingMap:")
+	ImpLog.LogMap(TopSensorIdToFrontAvatarHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("TopSensorIdToFrontAvatarPitchingMap:")
+	ImpLog.LogMap(TopSensorIdToFrontAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("")
+	ImpLog.LogInfo("MuscleNameIdToBackAvatarMap:")
+	ImpLog.LogMap(MuscleNameIdToBackAvatarMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("TopSensorIdToBackAvatarHittingMap:")
+	ImpLog.LogMap(TopSensorIdToBackAvatarHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("TopSensorIdToBackAvatarPitchingMap:")
+	ImpLog.LogMap(TopSensorIdToBackAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	
+	ImpLog.LogInfo("BottomSensorIdToFrontAvatarHittingMap:")
+	ImpLog.LogMap(BottomSensorIdToFrontAvatarHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("BottomSensorIdToFrontAvatarPitchingMap:")
+	ImpLog.LogMap(BottomSensorIdToFrontAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("BottomSensorIdToBackAvatarPitchingMap:")
+	ImpLog.LogMap(BottomSensorIdToBackAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("BottomSensorIdToBackAvatarHittingMap:")
+	ImpLog.LogMap(BottomSensorIdToBackAvatarHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("BottomSensorIdToBackAvatarPitchingMap:")
+	ImpLog.LogMap(BottomSensorIdToBackAvatarPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("UnivMuscleIdToMuscleNameIdHittingMap: (Univ Muscle IDs to Muscle Name IDs)")
+	ImpLog.LogMap(UnivMuscleIdToMuscleNameIdHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("UnivMuscleIdToMuscleNameIdPitchingMap (Univ Muscle IDs to Muscle Name IDs):")
+	ImpLog.LogMap(UnivMuscleIdToMuscleNameIdPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("MuscleNameIdToUnivMuscleIdHittingMap: (Muscle Name IDs to Univ Muscle IDs)")
+	ImpLog.LogMap(MuscleNameIdToUnivMuscleIdHittingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("MuscleNameIdToUnivMuscleIdPitchingMap (Muscle Name IDs to Univ Muscle IDs):")
+	ImpLog.LogMap(MuscleNameIdToUnivMuscleIdPitchingMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("TopMuscleNameIdsSet:")
+	ImpLog.LogSet(TopMuscleNameIdsSet, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("BottomMuscleNameIdsSet:")
+	ImpLog.LogSet(BottomMuscleNameIdsSet, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+	
+	ImpLog.LogInfo("AllMuscleNameIdsSet:")
+	ImpLog.LogSet(AllMuscleNameIdsSet, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("MuscleDisplayNameToMuscleNameIdMap:")
+	ImpLog.LogMap(MuscleDisplayNameToMuscleNameIdMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+	ImpLog.LogInfo("MuscleNameIdToMuscleDisplayNameMap:")
+	ImpLog.LogMap(MuscleNameIdToMuscleDisplayNameMap, ImpLog.LOG_LEVEL_INFO)
+	ImpLog.LogInfo("----")
+
+End Sub
+
+
+
+' Returns a csv line that represents the configuration for a specific 
+' muscle name id string.
+' the returned string will be in csv format, string will be contained in 
+' single quote marks and the line will be in the following order
+' MuscleNameId, DisplayName, HittingSensorIndex, PitchingSensorIndex
+'   MuscleNameId: String, is the muscle name unique identifier for the supported muscle must be in AllMuscleNameSet
+'   DisplayName: String, this is how the muscle should be displayed for the users
+' 	HittingSensorIndex: Int -1 or (0-15), The Sensor index values are passed from the core or -1 if not a hitting muscle
+' 	PitchingSensorIndex: Int -1 or (0-15), The Sensor index values are passed from the core or -1 if not a pitching muscle
+Private Sub CreateConfigLineForMuscleNameId(MuscleNameId As String) As String
+	If(Not(AllMuscleNameIdsSet.Contains(MuscleNameId))) Then
+		Return Null
+	End If
+	
+	Dim StrBld As StringBuilder
+	StrBld.Initialize
+	
+	' MuscleNameId
+	CsvHelper.AddStringField(StrBld, MuscleNameId)
+	
+	' MuscleDisplayName (for now just use MuscleNameId as the display name
+	CsvHelper.AddStringField(StrBld, MuscleNameId)
+	
+	' Hitting Sensor Id
+	Dim HittingUnivMuscleId As Int = -1
+	Dim HittingSensorId As Int = -1
+	If (MuscleNameIdToUnivMuscleIdHittingMap.ContainsKey(MuscleNameId)) Then
+		HittingUnivMuscleId = MuscleNameIdToUnivMuscleIdHittingMap.Get(MuscleNameId)
+		If (UniversalMuscleIdIsTop(HittingUnivMuscleId)) Then
+			' top muscle
+			HittingSensorId = UniversalMuscleIdToTopMuscleId(HittingUnivMuscleId)
+		Else If (UniversalMuscleIdIsBottom(HittingUnivMuscleId)) Then
+			' Bottom muscle
+			HittingSensorId = UniversalMuscleIdToBottomMuscleId(HittingUnivMuscleId)
+		End If
+	End If
+	CsvHelper.AddIntField(StrBld, HittingSensorId)
+	
+	' Pitching Sensor Id
+	Dim PitchingUnivMuscleId As Int = -1
+	Dim PitchingSensorId As Int = -1
+	If (MuscleNameIdToUnivMuscleIdPitchingMap.ContainsKey(MuscleNameId)) Then
+		PitchingUnivMuscleId = MuscleNameIdToUnivMuscleIdPitchingMap.Get(MuscleNameId)
+		If (UniversalMuscleIdIsTop(PitchingUnivMuscleId)) Then
+			' top muscle
+			PitchingSensorId = UniversalMuscleIdToTopMuscleId(PitchingUnivMuscleId)
+		Else If (UniversalMuscleIdIsBottom(PitchingUnivMuscleId)) Then
+			' Bottom muscle
+			PitchingSensorId = UniversalMuscleIdToBottomMuscleId(PitchingUnivMuscleId)
+		End If
+	End If
+	CsvHelper.AddIntField(StrBld, PitchingSensorId)
+	
+	Return StrBld.ToString
+End Sub
+
+
+' Reads sensor configuration from the configuration file
+' Returns True if worked or false if encountered an error
+Private Sub ReadConfiguration As Boolean
+	
+	Dim ConfigLineList As List
+	ConfigLineList = File.ReadList(SENSOR_CONFIG_DIR, SENSOR_CONFIG_FILENAME)
+	
+	' Remove all comment lines and blank lines from the configuration lines
+	Dim Index As Int = 0
+	Do While (Index < ConfigLineList.Size)
+		Dim CurLine As String = ConfigLineList.Get(Index).As(String).Trim
+		If ((CurLine.StartsWith("#")) Or (CurLine.Length < 1)) Then
+			ConfigLineList.RemoveAt(Index)
+		Else
+			Index = Index + 1
+		End If
+	Loop
+	
+	Dim VerLine As String = ConfigLineList.Get(0)
+	If (VerLine.Length<3) Then 
+		Return False
+	End If
+	Dim TempStrArr() As String = Regex.Split("=", VerLine)
+	If (TempStrArr.Length <> 2) Then
+		' Version line was not a valid format
+		Return False
+	End If
+	Dim FileFormatVersion As Int
+	Try
+		FileFormatVersion = TempStrArr(1).Trim
+	Catch
+		' couldn't get the file format version as an int.
+		Return False
+	End Try
+	If (FileFormatVersion <> 1) Then
+		' unexpected version of the file
+		Return False
+	End If
+	
+	' Remove the version line
+	ConfigLineList.RemoveAt(0)
+	
+	' remove the column header line
+	ConfigLineList.RemoveAt(0)
+	
+	
+	' Clear all the maps and then repopulate them based on the configuration file
+	TopSensorIdToFrontAvatarHittingMap.Clear
+	TopSensorIdToFrontAvatarPitchingMap.Clear
+	BottomSensorIdToFrontAvatarHittingMap.Clear
+	BottomSensorIdToFrontAvatarPitchingMap.Clear
+	TopSensorIdToBackAvatarHittingMap.Clear
+	TopSensorIdToBackAvatarPitchingMap.Clear
+	BottomSensorIdToBackAvatarHittingMap.Clear
+	BottomSensorIdToBackAvatarPitchingMap.Clear
+	UnivMuscleIdToMuscleNameIdHittingMap.Clear
+	MuscleNameIdToUnivMuscleIdHittingMap.Clear
+	UnivMuscleIdToMuscleNameIdPitchingMap.Clear
+	MuscleNameIdToUnivMuscleIdPitchingMap.Clear
+	MuscleNameIdToMuscleDisplayNameMap.Clear
+	MuscleDisplayNameToMuscleNameIdMap.Clear
+	
+	' Go through each line in the file and configure a muscle sensor
+	For Each OneLine In ConfigLineList
+		If (Not(ConfigureSensorIndexForOneMuscle(OneLine))) Then
+			Return False
+		End If
+	Next
+	
+	Return True
+End Sub
+
+
+' configure a single muscle from its line in the configuration file
+' ConfigLine is a line from the configuration file that represents
+'            a single muscle.  it must be in the format:
+'            MuscleNameId, DisplayName, HittingSensorIndex, PitchingSensorIndex
+Private Sub ConfigureSensorIndexForOneMuscle(ConfigLine As String) As Boolean
+	Try
+		Dim FieldArr() As String = CsvHelper.GetAllFieldsFromLine(ConfigLine, True, True)
+		If (FieldArr.Length <> 4) Then
+			Return False
+		End If
+		
+		' muscle Id name
+		Dim MuscleNameId As String = CsvHelper.GetStringField(FieldArr, 0)
+		If (Not(AllMuscleNameIdsSet.Contains(MuscleNameId))) Then
+			' not a valid muscle name id
+			Return False
+		End If
+		
+		' display name
+		Dim DisplayName As String = CsvHelper.GetStringField(FieldArr, 1) 
+		If ((DisplayName == Null) Or (DisplayName.Length < 1)) Then
+			DisplayName = MuscleNameId
+		End If
+		
+		' Hitting sensor Id
+		Dim HittingSensorIndex As Int = FieldArr(2)
+		If (Not(IsValidSensorNumber(MuscleNameId, HittingSensorIndex))) Then
+			Return False
+		End If
+		
+		' Pitching sensor Id
+		Dim PitchingSensorIndex As Int = FieldArr(3)
+		If (Not(IsValidSensorNumber(MuscleNameId, PitchingSensorIndex))) Then
+			Return False
+		End If
+		
+		' Here we are assuming we have a valid muscle name id and valid sensor numbers (0-15) or -1
+		' All the maps below need to be configured to match config line by adding a mapping
+		' for ConfigLine
+
+		' setup mappings between display name and muscle name IDs		
+		MuscleNameIdToMuscleDisplayNameMap.Put(MuscleNameId, DisplayName)
+		MuscleDisplayNameToMuscleNameIdMap.Put(DisplayName, MuscleNameId)
+		
+		' Hitting sensor ids handled in this if statement
+		If (HittingSensorIndex <> -1) Then
+			' The Hitting Id is valid
+			Dim UnivMuscleId As Int = -1
+			If (MuscleNameIdIsTop(MuscleNameId)) Then
+				UnivMuscleId = CreateUnivMuscleIdForTop(HittingSensorIndex)
+			Else If (MuscleNameIdIsBottom(MuscleNameId)) Then
+				UnivMuscleId = CreateUnivMuscleIdForBottom(HittingSensorIndex)
+			Else
+				ImpLog.LogError("Session Helper - Muscle Name Id neither top nor bottom - could not get hitting universal id: " & MuscleNameId)
+			End If
+			
+			' add a mapping from the MuscleNameId To the universal muscle Id
+			MuscleNameIdToUnivMuscleIdHittingMap.Put(MuscleNameId, UnivMuscleId)
+			UnivMuscleIdToMuscleNameIdHittingMap.Put(UnivMuscleId, MuscleNameId)
+
+			' configure the front avatar hitting maps
+			Dim FrontAvatarMuscleId As Int = MuscleNameIdToFrontAvatarId(MuscleNameId)
+			If (FrontAvatarMuscleId <> FrontAvatarHelper.FT_INVALID) Then
+				' This muscle has a corresponding front avatar muscle
+				If (MuscleNameIdIsTop(MuscleNameId)) Then
+					' its a top sensor so add to the top front avatar map
+					TopSensorIdToFrontAvatarHittingMap.Put(HittingSensorIndex, FrontAvatarMuscleId)
+				Else If (MuscleNameIdIsBottom(MuscleNameId)) Then
+					' its a bottom muscle so add to the bottom front avatar map
+					BottomSensorIdToFrontAvatarHittingMap.Put(HittingSensorIndex, FrontAvatarMuscleId)
+				Else
+					ImpLog.LogError("Session Helper - Muscle Name Id neither top nor bottom - could not add to front avatar hitting map: " & MuscleNameId)
+				End If
+			End If
+
+			' configure the back avatar hitting maps
+			Dim BackAvatarMuscleId As Int = MuscleNameIdToBackAvatarId(MuscleNameId)
+			If (BackAvatarMuscleId <> BackAvatarHelper.BK_INVALID) Then
+				' This muscle has a corresponding back avatar muscle
+				If (MuscleNameIdIsTop(MuscleNameId)) Then
+					' its a top sensor so add to the top back avatar map
+					TopSensorIdToBackAvatarHittingMap.Put(HittingSensorIndex, BackAvatarMuscleId)
+				Else If (MuscleNameIdIsBottom(MuscleNameId)) Then
+					' its a bottom muscle so add to the bottom front avatar map
+					BottomSensorIdToBackAvatarHittingMap.Put(HittingSensorIndex, BackAvatarMuscleId)
+				Else
+					ImpLog.LogError("Session Helper - Muscle Name Id neither top nor bottom - could not add to back avatar hitting map: " & MuscleNameId)
+				End If
+			End If
+
+
+		End If
+		
+		' Pitching Sensor Ids handled in this if statement
+		If (PitchingSensorIndex <> -1) Then
+			' The Pitching sensor ID is valid
+			Dim UnivMuscleId As Int = -1
+			If (MuscleNameIdIsTop(MuscleNameId)) Then
+				UnivMuscleId = CreateUnivMuscleIdForTop(PitchingSensorIndex)
+			Else If (MuscleNameIdIsBottom(MuscleNameId)) Then
+				UnivMuscleId = CreateUnivMuscleIdForBottom(PitchingSensorIndex)
+			Else
+				ImpLog.LogError("Session Helper - Muscle Name Id neither top nor bottom - could not get pitching universal id: " & MuscleNameId)
+
+			End If
+			
+			' add a mapping from muscle name id to universal muscle ID
+			MuscleNameIdToUnivMuscleIdPitchingMap.Put(MuscleNameId, UnivMuscleId)
+			UnivMuscleIdToMuscleNameIdPitchingMap.Put(UnivMuscleId, MuscleNameId)
+
+			' configure the front avatar pitching maps
+			Dim FrontAvatarMuscleId As Int = MuscleNameIdToFrontAvatarId(MuscleNameId)
+			If (FrontAvatarMuscleId <> FrontAvatarHelper.FT_INVALID) Then
+				' This muscle has a corresponding front avatar muscle
+				If (MuscleNameIdIsTop(MuscleNameId)) Then
+					' its a top sensor so add to the top front avatar map
+					TopSensorIdToFrontAvatarPitchingMap.Put(PitchingSensorIndex, FrontAvatarMuscleId)
+				Else If (MuscleNameIdIsBottom(MuscleNameId)) Then
+					' its a bottom muscle so add to the bottom front avatar map
+					BottomSensorIdToFrontAvatarPitchingMap.Put(PitchingSensorIndex, FrontAvatarMuscleId)
+				Else
+					ImpLog.LogError("Session Helper - Muscle Name Id neither top nor bottom - could not add to front avatar hitting map: " & MuscleNameId)
+				End If
+			End If
+
+			' configure the back avatar pitching maps
+			Dim BackAvatarMuscleId As Int = MuscleNameIdToBackAvatarId(MuscleNameId)
+			If (BackAvatarMuscleId <> BackAvatarHelper.BK_INVALID) Then
+				' This muscle has a corresponding back avatar muscle
+				If (MuscleNameIdIsTop(MuscleNameId)) Then
+					' its a top sensor so add to the top back avatar map
+					TopSensorIdToBackAvatarPitchingMap.Put(PitchingSensorIndex, BackAvatarMuscleId)
+				Else If (MuscleNameIdIsBottom(MuscleNameId)) Then
+					' its a bottom muscle so add to the bottom front avatar map
+					BottomSensorIdToBackAvatarPitchingMap.Put(PitchingSensorIndex, BackAvatarMuscleId)
+				Else
+					ImpLog.LogError("Session Helper - Muscle Name Id neither top nor bottom - could not add to back avatar hitting map: " & MuscleNameId)
+				End If
+			End If
+		End If
+
+	Catch
+		Log(LastException)
+		Return False
+	End Try
+
+	Return True
+End Sub
+
+
+Private Sub IsValidSensorNumber(MuscleNameId As String, SensorIndex As Int) As Boolean
+	If (TopMuscleNameIdsSet.Contains(MuscleNameId)) Then
+		Return (SensorIndex >= -1 And SensorIndex < SESSION_TOP_NUM_SENSORS)
+	Else If (BottomMuscleNameIdsSet.Contains(MuscleNameId)) Then
+		Return (SensorIndex >= -1 And SensorIndex < SESSION_BOTTOM_NUM_SENSORS)
+	Else
+		Return False
+	End If
+End Sub
+
+
 
 
 ' Will return a universal muscle id for the specified muscle name.
@@ -427,16 +1276,16 @@ Public Sub UniversalMuscleGetIdForName(MuscleName As String, IsHitting As Boolea
 	
 	Dim UniversalId As Int = -1
 	If (IsHitting) Then
-		UniversalId = MuscleNameToIdHittingMap.Get(MuscleName)
+		UniversalId = MuscleNameIdToUnivMuscleIdHittingMap.Get(MuscleName)
 	Else
-		UniversalId = MuscleNameToIdPitchingMap.Get(MuscleName)		
+		UniversalId = MuscleNameIdToUnivMuscleIdPitchingMap.Get(MuscleName)
 	End If
 	
 	Return UniversalId
 End Sub
 
 
-' Will return a universal muscle id for the specified muscle name.
+' Will return a universal muscle id for the specified muscle name Id.
 ' Universal muscle IDs can identify a top or bottom muscle
 ' MuscleName must be a string returned from CreateMuscleNameDefaultList
 ' The caller will need to pass the result of this subroutine to 
@@ -445,8 +1294,8 @@ End Sub
 ' The default motion maps must be set prior to calling this routine via
 ' SetDefaultMapsToPitching or SetDefaultMapsToHitting
 ' Returns null if the MuscleName is invalid
-Public Sub UniversalMuscleGetIdForNameDefault(MuscleName As String) As Int
-	Return MuscleNameToIdDefaultMap.Get(MuscleName)
+Public Sub UniversalMuscleGetIdForNameDefault(MuscleNameId As String) As Int
+	Return MuscleNameIdToUnivMuscleIdDefaultMap.Get(MuscleNameId)
 End Sub
 
 
@@ -510,10 +1359,10 @@ End Sub
 ' if there is no corresponding front avatar muscle Id then FT_INVALID
 ' is returned
 Public Sub MapHitterTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As Int
-	If (Not(TopSensorToFrontAvatarHittingMap.ContainsKey(TopSensorId))) Then
+	If (Not(TopSensorIdToFrontAvatarHittingMap.ContainsKey(TopSensorId))) Then
 		Return FrontAvatarHelper.FT_INVALID
 	End If
-	Return TopSensorToFrontAvatarHittingMap.Get(TopSensorId)
+	Return TopSensorIdToFrontAvatarHittingMap.Get(TopSensorId)
 End Sub
 
 
@@ -521,10 +1370,10 @@ End Sub
 ' if there is no corresponding front avatar muscle Id then FT_INVALID
 ' is returned
 Public Sub MapPitcherTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As Int
-	If (Not(TopSensorToFrontAvatarPitchingMap.ContainsKey(TopSensorId))) Then
+	If (Not(TopSensorIdToFrontAvatarPitchingMap.ContainsKey(TopSensorId))) Then
 		Return FrontAvatarHelper.FT_INVALID
 	End If
-	Return TopSensorToFrontAvatarPitchingMap.Get(TopSensorId)
+	Return TopSensorIdToFrontAvatarPitchingMap.Get(TopSensorId)
 End Sub
 
 
@@ -535,10 +1384,10 @@ End Sub
 ' The default motion maps must be set prior to calling this routine via
 ' SetDefaultMapsToPitching or SetDefaultMapsToHitting
 Public Sub MapDefaultTopSensorIdToFrontAvatarMuscleId (TopSensorId As Int) As Int
-	If (Not(TopSensorToFrontAvatarDefaultMap.ContainsKey(TopSensorId))) Then
+	If (Not(TopSensorIdToFrontAvatarDefaultMap.ContainsKey(TopSensorId))) Then
 		Return FrontAvatarHelper.FT_INVALID
 	End If
-	Return TopSensorToFrontAvatarDefaultMap.Get(TopSensorId)
+	Return TopSensorIdToFrontAvatarDefaultMap.Get(TopSensorId)
 End Sub
 
 
@@ -546,20 +1395,20 @@ End Sub
 ' if there is no corresponding front avatar muscle Id then FT_INVALID
 ' is returned
 Public Sub MapHitterBottomSensorIdToFrontAvatarMuscleId (BottomSensorId As Int) As Int
-	If (Not(BottomSensorToFrontAvatarHittingMap.ContainsKey(BottomSensorId))) Then
+	If (Not(BottomSensorIdToFrontAvatarHittingMap.ContainsKey(BottomSensorId))) Then
 		Return FrontAvatarHelper.FT_INVALID
 	End If
-	Return BottomSensorToFrontAvatarHittingMap.Get(BottomSensorId)
+	Return BottomSensorIdToFrontAvatarHittingMap.Get(BottomSensorId)
 End Sub
 
 ' Translates the Top Sensor Id to a front avatar muscle Id if possible.
 ' if there is no corresponding front avatar muscle Id then FT_INVALID
 ' is returned
 Public Sub MapPitcherBottomSensorIdToFrontAvatarMuscleId (BottomSensorId As Int) As Int
-	If (Not(BottomSensorToFrontAvatarPitchingMap.ContainsKey(BottomSensorId))) Then
+	If (Not(BottomSensorIdToFrontAvatarPitchingMap.ContainsKey(BottomSensorId))) Then
 		Return FrontAvatarHelper.FT_INVALID
 	End If
-	Return BottomSensorToFrontAvatarPitchingMap.Get(BottomSensorId)
+	Return BottomSensorIdToFrontAvatarPitchingMap.Get(BottomSensorId)
 End Sub
 
 
@@ -570,10 +1419,10 @@ End Sub
 ' The default motion maps must be set prior to calling this routine via
 ' SetDefaultMapsToPitching or SetDefaultMapsToHitting
 Public Sub MapDefaultBottomSensorIdToFrontAvatarMuscleId (BottomSensorId As Int) As Int
-	If (Not(BottomSensorToFrontAvatarDefaultMap.ContainsKey(BottomSensorId))) Then
+	If (Not(BottomSensorIdToFrontAvatarDefaultMap.ContainsKey(BottomSensorId))) Then
 		Return FrontAvatarHelper.FT_INVALID
 	End If
-	Return BottomSensorToFrontAvatarDefaultMap.Get(BottomSensorId)
+	Return BottomSensorIdToFrontAvatarDefaultMap.Get(BottomSensorId)
 End Sub
 
 
@@ -581,20 +1430,20 @@ End Sub
 ' if there is no corresponding avatar muscle Id then FT_INVALID
 ' is returned
 Public Sub MapHitterTopSensorIdToBackAvatarMuscleId (TopSensorId As Int) As Int
-	If (Not(TopSensorToBackAvatarHittingMap.ContainsKey(TopSensorId))) Then
+	If (Not(TopSensorIdToBackAvatarHittingMap.ContainsKey(TopSensorId))) Then
 		Return BackAvatarHelper.BK_INVALID
 	End If
-	Return TopSensorToBackAvatarHittingMap.Get(TopSensorId)
+	Return TopSensorIdToBackAvatarHittingMap.Get(TopSensorId)
 End Sub
 
 ' Translates the Top Sensor Id to a back avatar muscle Id if possible.
 ' if there is no corresponding avatar muscle Id then FT_INVALID
 ' is returned
 Public Sub MapPitcherTopSensorIdToBackAvatarMuscleId (TopSensorId As Int) As Int
-	If (Not(TopSensorToBackAvatarPitchingMap.ContainsKey(TopSensorId))) Then
+	If (Not(TopSensorIdToBackAvatarPitchingMap.ContainsKey(TopSensorId))) Then
 		Return BackAvatarHelper.BK_INVALID
 	End If
-	Return TopSensorToBackAvatarPitchingMap.Get(TopSensorId)
+	Return TopSensorIdToBackAvatarPitchingMap.Get(TopSensorId)
 End Sub
 
 
@@ -605,10 +1454,10 @@ End Sub
 ' The default motion maps must be set prior to calling this routine via
 ' SetDefaultMapsToPitching or SetDefaultMapsToHitting
 Public Sub MapDefaultTopSensorIdToBackAvatarMuscleId (TopSensorId As Int) As Int
-	If (Not(TopSensorToBackAvatarDefaultMap.ContainsKey(TopSensorId))) Then
+	If (Not(TopSensorIdToBackAvatarDefaultMap.ContainsKey(TopSensorId))) Then
 		Return BackAvatarHelper.BK_INVALID
 	End If
-	Return TopSensorToBackAvatarDefaultMap.Get(TopSensorId)
+	Return TopSensorIdToBackAvatarDefaultMap.Get(TopSensorId)
 End Sub
 
 
@@ -616,20 +1465,20 @@ End Sub
 ' if there is no corresponding avatar muscle Id then FT_INVALID
 ' is returned
 Public Sub MapHitterBottomSensorIdToBackAvatarMuscleId (BottomSensorId As Int) As Int
-	If (Not(BottomSensorToBackAvatarHittingMap.ContainsKey(BottomSensorId))) Then
+	If (Not(BottomSensorIdToBackAvatarHittingMap.ContainsKey(BottomSensorId))) Then
 		Return BackAvatarHelper.BK_INVALID
 	End If
-	Return BottomSensorToBackAvatarHittingMap.Get(BottomSensorId)
+	Return BottomSensorIdToBackAvatarHittingMap.Get(BottomSensorId)
 End Sub
 
 ' Translates the Top Sensor Id to a front avatar muscle Id if possible.
 ' if there is no corresponding avatar muscle Id then FT_INVALID
 ' is returned
 Public Sub MapPitcherBottomSensorIdToBackAvatarMuscleId (BottomSensorId As Int) As Int
-	If (Not(BottomSensorToBackAvatarPitchingMap.ContainsKey(BottomSensorId))) Then
+	If (Not(BottomSensorIdToBackAvatarPitchingMap.ContainsKey(BottomSensorId))) Then
 		Return BackAvatarHelper.BK_INVALID
 	End If
-	Return BottomSensorToBackAvatarPitchingMap.Get(BottomSensorId)
+	Return BottomSensorIdToBackAvatarPitchingMap.Get(BottomSensorId)
 End Sub
 
 
@@ -640,10 +1489,48 @@ End Sub
 ' The default motion maps must be set prior to calling this routine via
 ' SetDefaultMapsToPitching or SetDefaultMapsToHitting
 Public Sub MapDefaultBottomSensorIdToBackAvatarMuscleId (BottomSensorId As Int) As Int
-	If (Not(BottomSensorToBackAvatarDefaultMap.ContainsKey(BottomSensorId))) Then
+	If (Not(BottomSensorIdToBackAvatarDefaultMap.ContainsKey(BottomSensorId))) Then
 		Return BackAvatarHelper.BK_INVALID
 	End If
-	Return BottomSensorToBackAvatarDefaultMap.Get(BottomSensorId)
+	Return BottomSensorIdToBackAvatarDefaultMap.Get(BottomSensorId)
+End Sub
+
+
+' Translates a muscle name ID to a muscle Display name
+' If the passed muscle name Id doesn't have a configured display name then 
+' the muscle name id is returned of it was a valid muscle name id.  if 
+' the passed muscle name id was in valid then an empty string is returned.
+Public Sub MapMuscleNameIdToMuscleDisplayName(MuscleNameId As String) As String
+	If (Not(AllMuscleNameIdsSet.Contains(MuscleNameId))) Then
+		' Invalid muscle name id was passed
+		Return ""
+	End If
+	
+	If (Not(MuscleNameIdToMuscleDisplayNameMap.ContainsKey(MuscleNameId))) Then
+		Return MuscleNameId
+	End If
+	
+	Return MuscleNameIdToMuscleDisplayNameMap.Get(MuscleNameId)
+End Sub
+
+
+' Translates a muscle display name to a muscle name id
+' If the passed muscle display name Id wasn't configured but it is the same as 
+'    a muscleNameId then that muscle name id will be returned.  
+' If the MuscleDisplayName wasn't configured and also isn't a muscle name id then
+'    the empty string will be returned
+' an empty string is returned.
+Public Sub MapMuscleDisplayNameToMuscleNameId(MuscleDisplayName As String) As String
+	If (MuscleDisplayNameToMuscleNameIdMap.ContainsKey(MuscleDisplayName)) Then
+		Return MuscleDisplayNameToMuscleNameIdMap.Get(MuscleDisplayName)
+	End If
+	
+	If (AllMuscleNameIdsSet.Contains(MuscleDisplayName)) Then
+		' Invalid muscle name id was passed
+		Return MuscleDisplayName
+	End If
+	
+	Return ""
 End Sub
 
 
@@ -810,7 +1697,7 @@ Public Sub SessionCreateRandom2(Ath As Athlete, NumSamples As Int, SamplesPerSec
 	
 	'Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
-	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks)
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks, AppVars.SettingsGetSensorConfigVer)
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
@@ -944,7 +1831,7 @@ Public Sub SessionCreateRandom(Ath As Athlete, NumSamples As Int, SamplesPerSec 
 	
 	'Dim SessVideoFileName As String = SESSION_DEFAULT_VIDEO_FILE_NAME
 	Dim SessDateTimeTicks As Long = DateTime.Now
-	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks) 
+	Sess.SetAllExceptSamples(SessId, SessName, SessHanded, SessMotion, Ath.GetAthleteId, SessDateTimeTicks, AppVars.SettingsGetSensorConfigVer) 
 	
 	Dim SampleCount As Int
 	Dim AvgTicksBetweenSamples As Long = DateTime.TicksPerSecond / SamplesPerSec
@@ -1051,7 +1938,7 @@ Public Sub UniversalMuscleIdGetAllHitting As List
 	Dim RetList As List 
 	RetList.Initialize
 	
-	For Each OneId As Int In MuscleIdToNameHittingMap.Keys
+	For Each OneId As Int In UnivMuscleIdToMuscleNameIdHittingMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		RetList.Add(UniversalMuscleId)
 	Next
@@ -1065,7 +1952,7 @@ Public Sub UniversalMuscleIdGetAllPitching As List
 	RetList.Initialize
 	
 	'MuscleIdToNameHittingMap
-	For Each OneId As Int In MuscleIdToNamePitchingMap.Keys
+	For Each OneId As Int In UnivMuscleIdToMuscleNameIdPitchingMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		RetList.Add(UniversalMuscleId)
 	Next
@@ -1099,7 +1986,7 @@ Public Sub UniversalMuscleIdGetAllDefault As List
 	Dim RetList As List 
 	RetList.Initialize
 	
-	For Each OneId As Int In MuscleIdToNameDefaultMap.Keys
+	For Each OneId As Int In UnivMuscleIdToMuscleNameIdDefaultMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		RetList.Add(UniversalMuscleId)
 	Next
@@ -1111,7 +1998,7 @@ Public Sub TopSensorIdGetAllHitting As List
 	Dim RetList As List 
 	RetList.Initialize
 	
-	For Each OneId As Int In MuscleIdToNameHittingMap.Keys
+	For Each OneId As Int In UnivMuscleIdToMuscleNameIdHittingMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		If (UniversalMuscleIdIsTop(UniversalMuscleId)) Then
 			RetList.Add(UniversalMuscleIdToTopMuscleId(UniversalMuscleId))
@@ -1126,7 +2013,7 @@ Public Sub TopSensorIdGetAllPitching As List
 	Dim RetList As List
 	RetList.Initialize
 	
-	For Each OneId As Int In MuscleIdToNamePitchingMap.Keys
+	For Each OneId As Int In UnivMuscleIdToMuscleNameIdPitchingMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		If (UniversalMuscleIdIsTop(UniversalMuscleId)) Then
 			RetList.Add(UniversalMuscleIdToTopMuscleId(UniversalMuscleId))
@@ -1143,7 +2030,7 @@ Public Sub TopSensorIdGetAllDefault As List
 	Dim RetList As List 
 	RetList.Initialize
 	
-	For Each OneId As Int In MuscleIdToNameDefaultMap.Keys
+	For Each OneId As Int In UnivMuscleIdToMuscleNameIdDefaultMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		If (UniversalMuscleIdIsTop(UniversalMuscleId)) Then
 			RetList.Add(UniversalMuscleIdToTopMuscleId(UniversalMuscleId))
@@ -1159,7 +2046,7 @@ Public Sub BottomSensorIdGetAllHitting As List
 	Dim RetList As List 
 	RetList.Initialize
 	
-	For Each OneId As Int In MuscleIdToNameHittingMap.Keys
+	For Each OneId As Int In UnivMuscleIdToMuscleNameIdHittingMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		If (UniversalMuscleIdIsBottom(UniversalMuscleId)) Then
 			RetList.Add(UniversalMuscleIdToBottomMuscleId(UniversalMuscleId))
@@ -1174,7 +2061,7 @@ public Sub BottomSensorIdGetAllPitching As List
 	Dim RetList As List 
 	RetList.Initialize
 	
-	For Each OneId As Int In MuscleIdToNamePitchingMap.Keys
+	For Each OneId As Int In UnivMuscleIdToMuscleNameIdPitchingMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		If (UniversalMuscleIdIsBottom(UniversalMuscleId)) Then
 			RetList.Add(UniversalMuscleIdToBottomMuscleId(UniversalMuscleId))
@@ -1191,7 +2078,7 @@ Public Sub BottomSensorIdGetAllDefault As List
 	Dim RetList As List 
 	RetList.Initialize
 	
-	For Each OneId As Int In MuscleIdToNameDefaultMap.Keys
+	For Each OneId As Int In UnivMuscleIdToMuscleNameIdDefaultMap.Keys
 		Dim UniversalMuscleId As Int = OneId
 		If (UniversalMuscleIdIsBottom(UniversalMuscleId)) Then
 			RetList.Add(UniversalMuscleIdToBottomMuscleId(UniversalMuscleId))
@@ -1277,9 +2164,9 @@ Private Sub CreateSessionCsv(OutDirPath As String, OutFileName As String, Sensor
 		'Dim MuscleName As String
 		Dim MuscleNameObj As Object
 		If (IsHitting) Then
-			MuscleNameObj = MuscleIdToNameHittingMap.Get(UniversalMuscleId)
+			MuscleNameObj = UnivMuscleIdToMuscleNameIdHittingMap.Get(UniversalMuscleId)
 		Else
-			MuscleNameObj = MuscleIdToNamePitchingMap.Get(UniversalMuscleId)
+			MuscleNameObj = UnivMuscleIdToMuscleNameIdPitchingMap.Get(UniversalMuscleId)
 		End If
 		If (MuscleNameObj == Null) Then
 			NameList.Add(UNUSED_MUSCLE_NAME & UnusedCount)
@@ -1379,6 +2266,7 @@ Private Sub CreateSessionHeaderTextFile(Sess As Session, DirPath As String, Base
 	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_TOP_SAMPLES_FILENAME, SessionExportGetTopSamplesFileName(BaseFileName))
 	MapToWrite.Put(KEY_SESS_EXP_EXPORTED_BOTTOM_SAMPLES_FILENAME, SessionExportGetBottomSamplesFileName(BaseFileName))
 	MapToWrite.Put(KEY_SESS_EXP_EXTRA_APP_VER, AppConsts.APP_VER_DISPLAY_STR)
+	MapToWrite.Put(KEY_SESS_EXP_SENSOR_CONFIG_VER, Sess.GetSensorConfigVer)
 	
 	Dim SaveDateFormat As String = DateTime.DateFormat
 	Dim SaveTimeFormat As String = DateTime.TimeFormat
@@ -1483,6 +2371,7 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim FoundVid As Boolean = False
 		
 		Dim EnhancedFilesFound As Int = 0
+		Dim FoundExtendedDataMap As Boolean = False
 		
 		' Check validity of the zip file by making sure every entry is under DmDirName directory
 		Dim ZipEnteries As Map = Arc.ListZipEntries(ImportDir, ImportFileName)
@@ -1509,6 +2398,8 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 				' Found video sensor file
 				VidFileName = Key
 				FoundVid = True
+			Else If (Key == DataFactory.GetDataManager.SESSION_EXT_DATA_MAP_FILE_NAME) Then
+				FoundExtendedDataMap = True
 			Else
 				' Unexpected file encountered
 				ImpToast.ShowError(Null, "Could not Import Session")
@@ -1566,6 +2457,9 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		
 		' we expect a top, bottom, video, and header file plus any enhanced files
 		Dim ExpectedNumberOfFilesInZip As Int = 4 + EnhancedFilesFound
+		If (FoundExtendedDataMap) Then
+			ExpectedNumberOfFilesInZip = ExpectedNumberOfFilesInZip + 1
+		End If
 		
 		NumFiles = Arc.UnZip(ImportDir, ImportFileName, UnzipDirPath, "ImportSess")
 		If (Not(NumFiles == ExpectedNumberOfFilesInZip)) Then
@@ -1608,7 +2502,15 @@ Public Sub SessionImportFromZip(ImportDir As String, ImportFileName As String, M
 		Dim SessStartTicks As Long = HeaderMap.Get(KEY_SESS_EXP_TICKS)
 		Dim SessDbVidFileName As String = HeaderMap.Get(KEY_SESS_EXP_DB_VID_FILENAME)
 		
-		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessStartTicks)
+		Dim SessSensorConfigVer As Int = AppConsts.SENSOR_CONFIG_VER_DUAL_GARMENT
+		If (FoundExtendedDataMap) Then
+			Dim TempExtDataMap As Map = File.ReadMap(UnzipDirPath, DataFactory.GetDataManager.SESSION_EXT_DATA_MAP_FILE_NAME)
+			If (TempExtDataMap.ContainsKey(EXT_KEY_SESS_SENSOR_CONFIG_VER)) Then
+				SessSensorConfigVer = TempExtDataMap.Get(EXT_KEY_SESS_SENSOR_CONFIG_VER)
+			End If
+		End If
+		
+		Sess.SetAllExceptSamples(AppConsts.SESSION_INVALID_ID, SessName, SessHanded, SessMotion, AppConsts.ATHLETE_INVALID_ID, SessStartTicks, SessSensorConfigVer)
 		
 		' Now the new session is ready except we still need to populate the samples for the session
 		
@@ -1718,13 +2620,28 @@ Public Sub SessionExportAsText(Sess As Session, DirPathIn As String, BaseFileNam
 				End If
 			End If
 
-			Dim NumZipped As Int = Arc.ZipFiles(DirPath, ZipFileArr, DirPathIn, ZipFileName, "ExportZip")
-			If (Not(NumZipped == ZipFileArr.Length)) Then
+			Dim ZipFileList As List
+			ZipFileList.Initialize
+			For Each OneFileName In ZipFileArr
+				ZipFileList.Add(OneFileName)
+			Next
+			If (Sess.GetSessionDataVersion >= AppConsts.SESSION_DATA_VER_EXT) Then
+				File.WriteMap(DirPath, DataFactory.GetDataManager.SESSION_EXT_DATA_MAP_FILE_NAME, Sess.GetExtendedDataMap)
+				ZipFileList.Add(DataFactory.GetDataManager.SESSION_EXT_DATA_MAP_FILE_NAME)
+			End If
+			
+			Dim ZipFileArrToUse(ZipFileList.Size) As String
+			For FileNameIndex = 0 To ZipFileArrToUse.Length - 1
+				ZipFileArrToUse(FileNameIndex) = ZipFileList.Get(FileNameIndex)		
+			Next
+
+			Dim NumZipped As Int = Arc.ZipFiles(DirPath, ZipFileArrToUse, DirPathIn, ZipFileName, "ExportZip")
+			If (Not(NumZipped == ZipFileArrToUse.Length)) Then
 				Return False
 			Else
 				' worked, so delete our temp files.  if any particular files dont get deleted
 				' they will be deleted when the temp dir is cleaned at app start.
-				For Each FileToDelete As String In ZipFileArr
+				For Each FileToDelete As String In ZipFileArrToUse
 					File.Delete(DirPath, FileToDelete)
 				Next
 			End If
