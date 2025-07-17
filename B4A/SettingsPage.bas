@@ -67,7 +67,6 @@ Sub Class_Globals
 	Private SettingsSensorConfigB4XPlusMinus As B4XPlusMinus	'ignore
 	Private SettingsSensorConfigVerLabel As Label 				'ignore
 	Private SettingsSensorConfigDescriptionLabel As Label		'ignore
-	Private InitSensorConfigVer As Int = -1                     'sensor config version when page opened
 End Sub
 
 'You can add more parameters here.
@@ -262,7 +261,6 @@ Private Sub SettingsToPage
 	Dim SensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
 	SettingsSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(SensorConfigVer)
 	SetSensorConfigLongDescription(SensorConfigVer)
-	InitSensorConfigVer = SensorConfigVer
 End Sub
 
 
@@ -290,10 +288,14 @@ Private Sub PageToSettings
 	AppVars.SettingsSetAllowSkipPairing(SettingsAllowSkipPairingB4XSwitch.Value)
 	
 	' config
+	'Dim ChangedSensorConfig As Boolean = False
 	Dim NewSensorConfigVer As Int = GetSensorConfigVerFromPage
 	If (NewSensorConfigVer <> -1) Then
-		AppVars.SettingsSetSensorConfigVer(NewSensorConfigVer)
-		SessionHelper.SetSensorConfigForCurrentVersion
+		If (AppVars.SettingsGetSensorConfigVer <> NewSensorConfigVer) Then
+			AppVars.SettingsSetSensorConfigVer(NewSensorConfigVer)
+			SessionHelper.SetSensorConfigForCurrentVersion
+			'ChangedSensorConfig = True
+		End If
 	End If
 
 	' Logging enabled
@@ -512,11 +514,28 @@ Sub ImportSettingsContentChooser_Result (Success As Boolean, Dir As String, File
 End Sub
 
 
-Private Sub SettingsSaveButton_Click
-	PageToSettings
-	B4XPages.ClosePage(Me)
-	
+' Call like this: 
+'    Wait For (ShowMessage(MessageForUser, Title)) Complete (Result As Boolean)
+' Always returns True
+Private Sub ShowMessage(MessageForUser As String, Title As String) As ResumableSub
+	Dim UserMsgBox As Object = XUI.Msgbox2Async(MessageForUser, Title, "OK", "", "", Null)
+	Wait For (UserMsgBox) Msgbox_Result(Result As Int)
+'	If (Not(Result == XUI.DialogResponse_POSITIVE)) Then
+'		Return False
+'	End If
+	Return True
 End Sub
+
+Private Sub SettingsSaveButton_Click
+	Dim OrigSensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
+	PageToSettings
+	If (AppVars.SettingsGetSensorConfigVer <> OrigSensorConfigVer) Then
+		' sensor config changed, show warning
+		Wait For (ShowMessage("Sensor configuration was changed.  Only garments matching the new configuration can be used and only sessions recorded with the new configuration will be shown.", "Sensor Config Changed")) Complete (Result As Boolean)
+	End If
+	B4XPages.ClosePage(Me)
+End Sub
+
 
 Private Sub SettingsExportIncludeVideoB4XSwitch_ValueChanged (Value As Boolean)
 	PageHasChanged = True
