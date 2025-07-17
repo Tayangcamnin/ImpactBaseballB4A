@@ -67,6 +67,7 @@ Sub Class_Globals
 	Private SettingsSensorConfigB4XPlusMinus As B4XPlusMinus	'ignore
 	Private SettingsSensorConfigVerLabel As Label 				'ignore
 	Private SettingsSensorConfigDescriptionLabel As Label		'ignore
+	Private InitSensorConfigVer As Int = -1                     'sensor config version when page opened
 End Sub
 
 'You can add more parameters here.
@@ -261,6 +262,7 @@ Private Sub SettingsToPage
 	Dim SensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
 	SettingsSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(SensorConfigVer)
 	SetSensorConfigLongDescription(SensorConfigVer)
+	InitSensorConfigVer = SensorConfigVer
 End Sub
 
 
@@ -607,4 +609,5 @@ End Sub
 Private Sub SettingsSensorConfigB4XPlusMinus_ValueChanged (Value As Object)
 	Dim NewSensorConfigVer As Int = GetSensorConfigVerFromPage
 	SetSensorConfigLongDescription(NewSensorConfigVer)
+	PageHasChanged = True
 End Sub

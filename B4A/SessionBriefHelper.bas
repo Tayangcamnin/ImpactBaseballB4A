@@ -246,7 +246,21 @@ End Sub
 Public Sub CreateSessionBriefForSession(Sess As Session) As SessionBriefData
 	Dim NewBrief As SessionBriefData
 	NewBrief.Initialize
-	SessionBriefCopyFromSession(Sess, NewBrief)
+	
+	If (Sess.GetSensorConfigVer <> AppVars.SettingsGetSensorConfigVer) Then
+		' This session not recorded with current sensor config
+		' set the sensor config to the version from the session so score calculated correctly
+		SessionHelper.SetSensorConfigVersion(Sess.GetSensorConfigVer)
+		
+		SessionBriefCopyFromSession(Sess, NewBrief)
+		
+		' reset sensor config to the version in app settings
+		SessionHelper.SetSensorConfigForCurrentVersion
+	Else
+		' this session sensor config same as app settings
+		SessionBriefCopyFromSession(Sess, NewBrief)
+	End If
+	
 	Return NewBrief
 End Sub
 

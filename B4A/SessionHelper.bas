@@ -628,6 +628,17 @@ Public Sub SetSensorConfigForCurrentVersion As Boolean
 '	End If
 	
 	Dim ConfigVer As Int = AppVars.SettingsGetSensorConfigVer
+	Return SetSensorConfigVersion(ConfigVer)
+	
+End Sub
+
+' Sets Sensor Config to a specific version disregarding the 
+' app setting for sensor config.
+Public Sub SetSensorConfigVersion(ConfigVer As Int) As Boolean
+	If ((ConfigVer < AppConsts.SENSOR_CONFIG_VER_FIRST) Or (ConfigVer > AppConsts.SENSOR_CONFIG_VER_LAST)) Then
+		Return False
+	End If
+	
 	ImpLog.LogInfo("SessionHelper setting sensor configuration for config ver: " & ConfigVer)
 	Dim FileName As String = SENSOR_CONFIG_BASE_FILENAME & "_" & ConfigVer & SENSOR_CONFIG_EXTENSION
 	If (Not(File.Exists(File.DirAssets, FileName))) Then
@@ -648,6 +659,7 @@ Public Sub SetSensorConfigForCurrentVersion As Boolean
 	LogConfiguration
 	
 	Return True
+	
 End Sub
 
 ' Gets a front avatar muscle id (FrontAvatarHelper.FT_XXX) for a muscle name id
