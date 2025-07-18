@@ -557,6 +557,17 @@ Sub b4xpage_MenuClick(Tag As String)
 
 	' check if our menu helper will handle the item, if so then return
 	If (MenuHelper.HandleClick(Tag)) Then
+		If ((Tag == MenuHelper.MENU_DEV_SETTINGS_TO_DEFAULT)) Then
+			' most of the work is done in the menuhelper.handleclick but we need 
+			' to fix up the menu for this page here to match any change of dev mode
+			If (AppVars.SettingsGetDevMode == True) Then
+				MenuHelper.SetDevMode(True)
+			Else
+				MenuHelper.SetDevMode(False)
+			End If
+			MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+		End If
+		
 		Return
 	End If
 	

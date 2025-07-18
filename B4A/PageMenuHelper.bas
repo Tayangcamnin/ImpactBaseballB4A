@@ -5,7 +5,7 @@ Type=Class
 Version=12.8
 @EndOfDesignText@
 Sub Class_Globals
-	Private B4XPage As Object
+	Private B4XPageObj As Object
 	Private xui As XUI
 	Private DevMode As Boolean = False
 	
@@ -54,7 +54,7 @@ End Sub
 ' Note that the name of Initialize is special in B4A and somehow other intialization is done within the 
 ' B4X framwork.  
 Public Sub Initialize(B4XPageToHelp As Object)
-	B4XPage = B4XPageToHelp
+	B4XPageObj = B4XPageToHelp
 End Sub	
 
 
@@ -73,12 +73,12 @@ End Sub
 ' Add a single menu item
 Private Sub AddOneMenuItem(MenuItem As String)
 	If (MenuItem == MENU_BAR_HOME) Then
-		Dim HomeMenuItem As B4AMenuItem = B4XPages.AddMenuItem(B4XPage, MENU_BAR_HOME)
+		Dim HomeMenuItem As B4AMenuItem = B4XPages.AddMenuItem(B4XPageObj, MENU_BAR_HOME)
 		HomeMenuItem.AddToBar = True
 		HomeMenuItem.Bitmap = xui.LoadBitmapResize(File.DirAssets, MENU_BAR_HOME_IMAGE_FILE, 64dip, 64dip, True)
 	Else
 		
-		B4XPages.AddMenuItem(B4XPage, MenuItem)
+		B4XPages.AddMenuItem(B4XPageObj, MenuItem)
 	End If
 	
 End Sub
@@ -218,6 +218,9 @@ Sub HandleClick(Tag As String) As Boolean
 		B4XPages.ShowPage(PageConsts.ABOUT_PAGE_ID)
 
 	Else if (Tag == MENU_DEV_SETTINGS_TO_DEFAULT) Then
+		' This is a developer mode reset all values to defaults even EULA Acceptance and license key
+		' The settings page has a separate menu items for users to set defaults which doesn't mess with
+		' license key or EULA acceptance.
 		AppVars.SettingsToDefaults
 		ImpToast.ShowSuccess(Null, "Settings restored to default values")
 		
