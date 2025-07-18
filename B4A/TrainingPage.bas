@@ -116,6 +116,7 @@ Private Sub SetupMuscleNameList
 	MuscleNameIdList = SessionHelper.CreateMuscleNameIdDefaultList
 End Sub
 
+
 ' This should be called before the page is shown.
 ' NewList is a pointer to a list of sessions that the page will hold on to but won't modify other than
 ' possibly forcing Analyze on some of the sessions in the list.
