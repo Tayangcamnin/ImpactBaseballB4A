@@ -422,6 +422,11 @@ Sub b4xpage_MenuClick(Tag As String)
 			ImpLog.LogInfo("Exporting settings")
 			DoExportSettings
 		Else If (Tag == SETTINGS_MENU_SET_TO_DEFAULTS) Then
+			' This is a restore default settings menu item for a user.
+			' the license key and Eula acceptance will not be changed..
+			' there is a developer version of restore default that is 
+			' on the about page menu and it will reset everything to default
+			' including license key and eula
 			Dim HoldKey As ImpKey = AppVars.SettingsGetLicenseKey
 			Dim HoldEulaAccepted As Boolean = AppVars.SettingsGetEulaAccepted
 			AppVars.SettingsToDefaults
