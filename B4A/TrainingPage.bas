@@ -44,6 +44,9 @@ Sub Class_Globals
 	Private ExerListView As ListView
 	
 	Private ExerListTitleLabel As Label
+	Private ExerPanelCurMuscleNameId As String = ""
+	'Private ExerDescBBLabel As BBLabel 'ignore
+	Private ExerDescBBCodeView As BBCodeView 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -77,6 +80,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	ExerListPanel.Initialize("ExerListPanel")
 	ExerListPanel.LoadLayout("ExerListLayout")
+	ExerDescBBCodeView.TextEngine.Initialize(Root)
 	ExerListPanel.Visible = False
 	
 	Dim ExerPanelDraw As ColorDrawable
@@ -84,7 +88,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ExerListPanel.Background = ExerPanelDraw
 
 	ExerListPanel.RemoveView
-	Root.AddView(ExerListPanel, 100%x / 10, 100%y/20, 100%x*0.8, 100%y * 0.6)
+	Dim ExerPanelWidth As Int =  100%x * 0.9
+	Dim ExerPanelHeight As Int = 100%y * 0.6
+	Dim ExerPanelLeft As Int = (100%x - ExerPanelWidth) / 2.0
+	Dim ExerPanelTop As Int = (100%y - ExerPanelHeight) / 2.0
+	Root.AddView(ExerListPanel, ExerPanelLeft, ExerPanelTop, ExerPanelWidth, ExerPanelHeight)
 
 	Dim DoneButDraw As ColorDrawable
 	DoneButDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, Colors.Black)
@@ -92,13 +100,19 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ExerListDoneButton.Top = ExerListPanel.Height - ExerListDoneButton.Height - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterAndSetWidthInParent(ExerListDoneButton, ExerListPanel.Width * 0.65)
 
-	UiHelper.HorizCenterAndSetWidthInParent(ExerListView, ExerListPanel.Width * 0.75)
+	UiHelper.HorizCenterAndSetWidthInParent(ExerListView, ExerListPanel.Width * 0.8)
 	Dim ExerListDraw As ColorDrawable
 	ExerListDraw.Initialize2(Colors.White, 0, 0, Colors.Black)
 	ExerListView.Background = ExerListDraw
 	'ExerListView.Height = Min(ExerListPanel.Height - (ExerListView.Top - (ExerListPanel.Height - ExerListDoneButton.Top)), ExerListView.Height)
 	ExerListView.Height = Min(ExerListDoneButton.Top - ExerListView.Top - AppConsts.DEFAULT_CONTROL_SPACING, ExerListView.Height)
 	
+	ExerDescBBCodeView.mBase.Height = ExerListView.Height
+	ExerDescBBCodeView.mBase.Width = ExerListView.Width
+	ExerDescBBCodeView.mBase.Left = ExerListView.Left
+	ExerDescBBCodeView.mBase.Top = ExerListView.Top
+	ExerDescBBCodeView.Base_Resize(ExerListView.Width, ExerListView.Height)
+	ExerDescBBCodeView.Text = "Exercise description"
 	
 	UiHelper.HorizCenterAndSetWidthInParent(ExerListTitleLabel, ExerListPanel.Width)
 End Sub
@@ -383,31 +397,69 @@ Private Sub TrainingBigPanel_Touch (Action As Int, X As Float, Y As Float)
 			End If
 	
 			' if we get here then TouchedPanel is a muscle panel
-			Dim MuscleNameId As String = MusclePanelToMuscleNameIdMap.Get(TouchedPanel)
+			'Dim MuscleNameId As String = MusclePanelToMuscleNameIdMap.Get(TouchedPanel)
+			ExerPanelCurMuscleNameId = MusclePanelToMuscleNameIdMap.Get(TouchedPanel)
 			'TouchedPanel.Color = AppConsts.CORE_IMPACT_GREEN_ARGB
-			ImpLog.LogVerbose("Muscle touched was: " & MuscleNameId)
-			Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
-			ExerListTitleLabel.Text = "Exercises for " & MuscleDisplayName
+			ImpLog.LogVerbose("Muscle touched was: " & ExerPanelCurMuscleNameId)
+			StartListMode(ExerPanelCurMuscleNameId)
 			
-			Dim ExerList As List = TrainingHelper.GetExerListForMuscleNameId(MuscleNameId)
-			ExerListView.Clear
-			For Each ExerName As String In ExerList
-				Dim csb As CSBuilder
-				csb.Initialize
-				csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append(ExerName).PopAll
-				ExerListView.AddSingleLine(csb)
-				'ExerListView.AddTwoLines(csb, "")
-				
-				AppVars.GetMinFactorPages
-			Next
-		
 			ExerListPanel.Visible = True
 		End If
 	End If
 End Sub
 
 
+Private Sub SetInnerTitleForExerList(MuscleNameId As String)
+	Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
+	ExerListTitleLabel.Text = "Exercises for " & MuscleDisplayName
+End Sub
+
+Private Sub SetInnerTitleForExerDesc(ExersizeNameId As String)
+	ExerListTitleLabel.Text = ExersizeNameId
+End Sub
+
 
 Private Sub ExerListDoneButton_Click
-	ExerListPanel.Visible = False
+	If (ExerListView.Visible) Then
+		ExerListPanel.Visible = False
+	Else 
+		StartListMode(ExerPanelCurMuscleNameId)
+	End If
 End Sub
+
+
+Private Sub ExerListView_ItemClick (Position As Int, Value As Object)
+	LogColor("Clicked - " & Value, Colors.Red)
+	StartDescMode(Value)
+End Sub
+
+
+' display list of exersizes for a muscle
+Private Sub StartListMode(MuscleNameId As String)
+	ExerListView.Visible = True
+	ExerDescBBCodeView.mBase.Visible = False
+	SetInnerTitleForExerList(MuscleNameId)
+	ExerListDoneButton.Text = "Done"
+	Dim ExerList As List = TrainingHelper.GetExerListForMuscleNameId(MuscleNameId)
+	ExerListView.Clear
+	For Each ExerName As String In ExerList
+		Dim csb As CSBuilder
+		csb.Initialize
+		csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append(ExerName).PopAll
+		ExerListView.AddSingleLine(csb)
+	Next
+
+	
+End Sub
+
+
+' Display description of a single exersize
+Private Sub StartDescMode(ExerNameId As String)
+	ExerListView.Visible = False
+	ExerDescBBCodeView.mBase.Visible = True
+	ExerListDoneButton.Text = "Back"
+	SetInnerTitleForExerDesc(ExerNameId)
+	ExerDescBBCodeView.Text = TrainingHelper.GetExerciseDesc(ExerNameId)
+End Sub
+
+

@@ -141,3 +141,24 @@ Public Sub GetExerListForMuscleNameId(MuscleNameId As String) As List
 	
 	Return RetList
 End Sub
+
+
+Public Sub GetExerciseDesc(ExerNameId As String) As String
+	Dim TestDesc As String
+	
+	
+	TestDesc = $"[list style=ordered]
+	[*]Begin by lying on the bench, getting your head beyond the bar if possible. Tuck your feet underneath you and arch your back. Using the bar to help support your weight, lift your shoulder off the bench and retract them, squeezing the shoulder blades together. Use your feet to drive your traps into the bench. Maintain this tight body position throughout the movement.
+	[*]However wide your grip, it should cover the ring on the bar. Pull the bar out of the rack without protracting your shoulders. Focus on squeezing the bar and trying to pull it apart.
+	[*]Lower the bar to your lower chest or upper stomach. The bar, wrist, and elbow should stay in line at all times.
+	[*]Pause when the barbell touches your torso, and then drive the bar up with as much force as possible. The elbows should be tucked in until lockout.
+	[/list]"$
+
+	
+	'TestDesc = "Begin by lying on the bench, getting your head beyond the bar if possible. Tuck your feet underneath you and arch your back. Using the bar to help support your weight, lift your shoulder off the bench and retract them, squeezing the shoulder blades together. Use your feet to drive your traps into the bench. Maintain this tight body position throughout the movement." & _
+	'"However wide your grip, it should cover the ring on the bar. Pull the bar out of the rack without protracting your shoulders. Focus on squeezing the bar and trying to pull it apart." & _
+	'"Lower the bar to your lower chest or upper stomach. The bar, wrist, and elbow should stay in line at all times." & _
+	'"Pause when the barbell touches your torso, and then drive the bar up with as much force as possible. The elbows should be tucked in until lockout."
+	
+	Return TestDesc
+End Sub
