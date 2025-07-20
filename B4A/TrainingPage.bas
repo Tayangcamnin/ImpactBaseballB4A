@@ -440,15 +440,15 @@ Private Sub StartListMode(MuscleNameId As String)
 	ExerDescBBCodeView.mBase.Visible = False
 	SetInnerTitleForExerList(MuscleNameId)
 	ExerListDoneButton.Text = "Done"
-	Dim ExerList As List = TrainingHelper.GetExerListForMuscleNameId(MuscleNameId)
+	Dim ExerNameIdList As List = TrainingHelper.GetExerListForMuscleNameId(MuscleNameId)
 	ExerListView.Clear
-	For Each ExerName As String In ExerList
+	For Each ExerNameId As String In ExerNameIdList
 		Dim csb As CSBuilder
 		csb.Initialize
-		csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append(ExerName).PopAll
+		Dim ExerDispName As String = TrainingHelper.GetExerDisplayNameForNameId(ExerNameId)
+		csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append(ExerDispName).PopAll
 		ExerListView.AddSingleLine(csb)
 	Next
-
 	
 End Sub
 
