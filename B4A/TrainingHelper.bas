@@ -76,6 +76,22 @@ Sub Process_Globals
 	Private Const EXER_NAME_ID_PUSH_DOWN As String = "exer_push_down"
 	Private Const EXER_NAME_ID_TRICEPT_DIP As String = "exer_tricept_dip"
 
+	'glute exercise name IDs
+	Private Const EXER_NAME_ID_LUNGE_WITH_DUMBBELL As String = "exer_lunge_with_dumbell"
+	Private Const EXER_NAME_ID_HIP_THRUST As String = "exer_hip_thrust"
+	Private Const EXER_NAME_ID_SQUAT As String = "exer_squat"
+	Private Const EXER_NAME_ID_GLUTE_BRIDGE_ON_BACK As String = "exer_glute_bridge_on_back"
+	
+	' forearm exercise name IDs
+	Private Const EXER_NAME_ID_BARBELL_WRIST_CURL As String = "exer_barbell_wrist_curl"
+	Private Const EXER_NAME_ID_DUMBBELL_WRIST_CURL_ISOLATED As String = "exer_dumbbell_wrist_curl_isolated"
+	Private Const EXER_NAME_ID_BARBELL_REVERSE_CURL As String = "exer_barbell_reverse_curl"
+	Private Const EXER_NAME_ID_FARMERS_WALK_WITH_DUMBBELLS As String = "exer_farmers_walk_with_dumbbells"
+	
+	'trap exer name IDs
+	Private Const EXER_NAME_ID_INCLINED_DUMBBELL_PRESS As String = "exer_inclined_dumbbell_press"
+	Private Const EXER_NAME_ID_BARBELL_HIGH_PULL As String = "exer_barbell_high_pull"
+	Private Const EXER_NAME_ID_DEADLIFT As String = "exer_deadlift"
 	
 	' mapping of exercise name ID (String) to display name (String)
 	Private ExerNameIdToDisplayNameMap As Map
@@ -133,7 +149,24 @@ Public Sub InitTrainingHelper
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_PUSH_DOWN, "Push Down")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_TRICEPT_DIP, "Tricept Dip")
 	
-	
+	' glute exer display names
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_LUNGE_WITH_DUMBBELL, "Lunge with Dumbbell")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_HIP_THRUST, "Hip Thrust")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_SQUAT, "Squat")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_GLUTE_BRIDGE_ON_BACK, "Glute Bridge (on back)")
+
+	' forearm exer display names
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_BARBELL_WRIST_CURL, "Barbell Wrist Curl")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_DUMBBELL_WRIST_CURL_ISOLATED, "Dumbbell Wrist Curl (Isolated Wrist)")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_BARBELL_REVERSE_CURL, "Reverse Curl with Barbell")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_FARMERS_WALK_WITH_DUMBBELLS, "Farmers Walk with Dumbbells")
+
+	' Trap exer display names
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_INCLINED_DUMBBELL_PRESS, "Inclined Dumbbell Press")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_BARBELL_HIGH_PULL, "Barbell High Pull")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_DEADLIFT, "Deadlift")
+
+
 	''''''' Now setup all the exercise lists
 
 	ExerShoulderList.Initialize
@@ -184,22 +217,22 @@ Public Sub InitTrainingHelper
 	
 
 	ExerGluteList.Initialize
-	ExerGluteList.Add("Lunge with Dumbbell")
-	ExerGluteList.Add("Hip Thrust")
-	ExerGluteList.Add("Squat")
-	ExerGluteList.Add("Glute Bridge (on back)")
+	ExerGluteList.Add(EXER_NAME_ID_LUNGE_WITH_DUMBBELL)
+	ExerGluteList.Add(EXER_NAME_ID_HIP_THRUST)
+	ExerGluteList.Add(EXER_NAME_ID_SQUAT)
+	ExerGluteList.Add(EXER_NAME_ID_GLUTE_BRIDGE_ON_BACK)
  
 	ExerForearmList.Initialize
-	ExerForearmList.Add("Barbell Wrist Curl")
-	ExerForearmList.Add("Dumbbell Wrist Curl (Isolated Wrist)")
-	ExerForearmList.Add("Reverse Curl with Barbell")
-	ExerForearmList.Add("Farmers Walk with Dumbbells")
- 
-	ExerTrapList.Initialize
-	ExerTrapList.Add("Pull-ups")
-	ExerTrapList.Add("Inclined Dumbbell Press")
-	ExerTrapList.Add("Deadlift")
-	ExerTrapList.Add("Barbell High Pull")
+	ExerForearmList.Add(EXER_NAME_ID_BARBELL_WRIST_CURL)
+	ExerForearmList.Add(EXER_NAME_ID_DUMBBELL_WRIST_CURL_ISOLATED)
+	ExerForearmList.Add(EXER_NAME_ID_BARBELL_REVERSE_CURL)
+	ExerForearmList.Add(EXER_NAME_ID_FARMERS_WALK_WITH_DUMBBELLS)
+	
+ 	ExerTrapList.Initialize
+	ExerTrapList.Add(EXER_NAME_ID_PULL_UP)
+	ExerTrapList.Add(EXER_NAME_ID_INCLINED_DUMBBELL_PRESS)
+	ExerTrapList.Add(EXER_NAME_ID_DEADLIFT)
+	ExerTrapList.Add(EXER_NAME_ID_BARBELL_HIGH_PULL)
  
 	CheckWithTrainerList.Initialize
 	CheckWithTrainerList.Add("Check with Team Trainer")
@@ -275,10 +308,18 @@ Public Sub GetExerDisplayNameForNameId(ExerNameId As String) As String
 End Sub
 
 Public Sub GetExerciseDesc(ExerNameId As String) As String
-	'Dim TestDesc As String
+
+	Dim DescFileName As String = ExerNameId & ".txt"
+	If (Not(File.Exists(File.DirAssets, DescFileName))) Then
+		'exercise description file not found
+		Return $"[Alignment=Center][img FileName="toast_icon.png" width=100 height=100/][/Alignment] 
+		         Exercise description not found."$
+	End If
 	
+	' read exercise description file
+	Dim ExerDescStr As String = File.ReadString(File.DirAssets, DescFileName)
+	Return ExerDescStr
 	
-	Dim TempStr As String = File.ReadString(File.DirAssets, "exer_bench_press.txt")
 	
 	'TestDesc = $"${TempStr}"$
 	
@@ -295,6 +336,5 @@ Public Sub GetExerciseDesc(ExerNameId As String) As String
 	'"However wide your grip, it should cover the ring on the bar. Pull the bar out of the rack without protracting your shoulders. Focus on squeezing the bar and trying to pull it apart." & _
 	'"Lower the bar to your lower chest or upper stomach. The bar, wrist, and elbow should stay in line at all times." & _
 	'"Pause when the barbell touches your torso, and then drive the bar up with as much force as possible. The elbows should be tucked in until lockout."
-	
-	Return TempStr
+
 End Sub

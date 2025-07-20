@@ -429,7 +429,7 @@ End Sub
 
 
 Private Sub ExerListView_ItemClick (Position As Int, Value As Object)
-	LogColor("Clicked - " & Value, Colors.Red)
+	'LogColor("Clicked - " & Value, Colors.Red)
 	StartDescMode(Value)
 End Sub
 
@@ -447,7 +447,7 @@ Private Sub StartListMode(MuscleNameId As String)
 		csb.Initialize
 		Dim ExerDispName As String = TrainingHelper.GetExerDisplayNameForNameId(ExerNameId)
 		csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append(ExerDispName).PopAll
-		ExerListView.AddSingleLine(csb)
+		ExerListView.AddSingleLine2(csb, ExerNameId)
 	Next
 	
 End Sub
