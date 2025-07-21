@@ -333,31 +333,35 @@ End Sub
 ' 
 Public Sub GetExerciseDesc(ExerNameId As String, MaxWidth As Int) As String
 
-	' These are widths that can be used for column (span) min width in the desc files.
-	' If the desc file has "${Width4Col}" in it it will be replaced with the value of Width4Col
-	' and so on for all of these variables.  This is a little hokie but provides a way to 
-	' specify column widths from in the text file.
-	Dim Width4Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.24 'ignore
-	Dim Width3Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.32 'ignore
-	Dim Width2Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.49 'ignore
+	Try
+		' These are widths that can be used for column (span) min width in the desc files.
+		' If the desc file has "${Width4Col}" in it it will be replaced with the value of Width4Col
+		' and so on for all of these variables.  This is a little hokie but provides a way to 
+		' specify column widths from in the text file.
+		Dim Width4Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.24 'ignore
+		Dim Width3Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.32 'ignore
+		Dim Width2Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.49 'ignore
 
-	Dim DescFileName As String = ExerNameId & "_desc.txt"
-	Dim ExerIconFileName As String = GetExerciseIconFileName(ExerNameId)
+		Dim DescFileName As String = ExerNameId & "_desc.txt"
+		Dim ExerIconFileName As String = GetExerciseIconFileName(ExerNameId)
 
-	If (Not(File.Exists(File.DirAssets, DescFileName))) Then
-		'exercise description file not found
-		Return $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment] 
-		         Exercise description Not found."$
-	End If
-	
-	' read exercise description file and replace any of ${WidthXCol} with the values above
-	Dim StrFromFile As String = File.ReadString(File.DirAssets, DescFileName)
-	StrFromFile = StrFromFile.Replace("${Width4Col}", Width4Col)
-	StrFromFile = StrFromFile.Replace("${Width3Col}", Width3Col)
-	StrFromFile = StrFromFile.Replace("${Width2Col}", Width2Col)
+		If (Not(File.Exists(File.DirAssets, DescFileName))) Then
+			'exercise description file not found
+			Return $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}Exercise description Not found."$
+		End If
+		
+		' read exercise description file and replace any of ${WidthXCol} with the values above
+		Dim StrFromFile As String = File.ReadString(File.DirAssets, DescFileName)
+		StrFromFile = StrFromFile.Replace("${Width4Col}", Width4Col)
+		StrFromFile = StrFromFile.Replace("${Width3Col}", Width3Col)
+		StrFromFile = StrFromFile.Replace("${Width2Col}", Width2Col)
 
-	Dim ExerDescStr As String =  $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}[TextSize=18][b]Exercise Summary:[/b][/TextSize]${CRLF}"$ & StrFromFile
-	Return ExerDescStr
+		Dim ExerDescStr As String =  $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}[TextSize=18][b]Exercise Summary:[/b][/TextSize]${CRLF}"$ & StrFromFile
+		Return ExerDescStr
+	Catch
+		ImpLog.LogError("TrainingHelper: GetExerciseDesc failed.")
+		Return "Could not get exercise description."
+	End Try
 
 
 End Sub

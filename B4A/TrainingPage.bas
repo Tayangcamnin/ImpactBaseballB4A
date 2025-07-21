@@ -462,8 +462,13 @@ Private Sub StartDescMode(ExerNameId As String)
 	ExerDescBBCodeView.mBase.Visible = True
 	ExerListDoneButton.Text = "Back"
 	SetInnerTitleForExerDesc(TrainingHelper.GetExerDisplayNameForNameId(ExerNameId))
-	
-	ExerDescBBCodeView.Text = TrainingHelper.GetExerciseDesc(ExerNameId, ExerDescBBCodeView.mBase.Width)
+
+	Try
+		ExerDescBBCodeView.Text = TrainingHelper.GetExerciseDesc(ExerNameId, ExerDescBBCodeView.mBase.Width)
+	Catch
+		ExerDescBBCodeView.Text = "Could not get exercise description."
+		ImpLog.LogError("Training Page: could not get exercise description for: " & ExerNameId)
+	End Try
 	
 	ExerDescBBCodeView.Base_Resize(ExerListView.Width, ExerListView.Height)
 End Sub
