@@ -111,6 +111,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ExerDescBBCodeView.mBase.Width = ExerListView.Width
 	ExerDescBBCodeView.mBase.Left = ExerListView.Left
 	ExerDescBBCodeView.mBase.Top = ExerListView.Top
+	Dim PadRect As B4XRect
+	PadRect.Initialize(5Dip, 5Dip, 5Dip, 5Dip)
+	ExerDescBBCodeView.Padding = PadRect
 	ExerDescBBCodeView.Base_Resize(ExerListView.Width, ExerListView.Height)
 	ExerDescBBCodeView.Text = "Exercise description"
 	
@@ -458,8 +461,11 @@ Private Sub StartDescMode(ExerNameId As String)
 	ExerListView.Visible = False
 	ExerDescBBCodeView.mBase.Visible = True
 	ExerListDoneButton.Text = "Back"
-	SetInnerTitleForExerDesc(ExerNameId)
-	ExerDescBBCodeView.Text = TrainingHelper.GetExerciseDesc(ExerNameId)
+	SetInnerTitleForExerDesc(TrainingHelper.GetExerDisplayNameForNameId(ExerNameId))
+	
+	ExerDescBBCodeView.Text = TrainingHelper.GetExerciseDesc(ExerNameId, ExerDescBBCodeView.mBase.Width)
+	
+	ExerDescBBCodeView.Base_Resize(ExerListView.Width, ExerListView.Height)
 End Sub
 
 

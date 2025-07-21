@@ -96,6 +96,7 @@ Sub Process_Globals
 	' mapping of exercise name ID (String) to display name (String)
 	Private ExerNameIdToDisplayNameMap As Map
 	
+	Private DEFAULT_EXER_ICON_FILENAME As String = "exer_generic_icon.png"
 
 End Sub
 
@@ -307,34 +308,56 @@ Public Sub GetExerDisplayNameForNameId(ExerNameId As String) As String
 	Return DispName
 End Sub
 
-Public Sub GetExerciseDesc(ExerNameId As String) As String
 
-	Dim DescFileName As String = ExerNameId & ".txt"
+
+' Get the file name to use for a specified exercise that is an icon
+' suitable for displaying with an exercise description to symbolize the 
+' exercise.
+' ExerNameId is the Exercise Name ID of the exercise for which an 
+'            icon file name will be returned
+' Returns the name of an image file to use as an exercise icon
+'         If the algorithm to produce the file name is a file that doesnt
+'         exist then a generic filename will be returned that could represent
+'         any exercise.
+Private Sub GetExerciseIconFileName(ExerNameId As String) As String
+	Dim IconFileName As String = ExerNameId & "_icon.png"
+	If (Not(File.Exists(File.DirAssets, IconFileName))) Then
+		IconFileName = DEFAULT_EXER_ICON_FILENAME
+	End If
+	Return IconFileName
+End Sub
+
+
+
+' Get a string that can be displayed in a BBCodeView for the specified exercise name ID
+' 
+Public Sub GetExerciseDesc(ExerNameId As String, MaxWidth As Int) As String
+
+	' These are widths that can be used for column (span) min width in the desc files.
+	' If the desc file has "${Width4Col}" in it it will be replaced with the value of Width4Col
+	' and so on for all of these variables.  This is a little hokie but provides a way to 
+	' specify column widths from in the text file.
+	Dim Width4Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.24 'ignore
+	Dim Width3Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.32 'ignore
+	Dim Width2Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.49 'ignore
+
+	Dim DescFileName As String = ExerNameId & "_desc.txt"
+	Dim ExerIconFileName As String = GetExerciseIconFileName(ExerNameId)
+
 	If (Not(File.Exists(File.DirAssets, DescFileName))) Then
 		'exercise description file not found
-		Return $"[Alignment=Center][img FileName="toast_icon.png" width=100 height=100/][/Alignment] 
-		         Exercise description not found."$
+		Return $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment] 
+		         Exercise description Not found."$
 	End If
 	
-	' read exercise description file
-	Dim ExerDescStr As String = File.ReadString(File.DirAssets, DescFileName)
-	Return ExerDescStr
-	
-	
-	'TestDesc = $"${TempStr}"$
-	
-'	TestDesc = $"[Alignment=Center][img FileName="toast_icon.png" width=100 height=100/][/Alignment]
-'	[list style=ordered]
-'	[*]Begin by lying on the bench, getting your head beyond the bar if possible. Tuck your feet underneath you and arch your back. Using the bar to help support your weight, lift your shoulder off the bench and retract them, squeezing the shoulder blades together. Use your feet to drive your traps into the bench. Maintain this tight body position throughout the movement.
-'	[*]However wide your grip, it should cover the ring on the bar. Pull the bar out of the rack without protracting your shoulders. Focus on squeezing the bar and trying to pull it apart.
-'	[*]Lower the bar to your lower chest or upper stomach. The bar, wrist, and elbow should stay in line at all times.
-'	[*]Pause when the barbell touches your torso, and then drive the bar up with as much force as possible. The elbows should be tucked in until lockout.
-'	[/list]"$
+	' read exercise description file and replace any of ${WidthXCol} with the values above
+	Dim StrFromFile As String = File.ReadString(File.DirAssets, DescFileName)
+	StrFromFile = StrFromFile.Replace("${Width4Col}", Width4Col)
+	StrFromFile = StrFromFile.Replace("${Width3Col}", Width3Col)
+	StrFromFile = StrFromFile.Replace("${Width2Col}", Width2Col)
 
-	
-	'TestDesc = "Begin by lying on the bench, getting your head beyond the bar if possible. Tuck your feet underneath you and arch your back. Using the bar to help support your weight, lift your shoulder off the bench and retract them, squeezing the shoulder blades together. Use your feet to drive your traps into the bench. Maintain this tight body position throughout the movement." & _
-	'"However wide your grip, it should cover the ring on the bar. Pull the bar out of the rack without protracting your shoulders. Focus on squeezing the bar and trying to pull it apart." & _
-	'"Lower the bar to your lower chest or upper stomach. The bar, wrist, and elbow should stay in line at all times." & _
-	'"Pause when the barbell touches your torso, and then drive the bar up with as much force as possible. The elbows should be tucked in until lockout."
+	Dim ExerDescStr As String =  $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}[TextSize=18][b]Exercise Summary:[/b][/TextSize]${CRLF}"$ & StrFromFile
+	Return ExerDescStr
+
 
 End Sub
