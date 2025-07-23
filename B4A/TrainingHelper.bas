@@ -356,7 +356,7 @@ Public Sub GetExerciseDesc(ExerNameId As String, MaxWidth As Int) As String
 		StrFromFile = StrFromFile.Replace("${Width3Col}", Width3Col)
 		StrFromFile = StrFromFile.Replace("${Width2Col}", Width2Col)
 
-		Dim ExerDescStr As String =  $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}[TextSize=18][b]Exercise Summary:[/b][/TextSize]${CRLF}"$ & StrFromFile
+		Dim ExerDescStr As String =  $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}"$ & StrFromFile
 		Return ExerDescStr
 	Catch
 		ImpLog.LogError("TrainingHelper: GetExerciseDesc failed.")
