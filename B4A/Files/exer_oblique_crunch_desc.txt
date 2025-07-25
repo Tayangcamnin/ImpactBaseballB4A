@@ -1,0 +1,11 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Lie flat on your back with your feet flat on the ground and knees bent at 90 degrees
+	[*]Now place your hands lightly on either side of your head keeping your elbows in. This is the starting position..
+	[*]While pushing the small of your back down in the floor to better isolate your abdominal muscles, begin to roll your shoulders off the floor.
+	[*]Continue to contract your abdominals and exhale. Your shoulders should come up off the floor about four inches, and your lower back should remain on the floor. At the top of the movement, hold for a second. 
+	[*]Lower your shoulders down slowly again to the starting position as you inhale.  That completes one repitition.
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]2x12[/Span][Span MinWidth=${Width4Col} Alignment=center]3x12[/Span][Span MinWidth=${Width4Col} Alignment=center]2x16[/Span][Span MinWidth=${Width4Col} Alignment=center]3x16[/Span]

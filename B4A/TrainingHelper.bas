@@ -48,7 +48,7 @@ Sub Process_Globals
 	' Bicept exercise name IDs
 	Private Const EXER_NAME_ID_DUMBBELL_CURL As String = "exer_dumbbell_curl"
 	Private Const EXER_NAME_ID_BARBELL_CURL As String = "exer_barbell_curl"
-	Private Const EXER_NAME_ID_MEDICINE_BALL_ROTATION As String = "med_ball_rotation"
+	Private Const EXER_NAME_ID_MEDICINE_BALL_ROTATION As String = "exer_med_ball_rotation"
 	
 	' Ab exercise name IDs
 	Private Const EXER_NAME_ID_OBLIQUE_CRUNCH As String = "exer_oblique_crunch"
