@@ -39,7 +39,7 @@ Sub Process_Globals
 	
 	' Shoulder exercise name IDs
 	Private Const EXER_NAME_ID_DUMBBELL_SHOULDER_PRESS As String = "exer_dumbbell_shoulder_press"
-	Private Const EXER_NAME_ID_EXTERNAL_ROTATION As String = "exer_ext_rotation"
+	'Private Const EXER_NAME_ID_EXTERNAL_ROTATION As String = "exer_ext_rotation"
 	Private Const EXER_NAME_ID_EXTERNAL_ROTATION_WITH_BAND As String = "exer_ext_rotation_with_band"
 	Private Const EXER_NAME_ID_EXTERNAL_ROTATION_SIDE_LYING As String = "exer_ext_rotation_side_lying"
 	Private Const EXER_NAME_ID_BAND_PULL_APART As String = "exer_band_pull_apart"
@@ -114,7 +114,7 @@ Public Sub InitTrainingHelper
 	
 	' shoulder exer display names
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_DUMBBELL_SHOULDER_PRESS, "Dumbbell Shoulder Press")
-	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_EXTERNAL_ROTATION, "External Rotation")
+	'ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_EXTERNAL_ROTATION, "External Rotation")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_EXTERNAL_ROTATION_WITH_BAND, "External Rotation with a Band")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_EXTERNAL_ROTATION_SIDE_LYING, "Side Lying External Rotation")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_BAND_PULL_APART, "Band Pull Apart")
@@ -172,7 +172,7 @@ Public Sub InitTrainingHelper
 
 	ExerShoulderList.Initialize
 	ExerShoulderList.Add(EXER_NAME_ID_DUMBBELL_SHOULDER_PRESS)
-	ExerShoulderList.Add(EXER_NAME_ID_EXTERNAL_ROTATION)
+	'ExerShoulderList.Add(EXER_NAME_ID_EXTERNAL_ROTATION)
 	ExerShoulderList.Add(EXER_NAME_ID_EXTERNAL_ROTATION_WITH_BAND)
 	ExerShoulderList.Add(EXER_NAME_ID_EXTERNAL_ROTATION_SIDE_LYING)
 	ExerShoulderList.Add(EXER_NAME_ID_BAND_PULL_APART)
