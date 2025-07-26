@@ -1,0 +1,10 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Stand in front of a barbell with desired weight.
+	[*]While keeping the back as straight as possible, bend your knees, bend forward and grasp the bar using a shoulder width overhand grip. This will be the starting position. 
+	[*]While holding the bar, start the lift by pushing with your legs while simultaneously getting your torso to the upright position as you breathe out. In the upright position, stick your chest out and contract the back by bringing the shoulder blades back.
+	[*]Go back to the starting position by bending at the knees while simultaneously leaning the torso forward at the waist while keeping the back straight until the weights are back on the floor.  That completes one repitition.
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]3x4[/Span][Span MinWidth=${Width4Col} Alignment=center]3x5[/Span][Span MinWidth=${Width4Col} Alignment=center]3x6[/Span][Span MinWidth=${Width4Col} Alignment=center]3x7[/Span]

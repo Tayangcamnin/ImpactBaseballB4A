@@ -137,7 +137,7 @@ Public Sub InitTrainingHelper
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_LEG_LIFT, "Leg Lift")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_LATERAL_BOUND, "Lateral Bound")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_VERTICAL_JUMP, "Vertical Jump")
-	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_SINGLE_DEADLIFT, "Deadlift")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_SINGLE_DEADLIFT, "Single Leg Deadlift")
 
 	'hamstring display names
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_GLUTE_HAM_RAISE, "Glute Hamstring Raise")
