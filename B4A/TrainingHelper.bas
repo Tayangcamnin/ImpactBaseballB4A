@@ -51,7 +51,8 @@ Sub Process_Globals
 	Private Const EXER_NAME_ID_MEDICINE_BALL_ROTATION As String = "exer_med_ball_rotation"
 	
 	' Ab exercise name IDs
-	Private Const EXER_NAME_ID_OBLIQUE_CRUNCH As String = "exer_oblique_crunch"
+	'Private Const EXER_NAME_ID_OBLIQUE_CRUNCH As String = "exer_oblique_crunch"
+	Private Const EXER_NAME_ID_CRUNCH As String = "exer_crunch"
 	Private Const EXER_NAME_ID_ELBOW_PLANK As String = "exer_elbow_plank"
 	Private Const EXER_NAME_ID_SIDE_BRIDGE As String = "exer_side_bridge"
 	Private Const EXER_NAME_ID_MILITARY_CRUNCH As String = "exer_military_crunch"
@@ -125,7 +126,8 @@ Public Sub InitTrainingHelper
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_MEDICINE_BALL_ROTATION, "Medicine Ball Rotation")
 	
 	' ab exer display names
-	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_OBLIQUE_CRUNCH, "Oblique Crunch")
+	'ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_OBLIQUE_CRUNCH, "Oblique Crunch")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_CRUNCH, "Crunch")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_ELBOW_PLANK, "Elbow Plank")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_SIDE_BRIDGE, "Side Bridge")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_MILITARY_CRUNCH, "Military Crunch")
@@ -191,7 +193,8 @@ Public Sub InitTrainingHelper
 	ExerBiceptList.Add(EXER_NAME_ID_MEDICINE_BALL_ROTATION)
 	
 	ExerAbList.Initialize
-	ExerAbList.Add(EXER_NAME_ID_OBLIQUE_CRUNCH)
+	'ExerAbList.Add(EXER_NAME_ID_OBLIQUE_CRUNCH)
+	ExerAbList.Add(EXER_NAME_ID_CRUNCH)
 	ExerAbList.Add(EXER_NAME_ID_ELBOW_PLANK)
 	ExerAbList.Add(EXER_NAME_ID_SIDE_BRIDGE)
 	ExerAbList.Add(EXER_NAME_ID_MILITARY_CRUNCH)
