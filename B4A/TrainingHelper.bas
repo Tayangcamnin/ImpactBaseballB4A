@@ -80,7 +80,7 @@ Sub Process_Globals
 	'glute exercise name IDs
 	Private Const EXER_NAME_ID_LUNGE_WITH_DUMBBELL As String = "exer_lunge_with_dumbell"
 	Private Const EXER_NAME_ID_HIP_THRUST As String = "exer_hip_thrust"
-	Private Const EXER_NAME_ID_SQUAT As String = "exer_squat"
+	'Private Const EXER_NAME_ID_SQUAT As String = "exer_squat"
 	Private Const EXER_NAME_ID_GLUTE_BRIDGE_ON_BACK As String = "exer_glute_bridge_on_back"
 	
 	' forearm exercise name IDs
@@ -155,7 +155,7 @@ Public Sub InitTrainingHelper
 	' glute exer display names
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_LUNGE_WITH_DUMBBELL, "Lunge with Dumbbell")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_HIP_THRUST, "Hip Thrust")
-	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_SQUAT, "Squat")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_BARBELL_SQUAT, "Barbell Squat")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_GLUTE_BRIDGE_ON_BACK, "Glute Bridge (on back)")
 
 	' forearm exer display names
@@ -223,7 +223,7 @@ Public Sub InitTrainingHelper
 	ExerGluteList.Initialize
 	ExerGluteList.Add(EXER_NAME_ID_LUNGE_WITH_DUMBBELL)
 	ExerGluteList.Add(EXER_NAME_ID_HIP_THRUST)
-	ExerGluteList.Add(EXER_NAME_ID_SQUAT)
+	ExerGluteList.Add(EXER_NAME_ID_BARBELL_SQUAT)
 	ExerGluteList.Add(EXER_NAME_ID_GLUTE_BRIDGE_ON_BACK)
  
 	ExerForearmList.Initialize
