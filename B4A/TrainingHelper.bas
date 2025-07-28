@@ -64,7 +64,7 @@ Sub Process_Globals
 	Private Const EXER_NAME_ID_LEG_LIFT As String = "exer_leg_lift"
 	Private Const EXER_NAME_ID_LATERAL_BOUND As String = "exer_lateral_bound"
 	Private Const EXER_NAME_ID_VERTICAL_JUMP As String = "exer_vertical_jump"
-	Private Const EXER_NAME_ID_SINGLE_DEADLIFT As String = "exer_vertical_deadlift"
+	Private Const EXER_NAME_ID_SINGLE_DEADLIFT As String = "exer_single_deadlift"
 
 	' hamstring exercise name ids
 	Private Const EXER_NAME_ID_GLUTE_HAM_RAISE As String = "exer_glute_ham_raise"

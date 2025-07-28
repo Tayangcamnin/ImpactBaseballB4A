@@ -1,0 +1,9 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Begin in a relaxed stance with your feet shoulder width apart and hold your arms close to the body.
+	[*]Jump straight up by squatting down halfway and exploding back up as high as possible.  Fully extend your entire body, reaching overhead as far as possible. 
+	[*]As you land, absorb your impact through the legs. That completes one repitition.
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]3x5[/Span][Span MinWidth=${Width4Col} Alignment=center]4x5[/Span][Span MinWidth=${Width4Col} Alignment=center]4x8[/Span][Span MinWidth=${Width4Col} Alignment=center]5x8[/Span]
