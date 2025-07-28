@@ -225,6 +225,7 @@ Public Sub InitTrainingHelper
 	ExerGluteList.Add(EXER_NAME_ID_HIP_THRUST)
 	ExerGluteList.Add(EXER_NAME_ID_BARBELL_SQUAT)
 	ExerGluteList.Add(EXER_NAME_ID_GLUTE_BRIDGE_ON_BACK)
+	ExerGluteList.Add(EXER_NAME_ID_GLUTE_HAM_RAISE)
  
 	ExerForearmList.Initialize
 	ExerForearmList.Add(EXER_NAME_ID_BARBELL_WRIST_CURL)
