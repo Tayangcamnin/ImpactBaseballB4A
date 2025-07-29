@@ -18,7 +18,7 @@ Sub Process_Globals
 	Private ExerAbList As List
 	Private ExerQuadList As List
 	Private ExerHamList As List
-	Private ExerTriceptList As List
+	Private ExerTricepList As List
 	Private ExerGluteList As List
 	Private ExerForearmList As List
 	Private ExerTrapList As List
@@ -72,10 +72,10 @@ Sub Process_Globals
 	Private Const EXER_NAME_ID_GOBLET_SQUAT As String = "exer_goblet_squat"
 	Private Const EXER_NAME_ID_KETTLE_SWING As String = "exer_kettle_swing"
 
-	' tricept exercise name IDs
-	Private Const EXER_NAME_ID_OVER_SHOULDER_PRESS As String = "exer_over_shoulder_press"
-	Private Const EXER_NAME_ID_PUSH_DOWN As String = "exer_push_down"
-	Private Const EXER_NAME_ID_TRICEPT_DIP As String = "exer_tricept_dip"
+	' tricep exercise name IDs
+	Private Const EXER_NAME_ID_BARBELL_SHOULDER_PRESS As String = "exer_barbell_shoulder_press"
+	Private Const EXER_NAME_ID_TRICEP_PUSH_DOWN As String = "exer_tricep_push_down"
+	Private Const EXER_NAME_ID_TRICEP_DIP As String = "exer_tricep_dip"
 
 	'glute exercise name IDs
 	Private Const EXER_NAME_ID_LUNGE_WITH_DUMBBELL As String = "exer_lunge_with_dumbell"
@@ -147,10 +147,10 @@ Public Sub InitTrainingHelper
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_GOBLET_SQUAT, "Goblet Squat")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_KETTLE_SWING, "Kettle Swing")
 
-	' tricept display names
-	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_OVER_SHOULDER_PRESS, "Over the Shoulder Press")
-	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_PUSH_DOWN, "Push Down")
-	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_TRICEPT_DIP, "Tricept Dip")
+	' tricep display names
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_BARBELL_SHOULDER_PRESS, "Barbell Shoulder Press")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_TRICEP_PUSH_DOWN, "Tricep Push Down")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_TRICEP_DIP, "Tricep Dip")
 	
 	' glute exer display names
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_LUNGE_WITH_DUMBBELL, "Lunge with Dumbbell")
@@ -174,6 +174,7 @@ Public Sub InitTrainingHelper
 
 	ExerShoulderList.Initialize
 	ExerShoulderList.Add(EXER_NAME_ID_DUMBBELL_SHOULDER_PRESS)
+	ExerShoulderList.Add(EXER_NAME_ID_BARBELL_SHOULDER_PRESS)
 	'ExerShoulderList.Add(EXER_NAME_ID_EXTERNAL_ROTATION)
 	ExerShoulderList.Add(EXER_NAME_ID_EXTERNAL_ROTATION_WITH_BAND)
 	ExerShoulderList.Add(EXER_NAME_ID_EXTERNAL_ROTATION_SIDE_LYING)
@@ -214,10 +215,10 @@ Public Sub InitTrainingHelper
 	ExerHamList.Add(EXER_NAME_ID_GOBLET_SQUAT)
 	ExerHamList.Add(EXER_NAME_ID_KETTLE_SWING)
 	
-	ExerTriceptList.Initialize
-	ExerTriceptList.Add(EXER_NAME_ID_OVER_SHOULDER_PRESS)
-	ExerTriceptList.Add(EXER_NAME_ID_PUSH_DOWN)
-	ExerTriceptList.Add(EXER_NAME_ID_TRICEPT_DIP)
+	ExerTricepList.Initialize
+	ExerTricepList.Add(EXER_NAME_ID_BARBELL_SHOULDER_PRESS)
+	ExerTricepList.Add(EXER_NAME_ID_TRICEP_PUSH_DOWN)
+	ExerTricepList.Add(EXER_NAME_ID_TRICEP_DIP)
 	
 
 	ExerGluteList.Initialize
@@ -253,7 +254,7 @@ Public Sub InitTrainingHelper
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_PEC, ExerChestList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_TRAP, ExerTrapList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_BICEPT, ExerBiceptList)
-	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_TRICEPT, ExerTriceptList)
+	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_TRICEPT, ExerTricepList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_TIB, CheckWithTrainerList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_CALF, CheckWithTrainerList)
 	
@@ -267,7 +268,7 @@ Public Sub InitTrainingHelper
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_PEC, ExerChestList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TRAP, ExerTrapList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_BICEPT, ExerBiceptList)
-	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TRICEPT, ExerTriceptList)
+	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TRICEPT, ExerTricepList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TIB, CheckWithTrainerList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_CALF, CheckWithTrainerList)
 	
