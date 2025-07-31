@@ -87,7 +87,7 @@ Sub Process_Globals
 	Private Const EXER_NAME_ID_BARBELL_WRIST_CURL As String = "exer_barbell_wrist_curl"
 	Private Const EXER_NAME_ID_DUMBBELL_WRIST_CURL_ISOLATED As String = "exer_dumbbell_wrist_curl"
 	Private Const EXER_NAME_ID_BARBELL_REVERSE_CURL As String = "exer_barbell_reverse_curl"
-	Private Const EXER_NAME_ID_FARMERS_WALK_WITH_DUMBBELLS As String = "exer_farmers_walk_with_dumbbells"
+	Private Const EXER_NAME_ID_DUMBBELL_FARMERS_WALK As String = "exer_dumbbell_farmers_walk"
 	
 	'trap exer name IDs
 	Private Const EXER_NAME_ID_INCLINED_DUMBBELL_PRESS As String = "exer_inclined_dumbbell_press"
@@ -162,7 +162,7 @@ Public Sub InitTrainingHelper
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_BARBELL_WRIST_CURL, "Barbell Wrist Curl")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_DUMBBELL_WRIST_CURL_ISOLATED, "Dumbbell Wrist Curl")
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_BARBELL_REVERSE_CURL, "Barbell Reverse Curl")
-	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_FARMERS_WALK_WITH_DUMBBELLS, "Farmers Walk with Dumbbells")
+	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_DUMBBELL_FARMERS_WALK, "Dumbbell Farmers Walk")
 
 	' Trap exer display names
 	ExerNameIdToDisplayNameMap.Put(EXER_NAME_ID_INCLINED_DUMBBELL_PRESS, "Inclined Dumbbell Press")
@@ -232,7 +232,7 @@ Public Sub InitTrainingHelper
 	ExerForearmList.Add(EXER_NAME_ID_BARBELL_WRIST_CURL)
 	ExerForearmList.Add(EXER_NAME_ID_DUMBBELL_WRIST_CURL_ISOLATED)
 	ExerForearmList.Add(EXER_NAME_ID_BARBELL_REVERSE_CURL)
-	ExerForearmList.Add(EXER_NAME_ID_FARMERS_WALK_WITH_DUMBBELLS)
+	ExerForearmList.Add(EXER_NAME_ID_DUMBBELL_FARMERS_WALK)
 	
  	ExerTrapList.Initialize
 	ExerTrapList.Add(EXER_NAME_ID_PULL_UP)
