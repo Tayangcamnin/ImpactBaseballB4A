@@ -1,0 +1,12 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Step into a squat rack for safety purposes.
+	[*]Set the barbell on a rack just above shoulder level. Step under the bar and place the back of your shoulders (slightly below the neck) across it.
+	[*]Hold on to the bar using both arms at each side and lift it off the rack by first pushing with your legs and at the same time straightening your torso.
+	[*]Step away from the rack and position your legs using a shoulder-width  stance with the toes slightly pointed out. Keep your head up at all times and maintain a straight back. This will be the starting position.
+	[*]Slowly lower the bar by bending the knees and sitting back with your hips as you maintain a straight posture with the head up. Continue down until your hamstrings are on your calves. Inhale while lowering.
+	[*]Raise the bar as you exhale by pushing the floor with the heel or middle of your foot as you straighten the legs and extend the hips to go back to the starting position.  That completes one repitition.
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]2x10[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span][Span MinWidth=${Width4Col} Alignment=center]2x15[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span]

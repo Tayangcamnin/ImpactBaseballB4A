@@ -1,0 +1,15 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Sit down at a low pulley row machine with a V-bar and place your feet on the front platform or crossbar provided making sure that your knees are slightly bent and not locked.
+	[*]Lean over as you keep the natural alignment of your back and grab the V-bar handles. 
+	[*]With your arms extended pull back until your torso is at a 90-degree angle from your legs. Your back should be slightly arched and your chest should be sticking out. You should be feel a stretch on your lats as you hold the bar in front of you. This is the starting position of the exercise.
+	[*]Keeping the torso stationary, pull the handles back towards your torso while keeping the arms close to it until you touch the abdominals. Breathe out as you perform that movement. 
+	[*]Hold that contraction for a second and slowly go back to the original position while breathing in.  That completes one repitition.
+	[/list]
+
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]2x10[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span][Span MinWidth=${Width4Col} Alignment=center]4x10[/Span][Span MinWidth=${Width4Col} Alignment=center]4x10[/Span]
+
+
+

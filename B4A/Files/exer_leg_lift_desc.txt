@@ -1,0 +1,12 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]While standing up straight with both feet next to each other at shoulder width, grab a sturdy surface like the back of a chair to brace yourself and keep balance. 
+	[*]Lift one leg behind you as if performing a leg curl but standing up while keeping the other leg straight. Breathe out as you perform this movement.
+	[*]Slowly bring the raised leg back to the floor as you breathe in.  That completes one repitition
+	[/list]
+
+Note: An ankle weight may be used to increase difficulty.
+
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]3x8[/Span][Span MinWidth=${Width4Col} Alignment=center]4x8[/Span][Span MinWidth=${Width4Col} Alignment=center]3x12[/Span][Span MinWidth=${Width4Col} Alignment=center]4x12[/Span]
