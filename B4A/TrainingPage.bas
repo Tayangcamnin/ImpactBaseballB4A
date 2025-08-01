@@ -433,6 +433,10 @@ End Sub
 
 Private Sub ExerListView_ItemClick (Position As Int, Value As Object)
 	'LogColor("Clicked - " & Value, Colors.Red)
+	Dim ValStr As String = Value
+	If (ValStr.Length <=0 ) Then
+		Return
+	End If
 	StartDescMode(Value)
 End Sub
 
@@ -445,14 +449,23 @@ Private Sub StartListMode(MuscleNameId As String)
 	ExerListDoneButton.Text = "Done"
 	Dim ExerNameIdList As List = TrainingHelper.GetExerListForMuscleNameId(MuscleNameId)
 	ExerListView.Clear
-	For Each ExerNameId As String In ExerNameIdList
+	
+	If (ExerNameIdList.Size <= 0) Then
 		Dim csb As CSBuilder
 		csb.Initialize
-		Dim ExerDispName As String = TrainingHelper.GetExerDisplayNameForNameId(ExerNameId)
-		csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append(ExerDispName).PopAll
-		ExerListView.AddSingleLine2(csb, ExerNameId)
-	Next
-	
+		csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append("Check with trainer").PopAll
+		ExerListView.AddSingleLine2(csb, "")
+		
+	Else
+		For Each ExerNameId As String In ExerNameIdList
+			Dim csb As CSBuilder
+			csb.Initialize
+			Dim ExerDispName As String = TrainingHelper.GetExerDisplayNameForNameId(ExerNameId)
+			csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append(ExerDispName).PopAll
+			ExerListView.AddSingleLine2(csb, ExerNameId)
+		Next
+	End If
+		
 End Sub
 
 

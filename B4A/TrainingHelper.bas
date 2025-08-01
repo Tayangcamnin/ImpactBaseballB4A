@@ -241,7 +241,7 @@ Public Sub InitTrainingHelper
 	ExerTrapList.Add(EXER_NAME_ID_BARBELL_HIGH_PULL)
  
 	CheckWithTrainerList.Initialize
-	CheckWithTrainerList.Add("Check with Team Trainer")
+	'CheckWithTrainerList.Add("Check with Team Trainer")
 	
 	MuscleNameIdToExerListMap.Initialize
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_AB, ExerAbList)
