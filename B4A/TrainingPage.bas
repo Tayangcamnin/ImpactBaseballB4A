@@ -45,6 +45,7 @@ Sub Class_Globals
 	Private TrainingTopLabel As Label 'ignore
 	
 	Private ExerPanelCurMuscleNameId As String = ""
+	Private TrainingDarkPanel As Panel 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -73,13 +74,18 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MuscleNameIdsThatNeedTraining.Initialize
 	MusclePanelToMuscleNameIdMap.Initialize
 	
+	TrainingDarkPanel.Width = 100%x
+	TrainingDarkPanel.Height = 100%y
+	TrainingDarkPanel.Left = 0
+	TrainingDarkPanel.Top = 0
+	
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
 	PopUpPanel.Initialize("ExerListPanel")
 	PopUpPanel.LoadLayout("ExerListLayout")
 	ExerDescBBCodeView.TextEngine.Initialize(Root)
-	PopUpPanel.Visible = False
+	ClosePopUp
 	
 	Dim ExerPanelDraw As ColorDrawable
 	ExerPanelDraw.Initialize2(Colors.ARGB(255, 246, 246, 246), AppConsts.DEFAULT_BUTTON_RADIUS, 2, Colors.LightGray)
@@ -336,6 +342,7 @@ End Sub
 
 Sub B4XPage_Disappear
 	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+	ClosePopUp
 End Sub
 
 
@@ -380,7 +387,7 @@ Private Sub TrainingBigPanel_Touch (Action As Int, X As Float, Y As Float)
 			 ((Abs(BigPanelTouchDownX - X) < CLICK_X_MAX_DELTA) And (Abs(BigPanelTouchDownY-Y) < CLICK_Y_MAX_DELTA)) ) Then 
 			ImpLog.LogVerbose("TrainingPage, had a touch down and up")
 
-			If (PopUpPanel.Visible) Then
+			If (IsPopUpOpen) Then
 				If (  ((X>PopUpPanel.Left) And (X<(PopUpPanel.Left + PopUpPanel.Width))) And _
 				      ((Y>PopUpPanel.Top) And (Y<(PopUpPanel.Top + PopUpPanel.Height)))  ) Then
 					Return 
@@ -406,11 +413,25 @@ Private Sub TrainingBigPanel_Touch (Action As Int, X As Float, Y As Float)
 			ImpLog.LogVerbose("Muscle touched was: " & ExerPanelCurMuscleNameId)
 			StartListMode(ExerPanelCurMuscleNameId)
 			
-			PopUpPanel.Visible = True
+			OpenPopUp
 		End If
 	End If
 End Sub
 
+
+Private Sub OpenPopUp
+	PopUpPanel.Visible = True
+	TrainingDarkPanel.Visible = True
+End Sub
+
+Private Sub ClosePopUp
+	PopUpPanel.Visible = False
+	TrainingDarkPanel.Visible = False
+End Sub
+
+Private Sub IsPopUpOpen As Boolean
+	Return PopUpPanel.Visible
+End Sub
 
 Private Sub SetInnerTitleForExerList(MuscleNameId As String)
 	Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
@@ -424,7 +445,7 @@ End Sub
 
 Private Sub PopUpDoneButton_Click
 	If (PopUpListView.Visible) Then
-		PopUpPanel.Visible = False
+		ClosePopUp
 	Else 
 		StartListMode(ExerPanelCurMuscleNameId)
 	End If
@@ -488,3 +509,8 @@ Private Sub StartDescMode(ExerNameId As String)
 End Sub
 
 
+
+
+Private Sub TrainingDarkPanel_Touch (Action As Int, X As Float, Y As Float)
+	' do nothing here, just make sure that the touch is not passed on to anything under our dark panel
+End Sub
