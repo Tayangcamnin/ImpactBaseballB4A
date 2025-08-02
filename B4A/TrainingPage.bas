@@ -23,7 +23,11 @@ Sub Class_Globals
 	Private MusclePanelToMuscleNameIdMap As Map
 
 	' Panel to pop up and display a list of exercises
-	Private ExerListPanel As Panel 'ignore
+	Private PopUpPanel As Panel 'ignore
+	Private PopUpDoneButton As Button 'ignore
+	Private PopUpListView As ListView 'ignore
+	Private PopUpTitleLabel As Label
+	Private ExerDescBBCodeView As BBCodeView 'ignore
 	
 	Private BigPanelTouchDownTicks As Long = -1
 	Private BigPanelTouchDownX As Float
@@ -40,13 +44,8 @@ Sub Class_Globals
 	Private TrainingBigPanel As Panel 'ignore
 	Private TrainingTopLabel As Label 'ignore
 	
-	Private ExerListDoneButton As Button
-	Private ExerListView As ListView
-	
-	Private ExerListTitleLabel As Label
 	Private ExerPanelCurMuscleNameId As String = ""
-	'Private ExerDescBBLabel As BBLabel 'ignore
-	Private ExerDescBBCodeView As BBCodeView 'ignore
+	Private TrainingDarkPanel As Panel 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -75,49 +74,56 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MuscleNameIdsThatNeedTraining.Initialize
 	MusclePanelToMuscleNameIdMap.Initialize
 	
+	TrainingDarkPanel.Width = 100%x
+	TrainingDarkPanel.Height = 100%y
+	TrainingDarkPanel.Left = 0
+	TrainingDarkPanel.Top = 0
+	
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
-	ExerListPanel.Initialize("ExerListPanel")
-	ExerListPanel.LoadLayout("ExerListLayout")
+	PopUpPanel.Initialize("ExerListPanel")
+	PopUpPanel.LoadLayout("ExerListLayout")
 	ExerDescBBCodeView.TextEngine.Initialize(Root)
-	ExerListPanel.Visible = False
+	ClosePopUp
 	
 	Dim ExerPanelDraw As ColorDrawable
 	ExerPanelDraw.Initialize2(Colors.ARGB(255, 246, 246, 246), AppConsts.DEFAULT_BUTTON_RADIUS, 2, Colors.LightGray)
-	ExerListPanel.Background = ExerPanelDraw
+	PopUpPanel.Background = ExerPanelDraw
 
-	ExerListPanel.RemoveView
-	Dim ExerPanelWidth As Int =  100%x * 0.9
-	Dim ExerPanelHeight As Int = 100%y * 0.6
-	Dim ExerPanelLeft As Int = (100%x - ExerPanelWidth) / 2.0
-	Dim ExerPanelTop As Int = (100%y - ExerPanelHeight) / 2.0
-	Root.AddView(ExerListPanel, ExerPanelLeft, ExerPanelTop, ExerPanelWidth, ExerPanelHeight)
+	PopUpPanel.RemoveView
+	Dim PopUpPanelWidth As Int =  100%x * 0.9
+	Dim PopUpPanelHeight As Int = 100%y * 0.75
+	Dim PopUpPanelLeft As Int = (100%x - PopUpPanelWidth) / 2.0
+	Dim PopUpPanelTop As Int = (100%y - PopUpPanelHeight) / 2.0
+	Root.AddView(PopUpPanel, PopUpPanelLeft, PopUpPanelTop, PopUpPanelWidth, PopUpPanelHeight)
 
 	Dim DoneButDraw As ColorDrawable
 	DoneButDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, Colors.Black)
-	ExerListDoneButton.Background = DoneButDraw
-	ExerListDoneButton.Top = ExerListPanel.Height - ExerListDoneButton.Height - (2*AppConsts.DEFAULT_CONTROL_SPACING)
-	UiHelper.HorizCenterAndSetWidthInParent(ExerListDoneButton, ExerListPanel.Width * 0.65)
+	PopUpDoneButton.Background = DoneButDraw
+	PopUpDoneButton.Top = PopUpPanel.Height - PopUpDoneButton.Height - (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterAndSetWidthInParent(PopUpDoneButton, PopUpPanel.Width * 0.65)
 
-	UiHelper.HorizCenterAndSetWidthInParent(ExerListView, ExerListPanel.Width * 0.8)
+	UiHelper.HorizCenterAndSetWidthInParent(PopUpListView, PopUpPanel.Width * 0.8)
 	Dim ExerListDraw As ColorDrawable
 	ExerListDraw.Initialize2(Colors.White, 0, 0, Colors.Black)
-	ExerListView.Background = ExerListDraw
+	PopUpListView.Background = ExerListDraw
 	'ExerListView.Height = Min(ExerListPanel.Height - (ExerListView.Top - (ExerListPanel.Height - ExerListDoneButton.Top)), ExerListView.Height)
-	ExerListView.Height = Min(ExerListDoneButton.Top - ExerListView.Top - AppConsts.DEFAULT_CONTROL_SPACING, ExerListView.Height)
+	Dim TempHeight As Int = PopUpDoneButton.Top - (PopUpListView.Top) - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
+	'PopUpListView.Height = Min(PopUpDoneButton.Top - PopUpListView.Top - AppConsts.DEFAULT_CONTROL_SPACING, PopUpListView.Height)
+	PopUpListView.Height = TempHeight
 	
-	ExerDescBBCodeView.mBase.Height = ExerListView.Height
-	ExerDescBBCodeView.mBase.Width = ExerListView.Width
-	ExerDescBBCodeView.mBase.Left = ExerListView.Left
-	ExerDescBBCodeView.mBase.Top = ExerListView.Top
+	ExerDescBBCodeView.mBase.Height = PopUpListView.Height
+	ExerDescBBCodeView.mBase.Width = PopUpListView.Width
+	ExerDescBBCodeView.mBase.Left = PopUpListView.Left
+	ExerDescBBCodeView.mBase.Top = PopUpListView.Top
 	Dim PadRect As B4XRect
 	PadRect.Initialize(5Dip, 5Dip, 5Dip, 5Dip)
 	ExerDescBBCodeView.Padding = PadRect
-	ExerDescBBCodeView.Base_Resize(ExerListView.Width, ExerListView.Height)
+	ExerDescBBCodeView.Base_Resize(PopUpListView.Width, PopUpListView.Height)
 	ExerDescBBCodeView.Text = "Exercise description"
 	
-	UiHelper.HorizCenterAndSetWidthInParent(ExerListTitleLabel, ExerListPanel.Width)
+	UiHelper.HorizCenterAndSetWidthInParent(PopUpTitleLabel, PopUpPanel.Width)
 End Sub
 
 
@@ -203,13 +209,15 @@ End Sub
 
 
 ' Create and return a panel and all the views inside it
-' that for training suggestions for a muscle.
+' that has for training suggestions for a muscle.
 ' MuscleNameId is the muscle name id as defined in sessionhelper for the muscle
 Private Sub CreateMusclePanel(MuscleNameId As String) As Panel
 
 	Dim Const TITLE_LABEL_HEIGHT As Int = 45dip
-	Dim Const EXERCIZE_LABEL_HEIGHT As Int = 90dip
-	Dim Const MUSCLE_PANEL_HEIGHT As Int = TITLE_LABEL_HEIGHT + EXERCIZE_LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
+	Dim Const SCORE_VIS_HEIGHT As Int = 90dip
+	'Dim Const EXERCIZE_LABEL_HEIGHT As Int = 90dip
+	'Dim Const MUSCLE_PANEL_HEIGHT As Int = TITLE_LABEL_HEIGHT + EXERCIZE_LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
+	Dim Const MUSCLE_PANEL_HEIGHT As Int = TITLE_LABEL_HEIGHT + SCORE_VIS_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
 
 	Dim OnePanel As Panel
 	OnePanel.Initialize(MuscleNameId.Replace(" ", "") & "Panel")
@@ -229,7 +237,7 @@ Private Sub CreateMusclePanel(MuscleNameId As String) As Panel
 	Dim TitleLabel As Label
 	Dim TitleLabelCsb As CSBuilder
 	TitleLabelCsb.Initialize
-	TitleLabelCsb.Bold.RelativeSize(1.2).Append(MuscleDisplayName).PopAll
+	TitleLabelCsb.Bold.RelativeSize(1.2).Append(MuscleDisplayName).Append(": ").Underline.Append("Training").PopAll
 	TitleLabel.Initialize(MuscleNameId.Replace(" ", "") & "MuscleNameLabel")
 	TitleLabel.Text = TitleLabelCsb
 	TitleLabel.TextSize = 20
@@ -242,43 +250,45 @@ Private Sub CreateMusclePanel(MuscleNameId As String) As Panel
 	
 	OnePanel.AddView(TitleLabel, 0, 0, OnePanel.Width, TitleLabel.Height)
 
-	' The muscle training Exercize Label
-'	Dim ExerList As List = TrainingHelper.GetExerListForMuscleName(MuscleName)
+	'Dim MuscleLevel As Int = MuscleAvgMaxLevel(MuscleNameId)
+	Dim MuscleSensorVal As Int = MuscleAvgMaxSensorLevel(MuscleNameId)
 	
-	Dim ExerLabel As Label
+	' score visualization 
+	Dim ScoreVisPanel As Panel
+	ScoreVisPanel.Initialize(MuscleNameId.Replace(" ", "") & "_ScoreVis")
+	ScoreVisPanel.Tag = DYNAMIC_VIEW_TAG
+	ScoreVisPanel.Height = SCORE_VIS_HEIGHT
+	ScoreVisPanel.Width = ScoreVisPanel.Height
+	Dim ScoreVisPanelLeft As Int = (OnePanel.Width / 2.0) - (ScoreVisPanel.Width/2.0)
+
+	Dim ScoreUi As ScoreVis
+	ScoreUi.Initialize(ScoreVisPanel)
+	ScoreUi.SetScore(MuscleSensorVal, False)
+
+	OnePanel.AddView(ScoreVisPanel, ScoreVisPanelLeft, TITLE_LABEL_HEIGHT, ScoreVisPanel.Width, ScoreVisPanel.Height)
+
+	Return OnePanel
+
+	' The muscle training Exercize Label
+'	Dim ExerLabel As Label
 '	Dim ExerLabelCsb As CSBuilder
 '	ExerLabelCsb.Initialize
-'	ExerLabelCsb.RelativeSize(1.2)
-'	Dim ExerIndex As Int
-'	For ExerIndex = 0 To ExerList.Size-1
-'		Dim OneExer As String = ExerList.Get(ExerIndex)
-'		ExerLabelCsb.Append(OneExer)
-'		If (ExerIndex < ExerList.Size -1) Then
-'			ExerLabelCsb.Append(", ")
-'		End If
-'	Next
-'	ExerLabelCsb.PopAll
-
-	Dim ExerLabelCsb As CSBuilder
-	ExerLabelCsb.Initialize
-	Dim MuscleLevel As Int = MuscleAvgMaxLevel(MuscleNameId)
-	Dim MuscleSensorVal As Int = MuscleAvgMaxSensorLevel(MuscleNameId)
-	Dim MuscleARGB As Int = SessionHelper.MuscleLevelToARGB(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
-	Dim ColorText As String = SessionHelper.MuscleLevelToColorText(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
-	ExerLabelCsb.RelativeSize(1.2).Append("Perfermed at level: ("  & MuscleSensorVal & ") ").Color(MuscleARGB).Underline.Bold.Append(ColorText).PopAll
+'	Dim MuscleARGB As Int = SessionHelper.MuscleLevelToARGB(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
+'	Dim ColorText As String = SessionHelper.MuscleLevelToColorText(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
+'	ExerLabelCsb.RelativeSize(1.2).Append("Perfermed at level: ("  & MuscleSensorVal & ") ").Color(MuscleARGB).Underline.Bold.Append(ColorText).PopAll
+'	
+'	ExerLabel.Initialize(MuscleNameId.Replace(" ", "") & "MuscleExerLabel")
+'	ExerLabel.Text = ExerLabelCsb
+'	ExerLabel.TextSize = 18
+'	ExerLabel.TextColor = Colors.DarkGray
+'	ExerLabel.Typeface = Typeface.DEFAULT
+'	'OneLabel.Color = Colors.White
+'	ExerLabel.Tag = DYNAMIC_VIEW_TAG
+'	ExerLabel.Gravity= Bit.Or(Gravity.TOP, Gravity.CENTER_HORIZONTAL)
+'
+'	OnePanel.AddView(ExerLabel, 0, TITLE_LABEL_HEIGHT, OnePanel.Width, EXERCIZE_LABEL_HEIGHT)
 	
-	ExerLabel.Initialize(MuscleNameId.Replace(" ", "") & "MuscleExerLabel")
-	ExerLabel.Text = ExerLabelCsb
-	ExerLabel.TextSize = 18
-	ExerLabel.TextColor = Colors.DarkGray
-	ExerLabel.Typeface = Typeface.DEFAULT
-	'OneLabel.Color = Colors.White
-	ExerLabel.Tag = DYNAMIC_VIEW_TAG
-	ExerLabel.Gravity= Bit.Or(Gravity.TOP, Gravity.CENTER_HORIZONTAL)
-
-	OnePanel.AddView(ExerLabel, 0, TITLE_LABEL_HEIGHT, OnePanel.Width, EXERCIZE_LABEL_HEIGHT)
-	
-	Return OnePanel
+'	Return OnePanel
 End Sub
 
 
@@ -336,6 +346,7 @@ End Sub
 
 Sub B4XPage_Disappear
 	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+	ClosePopUp
 End Sub
 
 
@@ -380,9 +391,9 @@ Private Sub TrainingBigPanel_Touch (Action As Int, X As Float, Y As Float)
 			 ((Abs(BigPanelTouchDownX - X) < CLICK_X_MAX_DELTA) And (Abs(BigPanelTouchDownY-Y) < CLICK_Y_MAX_DELTA)) ) Then 
 			ImpLog.LogVerbose("TrainingPage, had a touch down and up")
 
-			If (ExerListPanel.Visible) Then
-				If (  ((X>ExerListPanel.Left) And (X<(ExerListPanel.Left + ExerListPanel.Width))) And _
-				      ((Y>ExerListPanel.Top) And (Y<(ExerListPanel.Top + ExerListPanel.Height)))  ) Then
+			If (IsPopUpOpen) Then
+				If (  ((X>PopUpPanel.Left) And (X<(PopUpPanel.Left + PopUpPanel.Width))) And _
+				      ((Y>PopUpPanel.Top) And (Y<(PopUpPanel.Top + PopUpPanel.Height)))  ) Then
 					Return 
 				End If
 			End If
@@ -406,32 +417,46 @@ Private Sub TrainingBigPanel_Touch (Action As Int, X As Float, Y As Float)
 			ImpLog.LogVerbose("Muscle touched was: " & ExerPanelCurMuscleNameId)
 			StartListMode(ExerPanelCurMuscleNameId)
 			
-			ExerListPanel.Visible = True
+			OpenPopUp
 		End If
 	End If
 End Sub
 
 
+Private Sub OpenPopUp
+	PopUpPanel.Visible = True
+	TrainingDarkPanel.Visible = True
+End Sub
+
+Private Sub ClosePopUp
+	PopUpPanel.Visible = False
+	TrainingDarkPanel.Visible = False
+End Sub
+
+Private Sub IsPopUpOpen As Boolean
+	Return PopUpPanel.Visible
+End Sub
+
 Private Sub SetInnerTitleForExerList(MuscleNameId As String)
 	Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
-	ExerListTitleLabel.Text = "Exercises for " & MuscleDisplayName
+	PopUpTitleLabel.Text = "Exercises for " & MuscleDisplayName
 End Sub
 
 Private Sub SetInnerTitleForExerDesc(ExersizeNameId As String)
-	ExerListTitleLabel.Text = ExersizeNameId
+	PopUpTitleLabel.Text = ExersizeNameId
 End Sub
 
 
-Private Sub ExerListDoneButton_Click
-	If (ExerListView.Visible) Then
-		ExerListPanel.Visible = False
+Private Sub PopUpDoneButton_Click
+	If (PopUpListView.Visible) Then
+		ClosePopUp
 	Else 
 		StartListMode(ExerPanelCurMuscleNameId)
 	End If
 End Sub
 
 
-Private Sub ExerListView_ItemClick (Position As Int, Value As Object)
+Private Sub PopUpListView_ItemClick (Position As Int, Value As Object)
 	'LogColor("Clicked - " & Value, Colors.Red)
 	Dim ValStr As String = Value
 	If (ValStr.Length <=0 ) Then
@@ -443,18 +468,18 @@ End Sub
 
 ' display list of exersizes for a muscle
 Private Sub StartListMode(MuscleNameId As String)
-	ExerListView.Visible = True
+	PopUpListView.Visible = True
 	ExerDescBBCodeView.mBase.Visible = False
 	SetInnerTitleForExerList(MuscleNameId)
-	ExerListDoneButton.Text = "Done"
+	PopUpDoneButton.Text = "Done"
 	Dim ExerNameIdList As List = TrainingHelper.GetExerListForMuscleNameId(MuscleNameId)
-	ExerListView.Clear
+	PopUpListView.Clear
 	
 	If (ExerNameIdList.Size <= 0) Then
 		Dim csb As CSBuilder
 		csb.Initialize
 		csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append("Check with trainer").PopAll
-		ExerListView.AddSingleLine2(csb, "")
+		PopUpListView.AddSingleLine2(csb, "")
 		
 	Else
 		For Each ExerNameId As String In ExerNameIdList
@@ -462,7 +487,7 @@ Private Sub StartListMode(MuscleNameId As String)
 			csb.Initialize
 			Dim ExerDispName As String = TrainingHelper.GetExerDisplayNameForNameId(ExerNameId)
 			csb.Color(Colors.Black).RelativeSize(AppVars.GetWidthFactorPages).Append(ExerDispName).PopAll
-			ExerListView.AddSingleLine2(csb, ExerNameId)
+			PopUpListView.AddSingleLine2(csb, ExerNameId)
 		Next
 	End If
 		
@@ -471,9 +496,9 @@ End Sub
 
 ' Display description of a single exersize
 Private Sub StartDescMode(ExerNameId As String)
-	ExerListView.Visible = False
+	PopUpListView.Visible = False
 	ExerDescBBCodeView.mBase.Visible = True
-	ExerListDoneButton.Text = "Back"
+	PopUpDoneButton.Text = "Back"
 	SetInnerTitleForExerDesc(TrainingHelper.GetExerDisplayNameForNameId(ExerNameId))
 
 	Try
@@ -483,7 +508,13 @@ Private Sub StartDescMode(ExerNameId As String)
 		ImpLog.LogError("Training Page: could not get exercise description for: " & ExerNameId)
 	End Try
 	
-	ExerDescBBCodeView.Base_Resize(ExerListView.Width, ExerListView.Height)
+	ExerDescBBCodeView.Base_Resize(PopUpListView.Width, PopUpListView.Height)
+	ExerDescBBCodeView.sv.ScrollViewOffsetY = 0
 End Sub
 
 
+
+
+Private Sub TrainingDarkPanel_Touch (Action As Int, X As Float, Y As Float)
+	' do nothing here, just make sure that the touch is not passed on to anything under our dark panel
+End Sub

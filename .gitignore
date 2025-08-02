@@ -2,3 +2,4 @@ AutoBackups/
 Objects/
 *.meta
 *.afphoto~lock~
+*.afdesign~lock~

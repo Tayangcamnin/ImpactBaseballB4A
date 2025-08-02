@@ -58,6 +58,7 @@ Sub Class_Globals
 	Private MetricsScorePanel As Panel 'ignore
 	Private MetricsScoreLabel As Label 'ignore
 	
+	Private MetricsScorePanelPlus As Panel 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -92,7 +93,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MuscleActiviationPanel.Width = MetricsBigPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	MetricsHeartRatePanel.Width = MuscleActiviationPanel.Width
 	MetricsRespitoryRatePanel.Width = MuscleActiviationPanel.Width
-	MetricsScorePanel.Width = MuscleActiviationPanel.Width
+	'MetricsScorePanel.Width = MuscleActiviationPanel.Width
 
 	' set up the combobox for muscles
 	If (MetricsForHitting) Then
@@ -100,6 +101,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Else
 		MetricsMusclesB4XComboBox.SetItems(SessionHelper.CreateMuscleDisplayNamePitchingList)
 	End If
+	
+	MetricsScorePanelPlus.Width = MuscleActivationPanelPlus.Width
+	MetricsScorePanel.Width = MetricsBigPanel.Width - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	
 	' setup muscle combo box
 '	Dim ComboDraw As ColorDrawable
@@ -122,7 +126,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' ScoreChart
 	ScoreChart.Initialize(MetricsScorePanel)
-	ScoreChart.SetTopPad(MetricsScorePanel.Top + MetricsScoreLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
+	'ScoreChart.SetTopPad(MetricsScorePanel.Top + MetricsScoreLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
+	ScoreChart.SetTopPad(MetricsScoreLabel.Top + MetricsScoreLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
 	ScoreChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	ScoreChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
 	ScoreChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
@@ -172,7 +177,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	TrainingButton.Background = TrainingButDraw
 	
 	' Position trends and training button
-	UiHelper.HorizCenterAndSetWidthTwoInParent(ViewTrendsButton, TrainingButton, MuscleActivationPanelPlus.Width * 0.3, AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterAndSetWidthTwoInParent(ViewTrendsButton, TrainingButton, MetricsScorePanelPlus.Width * 0.3, AppConsts.DEFAULT_CONTROL_SPACING)
 
 	ExpandAvatarPanels 'expand panels so the avatars are scaled larger and dont look pixelated when expanded
 	MetricsFrontAvatar.Initialize(MetricsFrontAvatarPanel)
