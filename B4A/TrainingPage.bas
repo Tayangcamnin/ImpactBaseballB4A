@@ -209,13 +209,15 @@ End Sub
 
 
 ' Create and return a panel and all the views inside it
-' that for training suggestions for a muscle.
+' that has for training suggestions for a muscle.
 ' MuscleNameId is the muscle name id as defined in sessionhelper for the muscle
 Private Sub CreateMusclePanel(MuscleNameId As String) As Panel
 
 	Dim Const TITLE_LABEL_HEIGHT As Int = 45dip
-	Dim Const EXERCIZE_LABEL_HEIGHT As Int = 90dip
-	Dim Const MUSCLE_PANEL_HEIGHT As Int = TITLE_LABEL_HEIGHT + EXERCIZE_LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
+	Dim Const SCORE_VIS_HEIGHT As Int = 90dip
+	'Dim Const EXERCIZE_LABEL_HEIGHT As Int = 90dip
+	'Dim Const MUSCLE_PANEL_HEIGHT As Int = TITLE_LABEL_HEIGHT + EXERCIZE_LABEL_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
+	Dim Const MUSCLE_PANEL_HEIGHT As Int = TITLE_LABEL_HEIGHT + SCORE_VIS_HEIGHT + AppConsts.DEFAULT_CONTROL_SPACING
 
 	Dim OnePanel As Panel
 	OnePanel.Initialize(MuscleNameId.Replace(" ", "") & "Panel")
@@ -235,7 +237,7 @@ Private Sub CreateMusclePanel(MuscleNameId As String) As Panel
 	Dim TitleLabel As Label
 	Dim TitleLabelCsb As CSBuilder
 	TitleLabelCsb.Initialize
-	TitleLabelCsb.Bold.RelativeSize(1.2).Append(MuscleDisplayName).PopAll
+	TitleLabelCsb.Bold.RelativeSize(1.2).Append(MuscleDisplayName).Append(": ").Underline.Append("Training").PopAll
 	TitleLabel.Initialize(MuscleNameId.Replace(" ", "") & "MuscleNameLabel")
 	TitleLabel.Text = TitleLabelCsb
 	TitleLabel.TextSize = 20
@@ -248,43 +250,45 @@ Private Sub CreateMusclePanel(MuscleNameId As String) As Panel
 	
 	OnePanel.AddView(TitleLabel, 0, 0, OnePanel.Width, TitleLabel.Height)
 
-	' The muscle training Exercize Label
-'	Dim ExerList As List = TrainingHelper.GetExerListForMuscleName(MuscleName)
+	'Dim MuscleLevel As Int = MuscleAvgMaxLevel(MuscleNameId)
+	Dim MuscleSensorVal As Int = MuscleAvgMaxSensorLevel(MuscleNameId)
 	
-	Dim ExerLabel As Label
+	' score visualization 
+	Dim ScoreVisPanel As Panel
+	ScoreVisPanel.Initialize(MuscleNameId.Replace(" ", "") & "_ScoreVis")
+	ScoreVisPanel.Tag = DYNAMIC_VIEW_TAG
+	ScoreVisPanel.Height = SCORE_VIS_HEIGHT
+	ScoreVisPanel.Width = ScoreVisPanel.Height
+	Dim ScoreVisPanelLeft As Int = (OnePanel.Width / 2.0) - (ScoreVisPanel.Width/2.0)
+
+	Dim ScoreUi As ScoreVis
+	ScoreUi.Initialize(ScoreVisPanel)
+	ScoreUi.SetScore(MuscleSensorVal, False)
+
+	OnePanel.AddView(ScoreVisPanel, ScoreVisPanelLeft, TITLE_LABEL_HEIGHT, ScoreVisPanel.Width, ScoreVisPanel.Height)
+
+	Return OnePanel
+
+	' The muscle training Exercize Label
+'	Dim ExerLabel As Label
 '	Dim ExerLabelCsb As CSBuilder
 '	ExerLabelCsb.Initialize
-'	ExerLabelCsb.RelativeSize(1.2)
-'	Dim ExerIndex As Int
-'	For ExerIndex = 0 To ExerList.Size-1
-'		Dim OneExer As String = ExerList.Get(ExerIndex)
-'		ExerLabelCsb.Append(OneExer)
-'		If (ExerIndex < ExerList.Size -1) Then
-'			ExerLabelCsb.Append(", ")
-'		End If
-'	Next
-'	ExerLabelCsb.PopAll
-
-	Dim ExerLabelCsb As CSBuilder
-	ExerLabelCsb.Initialize
-	Dim MuscleLevel As Int = MuscleAvgMaxLevel(MuscleNameId)
-	Dim MuscleSensorVal As Int = MuscleAvgMaxSensorLevel(MuscleNameId)
-	Dim MuscleARGB As Int = SessionHelper.MuscleLevelToARGB(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
-	Dim ColorText As String = SessionHelper.MuscleLevelToColorText(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
-	ExerLabelCsb.RelativeSize(1.2).Append("Perfermed at level: ("  & MuscleSensorVal & ") ").Color(MuscleARGB).Underline.Bold.Append(ColorText).PopAll
+'	Dim MuscleARGB As Int = SessionHelper.MuscleLevelToARGB(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
+'	Dim ColorText As String = SessionHelper.MuscleLevelToColorText(MuscleLevel, AppConsts.MUSCLE_LEVEL_VERY_LOW)
+'	ExerLabelCsb.RelativeSize(1.2).Append("Perfermed at level: ("  & MuscleSensorVal & ") ").Color(MuscleARGB).Underline.Bold.Append(ColorText).PopAll
+'	
+'	ExerLabel.Initialize(MuscleNameId.Replace(" ", "") & "MuscleExerLabel")
+'	ExerLabel.Text = ExerLabelCsb
+'	ExerLabel.TextSize = 18
+'	ExerLabel.TextColor = Colors.DarkGray
+'	ExerLabel.Typeface = Typeface.DEFAULT
+'	'OneLabel.Color = Colors.White
+'	ExerLabel.Tag = DYNAMIC_VIEW_TAG
+'	ExerLabel.Gravity= Bit.Or(Gravity.TOP, Gravity.CENTER_HORIZONTAL)
+'
+'	OnePanel.AddView(ExerLabel, 0, TITLE_LABEL_HEIGHT, OnePanel.Width, EXERCIZE_LABEL_HEIGHT)
 	
-	ExerLabel.Initialize(MuscleNameId.Replace(" ", "") & "MuscleExerLabel")
-	ExerLabel.Text = ExerLabelCsb
-	ExerLabel.TextSize = 18
-	ExerLabel.TextColor = Colors.DarkGray
-	ExerLabel.Typeface = Typeface.DEFAULT
-	'OneLabel.Color = Colors.White
-	ExerLabel.Tag = DYNAMIC_VIEW_TAG
-	ExerLabel.Gravity= Bit.Or(Gravity.TOP, Gravity.CENTER_HORIZONTAL)
-
-	OnePanel.AddView(ExerLabel, 0, TITLE_LABEL_HEIGHT, OnePanel.Width, EXERCIZE_LABEL_HEIGHT)
-	
-	Return OnePanel
+'	Return OnePanel
 End Sub
 
 
