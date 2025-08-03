@@ -78,6 +78,7 @@ Sub Class_Globals
 	Private Dev1HwVer As String = ""
 	Private Dev1FwVer As String = ""
 	Private Dev1BtVer As String = ""
+	Private Dev1BatLevel As String = ""
 	Private Dev1IsIn As String = ""
 	Private Dev1Reported As Boolean = False 'Set to true after we've logged the above data so only log it once
 	Private Dev1DisplayId As String = "" ' The device Id that is connecting or connected for dev1
@@ -88,6 +89,7 @@ Sub Class_Globals
 	Private Dev2HwVer As String = ""
 	Private Dev2FwVer As String = ""
 	Private Dev2BtVer As String = ""
+	Private Dev2BatLevel As String = ""
 	Private Dev2IsIn As String = ""
 	Private Dev2Reported As Boolean = False  'Set to true after we've logged the above data so only log it once
 	Private Dev2DisplayId As String = "" ' The device Id that is connecting or connected for dev2
@@ -348,6 +350,8 @@ Private Sub UpdateDev1Status
 	If(Dev1FwVer.Length > 0) Then AddToDev1Status("FW: " & Dev1FwVer)
 	If(Dev1HwVer.Length > 0) Then AddToDev1Status("HW: " & Dev1HwVer)
 	If(Dev1BtVer.Length > 0) Then AddToDev1Status("BT: " & Dev1BtVer)
+	If(Dev1BatLevel.Length > 0) Then AddToDev1Status("Bat: " & Dev1BatLevel)
+	
 End Sub
 
 ' Set the device1 status edit text box to reflect the current status of dev2
@@ -360,6 +364,8 @@ Private Sub UpdateDev2Status
 	If(Dev2FwVer.Length > 0) Then AddToDev2Status("FW: " & Dev2FwVer)
 	If(Dev2HwVer.Length > 0) Then AddToDev2Status("HW: " & Dev2HwVer)
 	If(Dev2BtVer.Length > 0) Then AddToDev2Status("BT: " & Dev2BtVer)
+	If(Dev2BatLevel.Length > 0) Then AddToDev2Status("Bat: " & Dev2BatLevel)
+	
 End Sub
 
 
@@ -436,6 +442,7 @@ Private Sub Dev1Clear
 	Dev1HwVer = ""
 	Dev1FwVer = ""
 	Dev1BtVer = ""
+	Dev1BatLevel = ""
 	Dev1IsIn = ""
 	Dev1DisplayId = ""
 	Dev1Reported = False
@@ -452,6 +459,7 @@ Private Sub Dev2Clear
 	Dev2HwVer = ""
 	Dev2FwVer = ""
 	Dev2BtVer = ""
+	Dev2BatLevel = ""
 	Dev2IsIn = ""
 	Dev2DisplayId = ""
 	Dev2Reported = False
@@ -691,6 +699,7 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	Dev1HwVer = CI_CoreInterface.GetHwVerDev1
 	Dev1FwVer = CI_CoreInterface.GetFwVerDev1
 	Dev1BtVer = CI_CoreInterface.GetBtVerDev1
+	Dev1BatLevel = CI_CoreInterface.GetBatLevelDev1
 	
 	If (CI_CoreInterface.IsDev1Pants) Then
 		Dev1IsIn = "Pants"
@@ -701,13 +710,14 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	End If
 
 	If ( (Not(Dev1Reported)) And _
-		(Dev1HwVer.Length > 0 And Dev1FwVer.Length>0 And Dev1BtVer.Length>0 And Dev1IsIn.Length>0) ) Then
+		(Dev1HwVer.Length > 0 And Dev1FwVer.Length>0 And Dev1BtVer.Length>0 And Dev1IsIn.Length>0 And Dev1BatLevel.Length>0) ) Then
 		AddToStatusContent("Core 1 is in " & Dev1IsIn)
 		AddToStatusContent("Core 1 HW Ver: " & Dev1HwVer)
 		AddToStatusContent("Core 1 FW Ver: " & Dev1FwVer)
 		AddToStatusContent("Core 1 BT Ver: " & Dev1BtVer)
+		AddToStatusContent("Core 1 Battery: " & Dev1BatLevel)
 		Dev1Reported = True
-		ImpLog.LogInfo("PairingPage, *Core 1* info: " & Dev1IsIn & ", HW Ver: " & Dev1HwVer & ", FW Ver: " & Dev1FwVer & ", BT Ver: " & Dev1BtVer)
+		ImpLog.LogInfo("PairingPage, *Core 1* info: " & Dev1IsIn & ", HW Ver: " & Dev1HwVer & ", FW Ver: " & Dev1FwVer & ", BT Ver: " & Dev1BtVer & ", Bat Level: " & Dev1BatLevel)
 		If (Not(Dev1FwVer == EXPECTED_FW_VER)) Then
 			ImpLog.LogWarn("PairingPage, Core 1 has unexpected FW ver: " & Dev1FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
 			ImpToast.ShowWarning(Root, "Core 1 may need FW upgrade.")
@@ -724,6 +734,7 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	Dev2HwVer = CI_CoreInterface.GetHwVerDev2
 	Dev2FwVer = CI_CoreInterface.GetFwVerDev2
 	Dev2BtVer = CI_CoreInterface.GetBtVerDev2
+	Dev2BatLevel = CI_CoreInterface.GetBatLevelDev2
 	
 	If (CI_CoreInterface.IsDev2Pants) Then
 		Dev2IsIn = "Pants"
@@ -734,13 +745,14 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	End If
 
 	If ( (Not(Dev2Reported)) And _
-		(Dev2HwVer.Length > 0 And Dev2FwVer.Length>0 And Dev2BtVer.Length>0 And Dev2IsIn.Length>0) ) Then
+		(Dev2HwVer.Length > 0 And Dev2FwVer.Length>0 And Dev2BtVer.Length>0 And Dev2IsIn.Length>0 And Dev2BatLevel.Length>0) ) Then
 		AddToStatusContent("Core 2 is in " & Dev2IsIn)
 		AddToStatusContent("Core 2 HW Ver: " & Dev2HwVer)
 		AddToStatusContent("Core 2 FW Ver: " & Dev2FwVer)
 		AddToStatusContent("Core 2 BT Ver: " & Dev2BtVer)
+		AddToStatusContent("Core 2 Battery: " & Dev2BatLevel)
 		Dev2Reported = True
-		ImpLog.LogInfo("PairingPage, *Core 2* info: " & Dev2IsIn & ", HW Ver: " & Dev2HwVer & ", FW Ver: " & Dev2FwVer & ", BT Ver: " & Dev2BtVer)
+		ImpLog.LogInfo("PairingPage, *Core 2* info: " & Dev2IsIn & ", HW Ver: " & Dev2HwVer & ", FW Ver: " & Dev2FwVer & ", BT Ver: " & Dev2BtVer & ", Bat Level: " & Dev2BatLevel)
 		If (Not(Dev2FwVer == EXPECTED_FW_VER)) Then
 			ImpLog.LogWarn("PairingPage, Core 2 has unexpected FW ver: " & Dev2FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
 			ImpToast.ShowWarning(Root, "Core 2 may need FW upgrade.")
