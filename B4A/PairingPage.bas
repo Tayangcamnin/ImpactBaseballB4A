@@ -699,7 +699,12 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	Dev1HwVer = CI_CoreInterface.GetHwVerDev1
 	Dev1FwVer = CI_CoreInterface.GetFwVerDev1
 	Dev1BtVer = CI_CoreInterface.GetBtVerDev1
-	Dev1BatLevel = CI_CoreInterface.GetBatLevelDev1
+	Dim Dev1BatteryPercent As Int = CI_CoreInterface.GetBatLevelPercentDev1
+	If ((Dev1BatteryPercent < 0) Or (Dev1BatteryPercent > 100)) Then
+		Dev1BatLevel = "?? " & "%"
+	Else
+		Dev1BatLevel = Dev1BatteryPercent & "%"
+	End If
 	
 	If (CI_CoreInterface.IsDev1Pants) Then
 		Dev1IsIn = "Pants"
@@ -722,6 +727,10 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 			ImpLog.LogWarn("PairingPage, Core 1 has unexpected FW ver: " & Dev1FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
 			ImpToast.ShowWarning(Root, "Core 1 may need FW upgrade.")
 		End If
+		Dim BatteryPercentWarnLevel As Int = AppVars.SettingsGetBatteryLevelWarn
+		If (Dev1BatteryPercent < BatteryPercentWarnLevel) Then
+			ImpToast.ShowWarning(Root, "Core 1 battery is low (" & Dev1BatLevel & "), charge soon.")
+		End If
 	End If
 	
 	UpdateDev1Status
@@ -734,7 +743,13 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	Dev2HwVer = CI_CoreInterface.GetHwVerDev2
 	Dev2FwVer = CI_CoreInterface.GetFwVerDev2
 	Dev2BtVer = CI_CoreInterface.GetBtVerDev2
-	Dev2BatLevel = CI_CoreInterface.GetBatLevelDev2
+	
+	Dim Dev2BatteryPercent As Int = CI_CoreInterface.GetBatLevelPercentDev2
+	If ((Dev2BatteryPercent < 0) Or (Dev2BatteryPercent > 100)) Then
+		Dev2BatLevel = "?? " & "%"
+	Else
+		Dev2BatLevel = Dev2BatteryPercent & "%"
+	End If
 	
 	If (CI_CoreInterface.IsDev2Pants) Then
 		Dev2IsIn = "Pants"
@@ -757,6 +772,12 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 			ImpLog.LogWarn("PairingPage, Core 2 has unexpected FW ver: " & Dev2FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
 			ImpToast.ShowWarning(Root, "Core 2 may need FW upgrade.")
 		End If
+
+		Dim BatteryPercentWarnLevel As Int = AppVars.SettingsGetBatteryLevelWarn
+		If (Dev2BatteryPercent < BatteryPercentWarnLevel) Then
+			ImpToast.ShowWarning(Root, "Core 2 battery is low (" & Dev2BatLevel & "), charge soon.")
+		End If
+
 	End If
 	UpdateDev2Status
 	

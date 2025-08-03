@@ -199,7 +199,7 @@ Sub Process_Globals
 	Public Const EULA_ACCEPTED_DEFAULT As Boolean = False					' default setting specifying if the user has accepted the EULA
 	Public Const LAST_VIDEO_PLAYER_TOP_DEFAULT As Int = 0					' default setting for the last top for video player.
 	Public Const SENSOR_CONFIG_VERSION_DEFAULT As Int = 1					' default sensor config version.
-	
+	Public Const BATTERY_LEVEL_WARN_DEFAULT As Int = 20						' default battery level for which a warning is shown if level is below this percentage
 	
 	' To add a new sensor configuration do the following:
 	'   - Add one to SENSOR_CONFIG_VER_LAST
