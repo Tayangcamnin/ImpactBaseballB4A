@@ -169,6 +169,15 @@ Sub Process_Globals
 	
 End Sub
 
+Public Sub GetBatLevelDev1 As String
+	Return battState1
+End Sub
+
+Public Sub GetBatLevelDev2 As String
+	Return battState2
+End Sub
+
+
 Public Sub GetHwVerDev1 As String
 	Return hwVer1.Replace(HW_VER_PREFIX, "")
 End Sub
