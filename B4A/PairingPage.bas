@@ -114,6 +114,8 @@ Sub Class_Globals
 	
 	Private Dev1DisconnectLabel As Label 'ignore
 	Private Dev2DisconnectLabel As Label 'ignore
+	Private Dev1BatLevelB4XImageView As B4XImageView 'ignore
+	Private Dev2BatLevelB4XImageView As B4XImageView 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -177,6 +179,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Dev2B4XImageView.mBase.Left = PairingLayoutMainPanel.Width - Dev2B4XImageView.mBase.Width - Dev1B4XImageView.mBase.Left
 	Dev1B4XImageView.Bitmap = CoreImageIdle 'xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_IDLE_FILENAME, Dev1B4XImageView.mBase.Width, Dev1B4XImageView.mBase.Height, True)
 	Dev2B4XImageView.Bitmap = CoreImageIdle 'xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSESTS_DEV_CORE_IMG_IDLE_FILENAME, Dev2B4XImageView.mBase.Width, Dev2B4XImageView.mBase.Height, True)
+	
+	Dev1BatLevelB4XImageView.mBase.Width = Dev1B4XImageView.mBase.Width * 0.10
+	Dev1BatLevelB4XImageView.mBase.Height = Dev1BatLevelB4XImageView.mBase.Width * 2
+	Dev1BatLevelB4XImageView.mBase.Left = Dev1B4XImageView.mBase.Left + Dev1B4XImageView.mBase.Width - Dev1BatLevelB4XImageView.mBase.Width
+	Dev1BatLevelB4XImageView.mBase.Visible = False
+
+	Dev2BatLevelB4XImageView.mBase.Width = Dev2B4XImageView.mBase.Width * 0.10
+	Dev2BatLevelB4XImageView.mBase.Height = Dev2BatLevelB4XImageView.mBase.Width * 2
+	Dev2BatLevelB4XImageView.mBase.Left = Dev2B4XImageView.mBase.Left + Dev2B4XImageView.mBase.Width - Dev2BatLevelB4XImageView.mBase.Width
+	Dev2BatLevelB4XImageView.mBase.Visible = False
+
 	
 	Dev1StatusEditText.Left = Dev1B4XImageView.mBase.Left + Dev1B4XImageView.mBase.Width + 2dip
 	Dev1StatusEditText.Width = Min((PairingLayoutMainPanel.Width/2) - Dev1StatusEditText.Left, Dev1StatusEditText.Width)
@@ -447,6 +460,7 @@ Private Sub Dev1Clear
 	Dev1DisplayId = ""
 	Dev1Reported = False
 	PairingDeviceCustomListView.Clear
+	Dev1BatLevelB4XImageView.mBase.Visible = False
 	UpdateDev1Status
 End Sub
 
@@ -463,6 +477,7 @@ Private Sub Dev2Clear
 	Dev2IsIn = ""
 	Dev2DisplayId = ""
 	Dev2Reported = False
+	Dev2BatLevelB4XImageView.mBase.Visible = False
 	UpdateDev2Status
 End Sub
 
@@ -731,11 +746,37 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		If (Dev1BatteryPercent < BatteryPercentWarnLevel) Then
 			ImpToast.ShowWarning(Root, "Core 1 battery is low (" & Dev1BatLevel & "), charge soon.")
 		End If
+		
+		Dim FileName As String = GetBatLevelImageFileName(Dev1BatteryPercent)
+		If (FileName.Length > 0) Then
+			Dim LevelBitmap As Bitmap = xui.LoadBitmapResize(File.DirAssets, FileName, Dev1BatLevelB4XImageView.mBase.Width, Dev1BatLevelB4XImageView.mBase.Height, True)
+			Dev1BatLevelB4XImageView.Bitmap = LevelBitmap
+			Dev1BatLevelB4XImageView.mBase.Visible = True
+		Else
+			Dev1BatLevelB4XImageView.mBase.Visible = False
+		End If
 	End If
 	
 	UpdateDev1Status
 End Sub
 
+
+' Get the image file name for the battery percentage full
+' return empty string if can't get a file name for the passed
+'        percentage.
+Private Sub GetBatLevelImageFileName(BatteryPercent As Int) As String
+	If ((BatteryPercent >= 0) And (BatteryPercent <= 100)) Then
+		Dim LevelSelect As Int = BatteryPercent / 25
+		If (LevelSelect == 4) Then 
+			' if right at 100 percent then just use the most full level
+			LevelSelect = 3
+		End If
+		Dim FileName As String = "bat_level_" & LevelSelect & ".png"
+		Return FileName
+	Else
+		Return ""
+	End If
+End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
@@ -776,6 +817,15 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		Dim BatteryPercentWarnLevel As Int = AppVars.SettingsGetBatteryLevelWarn
 		If (Dev2BatteryPercent < BatteryPercentWarnLevel) Then
 			ImpToast.ShowWarning(Root, "Core 2 battery is low (" & Dev2BatLevel & "), charge soon.")
+		End If
+
+		Dim FileName As String = GetBatLevelImageFileName(Dev2BatteryPercent)
+		If (FileName.Length > 0) Then
+			Dim LevelBitmap As Bitmap = xui.LoadBitmapResize(File.DirAssets, FileName, Dev2BatLevelB4XImageView.mBase.Width, Dev2BatLevelB4XImageView.mBase.Height, True)
+			Dev2BatLevelB4XImageView.Bitmap = LevelBitmap
+			Dev2BatLevelB4XImageView.mBase.Visible = True
+		Else
+			Dev2BatLevelB4XImageView.mBase.Visible = False
 		End If
 
 	End If
