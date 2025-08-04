@@ -1,0 +1,10 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Lay down on one side with your elbow and one leg supporting your weight  Your hip can remain on the ground.  One foot rests on top of the other.
+	[*]Lift your hip slightly off the ground while allowing your upper leg to remain in contact with the ground.  This is the starting position
+	[*]Pull the hip further up off the ground so that only the foot and elbow are touching the ground and the torso is aligned completely straight from feet to chest.  hold this position for about 5 seconds.
+	[*]Drop back down to the starting position. That will be one repitition
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]2x10[/Span][Span MinWidth=${Width4Col} Alignment=center]3x15[/Span][Span MinWidth=${Width4Col} Alignment=center]2x20sec[/Span][Span MinWidth=${Width4Col} Alignment=center]3x25sec[/Span]

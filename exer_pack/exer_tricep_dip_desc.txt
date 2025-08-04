@@ -1,0 +1,12 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Get in position between the dip bars and hold your body up with your arms nearly locked above the bars. This is the starting position.
+	[*]Inhale and slowly lower yourself downward. Your torso should remain upright and your elbows should stay close to your body. Lower yourself until there is a 90 degree angle between the forearm and upper arm at your elbow.
+	[*]Exhale and push your torso back up using your triceps to bring your body back to the starting position. That completes one repitition.
+	[/list]
+
+Note: You may try varying your grip to be wider or narrower than your shoulder width.
+
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]3x8[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span][Span MinWidth=${Width4Col} Alignment=center]4x8[/Span][Span MinWidth=${Width4Col} Alignment=center]4x10[/Span]

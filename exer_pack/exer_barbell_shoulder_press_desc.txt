@@ -1,0 +1,10 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Sit on a bench with back support in a squat rack. Position a barbell at a height that is just above your head. Grab the barbell with a pronated grip (palms facing forward).
+	[*]Pick up the barbell, lift the bar up over your head by locking your arms. Hold at about shoulder width and slightly in front of your head. This is your starting position.
+	[*]Lower the bar down to the shoulders slowly as you inhale
+	[*]Lift the bar back up to the starting position as you exhale.  That completes one repitition.
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]2x10[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span][Span MinWidth=${Width4Col} Alignment=center]2x15[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span]

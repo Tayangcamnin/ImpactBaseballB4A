@@ -98,6 +98,9 @@ Sub Process_Globals
 	Private ExerNameIdToDisplayNameMap As Map
 	
 	Private DEFAULT_EXER_ICON_FILENAME As String = "exer_generic_icon.png"
+	
+	Private EXER_PACK_ZIP_FILENAME As String = "exer_pack.zip"
+	Private EXER_PACK_DEST_SUB_DIR As String = "exer_pack"
 
 End Sub
 
@@ -272,7 +275,126 @@ Public Sub InitTrainingHelper
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TIB, CheckWithTrainerList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_CALF, CheckWithTrainerList)
 	
+	LogColor("#####################", Colors.Red)
+	PopulateExerPackSubDir
+	
 End Sub
+
+
+Private Sub PopulateExerPackSubDir As Boolean
+	Dim RetVal As Boolean = True
+	Dim AlreadyPopulated As Boolean = File.Exists(File.DirInternal, EXER_PACK_DEST_SUB_DIR)
+
+	If (Not(AlreadyPopulated)) Then
+		' not populated yet
+		ImpLog.LogInfo("TrainingHelper - the exercise pack is not already populated, do it now")
+		RetVal = OverWriteExerPackSubDir(EXER_PACK_ZIP_FILENAME)
+		If (RetVal) Then AppVars.SettingsSetExerPackInstalled(True)
+	Else
+		' is populated, it may have been from a different apk file though, in which case we need to
+		' overwrite / repopulate with this apk's exer pack
+		ImpLog.LogInfo("TrainingHelper - the exercise pack is already populated, see if we need to overwrite")
+		Dim HasBeenPopulatedFromThisApk As Boolean = AppVars.SettingsGetExerPackInstalled
+		If (Not(HasBeenPopulatedFromThisApk)) Then
+			' hasn't been populated from this version of the app.
+			ImpLog.LogInfo("TrainingHelper - overwriting exercise pack from previous installation of the app")
+			RetVal = OverWriteExerPackSubDir(EXER_PACK_ZIP_FILENAME)
+			If (RetVal) Then AppVars.SettingsSetExerPackInstalled(True)
+		Else
+			' has already been populated from this version of the apk
+			ImpLog.LogInfo("TrainingHelper - the exercise pack has already been populated from this installation.")
+		End If
+	End If
+
+	Return RetVal
+End Sub
+
+' Overwrite the existing exercise pack using the contents of a new exercise pack zip file
+' ExerPackZipFileName is the name of a zip file in assets directory that will be unzipped
+' into the exercise pack directory in the internal dir
+Private Sub OverWriteExerPackSubDir(ExerPackZipFileName As String) As Boolean
+	If (File.Exists(File.DirInternal, EXER_PACK_DEST_SUB_DIR)) Then
+		' There is an existing file or directory where the exercise pack files go.
+		If (File.IsDirectory(File.DirInternal, EXER_PACK_DEST_SUB_DIR)) Then
+			' it is a directory, now delete it.
+			ImpLog.LogInfo("TrainingHelper found existing exercise pack directory. Will delete it")
+			If (Not(FileHelper.DeleteDir(File.Combine(File.DirInternal, EXER_PACK_DEST_SUB_DIR)))) Then
+				ImpLog.LogError("TrainingHelper - could not delete existing directory for exercise pack")
+				Return False
+			End If
+			ImpLog.LogInfo("TrainingHelper existing exercise pack directory was deleted")
+		Else 
+			' Should have been a directory not a file, 
+			ImpLog.LogError("TrainingHelper - Expected directory")
+			Return False
+		End If
+	End If
+	
+	' At this point we expect the subdirectory to not exist
+	
+	' try to create an empty sub directory
+	File.MakeDir(File.DirInternal, EXER_PACK_DEST_SUB_DIR)
+	
+	' now check if succeeded.
+	If (Not(File.Exists(File.DirInternal, EXER_PACK_DEST_SUB_DIR))) Then
+		ImpLog.LogError("TrainingHelper - Could not create exercise pack directory")
+		Return False
+	End If
+	
+	' there is a file or a directory there, make sure its a directory.
+	If (Not(File.IsDirectory(File.DirInternal, EXER_PACK_DEST_SUB_DIR))) Then
+		ImpLog.LogError("TrainingHelper - Did not create directory for exercise pack")
+		Return False
+	End If
+	
+	ImpLog.LogInfo("TrainingHelper new (empty) exercise pack directory was created.")
+	' At this point there is an empty directory created, now just need to unzip our exercise pack to it.
+	
+	' copy the zip file out of the assets directory because unzip doesn't seem to work for files in there.
+	Dim TempDir As String = FileHelper.GetTempDirPath
+	Dim TempFileName As String = FileHelper.GetUniqueTempFileNameWithPostfix(".zip")
+	File.Copy(File.DirAssets, ExerPackZipFileName, TempDir, TempFileName)
+	
+	Dim NumFiles As Int = 0
+	Try
+		Dim Arc As Archiver
+		
+		' Check validity of the zip file by making sure every entry starts with "exer_"
+		Dim ZipEnteries As Map = Arc.ListZipEntries(TempDir, TempFileName)
+		For Each Key As String In ZipEnteries.Keys
+			If (Key.StartsWith("exer_") == False) Then
+				' This entry doesn't start with the name of the data store directory.  Every entry should start with this
+				ImpLog.LogError("Training helper - unexpected file in exercise pack")
+				Return False
+			End If
+		Next
+		
+		ImpLog.LogInfo("TrainingHelper - exercise pack contents ok, starting to unzip")
+		
+		NumFiles = Arc.UnZip(TempDir, TempFileName, File.Combine(File.DirInternal, EXER_PACK_DEST_SUB_DIR), "")
+	Catch
+		ImpLog.LogError("Training Helper could not populate exercise pack: " & LastException.Message)
+	End Try
+
+	File.Delete(TempDir, TempFileName)
+
+	ImpLog.LogInfo("TrainingHelper - populated exercise pack with " & NumFiles & " files")
+	
+	Return True
+End Sub
+
+
+'' Called automatically from archiver as files are added to the export zip file
+'Public Sub PopExerPack_UnZipProgression(Count As Int, Filename As String)
+'	LogColor("unzipping", Colors.Red)
+'	ImpLog.LogInfo("TrainingHelper - Populating exer pack, Count: " & Count & " File: " & Filename)
+'End Sub
+'
+'' Called from the archiver when import is done.
+'Public Sub PopExerPack_UnZipDone(Success As Boolean, NumFiles As Int)
+'	LogColor("Done unzipping", Colors.Green)
+'	ImpLog.LogInfo("TrainingHelper - Populate exer pack, success: " & Success & " Num Files: " & NumFiles)
+'End Sub
 
 
 ' Return a new list of exercise name IDs for a muscle name id

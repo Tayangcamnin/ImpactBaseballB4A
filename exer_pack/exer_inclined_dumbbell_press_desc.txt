@@ -1,0 +1,11 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Lie back on an incline bench with a dumbbell in each hand atop your thighs. The palms of your hands will be facing each other.
+	[*]Using your thighs to help push the dumbbells up, lift the dumbbells one at a time so that you can hold them at shoulder width.
+	[*]Rotate your wrists forward so that the palms of your hands are facing away from you. This will be your starting position.
+	[*]Breathe out and push the dumbbells up with your chest.
+	[*]Lock your arms at the top, hold for a second, and then start slowly lowering the weight until back at the starting position. That completes one repitition.
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]2x10[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span][Span MinWidth=${Width4Col} Alignment=center]2x15[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span]

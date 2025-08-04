@@ -1,0 +1,11 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Begin by lying on the bench, getting your head beyond the bar if possible. 
+	[*]Place your feet on the floor and grip the bar above you.  Your grip should cover the ring on the bar.
+	[*]Pull the bar out of the rack without protracting your shoulders. Focus on squeezing the bar and trying to pull it apart.
+	[*]Lower the bar to your lower chest or upper stomach. The bar, wrist, and elbow should stay in line at all times.
+	[*]Pause when the barbell touches your torso, and then drive the bar up with as much force as possible. The elbows should be tucked in until lockout.
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]2x8[/Span][Span MinWidth=${Width4Col} Alignment=center]3x8[/Span][Span MinWidth=${Width4Col} Alignment=center]4x6[/Span][Span MinWidth=${Width4Col} Alignment=center]4x8[/Span]

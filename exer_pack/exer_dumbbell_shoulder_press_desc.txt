@@ -1,0 +1,11 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]While holding a dumbbell in each hand, sit on a bench that has back support. Place the dumbbells upright on top of your thighs. 
+	[*]Raise the dumbbells to shoulder height one at a time using your thighs to help propel them up into position.
+	[*]Rotate your wrists so that the palms of your hands are facing forward. This is your starting position.
+	[*]Exhale and push the dumbbells upward until they touch at the top.
+	[*]After a brief pause at the top position, slowly lower the weights back to the starting position while inhaling.  That completes one repitition.
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]2x10[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span][Span MinWidth=${Width4Col} Alignment=center]2x15[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span]

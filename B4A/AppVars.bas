@@ -76,6 +76,8 @@ Sub Process_Globals
 	Private Const KEY_SENSOR_CONFIG_VERSION As String = "SensorConfigVersion"
 	
 	Private Const KEY_BATTERY_LEVEL_WARN As String = "BatteryLevelWarn"
+	
+	Private Const KEY_EXER_PACK_INSTALLED As String = "ExerPackInstalled"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -129,6 +131,8 @@ Private Sub ForceNewDefaults
 		SettingsMap.Remove(KEY_SENSOR_CONFIG_VERSION)
 	End If
 	
+	' First time run this apk force the exercise pack to go back to not installed state until it has been installed.
+	SettingsMap.Remove(KEY_EXER_PACK_INSTALLED)
 	
 End Sub
 
@@ -229,6 +233,8 @@ Private Sub SettingsDefaultMapInit
 	
 	SettingsDefaultMap.Put(KEY_SENSOR_CONFIG_VERSION, AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
 	SettingsDefaultMap.Put(KEY_BATTERY_LEVEL_WARN, AppConsts.BATTERY_LEVEL_WARN_DEFAULT)
+	
+	SettingsDefaultMap.Put(KEY_EXER_PACK_INSTALLED, False)
 	
 End Sub
 
@@ -758,6 +764,21 @@ End Sub
 Public Sub SettingsSetBatteryLevelWarn(NewVal As Int)
 	SettingsSetInt(KEY_BATTERY_LEVEL_WARN, NewVal)
 End Sub
+
+
+
+' Gets and returns the current log level setting
+Public Sub SettingsGetExerPackInstalled As Boolean
+	Return SettingsGetBoolean(KEY_EXER_PACK_INSTALLED)
+End Sub
+
+' Sets the Log Level etting.  It will be persisted in settings file
+Public Sub SettingsSetExerPackInstalled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_EXER_PACK_INSTALLED, NewVal)
+End Sub
+
+''''
+
 
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''

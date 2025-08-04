@@ -1,0 +1,9 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Begin by laying on your back on the ground with the knees bent as far as comfortably possible so that the feet are directly in front of the butt. This is the starting position.
+	[*]Begin the movement by driving through with your heels, extending your hips vertically into the air. Your weight should be supported by your upper back and the heels of your feet.  Extend as far as possible getting your hips as high as possible.
+	[*]Reverse the motion to return to the starting position.  That completes one repitition.
+	[/list]
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]3x8[/Span][Span MinWidth=${Width4Col} Alignment=center]3x12[/Span][Span MinWidth=${Width4Col} Alignment=center]4x8[/Span][Span MinWidth=${Width4Col} Alignment=center]4x12[/Span]

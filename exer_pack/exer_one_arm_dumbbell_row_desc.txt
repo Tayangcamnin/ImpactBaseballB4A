@@ -1,0 +1,16 @@
+[TextSize=18][b]Instructions:[/b][/TextSize]
+	[list style=ordered]
+	[*]Place a dumbbell on each side of a flat bench.
+	[*]Place the right leg on top of the end of the bench, bend your torso forward from the waist until your upper body is parallel to the floor, and place your right hand on the other end of the bench for support.
+	[*]Use the left hand to pick up the dumbbell on the floor and hold the weight while keeping your lower back straight. This will be your starting position.
+	[*]Pull the dumbbell straight up to the side of your chest, keeping your upper arm close to your side and keeping the torso stationary. Breathe out as you perform this step. Be sure to perform the movement with force from the back muscles and not the arms. The forearms should not do work other than holding the dumbell.
+	[*]Lower the dumbbell straight down to the starting position. Breathe in as you perform this step.  That completes one repitition.
+	[*]After completing the desired number of repititions switch sides and repeat with the other arm.
+	[/list]
+
+[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
+[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
+[Span MinWidth=${Width4Col} Alignment=center]2x10[/Span][Span MinWidth=${Width4Col} Alignment=center]3x10[/Span][Span MinWidth=${Width4Col} Alignment=center]2x15[/Span][Span MinWidth=${Width4Col} Alignment=center]3x15[/Span]
+
+
+
