@@ -74,6 +74,8 @@ Sub Process_Globals
 	Private Const KEY_LAST_VIDEO_PLAYER_TOP As String = "LastVideoPlayerTop"
 	
 	Private Const KEY_SENSOR_CONFIG_VERSION As String = "SensorConfigVersion"
+	
+	Private Const KEY_BATTERY_LEVEL_WARN As String = "BatteryLevelWarn"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -226,6 +228,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_LAST_VIDEO_PLAYER_TOP, AppConsts.LAST_VIDEO_PLAYER_TOP_DEFAULT)
 	
 	SettingsDefaultMap.Put(KEY_SENSOR_CONFIG_VERSION, AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
+	SettingsDefaultMap.Put(KEY_BATTERY_LEVEL_WARN, AppConsts.BATTERY_LEVEL_WARN_DEFAULT)
 	
 End Sub
 
@@ -743,6 +746,17 @@ Public Sub SettingsGetOrgId As String
 	End If
 	Dim OrgIdInt As Int = LicKey.GetOrgId
 	Return "Org-" & OrgIdInt
+End Sub
+
+
+' Gets and returns the current log level setting
+Public Sub SettingsGetBatteryLevelWarn As Int
+	Return SettingsGetInt(KEY_BATTERY_LEVEL_WARN)
+End Sub
+
+' Sets the Log Level etting.  It will be persisted in settings file
+Public Sub SettingsSetBatteryLevelWarn(NewVal As Int)
+	SettingsSetInt(KEY_BATTERY_LEVEL_WARN, NewVal)
 End Sub
 
 

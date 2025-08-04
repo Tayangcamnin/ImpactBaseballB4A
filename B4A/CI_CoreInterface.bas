@@ -169,12 +169,41 @@ Sub Process_Globals
 	
 End Sub
 
-Public Sub GetBatLevelDev1 As String
-	Return battState1
+' Get the battery level for device 1 as an integer percentage
+' If unable to get the battery level then return -1, otherwise return an
+' int between 0 and 100 inclusive
+Public Sub GetBatLevelPercentDev1 As Int
+	' we expect battState1 to look like "4%" or "100%"
+	If ((battState1.Length <= 2) Or (Not(battState1.EndsWith("%")))) Then
+		' battState1 is not in expected format, return -1
+		Return -1
+	End If
+	
+	Dim RetVal As Int = -1
+	Try
+		RetVal = battState1.SubString2(0, battState1.Length-1).Trim
+	Catch
+		LogBleError("Dev1 invalid battery state. Could not get the battery level.")
+	End Try
+	
+	Return RetVal
 End Sub
 
-Public Sub GetBatLevelDev2 As String
-	Return battState2
+Public Sub GetBatLevelPercentDev2 As Int
+	' we expect battState2 to look like "4%" or "100%"
+	If ((battState2.Length <= 2) Or (Not(battState2.EndsWith("%")))) Then
+		' battState2 is not in expected format, return -1
+		Return -1
+	End If
+	
+	Dim RetVal As Int = -1
+	Try
+		RetVal = battState2.SubString2(0, battState2.Length-1).Trim
+	Catch
+		LogBleError("Dev2 invalid battery state. Could not get the battery level.")
+	End Try
+	
+	Return RetVal
 End Sub
 
 
