@@ -101,10 +101,14 @@ Sub Process_Globals
 	
 	Private EXER_PACK_ZIP_FILENAME As String = "exer_pack.zip"
 	Private EXER_PACK_DEST_SUB_DIR As String = "exer_pack"
+	Private EXER_PACK_DEST_FULL_PATH As String = ""             ' full path to the destination directory of the populated exer pack
+																' this is the direcotry that has the icon and desc files for all exers
 
 End Sub
 
 Public Sub InitTrainingHelper
+
+	EXER_PACK_DEST_FULL_PATH = File.Combine(File.DirInternal, EXER_PACK_DEST_SUB_DIR)
 
 	''''''' initialize the exer name id to display name mapping
 	ExerNameIdToDisplayNameMap.Initialize
@@ -275,9 +279,7 @@ Public Sub InitTrainingHelper
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TIB, CheckWithTrainerList)
 	MuscleNameIdToExerListMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_CALF, CheckWithTrainerList)
 	
-	LogColor("#####################", Colors.Red)
 	PopulateExerPackSubDir
-	
 End Sub
 
 
@@ -419,10 +421,6 @@ Public Sub GetExerListForMuscleNameId(MuscleNameId As String) As List
 End Sub
 
 
-'Private Sub GetExerNameIdForDisplayName(ExerDisplayName As String) As String
-'	Return "exer_bench_press"
-'End Sub
-
 ' Get the display name for a particular exercise name id
 ' ExerNameId is the exercise name id for which the display name should be returned
 ' Returns the display name, or if invalid/unknown name id was passed then an empty
@@ -448,7 +446,7 @@ End Sub
 '         any exercise.
 Private Sub GetExerciseIconFileName(ExerNameId As String) As String
 	Dim IconFileName As String = ExerNameId & "_icon.png"
-	If (Not(File.Exists(File.DirAssets, IconFileName))) Then
+	If (Not(File.Exists(File.Combine(File.DirInternal, EXER_PACK_DEST_SUB_DIR), IconFileName))) Then
 		IconFileName = DEFAULT_EXER_ICON_FILENAME
 	End If
 	Return IconFileName
@@ -469,21 +467,22 @@ Public Sub GetExerciseDesc(ExerNameId As String, MaxWidth As Int) As String
 		Dim Width3Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.32 'ignore
 		Dim Width2Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.49 'ignore
 
-		Dim DescFileName As String = ExerNameId & "_desc.txt"
+		Dim ExerDescFileName As String = ExerNameId & "_desc.txt"
 		Dim ExerIconFileName As String = GetExerciseIconFileName(ExerNameId)
+		'Dim ExerIconFileFullPath As String = File.Combine(EXER_PACK_DEST_FULL_PATH, IconFileName)
 
-		If (Not(File.Exists(File.DirAssets, DescFileName))) Then
+		If (Not(File.Exists(File.Combine(File.DirInternal, EXER_PACK_DEST_SUB_DIR), ExerDescFileName))) Then
 			'exercise description file not found
-			Return $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}Exercise description Not found."$
+			Return $"[Alignment=Center][img dir="${EXER_PACK_DEST_FULL_PATH}" FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}Exercise description Not found."$
 		End If
 		
 		' read exercise description file and replace any of ${WidthXCol} with the values above
-		Dim StrFromFile As String = File.ReadString(File.DirAssets, DescFileName)
+		Dim StrFromFile As String = File.ReadString(EXER_PACK_DEST_FULL_PATH, ExerDescFileName)
 		StrFromFile = StrFromFile.Replace("${Width4Col}", Width4Col)
 		StrFromFile = StrFromFile.Replace("${Width3Col}", Width3Col)
 		StrFromFile = StrFromFile.Replace("${Width2Col}", Width2Col)
 
-		Dim ExerDescStr As String =  $"[Alignment=Center][img FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}"$ & StrFromFile
+		Dim ExerDescStr As String =  $"[Alignment=Center][img dir="${EXER_PACK_DEST_FULL_PATH}" FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}"$ & StrFromFile
 		Return ExerDescStr
 	Catch
 		ImpLog.LogError("TrainingHelper: GetExerciseDesc failed.")

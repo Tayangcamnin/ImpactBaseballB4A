@@ -1,9 +1,0 @@
-[TextSize=18][b]Instructions:[/b][/TextSize]
-	[list style=ordered]
-	[*]Stand straight up and hold a barbell with a palms down grip.  Keep the elbows close to the body and arms extended down so that the bar is against the front of the thighs. This is is the starting position
-	[*]Keeping the arms stationary curl the barbell up while moving only at the elbows.  The bar should reach chest level at the top of this motion.
-	[*]Slowly lower the barbell back down to the starting position.  That completes one repitition.
-	[/list]
-[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
-[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
-[Span MinWidth=${Width4Col} Alignment=center]3x8[/Span][Span MinWidth=${Width4Col} Alignment=center]3x12[/Span][Span MinWidth=${Width4Col} Alignment=center]4x8[/Span][Span MinWidth=${Width4Col} Alignment=center]4x12[/Span]

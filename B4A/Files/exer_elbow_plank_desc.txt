@@ -1,8 +1,0 @@
-[TextSize=18][b]Instructions:[/b][/TextSize]
-	[list style=ordered]
-	[*]Get into a prone position on the floor, supporting your weight on your toes and your forearms. Make sure the arms are bent and directly below the shoulder.
-	[*]Keep your body straight and hold this position for the predetermined time. That will be one repitition
-	[/list]
-[TextSize=18][b]Suggested Sets x Reps:[/b][/TextSize]
-[Span MinWidth=${Width4Col} Alignment=center]Wk 1[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 2[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 3[/Span][Span MinWidth=${Width4Col} Alignment=center]Wk 4[/Span]
-[Span MinWidth=${Width4Col} Alignment=center]2x60sec[/Span][Span MinWidth=${Width4Col} Alignment=center]2x90sec[/Span][Span MinWidth=${Width4Col} Alignment=center]3x60sec[/Span][Span MinWidth=${Width4Col} Alignment=center]3x90sec[/Span]
