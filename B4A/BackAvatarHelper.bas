@@ -39,6 +39,32 @@ Sub Process_Globals
 	Public Const BK_LAST As Int  = BK_RT_FOREARM         ' last muscle
 	Public Const BK_COUNT As Int = BK_LAST - BK_FIRST + 1 ' number of muscles
 
+	Private Const BACKAVATAR_PACK_ZIP_FILE_NAME As String = "backavatar_pack.zip"
+	Private Const BACKAVATAR_PACK_SUBDIR As String = "backavatar_pack"
 
 
 End Sub
+
+Public Sub InitBackAvatarHelper
+	PopulateBackAvatarPackSubDir
+End Sub
+
+
+
+Private Sub PopulateBackAvatarPackSubDir As Boolean
+	Dim RetVal As Boolean = True
+	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetBackAvatarPackInstalled
+	RetVal = FileHelper.PopulateSubDir(BACKAVATAR_PACK_ZIP_FILE_NAME, BACKAVATAR_PACK_SUBDIR, AlreadyInstalled)
+
+	If (RetVal) Then
+		AppVars.SettingsSetBackAvatarPackInstalled(True)
+	End If
+	
+	Return RetVal
+End Sub
+
+
+Public Sub GetBackAvatarSubDir As String
+	Return BACKAVATAR_PACK_SUBDIR
+End Sub
+

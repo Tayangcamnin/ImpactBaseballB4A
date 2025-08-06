@@ -23,7 +23,7 @@ Sub Class_Globals
 										   ' The index in to the list specifies which muscle.  Use the consts in 
 										   ' FrontAvatarHelper between FT_FIRST and FT_LAST inclusive to specify the muscle
 	
-	Private Const BITMAP_DIR_PATH As String = File.DirAssets
+	Private BITMAP_DIR_PATH As String 
 	
 	' activation portion of bitmap filenames
 	Private Const BITMAP_FILENAME_NONE As String = ""        ' no highlite just the muscle
@@ -44,6 +44,8 @@ End Sub
 ' Avatar will be centered on OwningPanel and no other views should be
 ' in this panel
 Public Sub Initialize (InOwningPanel As Panel)
+	BITMAP_DIR_PATH = File.Combine(File.DirInternal, FrontAvatarHelper.GetFrontAvatarSubDir)
+	
 	FrontAvatarCanvas.Initialize(InOwningPanel)
 	LevelNoneBitmapList.Initialize
 	LevelVeryLowBitmapList.Initialize

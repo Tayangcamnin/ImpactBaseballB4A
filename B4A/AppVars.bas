@@ -79,6 +79,8 @@ Sub Process_Globals
 	
 	Private Const KEY_EXER_PACK_INSTALLED As String = "ExerPackInstalled"
 	Private Const KEY_SCOREVIS_PACK_INSTALLED As String = "ScoreVisPackInstalled"
+	Private Const KEY_FRONTAVATAR_PACK_INSTALLED As String = "FrontAvatarPackInstalled"
+	Private Const KEY_BACKAVATAR_PACK_INSTALLED As String = "BackAvatarPackInstalled"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -137,6 +139,12 @@ Private Sub ForceNewDefaults
 	
 	' First time run this apk force the score visualization pack to go back to not installed state until it has been installed.
 	SettingsMap.Remove(KEY_SCOREVIS_PACK_INSTALLED)
+	
+	' First time run this apk force the pack to go back to not installed state forcing it to be unzipped/installed
+	SettingsMap.Remove(KEY_FRONTAVATAR_PACK_INSTALLED)
+	
+	' First time run this apk force the pack to go back to not installed state forcing it to be unzipped/installed
+	SettingsMap.Remove(KEY_BACKAVATAR_PACK_INSTALLED)
 	
 	' Force EULA to be accepted with each build/release
 	SettingsMap.Remove(KEY_EULA_ACCEPTED)
@@ -243,6 +251,8 @@ Private Sub SettingsDefaultMapInit
 	
 	SettingsDefaultMap.Put(KEY_EXER_PACK_INSTALLED, False)
 	SettingsDefaultMap.Put(KEY_SCOREVIS_PACK_INSTALLED, False)
+	SettingsDefaultMap.Put(KEY_FRONTAVATAR_PACK_INSTALLED, False)
+	SettingsDefaultMap.Put(KEY_BACKAVATAR_PACK_INSTALLED, False)
 	
 End Sub
 
@@ -798,6 +808,31 @@ Public Sub SettingsSetScoreVisPackInstalled(NewVal As Boolean)
 End Sub
 
 ''''
+
+' Gets and returns the status of front avatar pack installation
+Public Sub SettingsGetFrontAvatarPackInstalled As Boolean
+	Return SettingsGetBoolean(KEY_FRONTAVATAR_PACK_INSTALLED)
+End Sub
+
+' Sets the status of front avatar pack installation. 
+Public Sub SettingsSetFrontAvatarPackInstalled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_FRONTAVATAR_PACK_INSTALLED, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the status of front avatar pack installation
+Public Sub SettingsGetBackAvatarPackInstalled As Boolean
+	Return SettingsGetBoolean(KEY_BACKAVATAR_PACK_INSTALLED)
+End Sub
+
+' Sets the status of front avatar pack installation. 
+Public Sub SettingsSetBackAvatarPackInstalled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_BACKAVATAR_PACK_INSTALLED, NewVal)
+End Sub
+
+''''
+
 
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''

@@ -42,8 +42,28 @@ Sub Process_Globals
 	Public Const FT_LAST As Int  = FT_LF_FOREARM         ' last muscle
 	Public Const FT_COUNT As Int = FT_LAST - FT_FIRST + 1 ' number of muscles
 
+	Private Const FRONTAVATAR_PACK_ZIP_FILE_NAME As String = "frontavatar_pack.zip"
+	Private Const FRONTAVATAR_PACK_SUBDIR As String = "frontavatar_pack"
+
 End Sub
 
-Public Sub InitFrontAvatar
-	'
+Public Sub InitFrontAvatarHelper
+	PopulateFrontAvatarPackSubDir
+End Sub
+
+Private Sub PopulateFrontAvatarPackSubDir As Boolean
+	Dim RetVal As Boolean = True
+	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetFrontAvatarPackInstalled
+	RetVal = FileHelper.PopulateSubDir(FRONTAVATAR_PACK_ZIP_FILE_NAME, FRONTAVATAR_PACK_SUBDIR, AlreadyInstalled)
+
+	If (RetVal) Then
+		AppVars.SettingsSetFrontAvatarPackInstalled(True)
+	End If
+	
+	Return RetVal
+End Sub
+
+
+Public Sub GetFrontAvatarSubDir As String
+	Return FRONTAVATAR_PACK_SUBDIR
 End Sub
