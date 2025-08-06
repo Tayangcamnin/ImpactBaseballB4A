@@ -26,7 +26,7 @@ Sub Class_Globals
 	                                       ' BackAvatarHelper between BK_FIRST and BK_LAST 
 										   ' inclusive to specify the muscle
 	
-	Private Const BITMAP_DIR_PATH As String = File.DirAssets
+	Private BITMAP_DIR_PATH As String 
 	
 	
 	' activation portion of bitmap filenames
@@ -45,6 +45,8 @@ End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize(InOwningPanel As Panel)
+	BITMAP_DIR_PATH = File.Combine(File.DirInternal, BackAvatarHelper.GetBackAvatarSubDir)
+	
 	BackAvatarCanvas.Initialize(InOwningPanel)
 	LevelNoneBitmapList.Initialize
 	LevelVeryLowBitmapList.Initialize
