@@ -30,8 +30,6 @@ Sub Class_Globals
 	Private SessionClvItemScorePanel As Panel
 	Private SessionClvItemDurationLabel As Label
 	
-	Private ScoreBitmapHolder As ScoreVisBitmapHolder
-	
 	Dim TemplateScoreVis As ScoreVis = Null
 	
 	Dim CurSessBriefList As List
@@ -87,10 +85,12 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
-
-	ScoreBitmapHolder.Initialize
-	ScoreBitmapHolder.SetupForVariant(AppConsts.SCOREVIS_VARIANT_CIRCLE_ONLY, ITEM_PANEL_HEIGHT * 0.9, ITEM_PANEL_HEIGHT * 0.9)
 	
+	'This will force the template background to update to the current setting for the
+	'score visualization background.  If its not set to null here then the first time the 
+	'page loads it will set the background but if the user changes score visualization
+	'variant in the settings page it won't change on this page to match the new setting.
+	TemplateScoreVis = Null
 
 	Dim MinFact As Double = AppVars.GetMinFactorPages
 	ListItemMotionBitmapHeight = ITEM_PANEL_HEIGHT * 0.65 * MinFact
@@ -220,7 +220,6 @@ Private Sub CreateItemPanel(SessBrief As SessionBriefData, SetScoreVisTemplate A
 		ScoreToUse = SessBrief.SessionScoreRaw
 	End If
 
-	' else if using the visualization in setttings (can be slow to load if many sessions in the list.)
 	If (SetScoreVisTemplate) Then
 		Dim ScoreTemplate As ScoreVis
 		TemplateScoreVis = ScoreTemplate

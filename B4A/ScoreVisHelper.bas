@@ -18,6 +18,28 @@ End Sub
 Public Sub InitScoreVisHelper
 	LongToBitmapHolderMap.Initialize
 	ScoreVisualVariant = AppVars.SettingsGetScoreVisualVariant
+	
+	PopulateScoreVisSubDir
+End Sub
+
+
+' Get the full path of the subdirectory in which the scorevis pack has been populated
+' The DirInternal will be at the beginning of the returned string
+Public Sub GetScoreVisSubDir As String
+	Return File.Combine(File.DirInternal, AppConsts.SCOREVIS_PACK_SUBDIR)
+End Sub
+
+
+Private Sub PopulateScoreVisSubDir As Boolean
+	Dim RetVal As Boolean = True
+	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetScoreVisPackInstalled
+	RetVal = FileHelper.PopulateSubDir(AppConsts.SCOREVIS_PACK_ZIP_FILE_NAME, AppConsts.SCOREVIS_PACK_SUBDIR, AlreadyInstalled)
+
+	If (RetVal) Then
+		AppVars.SettingsSetScoreVisPackInstalled(True)
+	End If
+	
+	Return RetVal
 End Sub
 
 Public Sub GetBackgroundBitmapForScore(Score As Int, Height As Int, Width As Int, ForUseWithScale As Boolean) As B4XBitmap

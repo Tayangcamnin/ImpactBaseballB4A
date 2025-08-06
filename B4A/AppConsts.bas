@@ -213,6 +213,9 @@ Sub Process_Globals
 	Public Const SENSOR_CONFIG_VER_LONG_DESC() As String = Array As String ("Unknown", "Separate pitching and hitting garments.  Pre H2 2025.", "Single garment for pitching and hitting.  Introduced H2 2025.")
 	Public Const SENSOR_CONFIG_VER_SHOW_IN_UI() As Boolean  = Array As Boolean (False, True, True)
 	
+	Public Const SCOREVIS_PACK_SUBDIR As String = "scorevis_pack"
+	Public Const SCOREVIS_PACK_ZIP_FILE_NAME As String = "scorevis_pack.zip"
+	
 	' Score scale variant consts
 	Public Const SCORE_SCALE_BASE_FILE_NAME As String = "score_scale.png"   ' score scale variants should be named X_score_scale.png where X is the variant number.
 	Public Const SCORE_SCALE_VARIANT_FIRST As Int = 0

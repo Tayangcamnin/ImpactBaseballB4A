@@ -172,3 +172,99 @@ Public Sub CleanseFileName(FileNameToCleanse As String) As String
 	Next
 	Return FixedFileName.ToString
 End Sub
+
+
+' unzip a zip file in the from the DirAssets directory into a directory in the DirInternal
+' SrcZipFileName is a zip file that exists in the assets dir which has contents to populate DestSubDir
+' DestSubDir is the name of a sub directory that will be overwritten.  This is a sub directory that 
+'            is assumed to be under the DirInternal directory
+' Returns true if worked or false if didn't work.
+Public Sub PopulateSubDirWithOverwrite(SrcZipFileName As String, DestSubDir As String) As Boolean
+	ImpLog.LogInfo("PopulateDirWithOverwrite - Src: " & SrcZipFileName & " Dest: " & DestSubDir)
+	If (File.Exists(File.DirInternal, DestSubDir)) Then
+		' There is an existing file or directory where the exercise pack files go.
+		If (File.IsDirectory(File.DirInternal, DestSubDir)) Then
+			' it is a directory, now delete it.
+			ImpLog.LogInfo("PopulateDirWithOverwrite found existing subdirectory. Will delete it")
+			If (Not(DeleteDir(File.Combine(File.DirInternal, DestSubDir)))) Then
+				ImpLog.LogError("PopulateDirWithOverwrite - could not delete existing directory.")
+				Return False
+			End If
+			ImpLog.LogInfo("PopulateDirWithOverwrite existing subdirectory was deleted.")
+		Else
+			' Should have been a directory not a file,
+			ImpLog.LogError("PopulateDirWithOverwrite - Expected directory but was not.")
+			Return False
+		End If
+	End If
+	
+	' At this point we expect the subdirectory to not exist
+	
+	' try to create an empty sub directory
+	File.MakeDir(File.DirInternal, DestSubDir)
+	
+	' now check if succeeded.
+	If (Not(File.Exists(File.DirInternal, DestSubDir))) Then
+		ImpLog.LogError("PopulateDirWithOverwrite - Could not create destination subdirectory")
+		Return False
+	End If
+	
+	' there is a file or a directory there, make sure its a directory.
+	If (Not(File.IsDirectory(File.DirInternal, DestSubDir))) Then
+		ImpLog.LogError("PopulateDirWithOverwrite - Did not create destination subdirectory")
+		Return False
+	End If
+	
+	ImpLog.LogInfo("PopulateDirWithOverwrite new (empty) subdirectory was created.")
+	' At this point there is an empty directory created, now just need to unzip our exercise pack to it.
+	
+	' copy the zip file out of the assets directory because unzip doesn't seem to work for files in there.
+	Dim TempDir As String = GetTempDirPath
+	Dim TempFileName As String = GetUniqueTempFileNameWithPostfix(".zip")
+	File.Copy(File.DirAssets, SrcZipFileName, TempDir, TempFileName)
+	
+	Dim NumFiles As Int = 0
+	Try
+		Dim Arc As Archiver
+		NumFiles = Arc.UnZip(TempDir, TempFileName, File.Combine(File.DirInternal, DestSubDir), "")
+	Catch
+		ImpLog.LogError("PopulateDirWithOverwrite could not populate exercise pack: " & LastException.Message)
+	End Try
+
+	' clean up the temp file
+	File.Delete(TempDir, TempFileName)
+
+	ImpLog.LogInfo("PopulateDirWithOverwrite - destination subdirectory with " & NumFiles & " files")
+	
+	Return True
+End Sub
+
+
+Public Sub PopulateSubDir(SrcZipFileName As String, DestSubDir As String, AlreadyInstalled As Boolean) As Boolean
+	ImpLog.LogInfo("PopulateSubDir - Src: " & SrcZipFileName & " Dest: " & DestSubDir & " AlreadyInstalled: " & AlreadyInstalled)
+	Dim RetVal As Boolean = True
+	Dim AlreadyPopulated As Boolean = File.Exists(File.DirInternal, DestSubDir)
+
+	If (Not(AlreadyPopulated)) Then
+		' not populated yet
+		ImpLog.LogInfo("PopulateSubDir - the subdir is not already populated - do it now")
+		RetVal = PopulateSubDirWithOverwrite(SrcZipFileName, DestSubDir)
+		'If (RetVal) Then AppVars.SettingsSetExerPackInstalled(True)
+	Else
+		' is populated, it may have been from a different apk file though, in which case we need to
+		' overwrite / repopulate with this apk's exer pack
+		ImpLog.LogInfo("PopulateSubDir - the sub dir is already populated, see if we need to overwrite")
+		'Dim HasBeenPopulatedFromThisApk As Boolean = AppVars.SettingsGetExerPackInstalled
+		If (Not(AlreadyInstalled)) Then
+			' hasn't been populated from this version of the app.
+			ImpLog.LogInfo("PopulateSubDir - overwriting subdir from previous installation of the app")
+			RetVal = PopulateSubDirWithOverwrite(SrcZipFileName, DestSubDir)
+			'If (RetVal) Then AppVars.SettingsSetExerPackInstalled(True)
+		Else
+			' has already been populated from this version of the apk
+			ImpLog.LogInfo("TrainingHelper - the sub dir has already been populated from this installation.")
+		End If
+	End If
+
+	Return RetVal
+End Sub
