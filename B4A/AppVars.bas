@@ -138,6 +138,9 @@ Private Sub ForceNewDefaults
 	' First time run this apk force the score visualization pack to go back to not installed state until it has been installed.
 	SettingsMap.Remove(KEY_SCOREVIS_PACK_INSTALLED)
 	
+	' Force EULA to be accepted with each build/release
+	SettingsMap.Remove(KEY_EULA_ACCEPTED)
+	
 End Sub
 
 ' fixes the settingsmap in the case that it was improperly attempted to be 
