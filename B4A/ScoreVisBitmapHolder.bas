@@ -12,11 +12,12 @@ Sub Class_Globals
 	Private LevelToBackBitmapMap As Map
 	
 	Private xui As XUI
-	
+	Private ScoreVisSubDir As String 
 End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
 Public Sub Initialize
+	ScoreVisSubDir = ScoreVisHelper.GetScoreVisSubDir
 	LevelToBackBitmapMap.Initialize
 End Sub
 
@@ -41,14 +42,14 @@ Public Sub SetupForVariant(VisualVarient As Int, Width As Int, Height As Int)
 	'	Prefix = VisualVarient & "_"
 	'End If
 	
-	BackBitmapNone = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, Width, Height, True)
-	BackBitmapVeryLow = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_VERY_LOW_FILENAME, Width, Height, True)
-	BackBitmapLow = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_LOW_FILENAME, Width, Height, True)
-	BackBitmapMed = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_MED_FILENAME, Width, Height, True)
-	BackBitmapHigh = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_HIGH_FILENAME, Width, Height, True)
+	BackBitmapNone = xui.LoadBitmapResize(ScoreVisSubDir, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, Width, Height, True)
+	BackBitmapVeryLow = xui.LoadBitmapResize(ScoreVisSubDir, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_VERY_LOW_FILENAME, Width, Height, True)
+	BackBitmapLow = xui.LoadBitmapResize(ScoreVisSubDir, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_LOW_FILENAME, Width, Height, True)
+	BackBitmapMed = xui.LoadBitmapResize(ScoreVisSubDir, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_MED_FILENAME, Width, Height, True)
+	BackBitmapHigh = xui.LoadBitmapResize(ScoreVisSubDir, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_HIGH_FILENAME, Width, Height, True)
 	
-	If (File.Exists(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_SCALE_FILENAME)) Then
-		BackBitmapScale = xui.LoadBitmapResize(File.DirAssets, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_SCALE_FILENAME, Width, Height, True)
+	If (File.Exists(ScoreVisSubDir, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_SCALE_FILENAME)) Then
+		BackBitmapScale = xui.LoadBitmapResize(ScoreVisSubDir, Prefix & AppConsts.ASSETS_SCORE_BACKGROUND_SCALE_FILENAME, Width, Height, True)
 	Else
 		BackBitmapScale = Null
 	End If
@@ -84,7 +85,7 @@ Public Sub GetBackgroundBitmapForScore(Score As Int, ForUseWithScale As Boolean)
 	
 	If (BitmapToUse == Null Or (Not(BitmapToUse.IsInitialized))) Then
 		ImpLog.LogWarn("ScoreVisBitmapHolder did not find bitmap for height " & BitmapHeight & " width " & BitmapWidth & " score " & Score)
-		BitmapToUse = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, BitmapWidth, BitmapHeight, True)
+		BitmapToUse = xui.LoadBitmapResize(ScoreVisSubDir, AppConsts.ASSETS_SCORE_BACKGROUND_NONE_FILENAME, BitmapWidth, BitmapHeight, True)
 	End If
 	
 	Return BitmapToUse

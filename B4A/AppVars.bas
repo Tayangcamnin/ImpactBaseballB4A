@@ -78,6 +78,7 @@ Sub Process_Globals
 	Private Const KEY_BATTERY_LEVEL_WARN As String = "BatteryLevelWarn"
 	
 	Private Const KEY_EXER_PACK_INSTALLED As String = "ExerPackInstalled"
+	Private Const KEY_SCOREVIS_PACK_INSTALLED As String = "ScoreVisPackInstalled"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -133,6 +134,9 @@ Private Sub ForceNewDefaults
 	
 	' First time run this apk force the exercise pack to go back to not installed state until it has been installed.
 	SettingsMap.Remove(KEY_EXER_PACK_INSTALLED)
+	
+	' First time run this apk force the score visualization pack to go back to not installed state until it has been installed.
+	SettingsMap.Remove(KEY_SCOREVIS_PACK_INSTALLED)
 	
 End Sub
 
@@ -235,6 +239,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_BATTERY_LEVEL_WARN, AppConsts.BATTERY_LEVEL_WARN_DEFAULT)
 	
 	SettingsDefaultMap.Put(KEY_EXER_PACK_INSTALLED, False)
+	SettingsDefaultMap.Put(KEY_SCOREVIS_PACK_INSTALLED, False)
 	
 End Sub
 
@@ -765,20 +770,31 @@ Public Sub SettingsSetBatteryLevelWarn(NewVal As Int)
 	SettingsSetInt(KEY_BATTERY_LEVEL_WARN, NewVal)
 End Sub
 
+''''
 
-
-' Gets and returns the current log level setting
+' Gets and returns the status of exercise pack installation
 Public Sub SettingsGetExerPackInstalled As Boolean
 	Return SettingsGetBoolean(KEY_EXER_PACK_INSTALLED)
 End Sub
 
-' Sets the Log Level etting.  It will be persisted in settings file
+' Sets the status of exercise pack installation. 
 Public Sub SettingsSetExerPackInstalled(NewVal As Boolean)
 	SettingsSetBoolean(KEY_EXER_PACK_INSTALLED, NewVal)
 End Sub
 
 ''''
 
+' Gets and returns the status of score visualization pack installation
+Public Sub SettingsGetScoreVisPackInstalled As Boolean
+	Return SettingsGetBoolean(KEY_SCOREVIS_PACK_INSTALLED)
+End Sub
+
+' Sets the status of score visualization pack installation. 
+Public Sub SettingsSetScoreVisPackInstalled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_SCOREVIS_PACK_INSTALLED, NewVal)
+End Sub
+
+''''
 
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''

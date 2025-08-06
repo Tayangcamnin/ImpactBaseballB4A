@@ -294,7 +294,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	'ScoreIndicatorPanel.Width = Round(0.4 * ViewSessionScoreScalePanel.Width)
 	
 	Dim IndicatorBitmap As B4XBitmap
-	IndicatorBitmap = xui.LoadBitmapResize(File.DirAssets, "score_scale_indicator.png", ScoreIndicatorPanel.Width, ScoreIndicatorPanel.Height, True)
+	IndicatorBitmap = xui.LoadBitmapResize(ScoreVisHelper.GetScoreVisSubDir, "score_scale_indicator.png", ScoreIndicatorPanel.Width, ScoreIndicatorPanel.Height, True)
 	UiHelper.HorizCenterAndSetWidthInParent(ScoreIndicatorPanel, 0.5 * ViewSessionScoreScalePanel.Width)
 	ScoreIndicatorPanel.Height = ScoreIndicatorPanel.Width
 	ScoreIndicatorPanel.SetBackgroundImage(IndicatorBitmap)
@@ -317,7 +317,8 @@ Private Sub SetScoreScaleBackground
 	Dim ScaleBitmapToUse As B4XBitmap = ScoreScaleVariantToBitmapMap.Get(CurScoreScaleVariant)
 	If (ScaleBitmapToUse == Null Or (Not(ScaleBitmapToUse.IsInitialized))) Then
 		Dim ScoreScaleFile As String = GetScoreScaleFileName(CurScoreScaleVariant)
-		ScaleBitmapToUse = xui.LoadBitmapResize(File.DirAssets, ScoreScaleFile, ViewSessionScoreScalePanel.Width, ViewSessionScoreScalePanel.Height, True)
+		'ScaleBitmapToUse = xui.LoadBitmapResize(File.DirAssets, ScoreScaleFile, ViewSessionScoreScalePanel.Width, ViewSessionScoreScalePanel.Height, True)
+		ScaleBitmapToUse = xui.LoadBitmapResize(ScoreVisHelper.GetScoreVisSubDir, ScoreScaleFile, ViewSessionScoreScalePanel.Width, ViewSessionScoreScalePanel.Height, True)
 		ScoreScaleVariantToBitmapMap.Put(CurScoreScaleVariant, ScaleBitmapToUse)
 	End If
 	

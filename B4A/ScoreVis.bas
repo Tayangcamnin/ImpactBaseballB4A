@@ -20,14 +20,14 @@ Version=13.1
 '     to completely define a variant the following must be setup.
 '     - A variant number must be created in AppConsts and given a variant number between
 '       SCOREVIS_VARIANT_FIRST and SCOREVIS_VARIANT_LAST.
-'     - The following image files must exist in the File.DirAssets folder (n is the variant number)
+'     - The following image files must exist in the SCOREVIS_PACK_SUBDIR folder (n is the variant number)
 '       all these image files must be a square (aspect ratio 1:1)
 '         n_score_background_very_low.png : panel background for a very low score
 '         n_score_background_low.png      : panel background for a low score
 '         n_score_background_med.png      : panel background for a medium score
 '         n_score_background_high.png     : panel background for a high score
 '         n_score_background_none.png     : panel background for a score of 0 (none)
-'     - The following files can optionally be created and placed in the File.DirAssets folder:
+'     - The following files can optionally be created and placed in the SCOREVIS_PACK_SUBDIR folder:
 '         n_score_background_scale.png    : panel background for all scores when the panel is 
 '                                           to be used beside (directly to the right of a scale)
 '                                           when not present the background based on score level 
