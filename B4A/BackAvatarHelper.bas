@@ -42,3 +42,7 @@ Sub Process_Globals
 
 
 End Sub
+
+Public Sub InitBackAvatarHelper
+	
+End Sub

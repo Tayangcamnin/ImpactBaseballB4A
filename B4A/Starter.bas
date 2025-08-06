@@ -67,6 +67,10 @@ Sub Service_Create
 	UiHelper.InitUiHelper
 	
 	ScoreVisHelper.InitScoreVisHelper
+	
+	FrontAvatarHelper.InitFrontAvatarHelper
+	BackAvatarHelper.InitBackAvatarHelper
+	
 	ImpToast.InitImpToast
 	
 End Sub
