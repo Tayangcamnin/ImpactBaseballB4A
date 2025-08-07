@@ -17,6 +17,9 @@ For this project the following dependencies were used.  Future version of these 
     - Android Required resources from B4A
       - Get the required resources linked to from the b4x site install instructions
         (Using https://www.b4x.com/android/files/resources_7_24.zip)
+- 7zip from https://www.7-zip.org/
+  - (Using version 21.07 for x64)
+ 
 
 Emulators (optional)
 - BlueStacks App Player from: https://www.bluestacks.com/download.html
@@ -27,13 +30,15 @@ Emulators (optional)
 
 ## Software Development Tool Setup and First Run
 Follow these instructions to setup a build environment using an emulator or a physical android device.
-1. Install B4A via the instructions here: https://www.b4x.com/b4a.html including JDK and other required software
-2. Clone this repository to your local machine with the git clone command
-3. In Windows Explorer navigate to ImpactBaseball\B4A in the cloned repository and double click on ImpactBaseball.b4a to open the project
-4. In B4A select from the B4A menu Tools->Configure Paths
-5. In Configure Paths window set java.exe path, for me it was C:\Program Files\Java\jdk-1.8\bin\javac.exe
-6. In Configure Paths window set the Android.jar path, for me it was: C:\android\platforms\android-33\android.jar
-7. Copy the individual files from each of the following subdirectories in the repo to an empty directory like C:\Android\b4a_additional_libs
+1. Download and Install 7 Zip (7z.exe) to your development machine.
+2. Make sure the directory where 7z.exe is installed to your drive is in your PATH environment variable
+3. Install B4A via the instructions here: https://www.b4x.com/b4a.html including JDK and other required software
+4. Clone this repository to your local machine with the git clone command
+5. In Windows Explorer navigate to ImpactBaseball\B4A in the cloned repository and double click on ImpactBaseball.b4a to open the project
+6. In B4A select from the B4A menu Tools->Configure Paths
+7. In Configure Paths window set java.exe path, for me it was C:\Program Files\Java\jdk-1.8\bin\javac.exe
+8. In Configure Paths window set the Android.jar path, for me it was: C:\android\platforms\android-33\android.jar
+9. Copy the individual files from each of the following subdirectories in the repo to an empty directory like C:\Android\b4a_additional_libs
   - **Archiver** (https://www.b4x.com/android/forum/threads/lib-archiver.21688/)
   - **BCTextEngine** (https://www.b4x.com/android/forum/threads/b4x-bctextengine-bbcodeview-text-engine-bbcode-parser-rich-text-view.106207/#content)
   - **BCToast** (https://www.b4x.com/android/forum/threads/b4x-bctoast-cross-platform-custom-toast-message.111046/#content)
