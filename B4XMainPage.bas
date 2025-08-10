@@ -8,6 +8,7 @@ Version=9.85
 
 
 #Region Shared Files
+#CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\check_key.bat"
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_exer_pack.bat" > build_exer_pack_out.txt
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_scorevis_pack.bat" > build_scorevis_pack_out.txt
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_frontavatar_pack.bat" > build_frontavatar_pack_out.txt
