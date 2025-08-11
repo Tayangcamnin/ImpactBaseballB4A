@@ -1,84 +1,38 @@
-﻿
-coreimpact Baseball End User License Agreement (EULA)
-Scroll to read to the bottom
+Licensed Application End User License Agreement
 
--------------------------------------------------------
+Apps made available through the App Store are licensed, not sold, to you. Your license to each App is subject to your prior acceptance of either this Licensed Application End User License Agreement ("Standard EULA"), or a custom end user license agreement between you and the Application Provider ("Custom EULA"), if one is provided. Your license to any Coreimpact Product under this Standard EULA or separate end user license agreement is granted by Coreimpact, and your license to any Third-Party Product under this Standard EULA or separate end user license agreement is granted by the Application Provider of that Third-Party Product. Any App Store Product that is subject to the license granted under this Standard EULA is referred to herein as the "Licensed Application." The Application Provider or Coreimpact as applicable ("Licensor") reserves all rights in and to the Licensed Application not expressly granted to you under this Standard EULA.1. Grant of License
 
-TODO: replace with final EULA
+1. Scope of License
+This license granted to you for the Licensed Application by Licensor is limited to a non-transferable license to use the Licensed Application on any Apple-branded products that you own or control and as permitted by the Usage Rules set forth in the Apple Media Services Terms and Conditions. This license does not allow you to use the Licensed Application on any Apple Device that you do not own or control, and except as provided in the Usage Rules, you may not distribute or make the Licensed Application available over a network where it could be used by multiple devices at the same time. You may not rent, lease, lend, sell, transfer redistribute, or sublicense the Licensed Application and, if you sell your Apple Device to a third party, you must remove the Licensed Application from the Apple Device before doing so. You may not copy, decompile, reverse-engineer, disassemble, attempt to derive the source code of, modify, or create derivative works of the Licensed Application, any updates, or any part thereof.
 
-
-End-User License Agreement ("Agreement")
-
-
-Last updated: (add date)
-
-
-Please read this End-User License Agreement ("Agreement") carefully before clicking the "I Agree" button, downloading or using My Application (change this) ("Application").
-
-
-By clicking the "I Agree" button, downloading or using the Application, you are agreeing to be bound by the terms and conditions of this Agreement.
-
-
-If you do not agree to the terms of this Agreement, do not click on the "I Agree" button and do not download or use the Application.
-
-
-License
-
-
-My Company (change this) grants you a revocable, non-exclusive, non-transferable, limited license to download, install and use the Application solely for your personal, non-commercial purposes strictly in accordance with the terms of this Agreement.
-
-
-Restrictions
-
-
-You agree not to, and you will not permit others to:
-
-
-a) license, sell, rent, lease, assign, distribute, transmit, host, outsource, disclose or otherwise commercially exploit the Application or make the Application available to any third party.
-
-
-The Restrictions section is for applying certain restrictions on the app usage, e.g. user can't sell app, user can't distribute the app. For the full disclosure section, create your own EULA.
+2. Restrictions
+You agree not to, and you will not permit others to, engage in the following activities:
+    * License, sell, rent, lease, lend, transfer, redistribute, or sublicense the Services or make them available over a network where they could be used by multiple devices at the same time.
+    * Copy, decompile, reverse-engineer, disassemble, attempt to derive the source code of, modify, or create derivative works of the Services, any updates, or any part thereof.
+    * Remove, alter, or obscure any proprietary notices, including copyright and trademark notices, from the Services.
+    * Use the Services for any purposes prohibited by applicable law.
 	
+3. Consent to Use of Data
+You agree that Coreimpact may collect and use technical data and related information - including but not limited to technical information about your device, system and application software, and peripherals - that is gathered periodically to facilitate the provision of software updates, product support, and other services to you. Coreimpact may use this information, as long as it is in a form that does not personally identify you, to improve its products or to provide services or technologies to you.
 
-Modifications to Application
+4. External Services
+The Services may enable access to Coreimpact's and/or third-party services and websites ("External Services"). You agree to use the External Services at your sole risk. Coreimpact is not responsible for examining or evaluating the content or accuracy of any third-party External Services. Data displayed by any External Service, including but not limited to financial, medical, and location information, is for general informational purposes only and is not guaranteed by Coreimpact or its agents.
 
+5. NO WARRANTY
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE," WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND. COREIMPACT HEREBY DISCLAIMS ALL WARRANTIES AND CONDITIONS WITH RESPECT TO THE SERVICES, WHETHER EXPRESS, IMPLIED, OR STATUTORY. NO ORAL OR WRITTEN INFORMATION OR ADVICE GIVEN BY COREIMPACT OR ITS AUTHORIZED REPRESENTATIVE SHALL CREATE A WARRANTY. SHOULD THE SERVICES PROVE DEFECTIVE, YOU ASSUME THE ENTIRE COST OF ALL NECESSARY SERVICING, REPAIR, OR CORRECTION.
 
-My Company (change this) reserves the right to modify, suspend or discontinue, temporarily or permanently, the Application or any service to which it connects, with or without notice and without liability to you.
+6. Limitation of Liability
+TO THE EXTENT NOT PROHIBITED BY LAW, IN NO EVENT SHALL COREIMPACT BE LIABLE FOR PERSONAL INJURY OR ANY INCIDENTAL, SPECIAL, INDIRECT, OR CONSEQUENTIAL DAMAGES WHATSOEVER, INCLUDING, WITHOUT LIMITATION, DAMAGES FOR LOSS OF PROFITS, LOSS OF DATA, BUSINESS INTERRUPTION, OR ANY OTHER COMMERCIAL DAMAGES OR LOSSES, ARISING OUT OF OR RELATED TO YOUR USE OF OR INABILITY TO USE THE SERVICES.
 
+7. Legal Compliance
+You may not use or otherwise export or re-export the Licensed Application except as authorized by United States law and the laws of the jurisdiction in which the Licensed Application was obtained.
 
-The Modifications to Application section is for apps that will be updated or regularly maintained. For the full disclosure section, create your own EULA.
-	
+8. Termination
+Your rights under this license will terminate automatically without notice from Coreimpact if you fail to comply with any term(s) of this EULA. Upon termination of the license, you shall cease all use of the Services and destroy all copies, full or partial, of the Services.
 
-Term and Termination
+9. Governing Law
+This EULA and your use of the Services shall be governed by the laws of the State of California and the United States, without regard to its conflict of law provisions.
 
-
-This Agreement shall remain in effect until terminated by you or My Company (change this). 
-
-
-My Company (change this) may, in its sole discretion, at any time and for any or no reason, suspend or terminate this Agreement with or without prior notice.
-
-
-This Agreement will terminate immediately, without prior notice from My Company (change this), in the event that you fail to comply with any provision of this Agreement. You may also terminate this Agreement by deleting the Application and all copies thereof from your mobile device or from your desktop.
-
-
-Upon termination of this Agreement, you shall cease all use of the Application and delete all copies of the Application from your mobile device or from your desktop.
-
-
-Severability
-
-
-If any provision of this Agreement is held to be unenforceable or invalid, such provision will be changed and interpreted to accomplish the objectives of such provision to the greatest extent possible under applicable law and the remaining provisions will continue in full force and effect.
-
-
-Amendments to this Agreement
-
-
-My Company (change this) reserves the right, at its sole discretion, to modify or replace this Agreement at any time. If a revision is material we will provide at least 30 (changes this) days' notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion.
-
-
-Contact Information
-
-
-If you have any questions about this Agreement, please contact us.
-
+10. Contact Information
+We welcome questions, comments and concerns about our privacy policy and privacy practices. If you wish to provide feedback or if you have questions or concerns or wish to exercise your rights related to your personal information, please use our info@coreimpactinc.com Privacy Webform. You may also contact Consumer Services (1.916.793.0342) or mail a letter to our Privacy Office at: Coreimpact, Inc., 10535 E Stockton Blvd, CA 95624, USA.
 
