@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "337"
+	Public Const APP_BUILD_NUMBER As String = "340"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -191,15 +191,16 @@ Sub Process_Globals
 	Public Const ENHANCED_SAMPLES_MOVING_AVG_SECS_DEFAULT As Double = 0.1   ' Default number of seconds to average when calculating moving average for enhanced samples'
 	Public Const USE_ENHANCED_SINGLE_MAX_DEFAULT As Boolean = True          ' Default setting that specifies if we should use a single max value to scale enhanced samples
 	Public Const USE_ENHANCED_ADAPTIVE_SCALE_DEFAULT As Boolean = True      ' Default setting specifying if we should use adaptive scaling when we declip vs const scale
-	Public Const SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT As Boolean = True ' Default setting for showing the scale in viewsession page.
-	Public Const SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT As Boolean = False   ' Default setting for placing the score right on top of the scale on viewsession page.
-	Public Const SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR_DEFAULT As Boolean = True ' Default setting that determines if the scale indicator is shown on view settings page.
-	Public Const SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT As Int = 4			' the default scale variant on view session page. must be between SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
 	Public Const SESS_BRIEF_VER_DEFAULT As Int = 1                          ' the version of the session brief file
 	Public Const EULA_ACCEPTED_DEFAULT As Boolean = False					' default setting specifying if the user has accepted the EULA
 	Public Const LAST_VIDEO_PLAYER_TOP_DEFAULT As Int = 0					' default setting for the last top for video player.
+	
+	Public Const EXER_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const SCOREVIS_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const FRONTAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const BACKAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
+	
 	Public Const SENSOR_CONFIG_VERSION_DEFAULT As Int = 1					' default sensor config version.
-	Public Const BATTERY_LEVEL_WARN_DEFAULT As Int = 20						' default battery level for which a warning is shown if level is below this percentage
 	
 	' To add a new sensor configuration do the following:
 	'   - Add one to SENSOR_CONFIG_VER_LAST
@@ -212,6 +213,8 @@ Sub Process_Globals
 	Public Const SENSOR_CONFIG_VER_SHORT_DESC() As String = Array As String ("Unknown", "Dual garment", "Single garment")
 	Public Const SENSOR_CONFIG_VER_LONG_DESC() As String = Array As String ("Unknown", "Separate pitching and hitting garments.  Pre H2 2025.", "Single garment for pitching and hitting.  Introduced H2 2025.")
 	Public Const SENSOR_CONFIG_VER_SHOW_IN_UI() As Boolean  = Array As Boolean (False, True, True)
+
+	Public Const BATTERY_LEVEL_WARN_DEFAULT As Int = 20						' default battery level for which a warning is shown if level is below this percentage
 	
 	Public Const SCOREVIS_PACK_SUBDIR As String = "scorevis_pack"
 	Public Const SCOREVIS_PACK_ZIP_FILE_NAME As String = "scorevis_pack.zip"
@@ -243,6 +246,7 @@ Sub Process_Globals
 	Public Const SCOREVIS_VARIANT_FAT_POINTER As Int 		= 10
 
 	Public Const SCOREVIS_VARIANT_LAST As Int 				= 10
+	Public Const SCOREVIS_VARIANT_DEFAULT As Int            = SCOREVIS_VARIANT_ROUND_SQUARE
 	
 	' indicates where the center of the score label should be verticall within the image.
 	
@@ -261,5 +265,11 @@ Sub Process_Globals
 	' what color should the score number text be for the variant
 	Public SCOREVIS_FONT_COLOR_ARR() As Int = Array As Int(Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.Black, Colors.ARGB(255, 220, 220, 220), Colors.Black, Colors.ARGB(255, 220, 220, 220), Colors.Black)
 	
+
+	Public Const SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT As Boolean = False ' Default setting for showing the scale in viewsession page.
+	Public Const SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT As Boolean = False   ' Default setting for placing the score right on top of the scale on viewsession page.
+	Public Const SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR_DEFAULT As Boolean = True ' Default setting that determines if the scale indicator is shown on view settings page.
+	Public Const SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT As Int = 4			' the default scale variant on view session page. must be between SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
+
 
 End Sub
