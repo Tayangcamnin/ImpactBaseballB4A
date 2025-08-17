@@ -81,6 +81,8 @@ Sub Process_Globals
 	Private Const KEY_SCOREVIS_PACK_INSTALLED As String = "ScoreVisPackInstalled"
 	Private Const KEY_FRONTAVATAR_PACK_INSTALLED As String = "FrontAvatarPackInstalled"
 	Private Const KEY_BACKAVATAR_PACK_INSTALLED As String = "BackAvatarPackInstalled"
+	
+	Private Const KEY_INSTALLED_DISPLAY_STR_VER As String = "InstalledDisplayStrVer"
 
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -105,7 +107,7 @@ Public Sub InitAppVars
 			SettingsMapToDefaults
 			SettingsSave
 		End Try
-		ForceNewDefaults
+		'ForceNewDefaults
 		SettingsMapAddMissingDefaults
 	Else
 		' no setting file exists so set everything in map to default values
@@ -114,42 +116,69 @@ Public Sub InitAppVars
 		SettingsMapToDefaults
 		SettingsSave
 	End If
-	
+	CheckAndUpdateInstalledVersion
 	
 	SettingsLog
 End Sub
 
-' If there are any settings where the default changed from previous releases but
-' that setting has no UI to update it.  Then it can be forced to the new default value here
-' by removing it from the settings map.  All such settings should be removed from the 
-' settings map here in which case the default will become the new setting.
-' Note that if there is a UI to change a setting that UI value will be ignored 
-' if its removed from the settings map here.
-Private Sub ForceNewDefaults
-	' In case we increase the default max sessions per athlete then the old 
-	' setting should be removed and subsequently the default will be used.
-	SettingsMap.Remove(KEY_SESSIONS_MAX_PER_ATHLETE)
+
+' updates the installed version of the app to the version compiled into this build.
+' but before doing that checks if there was a previously installed version and if so
+' then adjusts other settings that need to be set up on first run of a new version. 
+' Note this should be called after the settingsmap has been adjusted with defaults 
+' for missing values.
+Private Sub CheckAndUpdateInstalledVersion
+	Dim DisplayStrFromSettings As String = SettingsGetInstalledDisplayStringVer
+	If (DisplayStrFromSettings <> AppConsts.APP_VER_DISPLAY_STR) Then
+		' The settings file is from a different version of the app than 
+		' is currently executing.  So this is basically an upgrade (or down grade) 
+		' of the app.  In either case the following settings should be set back to 
+		' their default values to force things like accepting EULA
+		
+		' First time run this apk force the zip file packs back to not installed state until until installed
+		SettingsMap.Put(KEY_EXER_PACK_INSTALLED, AppConsts.EXER_PACK_INSTALLED_DEFAULT)
+		SettingsMap.Put(KEY_SCOREVIS_PACK_INSTALLED, AppConsts.SCOREVIS_PACK_INSTALLED_DEFAULT)
+		SettingsMap.Put(KEY_FRONTAVATAR_PACK_INSTALLED, AppConsts.FRONTAVATAR_PACK_INSTALLED_DEFAULT)
+		SettingsMap.Put(KEY_BACKAVATAR_PACK_INSTALLED, AppConsts.BACKAVATAR_PACK_INSTALLED_DEFAULT)
 	
-	If (SettingsMap.ContainsKey(KEY_SENSOR_CONFIG_VERSION) And (SettingsGetSensorConfigVer > AppConsts.SENSOR_CONFIG_VER_LAST)) Then
-		SettingsMap.Remove(KEY_SENSOR_CONFIG_VERSION)
+		' In case we increase the default max sessions per athlete then the old
+		' setting should be removed and subsequently the new default will be used.
+		SettingsMap.Put(KEY_SESSIONS_MAX_PER_ATHLETE, AppConsts.SESSIONS_MAX_PER_ATHLETE_DEFAULT)
+	
+		' if there is a setting for sensor config version and is beyond the last valid one then
+		' set it to the default value
+		If (SettingsMap.ContainsKey(KEY_SENSOR_CONFIG_VERSION) And (SettingsGetSensorConfigVer > AppConsts.SENSOR_CONFIG_VER_LAST)) Then
+			SettingsMap.Put(KEY_SENSOR_CONFIG_VERSION, AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
+		End If
+	
+		' check just incase the previous version of the app had a score visual variant that this version doesn't have.
+		If (SettingsMap.ContainsKey(KEY_SCORE_VISUAL_VARIANT) And _
+			((SettingsGetScoreVisualVariant > AppConsts.SCOREVIS_VARIANT_LAST) Or (SettingsGetScoreVisualVariant < AppConsts.SCOREVIS_VARIANT_FIRST))) Then
+			SettingsMap.Put(KEY_SCORE_VISUAL_VARIANT, AppConsts.SCOREVIS_VARIANT_DEFAULT)
+		End If
+			
+		' Force EULA to be accepted with each build/release
+		SettingsMap.Put(KEY_EULA_ACCEPTED, False)
+		
+		' Now set the new value for the installed version so that next time the app is executed
+		' we won't set these to their default values
+		SettingsSetInstalledDisplayStringVer(AppConsts.APP_VER_DISPLAY_STR)
+		
 	End If
-	
-	' First time run this apk force the exercise pack to go back to not installed state until it has been installed.
-	SettingsMap.Remove(KEY_EXER_PACK_INSTALLED)
-	
-	' First time run this apk force the score visualization pack to go back to not installed state until it has been installed.
-	SettingsMap.Remove(KEY_SCOREVIS_PACK_INSTALLED)
-	
-	' First time run this apk force the pack to go back to not installed state forcing it to be unzipped/installed
-	SettingsMap.Remove(KEY_FRONTAVATAR_PACK_INSTALLED)
-	
-	' First time run this apk force the pack to go back to not installed state forcing it to be unzipped/installed
-	SettingsMap.Remove(KEY_BACKAVATAR_PACK_INSTALLED)
-	
-	' Force EULA to be accepted with each build/release
-	SettingsMap.Remove(KEY_EULA_ACCEPTED)
-	
 End Sub
+
+
+'' If there are any settings where the default changed from previous releases but
+'' that setting has no UI to update it.  Then it can be forced to the new default value here
+'' by removing it from the settings map.  All such settings should be removed from the 
+'' settings map here in which case the default will become the new setting.
+'' Note that if there is a UI to change a setting that UI value will be ignored 
+'' if its removed from the settings map here.
+'Private Sub ForceNewDefaults
+'	
+'
+'	
+'End Sub
 
 ' fixes the settingsmap in the case that it was improperly attempted to be 
 ' populated via File.ReadMap but an exception occured
@@ -177,8 +206,9 @@ Public Sub RefreshAppVarsFromFile(UseDefaultsForMissingFile As Boolean) As Boole
 			End If
 			SettingsMap.Clear
 			SettingsMap = File.ReadMap(SETTINGS_DIR_PATH, SETTINGS_FILE_NAME)
-			ForceNewDefaults
+			'ForceNewDefaults
 			SettingsMapAddMissingDefaults
+			CheckAndUpdateInstalledVersion
 			SettingsSave
 			SettingsLog
 		Else 
@@ -236,7 +266,7 @@ Private Sub SettingsDefaultMapInit
 	Dim LastExpireWarn As Long = 0
 	SettingsDefaultMap.Put(KEY_LAST_LICENSE_EXPIRE_WARN, LastExpireWarn)
 	
-	SettingsDefaultMap.Put(KEY_SCORE_VISUAL_VARIANT, AppConsts.SCOREVIS_VARIANT_SHIELD_GAUGE)
+	SettingsDefaultMap.Put(KEY_SCORE_VISUAL_VARIANT, AppConsts.SCOREVIS_VARIANT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SHOW_SCORE_SCALE, AppConsts.SCORE_VIEW_SESS_SHOW_SCORE_SCALE_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SCORE_ON_SCALE, AppConsts.SCORE_VIEW_SESS_SCORE_ON_SCALE_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR, AppConsts.SCORE_VIEW_SESS_SHOW_SCALE_INDICATOR_DEFAULT)
@@ -249,10 +279,12 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_SENSOR_CONFIG_VERSION, AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
 	SettingsDefaultMap.Put(KEY_BATTERY_LEVEL_WARN, AppConsts.BATTERY_LEVEL_WARN_DEFAULT)
 	
-	SettingsDefaultMap.Put(KEY_EXER_PACK_INSTALLED, False)
-	SettingsDefaultMap.Put(KEY_SCOREVIS_PACK_INSTALLED, False)
-	SettingsDefaultMap.Put(KEY_FRONTAVATAR_PACK_INSTALLED, False)
-	SettingsDefaultMap.Put(KEY_BACKAVATAR_PACK_INSTALLED, False)
+	SettingsDefaultMap.Put(KEY_EXER_PACK_INSTALLED, AppConsts.EXER_PACK_INSTALLED_DEFAULT)
+	SettingsDefaultMap.Put(KEY_SCOREVIS_PACK_INSTALLED, AppConsts.SCOREVIS_PACK_INSTALLED_DEFAULT)
+	SettingsDefaultMap.Put(KEY_FRONTAVATAR_PACK_INSTALLED, AppConsts.FRONTAVATAR_PACK_INSTALLED_DEFAULT)
+	SettingsDefaultMap.Put(KEY_BACKAVATAR_PACK_INSTALLED, AppConsts.BACKAVATAR_PACK_INSTALLED_DEFAULT)
+	
+	SettingsDefaultMap.Put(KEY_INSTALLED_DISPLAY_STR_VER, "v0.0.0-dev b0")
 	
 End Sub
 
@@ -544,15 +576,26 @@ End Sub
 
 ''''
 
-
-' Gets and returns the current max seconds for a session
+' Gets and returns the current Athlete ID
 Public Sub SettingsGetCurrentAthleteId As String
 	Return SettingsGetString(KEY_CUR_ATHLETE_ID)
 End Sub
 
-' Sets the max seconds for a session.  It will be persisted in settings file
+' Sets current athlete ID
 Public Sub SettingsSetCurrentAthleteId(NewVal As String)
 	SettingsSetString(KEY_CUR_ATHLETE_ID, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the currently installed display string version
+Public Sub SettingsGetInstalledDisplayStringVer As String
+	Return SettingsGetString(KEY_INSTALLED_DISPLAY_STR_VER)
+End Sub
+
+' Sets the currently installed display string version
+Public Sub SettingsSetInstalledDisplayStringVer(NewVal As String)
+	SettingsSetString(KEY_INSTALLED_DISPLAY_STR_VER, NewVal)
 End Sub
 
 ''''
