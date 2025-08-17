@@ -208,7 +208,8 @@ Sub Globals
 	Private IntroVideoPanel As Panel
 	Private IntroSimpleExoPlayerView As SimpleExoPlayerView
 	Private IntroVidPlayer As SimpleExoPlayer
-
+	Private IntroBBCodeView As BBCodeView
+	Private IntroBigPanel As Panel
 End Sub
 
 
@@ -262,7 +263,14 @@ Sub Activity_Create(FirstTime As Boolean)
 		'StartActivity(SecondActivity)
 		'Activity.Finish
 	End If
-	
+	IntroBBCodeView.TextEngine.Initialize(IntroBigPanel)
+	Dim CompLogoWhiteFileName As String = "company_name_logo_white.png"
+	Dim LogoWidth As Int = 25%x
+	Dim Logo As String = $"[Alignment=Center][img FileName="${CompLogoWhiteFileName}" width="${LogoWidth}" /][/Alignment]"$
+	Dim CoreImpactDesc As String = $"[Alignment=Center]Sports performance platform to help you${CRLF}be the best version of yourself[/Alignment]"$
+	IntroBBCodeView.Text = $"${Logo}${CRLF}${CRLF}${CRLF}${CoreImpactDesc}"$
+	'IntroBBCodeView.Base_Resize(IntroBBCodeView.mBase.width, IntroBBCodeView.mBase.Height)
+
 	IntroVidPlayer.Initialize("IntroVidPlayer")
 	IntroVidPlayer.Prepare(IntroVidPlayer.CreateLoopSource(IntroVidPlayer.CreateFileSource(File.DirAssets, "intro_loop.mp4"), -1))
 	IntroSimpleExoPlayerView.Player = IntroVidPlayer
@@ -296,7 +304,6 @@ End Sub
 
 Private Sub IntroContinueLabel_Click
 	IntroVidPlayer.Pause
-	IntroSimpleExoPlayerView.Player = Null
 	IntroVidPlayer.Release
 	StartActivity(SecondActivity)
 	Activity.Finish
