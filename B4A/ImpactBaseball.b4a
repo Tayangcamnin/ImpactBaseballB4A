@@ -17,30 +17,32 @@ File22=eula.txt
 File23=ExerListLayout.bal
 File24=heart_w_bolt.png
 File25=home.png
-File26=LicenseLayout.bal
-File27=LoginLayout.bal
-File28=lung.png
-File29=MainPage.bal
+File26=intro_loop.mp4
+File27=IntroLayout.bal
+File28=LicenseLayout.bal
+File29=LoginLayout.bal
 File3=app_logo_white.png
-File30=MetricsLayout.bal
-File31=PairingLayout.bal
-File32=profile_default_pic_general.png
-File33=profile_default_pic_hitting.png
-File34=profile_default_pic_pitching.png
-File35=RecordSessionLayout.bal
-File36=ScoreVisLayout.bal
-File37=sensor_config_1.txt
-File38=sensor_config_2.txt
-File39=SessionClvItemLayout.bal
+File30=lung.png
+File31=MainPage.bal
+File32=MetricsLayout.bal
+File33=PairingLayout.bal
+File34=profile_default_pic_general.png
+File35=profile_default_pic_hitting.png
+File36=profile_default_pic_pitching.png
+File37=RecordSessionLayout.bal
+File38=ScoreVisLayout.bal
+File39=sensor_config_1.txt
 File4=AthleteEditLayout.bal
-File40=SessionSelectionLayout.bal
-File41=SettingsLayout.bal
-File42=SplashLayout.bal
-File43=SplashLogo.png
-File44=toast_icon.png
-File45=TrainingLayout.bal
-File46=TrendsLayout.bal
-File47=ViewSessionLayout.bal
+File40=sensor_config_2.txt
+File41=SessionClvItemLayout.bal
+File42=SessionSelectionLayout.bal
+File43=SettingsLayout.bal
+File44=SplashLayout.bal
+File45=SplashLogo.png
+File46=toast_icon.png
+File47=TrainingLayout.bal
+File48=TrendsLayout.bal
+File49=ViewSessionLayout.bal
 File5=AthleteSelectionLayout.bal
 File6=bat_level_0.png
 File7=bat_level_1.png
@@ -88,6 +90,8 @@ FileGroup44=Default Group
 FileGroup45=Default Group
 FileGroup46=Default Group
 FileGroup47=Default Group
+FileGroup48=Default Group
+FileGroup49=Default Group
 FileGroup5=Default Group
 FileGroup6=Default Group
 FileGroup7=Default Group
@@ -166,7 +170,7 @@ Module6=AthleteSelectionPage
 Module7=AvatarHelper
 Module8=|relative|..\B4XMainPage
 Module9=BackAvatar
-NumberOfFiles=47
+NumberOfFiles=49
 NumberOfLibraries=20
 NumberOfModules=51
 Version=13.3
@@ -200,6 +204,12 @@ Sub Globals
 	Private SplashVersionLabel As Label
 	Private SplashImageView As ImageView
 	Private CompanyLogoImageView As ImageView
+	Private IntroContinueLabel As Label
+	Private IntroVideoPanel As Panel
+	Private IntroSimpleExoPlayerView As SimpleExoPlayerView
+	Private IntroVidPlayer As SimpleExoPlayer
+	Private IntroBBCodeView As BBCodeView
+	Private IntroBigPanel As Panel
 End Sub
 
 
@@ -241,8 +251,7 @@ Sub Activity_Create(FirstTime As Boolean)
 		If (Result) Then
 			'EULA accepted
 			AppVars.SettingsSetEulaAccpeted(True)
-			StartActivity(SecondActivity)
-			Activity.Finish
+			Activity.LoadLayout("IntroLayout")
 		Else
 			'EULA declined
 			UiHelper.ExitThisApp
@@ -250,10 +259,23 @@ Sub Activity_Create(FirstTime As Boolean)
 	Else
 		'Eula has already been accepted.
 		Sleep(1700)
-		StartActivity(SecondActivity)
-		Activity.Finish
+		Activity.LoadLayout("IntroLayout")
+		'StartActivity(SecondActivity)
+		'Activity.Finish
 	End If
-	
+	IntroBBCodeView.TextEngine.Initialize(IntroBigPanel)
+	Dim CompLogoWhiteFileName As String = "company_name_logo_white.png"
+	Dim LogoWidth As Int = 25%x
+	Dim Logo As String = $"[Alignment=Center][img FileName="${CompLogoWhiteFileName}" width="${LogoWidth}" /][/Alignment]"$
+	Dim CoreImpactDesc As String = $"[Alignment=Center]Sports performance platform to help you${CRLF}be the best version of yourself[/Alignment]"$
+	IntroBBCodeView.Text = $"${Logo}${CRLF}${CRLF}${CRLF}${CoreImpactDesc}"$
+	'IntroBBCodeView.Base_Resize(IntroBBCodeView.mBase.width, IntroBBCodeView.mBase.Height)
+
+	IntroVidPlayer.Initialize("IntroVidPlayer")
+	IntroVidPlayer.Prepare(IntroVidPlayer.CreateLoopSource(IntroVidPlayer.CreateFileSource(File.DirAssets, "intro_loop.mp4"), -1))
+	IntroSimpleExoPlayerView.Player = IntroVidPlayer
+	IntroVidPlayer.Position = 0
+	IntroVidPlayer.Play
 End Sub
 
 
@@ -279,3 +301,10 @@ End Sub
 
 
 'Program code should go into B4XMainPage and other pages.
+
+Private Sub IntroContinueLabel_Click
+	IntroVidPlayer.Pause
+	IntroVidPlayer.Release
+	StartActivity(SecondActivity)
+	Activity.Finish
+End Sub
