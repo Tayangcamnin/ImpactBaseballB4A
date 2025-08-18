@@ -18,35 +18,37 @@ File23=ExerListLayout.bal
 File24=heart_w_bolt.png
 File25=home.png
 File26=intro_loop.mp4
-File27=IntroLayout.bal
-File28=IntroTabPanel1Layout.bal
-File29=IntroTabPanel2Layout.bal
+File27=Intro_metrics.png
+File28=intro_smart_core.png
+File29=IntroLayout.bal
 File3=app_logo_white.png
-File30=IntroTabPanel3Layout.bal
-File31=LicenseLayout.bal
-File32=LoginLayout.bal
-File33=lung.png
-File34=MainPage.bal
-File35=MetricsLayout.bal
-File36=PairingLayout.bal
-File37=profile_default_pic_general.png
-File38=profile_default_pic_hitting.png
-File39=profile_default_pic_pitching.png
+File30=IntroTabPanel1Layout.bal
+File31=IntroTabPanel2Layout.bal
+File32=IntroTabPanel3Layout.bal
+File33=LicenseLayout.bal
+File34=LoginLayout.bal
+File35=lung.png
+File36=MainPage.bal
+File37=MetricsLayout.bal
+File38=PairingLayout.bal
+File39=profile_default_pic_general.png
 File4=AthleteEditLayout.bal
-File40=RecordSessionLayout.bal
-File41=ScoreVisLayout.bal
-File42=sensor_config_1.txt
-File43=sensor_config_2.txt
-File44=SessionClvItemLayout.bal
-File45=SessionSelectionLayout.bal
-File46=SettingsLayout.bal
-File47=SplashLayout.bal
-File48=SplashLogo.png
-File49=toast_icon.png
+File40=profile_default_pic_hitting.png
+File41=profile_default_pic_pitching.png
+File42=RecordSessionLayout.bal
+File43=ScoreVisLayout.bal
+File44=sensor_config_1.txt
+File45=sensor_config_2.txt
+File46=SessionClvItemLayout.bal
+File47=SessionSelectionLayout.bal
+File48=SettingsLayout.bal
+File49=SplashLayout.bal
 File5=AthleteSelectionLayout.bal
-File50=TrainingLayout.bal
-File51=TrendsLayout.bal
-File52=ViewSessionLayout.bal
+File50=SplashLogo.png
+File51=toast_icon.png
+File52=TrainingLayout.bal
+File53=TrendsLayout.bal
+File54=ViewSessionLayout.bal
 File6=bat_level_0.png
 File7=bat_level_1.png
 File8=bat_level_2.png
@@ -99,6 +101,8 @@ FileGroup5=Default Group
 FileGroup50=Default Group
 FileGroup51=Default Group
 FileGroup52=Default Group
+FileGroup53=Default Group
+FileGroup54=Default Group
 FileGroup6=Default Group
 FileGroup7=Default Group
 FileGroup8=Default Group
@@ -177,7 +181,7 @@ Module6=AthleteSelectionPage
 Module7=AvatarHelper
 Module8=|relative|..\B4XMainPage
 Module9=BackAvatar
-NumberOfFiles=52
+NumberOfFiles=54
 NumberOfLibraries=21
 NumberOfModules=51
 Version=13.3
@@ -293,16 +297,26 @@ Sub Activity_Create(FirstTime As Boolean)
 	IntroBBCodeView1.Base_Resize(IntroBBCodeView1.mBase.Width, IntroBBCodeView1.mBase.Height)
 	IntroBBCodeView1.Text = $"${Logo}${CRLF}${CRLF}${CRLF}${CoreImpactDesc}"$
 	
+
 	IntroTabStrip.LoadLayout("IntroTabPanel2Layout", "2")
 	IntroBBCodeView2.TextEngine.Initialize(IntroTabPanel2)
+	Dim IntroImageFileName2 As String = "intro_metrics.png"
+	Dim IntroImageWidth2 As Int = 5%x
+	Dim IntroImage2 As String = $"[Alignment=Center][img FileName="${IntroImageFileName2}" width="${IntroImageWidth2}" /][/Alignment]"$
+	Dim IntroDesc2 As String = $"[Alignment=Center][TextSize=25]Metrics and Heatmap Analysis[/TextSize]${CRLF}${CRLF}Manage muscle activation through the heat map analysis as well as heartrate and respiratory rate.[/Alignment]"$
+	IntroBBCodeView2.Text = $"${IntroImage2}${CRLF}${CRLF}${CRLF}${IntroDesc2}"$
 	IntroBBCodeView2.Base_Resize(IntroBBCodeView2.mBase.Width, IntroBBCodeView2.mBase.Height)
-	IntroBBCodeView2.Text = $"Metrics and Heatmap Analisys"$
 	
 	
 	IntroTabStrip.LoadLayout("IntroTabPanel3Layout", "3")
 	IntroBBCodeView3.TextEngine.Initialize(IntroTabPanel2)
+	Dim IntroImageFileName3 As String = "intro_smart_core.png"
+	Dim IntroImageWidth3 As Int = 5%x
+	Dim IntroImage3 As String = $"[Alignment=Center][img FileName="${IntroImageFileName3}" width="${IntroImageWidth3}" /][/Alignment]"$
+	Dim IntroDesc3 As String = $"[Alignment=Center][TextSize=25]Smart Core Device[/TextSize]${CRLF}${CRLF}Bluetooth EMG sensors that capture muscle activity in realtime to maximuze athletic performance.[/Alignment]"$
+	IntroBBCodeView3.Text = $"${IntroImage3}${CRLF}${CRLF}${CRLF}${IntroDesc3}"$
 	IntroBBCodeView3.Base_Resize(IntroBBCodeView3.mBase.Width, IntroBBCodeView3.mBase.Height)
-	IntroBBCodeView3.Text = $"Smart Core Device"$
+
 	
 	
 
