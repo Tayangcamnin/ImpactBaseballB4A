@@ -304,7 +304,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	Dim IntroImageWidth2 As Int = 5%x
 	Dim IntroImage2 As String = $"[Alignment=Center][img FileName="${IntroImageFileName2}" width="${IntroImageWidth2}" /][/Alignment]"$
 	Dim IntroDesc2 As String = $"[Alignment=Center][TextSize=25]Metrics and Heatmap Analysis[/TextSize]${CRLF}${CRLF}Manage muscle activation through the heat map analysis as well as heartrate and respiratory rate.[/Alignment]"$
-	IntroBBCodeView2.Text = $"${IntroImage2}${CRLF}${CRLF}${CRLF}${IntroDesc2}"$
+	IntroBBCodeView2.Text = $"${IntroImage2}${CRLF}${CRLF}${IntroDesc2}"$
 	IntroBBCodeView2.Base_Resize(IntroBBCodeView2.mBase.Width, IntroBBCodeView2.mBase.Height)
 	
 	' Tab 3
@@ -314,7 +314,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	Dim IntroImageWidth3 As Int = 5%x
 	Dim IntroImage3 As String = $"[Alignment=Center][img FileName="${IntroImageFileName3}" width="${IntroImageWidth3}" /][/Alignment]"$
 	Dim IntroDesc3 As String = $"[Alignment=Center][TextSize=25]Smart Core Device[/TextSize]${CRLF}${CRLF}Bluetooth EMG sensors that capture muscle activity in realtime to maximuze athletic performance.[/Alignment]"$
-	IntroBBCodeView3.Text = $"${IntroImage3}${CRLF}${CRLF}${CRLF}${IntroDesc3}"$
+	IntroBBCodeView3.Text = $"${IntroImage3}${CRLF}${CRLF}${IntroDesc3}"$
 	IntroBBCodeView3.Base_Resize(IntroBBCodeView3.mBase.Width, IntroBBCodeView3.mBase.Height)
 
 	' init the video loop stuff
