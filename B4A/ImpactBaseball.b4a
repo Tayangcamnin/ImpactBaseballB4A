@@ -131,59 +131,60 @@ Library8=camera2
 Library9=clipboard
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~~\n~'SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:icon, "@mipmap/ic_launcher")~\n~CreateResource(mipmap-anydpi-v26, ic_launcher.xml,~\n~<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">~\n~    <background android:drawable="@mipmap/background"/>~\n~    <foreground android:drawable="@mipmap/foreground"/>~\n~</adaptive-icon>~\n~)~\n~~\n~~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~AddPermission(android.permission.RECORD_AUDIO)~\n~AddPermission(android.permission.BLUETOOTH_ADVERTISE)~\n~AddPermission(android.permission.ACCESS_FINE_LOCATION)~\n~AddPermission(android.permission.BLUETOOTH_SCAN)~\n~AddPermission(android.permission.BLUETOOTH_CONNECT)~\n~'AddPermission(android.permission.MANAGE_EXTERNAL_STORAGE)~\n~'AddPermission(android.permission.WRITE_EXTERNAL_STORAGE)~\n~'AddPermission(android.permission.READ_EXTERNAL_STORAGE)~\n~~\n~'CreateResourceFromFile(Macro, FirebaseAnalytics.GooglePlayBase)~\n~'CreateResourceFromFile(Macro, FirebaseAnalytics.Firebase)~\n~'CreateResourceFromFile(Macro, FirebaseAuth.FirebaseAuth)
 Module1=AboutPage
-Module10=BackAvatarHelper
-Module11=CamEx2
-Module12=CI_CoreInterface
-Module13=CI_CRC8
-Module14=Coach
-Module15=CoachProfilePage
-Module16=CsvHelper
-Module17=DataFactory
-Module18=DataManager
-Module19=DeviceTestPage
+Module10=BackAvatar
+Module11=BackAvatarHelper
+Module12=CamEx2
+Module13=CI_CoreInterface
+Module14=CI_CRC8
+Module15=Coach
+Module16=CoachProfilePage
+Module17=CsvHelper
+Module18=DataFactory
+Module19=DataManager
 Module2=AppConsts
-Module20=FileHelper
-Module21=FrontAvatar
-Module22=FrontAvatarHelper
-Module23=ImpLog
-Module24=ImpStr
-Module25=ImpToast
-Module26=LicensePage
-Module27=LoginPage
-Module28=MetricsPage
-Module29=PageConsts
+Module20=DeviceTestPage
+Module21=FileHelper
+Module22=FrontAvatar
+Module23=FrontAvatarHelper
+Module24=ImpLog
+Module25=ImpStr
+Module26=ImpToast
+Module27=LicensePage
+Module28=LoginPage
+Module29=MetricsPage
 Module3=AppVars
-Module30=PageHelper
-Module31=PageMenuHelper
-Module32=PairingPage
-Module33=RecordSessionPage
-Module34=Saver
-Module35=ScoreVis
-Module36=ScoreVisBitmapHolder
-Module37=ScoreVisHelper
-Module38=SecondActivity
-Module39=Session
+Module30=PageConsts
+Module31=PageHelper
+Module32=PageMenuHelper
+Module33=PairingPage
+Module34=RecordSessionPage
+Module35=Saver
+Module36=ScoreVis
+Module37=ScoreVisBitmapHolder
+Module38=ScoreVisHelper
+Module39=SecondActivity
 Module4=Athlete
-Module40=SessionBriefHelper
-Module41=SessionHelper
-Module42=SessionMetricChart
-Module43=SessionSelectionPage
-Module44=SettingsPage
-Module45=Starter
-Module46=TrainingHelper
-Module47=TrainingPage
-Module48=TrendsPage
-Module49=UiHelper
+Module40=Session
+Module41=SessionBriefHelper
+Module42=SessionHelper
+Module43=SessionMetricChart
+Module44=SessionSelectionPage
+Module45=SettingsPage
+Module46=Starter
+Module47=TrainingHelper
+Module48=TrainingPage
+Module49=TrendsPage
 Module5=AthleteEditPage
-Module50=Utilities
-Module51=ViewSessionPage
+Module50=UiHelper
+Module51=Utilities
+Module52=ViewSessionPage
 Module6=AthleteSelectionPage
 Module7=AvatarHelper
 Module8=|relative|..\B4XMainPage
-Module9=BackAvatar
+Module9=B4XPageIndicator
 NumberOfFiles=54
 NumberOfLibraries=21
-NumberOfModules=51
+NumberOfModules=52
 Version=13.3
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -231,6 +232,7 @@ Sub Globals
 	
 	Private IntroTabPanel3 As Panel
 	Private IntroBBCodeView3 As BBCodeView
+	Private IntroB4XPageIndicator As B4XPageIndicator
 End Sub
 
 
@@ -356,4 +358,10 @@ Private Sub IntroContinueLabel_Click
 	IntroVidPlayer.Release
 	StartActivity(SecondActivity)
 	Activity.Finish
+End Sub
+
+
+' Called from UI when page is changed in tab strip
+Private Sub IntroTabStrip_PageSelected (Position As Int)
+	IntroB4XPageIndicator.CurrentPage = Position
 End Sub
