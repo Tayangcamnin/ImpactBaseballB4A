@@ -19,8 +19,8 @@ Sub Class_Globals
 	Private iv As B4XView
 	Private Transparent As BCBrush
 	Private ActiveBrush, InactiveBrush As BCBrush
-	Private r As Int = 5dip
-	Private gap As Int = 15dip
+	Private r As Int = 7dip
+	Private gap As Int = 20dip
 End Sub
 
 Public Sub Initialize (Callback As Object, EventName As String)
