@@ -25,30 +25,31 @@ File3=app_logo_white.png
 File30=IntroTabPanel1Layout.bal
 File31=IntroTabPanel2Layout.bal
 File32=IntroTabPanel3Layout.bal
-File33=LicenseLayout.bal
-File34=LoginLayout.bal
-File35=lung.png
-File36=MainPage.bal
-File37=MetricsLayout.bal
-File38=PairingLayout.bal
-File39=profile_default_pic_general.png
+File33=IntroTabPanel4Layout.bal
+File34=LicenseLayout.bal
+File35=LoginLayout.bal
+File36=lung.png
+File37=MainPage.bal
+File38=MetricsLayout.bal
+File39=PairingLayout.bal
 File4=AthleteEditLayout.bal
-File40=profile_default_pic_hitting.png
-File41=profile_default_pic_pitching.png
-File42=RecordSessionLayout.bal
-File43=ScoreVisLayout.bal
-File44=sensor_config_1.txt
-File45=sensor_config_2.txt
-File46=SessionClvItemLayout.bal
-File47=SessionSelectionLayout.bal
-File48=SettingsLayout.bal
-File49=SplashLayout.bal
+File40=profile_default_pic_general.png
+File41=profile_default_pic_hitting.png
+File42=profile_default_pic_pitching.png
+File43=RecordSessionLayout.bal
+File44=ScoreVisLayout.bal
+File45=sensor_config_1.txt
+File46=sensor_config_2.txt
+File47=SessionClvItemLayout.bal
+File48=SessionSelectionLayout.bal
+File49=SettingsLayout.bal
 File5=AthleteSelectionLayout.bal
-File50=SplashLogo.png
-File51=toast_icon.png
-File52=TrainingLayout.bal
-File53=TrendsLayout.bal
-File54=ViewSessionLayout.bal
+File50=SplashLayout.bal
+File51=SplashLogo.png
+File52=toast_icon.png
+File53=TrainingLayout.bal
+File54=TrendsLayout.bal
+File55=ViewSessionLayout.bal
 File6=bat_level_0.png
 File7=bat_level_1.png
 File8=bat_level_2.png
@@ -103,6 +104,7 @@ FileGroup51=Default Group
 FileGroup52=Default Group
 FileGroup53=Default Group
 FileGroup54=Default Group
+FileGroup55=Default Group
 FileGroup6=Default Group
 FileGroup7=Default Group
 FileGroup8=Default Group
@@ -182,7 +184,7 @@ Module6=AthleteSelectionPage
 Module7=AvatarHelper
 Module8=|relative|..\B4XMainPage
 Module9=B4XPageIndicator
-NumberOfFiles=54
+NumberOfFiles=55
 NumberOfLibraries=21
 NumberOfModules=52
 Version=13.3
@@ -232,6 +234,7 @@ Sub Globals
 
 	' Tab strip stuff
 	Private IntroTabStrip As TabStrip
+	Private IntroB4XPageIndicator As B4XPageIndicator
 	
 	Private IntroTabPanel1 As Panel
 	Private IntroBBCodeView1 As BBCodeView
@@ -241,9 +244,11 @@ Sub Globals
 	
 	Private IntroTabPanel3 As Panel
 	Private IntroBBCodeView3 As BBCodeView
-	Private IntroB4XPageIndicator As B4XPageIndicator
-	
+
+	Private IntroTabPanel4 As Panel
+	Private IntroBBCodeView4 As BBCodeView
 	' ---- End Intro stuff
+
 End Sub
 
 
@@ -287,6 +292,9 @@ Sub Activity_Create(FirstTime As Boolean)
 		Activity.LoadLayout("IntroLayout")
 	End If
 
+	IntroB4XPageIndicator.Count = 4
+	
+
 	' Tab 1
 	IntroTabStrip.LoadLayout("IntroTabPanel1Layout", "1")
 	Dim CompLogoWhiteFileName As String = "company_name_logo_white.png"
@@ -309,13 +317,25 @@ Sub Activity_Create(FirstTime As Boolean)
 	
 	' Tab 3
 	IntroTabStrip.LoadLayout("IntroTabPanel3Layout", "3")
-	IntroBBCodeView3.TextEngine.Initialize(IntroTabPanel2)
+	IntroBBCodeView3.TextEngine.Initialize(IntroTabPanel3)
 	Dim IntroImageFileName3 As String = "intro_smart_core.png"
 	Dim IntroImageWidth3 As Int = 5%x
 	Dim IntroImage3 As String = $"[Alignment=Center][img FileName="${IntroImageFileName3}" width="${IntroImageWidth3}" /][/Alignment]"$
 	Dim IntroDesc3 As String = $"[Alignment=Center][TextSize=25]Smart Core Device[/TextSize]${CRLF}${CRLF}Bluetooth EMG sensors that capture muscle activity in realtime to maximuze athletic performance.[/Alignment]"$
 	IntroBBCodeView3.Text = $"${IntroImage3}${CRLF}${CRLF}${IntroDesc3}"$
 	IntroBBCodeView3.Base_Resize(IntroBBCodeView3.mBase.Width, IntroBBCodeView3.mBase.Height)
+
+	' Tab 4
+	IntroTabStrip.LoadLayout("IntroTabPanel4Layout", "4")
+	IntroBBCodeView4.TextEngine.Initialize(IntroTabPanel4)
+	Dim IntroImageFileName4 As String = "intro_training.png"
+	Dim IntroImageWidth4 As Int = 5%x
+	Dim IntroImage4 As String = $"[Alignment=Center][img FileName="${IntroImageFileName4}" width="${IntroImageWidth4}" /][/Alignment]"$
+	Dim IntroDesc4 As String = $"[Alignment=Center][TextSize=25]Training[/TextSize]${CRLF}${CRLF}Library of curated workouts. Insights on muscle activation to imporove strength and conditioning.[/Alignment]"$
+	IntroBBCodeView4.Text = $"${IntroImage4}${CRLF}${CRLF}${IntroDesc4}"$
+	IntroBBCodeView4.Base_Resize(IntroBBCodeView4.mBase.Width, IntroBBCodeView4.mBase.Height)
+
+
 
 	' init the video loop stuff
 	IntroVidPlayer.Initialize("IntroVidPlayer")
