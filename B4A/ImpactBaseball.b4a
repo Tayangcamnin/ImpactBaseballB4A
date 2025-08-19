@@ -247,6 +247,8 @@ Sub Globals
 
 	Private IntroTabPanel4 As Panel
 	Private IntroBBCodeView4 As BBCodeView
+	
+	Private AutoAdvanceTimer As Timer
 	' ---- End Intro stuff
 
 End Sub
@@ -343,9 +345,22 @@ Sub Activity_Create(FirstTime As Boolean)
 	IntroSimpleExoPlayerView.Player = IntroVidPlayer
 	IntroVidPlayer.Position = 0
 	IntroVidPlayer.Play
+	
+	AutoAdvanceTimer.Initialize("AutoAdvance", 5000)
+	AutoAdvanceTimer.Enabled = True
 End Sub
 
 
+Public Sub AutoAdvance_Tick
+	Dim CurPage As Int = IntroTabStrip.CurrentPage
+	IntroTabStrip.ScrollTo(CurPage+1, True)
+	
+	If (CurPage == IntroTabStrip.CurrentPage) Then
+		' didn't scroll becase at the end
+		IntroTabStrip.ScrollTo(0, True)
+	End If
+	
+End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 ' Call like this: 
@@ -369,6 +384,7 @@ End Sub
 
 ' Continue button on intro clicked
 Private Sub IntroContinueLabel_Click
+	AutoAdvanceTimer.Enabled = False
 	IntroVidPlayer.Pause
 	IntroVidPlayer.Release
 	StartActivity(SecondActivity)
@@ -378,5 +394,7 @@ End Sub
 
 ' Called from UI when page is changed in tab strip
 Private Sub IntroTabStrip_PageSelected (Position As Int)
+	AutoAdvanceTimer.Enabled = False
 	IntroB4XPageIndicator.CurrentPage = Position
+	AutoAdvanceTimer.Enabled = True
 End Sub
