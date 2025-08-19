@@ -213,15 +213,24 @@ Sub Process_Globals
 End Sub
 
 Sub Globals
+	' ----- Splash stuff
 	Private SplashVersionLabel As Label
 	Private SplashImageView As ImageView
 	Private CompanyLogoImageView As ImageView
-	Private IntroContinueLabel As Label
+	' ---- End splash stuff
+	
+	
+	' ---- Intro stuff below here
+	Private IntroBigPanel As Panel			' holds everything in intro 
+
+	Private IntroContinueLabel As Label		' continue button
+
+	' Video loop playback stuff
 	Private IntroVideoPanel As Panel
 	Private IntroSimpleExoPlayerView As SimpleExoPlayerView
 	Private IntroVidPlayer As SimpleExoPlayer
-	'Private IntroBBCodeView As BBCodeView
-	Private IntroBigPanel As Panel
+
+	' Tab strip stuff
 	Private IntroTabStrip As TabStrip
 	
 	Private IntroTabPanel1 As Panel
@@ -233,6 +242,8 @@ Sub Globals
 	Private IntroTabPanel3 As Panel
 	Private IntroBBCodeView3 As BBCodeView
 	Private IntroB4XPageIndicator As B4XPageIndicator
+	
+	' ---- End Intro stuff
 End Sub
 
 
@@ -249,7 +260,6 @@ Sub Activity_Create(FirstTime As Boolean)
 
 	' The App Logo/Name (big image in center of page)
 	UiHelper.HorizCenterAndSetWidthInParent(SplashImageView, 100%x * 0.8)
-	'SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_FILENAME, SplashImageView.Width, SplashImageView.Height, True)
 	SplashImageView.Bitmap = LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_APP_LOGO_WHITE_FILENAME, SplashImageView.Width, SplashImageView.Height, True)
 	
 	' The small company logo at bottom of page
@@ -258,15 +268,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	CompanyLogoImageView.Top = 100%y - CompanyLogoImageView.Height - 100%y * 0.1
 	CompanyLogoImageView.Visible = False
 	
-	
-	'Eula has already been accepted.
-'	Sleep(2000)
-'	StartActivity(SecondActivity)
-'	Activity.Finish
-	
-	
 	Dim EulaHasBeenAccepted As Boolean = AppVars.SettingsGetEulaAccepted
-	'EulaHasBeenAccepted = False
 	
 	If (Not(EulaHasBeenAccepted)) Then
 		' Eula hasn't been accepted yet
@@ -283,23 +285,19 @@ Sub Activity_Create(FirstTime As Boolean)
 		'Eula has already been accepted.
 		Sleep(1700)
 		Activity.LoadLayout("IntroLayout")
-		'StartActivity(SecondActivity)
-		'Activity.Finish
 	End If
-	'IntroBBCodeView.TextEngine.Initialize(IntroBigPanel)
+
+	' Tab 1
+	IntroTabStrip.LoadLayout("IntroTabPanel1Layout", "1")
 	Dim CompLogoWhiteFileName As String = "company_name_logo_white.png"
 	Dim LogoWidth As Int = 25%x
 	Dim Logo As String = $"[Alignment=Center][img FileName="${CompLogoWhiteFileName}" width="${LogoWidth}" /][/Alignment]"$
-	Dim CoreImpactDesc As String = $"[Alignment=Center]Sports performance platform to help you${CRLF}be the best version of yourself[/Alignment]"$
-	'IntroBBCodeView.Text = $"${Logo}${CRLF}${CRLF}${CRLF}${CoreImpactDesc}"$
-	'IntroBBCodeView.Base_Resize(IntroBBCodeView.mBase.width, IntroBBCodeView.mBase.Height)
-
-	IntroTabStrip.LoadLayout("IntroTabPanel1Layout", "1")
+	Dim CoreImpactDesc As String = $"[Alignment=Center]Sports performance platform to help you be the best version of yourself[/Alignment]"$
 	IntroBBCodeView1.TextEngine.Initialize(IntroTabPanel1)
 	IntroBBCodeView1.Base_Resize(IntroBBCodeView1.mBase.Width, IntroBBCodeView1.mBase.Height)
 	IntroBBCodeView1.Text = $"${Logo}${CRLF}${CRLF}${CRLF}${CoreImpactDesc}"$
 	
-
+	' Tab 2
 	IntroTabStrip.LoadLayout("IntroTabPanel2Layout", "2")
 	IntroBBCodeView2.TextEngine.Initialize(IntroTabPanel2)
 	Dim IntroImageFileName2 As String = "intro_metrics.png"
@@ -309,7 +307,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	IntroBBCodeView2.Text = $"${IntroImage2}${CRLF}${CRLF}${CRLF}${IntroDesc2}"$
 	IntroBBCodeView2.Base_Resize(IntroBBCodeView2.mBase.Width, IntroBBCodeView2.mBase.Height)
 	
-	
+	' Tab 3
 	IntroTabStrip.LoadLayout("IntroTabPanel3Layout", "3")
 	IntroBBCodeView3.TextEngine.Initialize(IntroTabPanel2)
 	Dim IntroImageFileName3 As String = "intro_smart_core.png"
@@ -319,9 +317,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	IntroBBCodeView3.Text = $"${IntroImage3}${CRLF}${CRLF}${CRLF}${IntroDesc3}"$
 	IntroBBCodeView3.Base_Resize(IntroBBCodeView3.mBase.Width, IntroBBCodeView3.mBase.Height)
 
-	
-	
-
+	' init the video loop stuff
 	IntroVidPlayer.Initialize("IntroVidPlayer")
 	IntroVidPlayer.Prepare(IntroVidPlayer.CreateLoopSource(IntroVidPlayer.CreateFileSource(File.DirAssets, "intro_loop.mp4"), -1))
 	IntroSimpleExoPlayerView.Player = IntroVidPlayer
@@ -351,8 +347,7 @@ Private Sub CheckEula As ResumableSub
 End Sub
 
 
-'Program code should go into B4XMainPage and other pages.
-
+' Continue button on intro clicked
 Private Sub IntroContinueLabel_Click
 	IntroVidPlayer.Pause
 	IntroVidPlayer.Release
