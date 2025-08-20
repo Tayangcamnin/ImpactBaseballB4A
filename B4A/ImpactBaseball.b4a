@@ -18,39 +18,40 @@ File23=ExerListLayout.bal
 File24=heart_w_bolt.png
 File25=home.png
 File26=intro_loop.mp4
-File27=Intro_metrics.png
-File28=intro_smart_core.png
-File29=intro_training.png
+File27=intro_mask.png
+File28=Intro_metrics.png
+File29=intro_smart_core.png
 File3=app_logo_white.png
-File30=IntroLayout.bal
-File31=IntroTabPanel1Layout.bal
-File32=IntroTabPanel2Layout.bal
-File33=IntroTabPanel3Layout.bal
-File34=IntroTabPanel4Layout.bal
-File35=LicenseLayout.bal
-File36=LoginLayout.bal
-File37=lung.png
-File38=MainPage.bal
-File39=MetricsLayout.bal
+File30=intro_training.png
+File31=IntroLayout.bal
+File32=IntroTabPanel1Layout.bal
+File33=IntroTabPanel2Layout.bal
+File34=IntroTabPanel3Layout.bal
+File35=IntroTabPanel4Layout.bal
+File36=LicenseLayout.bal
+File37=LoginLayout.bal
+File38=lung.png
+File39=MainPage.bal
 File4=AthleteEditLayout.bal
-File40=PairingLayout.bal
-File41=profile_default_pic_general.png
-File42=profile_default_pic_hitting.png
-File43=profile_default_pic_pitching.png
-File44=RecordSessionLayout.bal
-File45=ScoreVisLayout.bal
-File46=sensor_config_1.txt
-File47=sensor_config_2.txt
-File48=SessionClvItemLayout.bal
-File49=SessionSelectionLayout.bal
+File40=MetricsLayout.bal
+File41=PairingLayout.bal
+File42=profile_default_pic_general.png
+File43=profile_default_pic_hitting.png
+File44=profile_default_pic_pitching.png
+File45=RecordSessionLayout.bal
+File46=ScoreVisLayout.bal
+File47=sensor_config_1.txt
+File48=sensor_config_2.txt
+File49=SessionClvItemLayout.bal
 File5=AthleteSelectionLayout.bal
-File50=SettingsLayout.bal
-File51=SplashLayout.bal
-File52=SplashLogo.png
-File53=toast_icon.png
-File54=TrainingLayout.bal
-File55=TrendsLayout.bal
-File56=ViewSessionLayout.bal
+File50=SessionSelectionLayout.bal
+File51=SettingsLayout.bal
+File52=SplashLayout.bal
+File53=SplashLogo.png
+File54=toast_icon.png
+File55=TrainingLayout.bal
+File56=TrendsLayout.bal
+File57=ViewSessionLayout.bal
 File6=bat_level_0.png
 File7=bat_level_1.png
 File8=bat_level_2.png
@@ -107,6 +108,7 @@ FileGroup53=Default Group
 FileGroup54=Default Group
 FileGroup55=Default Group
 FileGroup56=Default Group
+FileGroup57=Default Group
 FileGroup6=Default Group
 FileGroup7=Default Group
 FileGroup8=Default Group
@@ -186,7 +188,7 @@ Module6=AthleteSelectionPage
 Module7=AvatarHelper
 Module8=|relative|..\B4XMainPage
 Module9=B4XPageIndicator
-NumberOfFiles=56
+NumberOfFiles=57
 NumberOfLibraries=21
 NumberOfModules=52
 Version=13.3
@@ -213,6 +215,8 @@ Version=13.3
 Sub Process_Globals
 	'Public ActionBarHomeClicked As Boolean
 	
+	Private AutoAdvanceTimer As Timer
+	Private VideoHasStarted As Boolean = False
 
 End Sub
 
@@ -250,15 +254,23 @@ Sub Globals
 	Private IntroTabPanel4 As Panel
 	Private IntroBBCodeView4 As BBCodeView
 	
-	Private AutoAdvanceTimer As Timer
 	' ---- End Intro stuff
 
+	Private IntroVideoMaskPanel As Panel
 End Sub
 
+
+Public Sub DoActivityCreateFirstTime
+	
+End Sub
 
 
 Sub Activity_Create(FirstTime As Boolean)
 	Activity.LoadLayout("SplashLayout")
+
+	If (FirstTime) Then
+		DoActivityCreateFirstTime
+	End If
 
 	' Set the page background color
 	Dim ActDrawable As ColorDrawable
@@ -298,7 +310,6 @@ Sub Activity_Create(FirstTime As Boolean)
 
 	IntroB4XPageIndicator.Count = 4
 	
-
 	' Tab 1
 	IntroTabStrip.LoadLayout("IntroTabPanel1Layout", "1")
 	Dim CompLogoWhiteFileName As String = "company_name_logo_white.png"
@@ -313,9 +324,9 @@ Sub Activity_Create(FirstTime As Boolean)
 	IntroTabStrip.LoadLayout("IntroTabPanel2Layout", "2")
 	IntroBBCodeView2.TextEngine.Initialize(IntroTabPanel2)
 	Dim IntroImageFileName2 As String = "intro_metrics.png"
-	Dim IntroImageWidth2 As Int = 5%x
+	Dim IntroImageWidth2 As Int = 10%x
 	Dim IntroImage2 As String = $"[Alignment=Center][img FileName="${IntroImageFileName2}" width="${IntroImageWidth2}" /][/Alignment]"$
-	Dim IntroDesc2 As String = $"[Alignment=Center][TextSize=25]Metrics and Heatmap Analysis[/TextSize]${CRLF}${CRLF}Manage muscle activation through the heat map analysis as well as heartrate and respiratory rate.[/Alignment]"$
+	Dim IntroDesc2 As String = $"[Alignment=Center][TextSize=25]Metrics and Heatmap[/TextSize]${CRLF}${CRLF}Manage muscle activation through the heat map analysis as well as heartrate and respiratory rate.[/Alignment]"$
 	IntroBBCodeView2.Text = $"${IntroImage2}${CRLF}${CRLF}${IntroDesc2}"$
 	IntroBBCodeView2.Base_Resize(IntroBBCodeView2.mBase.Width, IntroBBCodeView2.mBase.Height)
 	
@@ -323,7 +334,7 @@ Sub Activity_Create(FirstTime As Boolean)
 	IntroTabStrip.LoadLayout("IntroTabPanel3Layout", "3")
 	IntroBBCodeView3.TextEngine.Initialize(IntroTabPanel3)
 	Dim IntroImageFileName3 As String = "intro_smart_core.png"
-	Dim IntroImageWidth3 As Int = 5%x
+	Dim IntroImageWidth3 As Int = 7%x
 	Dim IntroImage3 As String = $"[Alignment=Center][img FileName="${IntroImageFileName3}" width="${IntroImageWidth3}" /][/Alignment]"$
 	Dim IntroDesc3 As String = $"[Alignment=Center][TextSize=25]Smart Core Device[/TextSize]${CRLF}${CRLF}Bluetooth EMG sensors that capture muscle activity in realtime to maximuze athletic performance.[/Alignment]"$
 	IntroBBCodeView3.Text = $"${IntroImage3}${CRLF}${CRLF}${IntroDesc3}"$
@@ -333,13 +344,14 @@ Sub Activity_Create(FirstTime As Boolean)
 	IntroTabStrip.LoadLayout("IntroTabPanel4Layout", "4")
 	IntroBBCodeView4.TextEngine.Initialize(IntroTabPanel4)
 	Dim IntroImageFileName4 As String = "intro_training.png"
-	Dim IntroImageWidth4 As Int = 5%x
+	Dim IntroImageWidth4 As Int = 7%x
 	Dim IntroImage4 As String = $"[Alignment=Center][img FileName="${IntroImageFileName4}" width="${IntroImageWidth4}" /][/Alignment]"$
 	Dim IntroDesc4 As String = $"[Alignment=Center][TextSize=25]Training[/TextSize]${CRLF}${CRLF}Library of curated workouts. Insights on muscle activation to imporove strength and conditioning.[/Alignment]"$
 	IntroBBCodeView4.Text = $"${IntroImage4}${CRLF}${CRLF}${IntroDesc4}"$
 	IntroBBCodeView4.Base_Resize(IntroBBCodeView4.mBase.Width, IntroBBCodeView4.mBase.Height)
 
-
+	Dim xui As XUI
+	IntroVideoMaskPanel.SetBackgroundImage(xui.LoadBitmapResize(File.DirAssets, "intro_mask.png", IntroVideoPanel.Width, IntroVideoPanel.Height, False))
 
 	' init the video loop stuff
 	IntroVidPlayer.Initialize("IntroVidPlayer")
@@ -350,6 +362,42 @@ Sub Activity_Create(FirstTime As Boolean)
 	
 	AutoAdvanceTimer.Initialize("AutoAdvance", 5000)
 	AutoAdvanceTimer.Enabled = True
+	
+	VideoHasStarted = True
+	
+End Sub
+
+
+Public Sub Activity_Stop
+	
+End Sub
+
+Public Sub Activity_Pause(UserClosed As Boolean)
+
+	If (VideoHasStarted) Then
+		IntroVidPlayer.Volume = 0
+	End If
+
+'	AutoAdvanceTimer.Enabled = False
+'	If (VideoHasStarted) Then
+'		IntroVidPlayer.Pause
+'		IntroVidPlayer.Release
+'	End If
+
+End Sub
+
+
+Public Sub Activity_Resume
+
+'	If (VideoHasStarted) Then
+'		IntroVidPlayer.Initialize("IntroVidPlayer")
+'		IntroVidPlayer.Prepare(IntroVidPlayer.CreateLoopSource(IntroVidPlayer.CreateFileSource(File.DirAssets, "intro_loop.mp4"), -1))
+'		IntroSimpleExoPlayerView.Player = IntroVidPlayer
+'		IntroVidPlayer.Position = 0
+'		IntroVidPlayer.Play
+'		AutoAdvanceTimer.Enabled = True
+'	End If
+
 End Sub
 
 
@@ -400,3 +448,4 @@ Private Sub IntroTabStrip_PageSelected (Position As Int)
 	IntroB4XPageIndicator.CurrentPage = Position
 	AutoAdvanceTimer.Enabled = True
 End Sub
+
