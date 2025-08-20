@@ -217,6 +217,11 @@ Sub Process_Globals
 	
 	Private AutoAdvanceTimer As Timer
 	Private VideoHasStarted As Boolean = False
+	
+	Private IntroText1 As String = ""
+	Private IntroText2 As String = ""
+	Private IntroText3 As String = ""
+	Private IntroText4 As String = ""
 
 End Sub
 
@@ -257,11 +262,40 @@ Sub Globals
 	' ---- End Intro stuff
 
 	Private IntroVideoMaskPanel As Panel
+	
 End Sub
 
 
 Public Sub DoActivityCreateFirstTime
+
+	' Intro Tab 1
+	Dim IntroImageFileName1 As String = "company_name_logo_white.png"
+	Dim IntroImageWidth1 As Int = 25%x
+	Dim IntroImage1 As String = $"[Alignment=Center][img FileName="${IntroImageFileName1}" width="${IntroImageWidth1}" /][/Alignment]"$
+	Dim IntroDesc1 As String = $"[Alignment=Center]Sports performance platform to help you be the best version of yourself[/Alignment]"$
+	IntroText1 = $"${IntroImage1}${CRLF}${CRLF}${CRLF}${IntroDesc1}"$
+
+	' Intro Tab 2
+	Dim IntroImageFileName2 As String = "intro_metrics.png"
+	Dim IntroImageWidth2 As Int = 10%x
+	Dim IntroImage2 As String = $"[Alignment=Center][img FileName="${IntroImageFileName2}" width="${IntroImageWidth2}" /][/Alignment]"$
+	Dim IntroDesc2 As String = $"[Alignment=Center][TextSize=25]Metrics and Heatmap[/TextSize]${CRLF}${CRLF}Manage muscle activation through the heat map analysis as well as heartrate and respiratory rate.[/Alignment]"$
+	IntroText2 = $"${IntroImage2}${CRLF}${CRLF}${IntroDesc2}"$
 	
+	' Intro Tab 3
+	Dim IntroImageFileName3 As String = "intro_smart_core.png"
+	Dim IntroImageWidth3 As Int = 7%x
+	Dim IntroImage3 As String = $"[Alignment=Center][img FileName="${IntroImageFileName3}" width="${IntroImageWidth3}" /][/Alignment]"$
+	Dim IntroDesc3 As String = $"[Alignment=Center][TextSize=25]Smart Core Device[/TextSize]${CRLF}${CRLF}Bluetooth EMG sensors that capture muscle activity in realtime to maximuze athletic performance.[/Alignment]"$
+	IntroText3 = $"${IntroImage3}${CRLF}${CRLF}${IntroDesc3}"$
+	
+	' Intro Tab 4
+	Dim IntroImageFileName4 As String = "intro_training.png"
+	Dim IntroImageWidth4 As Int = 7%x
+	Dim IntroImage4 As String = $"[Alignment=Center][img FileName="${IntroImageFileName4}" width="${IntroImageWidth4}" /][/Alignment]"$
+	Dim IntroDesc4 As String = $"[Alignment=Center][TextSize=25]Training[/TextSize]${CRLF}${CRLF}Library of curated workouts. Insights on muscle activation to imporove strength and conditioning.[/Alignment]"$
+	IntroText4 = $"${IntroImage4}${CRLF}${CRLF}${IntroDesc4}"$
+
 End Sub
 
 
@@ -297,7 +331,8 @@ Sub Activity_Create(FirstTime As Boolean)
 		If (Result) Then
 			'EULA accepted
 			AppVars.SettingsSetEulaAccpeted(True)
-			Activity.LoadLayout("IntroLayout")
+			'Activity.LoadLayout("IntroLayout")
+			LoadIntro
 		Else
 			'EULA declined
 			UiHelper.ExitThisApp
@@ -305,50 +340,39 @@ Sub Activity_Create(FirstTime As Boolean)
 	Else
 		'Eula has already been accepted.
 		Sleep(1700)
-		Activity.LoadLayout("IntroLayout")
+		'Activity.LoadLayout("IntroLayout")
+		LoadIntro
 	End If
 
+
+	
+End Sub
+
+
+Public Sub LoadIntro
+	Activity.LoadLayout("IntroLayout")
+	
 	IntroB4XPageIndicator.Count = 4
 	
 	' Tab 1
 	IntroTabStrip.LoadLayout("IntroTabPanel1Layout", "1")
-	Dim CompLogoWhiteFileName As String = "company_name_logo_white.png"
-	Dim LogoWidth As Int = 25%x
-	Dim Logo As String = $"[Alignment=Center][img FileName="${CompLogoWhiteFileName}" width="${LogoWidth}" /][/Alignment]"$
-	Dim CoreImpactDesc As String = $"[Alignment=Center]Sports performance platform to help you be the best version of yourself[/Alignment]"$
 	IntroBBCodeView1.TextEngine.Initialize(IntroTabPanel1)
-	IntroBBCodeView1.Base_Resize(IntroBBCodeView1.mBase.Width, IntroBBCodeView1.mBase.Height)
-	IntroBBCodeView1.Text = $"${Logo}${CRLF}${CRLF}${CRLF}${CoreImpactDesc}"$
+	IntroBBCodeView1.Text = IntroText1
 	
 	' Tab 2
 	IntroTabStrip.LoadLayout("IntroTabPanel2Layout", "2")
 	IntroBBCodeView2.TextEngine.Initialize(IntroTabPanel2)
-	Dim IntroImageFileName2 As String = "intro_metrics.png"
-	Dim IntroImageWidth2 As Int = 10%x
-	Dim IntroImage2 As String = $"[Alignment=Center][img FileName="${IntroImageFileName2}" width="${IntroImageWidth2}" /][/Alignment]"$
-	Dim IntroDesc2 As String = $"[Alignment=Center][TextSize=25]Metrics and Heatmap[/TextSize]${CRLF}${CRLF}Manage muscle activation through the heat map analysis as well as heartrate and respiratory rate.[/Alignment]"$
-	IntroBBCodeView2.Text = $"${IntroImage2}${CRLF}${CRLF}${IntroDesc2}"$
-	IntroBBCodeView2.Base_Resize(IntroBBCodeView2.mBase.Width, IntroBBCodeView2.mBase.Height)
+	IntroBBCodeView2.Text = IntroText2
 	
 	' Tab 3
 	IntroTabStrip.LoadLayout("IntroTabPanel3Layout", "3")
 	IntroBBCodeView3.TextEngine.Initialize(IntroTabPanel3)
-	Dim IntroImageFileName3 As String = "intro_smart_core.png"
-	Dim IntroImageWidth3 As Int = 7%x
-	Dim IntroImage3 As String = $"[Alignment=Center][img FileName="${IntroImageFileName3}" width="${IntroImageWidth3}" /][/Alignment]"$
-	Dim IntroDesc3 As String = $"[Alignment=Center][TextSize=25]Smart Core Device[/TextSize]${CRLF}${CRLF}Bluetooth EMG sensors that capture muscle activity in realtime to maximuze athletic performance.[/Alignment]"$
-	IntroBBCodeView3.Text = $"${IntroImage3}${CRLF}${CRLF}${IntroDesc3}"$
-	IntroBBCodeView3.Base_Resize(IntroBBCodeView3.mBase.Width, IntroBBCodeView3.mBase.Height)
+	IntroBBCodeView3.Text = IntroText3
 
 	' Tab 4
 	IntroTabStrip.LoadLayout("IntroTabPanel4Layout", "4")
 	IntroBBCodeView4.TextEngine.Initialize(IntroTabPanel4)
-	Dim IntroImageFileName4 As String = "intro_training.png"
-	Dim IntroImageWidth4 As Int = 7%x
-	Dim IntroImage4 As String = $"[Alignment=Center][img FileName="${IntroImageFileName4}" width="${IntroImageWidth4}" /][/Alignment]"$
-	Dim IntroDesc4 As String = $"[Alignment=Center][TextSize=25]Training[/TextSize]${CRLF}${CRLF}Library of curated workouts. Insights on muscle activation to imporove strength and conditioning.[/Alignment]"$
-	IntroBBCodeView4.Text = $"${IntroImage4}${CRLF}${CRLF}${IntroDesc4}"$
-	IntroBBCodeView4.Base_Resize(IntroBBCodeView4.mBase.Width, IntroBBCodeView4.mBase.Height)
+	IntroBBCodeView4.Text = IntroText4
 
 	Dim xui As XUI
 	IntroVideoMaskPanel.SetBackgroundImage(xui.LoadBitmapResize(File.DirAssets, "intro_mask.png", IntroVideoPanel.Width, IntroVideoPanel.Height, False))
@@ -358,46 +382,33 @@ Sub Activity_Create(FirstTime As Boolean)
 	IntroVidPlayer.Prepare(IntroVidPlayer.CreateLoopSource(IntroVidPlayer.CreateFileSource(File.DirAssets, "intro_loop.mp4"), -1))
 	IntroSimpleExoPlayerView.Player = IntroVidPlayer
 	IntroVidPlayer.Position = 0
+	IntroVidPlayer.Volume = 0.5
 	IntroVidPlayer.Play
 	
 	AutoAdvanceTimer.Initialize("AutoAdvance", 5000)
 	AutoAdvanceTimer.Enabled = True
 	
 	VideoHasStarted = True
-	
-End Sub
-
-
-Public Sub Activity_Stop
-	
 End Sub
 
 Public Sub Activity_Pause(UserClosed As Boolean)
 
 	If (VideoHasStarted) Then
-		IntroVidPlayer.Volume = 0
+		AutoAdvanceTimer.Enabled = False
+		IntroVidPlayer.Volume = 0.0
+		IntroVidPlayer.Release
+		Activity.Finish
 	End If
-
-'	AutoAdvanceTimer.Enabled = False
-'	If (VideoHasStarted) Then
-'		IntroVidPlayer.Pause
-'		IntroVidPlayer.Release
-'	End If
 
 End Sub
 
 
 Public Sub Activity_Resume
-
-'	If (VideoHasStarted) Then
-'		IntroVidPlayer.Initialize("IntroVidPlayer")
-'		IntroVidPlayer.Prepare(IntroVidPlayer.CreateLoopSource(IntroVidPlayer.CreateFileSource(File.DirAssets, "intro_loop.mp4"), -1))
-'		IntroSimpleExoPlayerView.Player = IntroVidPlayer
-'		IntroVidPlayer.Position = 0
-'		IntroVidPlayer.Play
-'		AutoAdvanceTimer.Enabled = True
-'	End If
-
+	If (VideoHasStarted) Then
+		AutoAdvanceTimer.Enabled = True
+	Else
+		'LogColor("Resumed but video not yet started", Colors.Blue)
+	End If
 End Sub
 
 
