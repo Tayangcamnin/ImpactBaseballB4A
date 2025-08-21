@@ -66,6 +66,10 @@ Sub Class_Globals
 	Private DashboardRecordSessionPanel As Panel 'ignore
 	Private RecordSessionB4XImageView As B4XImageView 'ignore
 	Private RecordSessionLabel As Label 'ignore
+	Private DashboardPrecisionScoreLabel As Label 'ignore
+	Private DashboardImpactScoreLabel As Label 'ignore
+	Private DashboardRankingLabel As Label 'ignore
+	
 End Sub
 
 Public Sub Initialize
@@ -200,6 +204,75 @@ Private Sub ConfirmWithUser(Title As String, ConfirmMsg As String) As ResumableS
 End Sub
 
 
+' calculate the athlete's imapact score, precision score and ranking
+' then update the UI to match.
+
+Private Sub UpdateScoresAndRanking
+	Dim SessionScoreSum As Int = 0
+	Dim AthleteImpactScore As Double = 0.0
+	Dim AthletePrecisionScore As Double = 0.0
+	Dim AthleteBestSessionScore As Double = 0.0
+	Dim CurSessBriefList As List
+	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs
+
+	If (CurSessBriefList.Size > 0) Then
+		' we have sessions so calculate the overall impact score for all sessions
+		If (AppVars.SettingsGetUseEnhancedSamples) Then
+			' using enhanced scores
+			For Each OneBrief As SessionBriefData In CurSessBriefList
+				SessionScoreSum = SessionScoreSum + OneBrief.SessionScoreEnh
+				If (OneBrief.SessionScoreEnh > AthleteBestSessionScore) Then
+					AthleteBestSessionScore = OneBrief.SessionScoreEnh
+				End If
+			Next
+		Else
+			' using raw scores
+			For Each OneBrief As SessionBriefData In CurSessBriefList
+				SessionScoreSum = SessionScoreSum + OneBrief.SessionScoreRaw
+				If (OneBrief.SessionScoreRaw > AthleteBestSessionScore) Then
+					AthleteBestSessionScore = OneBrief.SessionScoreRaw
+				End If
+			Next
+		End If
+		AthleteImpactScore = SessionScoreSum / CurSessBriefList.Size
+	End If
+	DashboardImpactScoreLabel.Text = "Impact" & CRLF & "Score" & CRLF & NumberFormat(AthleteImpactScore, 1, 1)
+
+	' For now use the athlete rank label to show the best score.
+	DashboardRankingLabel.Text = "Best" & CRLF & "Session" & CRLF & NumberFormat(AthleteBestSessionScore, 1, 1)
+	Dim DevSqrSum As Double = 0.0
+	
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		' using enhanced scores
+		For Each OneBrief As SessionBriefData In CurSessBriefList
+			Dim OneDeviation As Double = OneBrief.SessionScoreEnh - AthleteImpactScore
+			DevSqrSum = DevSqrSum + (OneDeviation * OneDeviation)
+		Next
+	Else
+		' using raw scores
+		For Each OneBrief As SessionBriefData In CurSessBriefList
+			For Each OneBrief As SessionBriefData In CurSessBriefList
+				Dim OneDeviation As Double = OneBrief.SessionScoreRaw - AthleteImpactScore
+				DevSqrSum = DevSqrSum + (OneDeviation * OneDeviation)
+			Next
+		Next
+	End If
+	
+	Dim Variance As Double = 0.0
+	If (CurSessBriefList.Size > 0) Then
+		If (CurSessBriefList.Size > 1) Then
+			Variance = DevSqrSum / CurSessBriefList.Size - 1
+		Else
+			Variance = DevSqrSum / CurSessBriefList.Size
+		End If
+		Dim StdDev As Double = Sqrt(Variance)  ' the standard deviation for all sessions
+		AthletePrecisionScore = 100.0 - StdDev
+	End If
+	DashboardPrecisionScoreLabel.Text = "Precision" & CRLF & "Score" & CRLF & NumberFormat(AthletePrecisionScore, 1, 1)
+	
+	
+	
+End Sub
 
 ' Call like this: 
 '    Wait For (MessageToUser(Title, ConfirmMsg)) Complete (Result As Boolean)
@@ -685,12 +758,11 @@ Private Sub B4XPage_Appear
 
 	MainDashboardGreetingLabel.Text = AthDisplay
 
-	'CheckPermissions
-
-	
 	If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
 		CheckFirstSetupTimer.Enabled = True
 	End If
+
+	UpdateScoresAndRanking
 
 	CI_CoreInterface.StopAllScanning(False)
 	
