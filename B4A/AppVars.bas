@@ -84,6 +84,7 @@ Sub Process_Globals
 	
 	Private Const KEY_INSTALLED_DISPLAY_STR_VER As String = "InstalledDisplayStrVer"
 
+	Private Const KEY_INTRO_MUTE As String = "IntroMute"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -285,6 +286,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_BACKAVATAR_PACK_INSTALLED, AppConsts.BACKAVATAR_PACK_INSTALLED_DEFAULT)
 	
 	SettingsDefaultMap.Put(KEY_INSTALLED_DISPLAY_STR_VER, "v0.0.0-dev b0")
+	SettingsDefaultMap.Put(KEY_INTRO_MUTE, AppConsts.INTRO_MUTE_DEFAULT)
 	
 End Sub
 
@@ -423,6 +425,20 @@ End Sub
 
 
 ''''
+
+' Gets and returns the current log level setting
+Public Sub SettingsGetIntroMute As Boolean
+	Return SettingsGetBoolean(KEY_INTRO_MUTE)
+End Sub
+
+' Sets the Log Level etting.  It will be persisted in settings file
+Public Sub SettingsSetIntroMute(NewVal As Boolean)
+	SettingsSetBoolean(KEY_INTRO_MUTE, NewVal)
+End Sub
+
+''''
+
+
 
 ' Gets and returns the current log level setting
 Public Sub SettingsGetLogEnabled As Boolean
