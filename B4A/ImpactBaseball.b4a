@@ -222,6 +222,10 @@ Sub Process_Globals
 	Private IntroText2 As String = ""
 	Private IntroText3 As String = ""
 	Private IntroText4 As String = ""
+	
+	Private MuteIsOnChar As String = ""
+	Private MuteIsOffChar As String = ""
+	Private INTRO_VOLUME As Double = 0.5		' volume when not muted 0.0 - 1.0
 
 End Sub
 
@@ -263,6 +267,7 @@ Sub Globals
 
 	Private IntroVideoMaskPanel As Panel
 	
+	Private IntroMuteOnOffLabel As Label
 End Sub
 
 
@@ -331,7 +336,6 @@ Sub Activity_Create(FirstTime As Boolean)
 		If (Result) Then
 			'EULA accepted
 			AppVars.SettingsSetEulaAccpeted(True)
-			'Activity.LoadLayout("IntroLayout")
 			LoadIntro
 		Else
 			'EULA declined
@@ -340,7 +344,6 @@ Sub Activity_Create(FirstTime As Boolean)
 	Else
 		'Eula has already been accepted.
 		Sleep(1700)
-		'Activity.LoadLayout("IntroLayout")
 		LoadIntro
 	End If
 
@@ -382,8 +385,11 @@ Public Sub LoadIntro
 	IntroVidPlayer.Prepare(IntroVidPlayer.CreateLoopSource(IntroVidPlayer.CreateFileSource(File.DirAssets, "intro_loop.mp4"), -1))
 	IntroSimpleExoPlayerView.Player = IntroVidPlayer
 	IntroVidPlayer.Position = 0
-	IntroVidPlayer.Volume = 0.5
+	IntroVidPlayer.Volume = INTRO_VOLUME
 	IntroVidPlayer.Play
+	
+	IntroMuteOnOffLabel.Text = MuteIsOffChar
+	IntroMuteOnOffLabel.BringToFront
 	
 	AutoAdvanceTimer.Initialize("AutoAdvance", 5000)
 	AutoAdvanceTimer.Enabled = True
@@ -460,3 +466,22 @@ Private Sub IntroTabStrip_PageSelected (Position As Int)
 	AutoAdvanceTimer.Enabled = True
 End Sub
 
+
+
+Private Sub IntroMuteOnOffLabel_Click
+	If (Not(VideoHasStarted)) Then
+		' video not started yet, just return
+		Return
+	End If
+	
+	If (IntroVidPlayer.Volume <> 0.0) Then
+		' Sound is on / not muted
+		IntroVidPlayer.Volume = 0
+		IntroMuteOnOffLabel.Text = MuteIsOnChar
+		
+	Else
+		' Sound is off / is muted
+		IntroVidPlayer.Volume = INTRO_VOLUME
+		IntroMuteOnOffLabel.Text = MuteIsOffChar
+	End If
+End Sub
