@@ -211,6 +211,7 @@ Private Sub UpdateScoresAndRanking
 	Dim SessionScoreSum As Int = 0
 	Dim AthleteImpactScore As Double = 0.0
 	Dim AthletePrecisionScore As Double = 0.0
+	Dim AthleteBestSessionScore As Double = 0.0
 	Dim CurSessBriefList As List
 	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs
 
@@ -220,26 +221,31 @@ Private Sub UpdateScoresAndRanking
 			' using enhanced scores
 			For Each OneBrief As SessionBriefData In CurSessBriefList
 				SessionScoreSum = SessionScoreSum + OneBrief.SessionScoreEnh
+				If (OneBrief.SessionScoreEnh > AthleteBestSessionScore) Then
+					AthleteBestSessionScore = OneBrief.SessionScoreEnh
+				End If
 			Next
 		Else
 			' using raw scores
 			For Each OneBrief As SessionBriefData In CurSessBriefList
 				SessionScoreSum = SessionScoreSum + OneBrief.SessionScoreRaw
+				If (OneBrief.SessionScoreRaw > AthleteBestSessionScore) Then
+					AthleteBestSessionScore = OneBrief.SessionScoreRaw
+				End If
 			Next
 		End If
 		AthleteImpactScore = SessionScoreSum / CurSessBriefList.Size
 	End If
 	DashboardImpactScoreLabel.Text = "Impact" & CRLF & "Score" & CRLF & NumberFormat(AthleteImpactScore, 1, 1)
-	
-	'Dim DeviationSquareList As List ' list of deviations squared values for each datapoint. these are doubles
-	'DeviationSquareList.Initialize
+
+	' For now use the athlete rank label to show the best score.
+	DashboardRankingLabel.Text = "Best" & CRLF & "Session" & CRLF & NumberFormat(AthleteBestSessionScore, 1, 1)
 	Dim DevSqrSum As Double = 0.0
 	
 	If (AppVars.SettingsGetUseEnhancedSamples) Then
 		' using enhanced scores
 		For Each OneBrief As SessionBriefData In CurSessBriefList
 			Dim OneDeviation As Double = OneBrief.SessionScoreEnh - AthleteImpactScore
-			'DeviationSquareList.Add(OneDeviation * OneDeviation)
 			DevSqrSum = DevSqrSum + (OneDeviation * OneDeviation)
 		Next
 	Else
@@ -247,7 +253,6 @@ Private Sub UpdateScoresAndRanking
 		For Each OneBrief As SessionBriefData In CurSessBriefList
 			For Each OneBrief As SessionBriefData In CurSessBriefList
 				Dim OneDeviation As Double = OneBrief.SessionScoreRaw - AthleteImpactScore
-				'DeviationSquareList.Add(OneDeviation * OneDeviation)
 				DevSqrSum = DevSqrSum + (OneDeviation * OneDeviation)
 			Next
 		Next
@@ -260,10 +265,13 @@ Private Sub UpdateScoresAndRanking
 		Else
 			Variance = DevSqrSum / CurSessBriefList.Size
 		End If
-		Dim StdDev As Double = Sqrt(Variance)
+		Dim StdDev As Double = Sqrt(Variance)  ' the standard deviation for all sessions
 		AthletePrecisionScore = 100.0 - StdDev
 	End If
 	DashboardPrecisionScoreLabel.Text = "Precision" & CRLF & "Score" & CRLF & NumberFormat(AthletePrecisionScore, 1, 1)
+	
+	
+	
 End Sub
 
 ' Call like this: 
