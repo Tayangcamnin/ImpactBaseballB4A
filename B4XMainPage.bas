@@ -25,6 +25,15 @@ Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
 
+	Dim SCORE_TEXT_COLOR As Int = Colors.RGB(220, 220, 220)
+	Dim SCORE_NUM_COLOR As Int = Colors.White
+	Dim SCORE_TEXT_SIZE As Int = 20
+	Dim SCORE_NUM_SIZE As Int = 30
+	Dim IMPACT_SCORE_TITLE As String = "Impact" & CRLF & "Score" & CRLF
+	Dim PRECISION_SCORE_TITLE As String = "Precision" & CRLF & "Score" & CRLF
+	Dim BEST_SESSION_TITLE As String = "Best" & CRLF & "Session" & CRLF
+	
+
 	Private MainDashboardVersionLabel As Label 'ignore
 	Private MainDashboardGreetingLabel As Label 'ignore
 	Private MainDashboardProfileB4XImageView As B4XImageView 'ignore
@@ -236,10 +245,11 @@ Private Sub UpdateScoresAndRanking
 		End If
 		AthleteImpactScore = SessionScoreSum / CurSessBriefList.Size
 	End If
-	DashboardImpactScoreLabel.Text = "Impact" & CRLF & "Score" & CRLF & NumberFormat(AthleteImpactScore, 1, 1)
+
+	DashboardImpactScoreLabel.Text = CreateScoreCSB(IMPACT_SCORE_TITLE, AthleteImpactScore)
 
 	' For now use the athlete rank label to show the best score.
-	DashboardRankingLabel.Text = "Best" & CRLF & "Session" & CRLF & NumberFormat(AthleteBestSessionScore, 1, 1)
+	DashboardRankingLabel.Text = CreateScoreCSB(BEST_SESSION_TITLE, AthleteBestSessionScore)
 	Dim DevSqrSum As Double = 0.0
 	
 	If (AppVars.SettingsGetUseEnhancedSamples) Then
@@ -268,11 +278,22 @@ Private Sub UpdateScoresAndRanking
 		Dim StdDev As Double = Sqrt(Variance)  ' the standard deviation for all sessions
 		AthletePrecisionScore = 100.0 - StdDev
 	End If
-	DashboardPrecisionScoreLabel.Text = "Precision" & CRLF & "Score" & CRLF & NumberFormat(AthletePrecisionScore, 1, 1)
-	
-	
+	DashboardPrecisionScoreLabel.Text = CreateScoreCSB(PRECISION_SCORE_TITLE, AthletePrecisionScore)
 	
 End Sub
+
+Private Sub CreateScoreCSB(TextPart As String, ScorePart As Double) As CSBuilder
+
+	Dim csb As CSBuilder
+	csb.Initialize
+	csb.Color(SCORE_TEXT_COLOR).Size(SCORE_TEXT_SIZE).Append(TextPart).PopAll
+	csb.Color(SCORE_NUM_COLOR).Size(SCORE_NUM_SIZE).Bold.Append(NumberFormat(ScorePart, 1, 1))
+	Return csb.PopAll
+End Sub
+
+
+
+
 
 ' Call like this: 
 '    Wait For (MessageToUser(Title, ConfirmMsg)) Complete (Result As Boolean)
