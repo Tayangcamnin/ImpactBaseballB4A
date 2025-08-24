@@ -31,7 +31,7 @@ Sub Class_Globals
 	Dim SCORE_NUM_SIZE As Int = 30
 	Dim IMPACT_SCORE_TITLE As String = "Impact" & CRLF & "Score" & CRLF
 	Dim PRECISION_SCORE_TITLE As String = "Precision" & CRLF & "Score" & CRLF
-	Dim BEST_SESSION_TITLE As String = "Best" & CRLF & "Session" & CRLF
+	Dim BEST_SCORE_TITLE As String = "Best" & CRLF & "Session" & CRLF
 	
 
 	Private MainDashboardVersionLabel As Label 'ignore
@@ -77,7 +77,7 @@ Sub Class_Globals
 	Private RecordSessionLabel As Label 'ignore
 	Private DashboardPrecisionScoreLabel As Label 'ignore
 	Private DashboardImpactScoreLabel As Label 'ignore
-	Private DashboardRankingLabel As Label 'ignore
+	Private DashboardBestScoreLabel As Label 'ignore
 	
 	Private DashboardRankPanel As Panel 'ignore
 	Private DashboardSmallRankLabel As Label 'ignore
@@ -251,7 +251,7 @@ Private Sub UpdateScoresAndRanking
 	DashboardImpactScoreLabel.Text = CreateScoreCSB(IMPACT_SCORE_TITLE, AthleteImpactScore)
 
 	' For now use the athlete rank label to show the best score.
-	DashboardRankingLabel.Text = CreateScoreCSB(BEST_SESSION_TITLE, AthleteBestSessionScore)
+	DashboardBestScoreLabel.Text = CreateScoreCSB(BEST_SCORE_TITLE, AthleteBestSessionScore)
 	Dim DevSqrSum As Double = 0.0
 	
 	If (AppVars.SettingsGetUseEnhancedSamples) Then
@@ -299,7 +299,7 @@ Private Sub CreateScoreCSB(TextPart As String, ScorePart As Double) As CSBuilder
 
 	Dim csb As CSBuilder
 	csb.Initialize
-	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE).Append(TextPart).PopAll
+	csb.Color(SCORE_TEXT_COLOR).Size(SCORE_TEXT_SIZE).Append(TextPart).PopAll
 	csb.Color(SCORE_NUM_COLOR).Size(SCORE_NUM_SIZE).Bold.Append(NumberFormat(ScorePart, 1, 1))
 	Return csb.PopAll
 End Sub
