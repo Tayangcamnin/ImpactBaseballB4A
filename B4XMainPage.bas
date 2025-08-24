@@ -79,6 +79,8 @@ Sub Class_Globals
 	Private DashboardImpactScoreLabel As Label 'ignore
 	Private DashboardRankingLabel As Label 'ignore
 	
+	Private DashboardRankPanel As Panel 'ignore
+	Private DashboardSmallRankLabel As Label 'ignore
 End Sub
 
 Public Sub Initialize
@@ -280,13 +282,24 @@ Private Sub UpdateScoresAndRanking
 	End If
 	DashboardPrecisionScoreLabel.Text = CreateScoreCSB(PRECISION_SCORE_TITLE, AthletePrecisionScore)
 	
+	UpdateRanking
+	
+End Sub
+
+Private Sub UpdateRanking
+	Dim csb As CSBuilder
+	csb.Initialize
+	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE).VerticalAlign(-10).Append("#").PopAll
+	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE * 1.2).Bold.Append("19").PopAll
+	DashboardSmallRankLabel.Text = csb
+	
 End Sub
 
 Private Sub CreateScoreCSB(TextPart As String, ScorePart As Double) As CSBuilder
 
 	Dim csb As CSBuilder
 	csb.Initialize
-	csb.Color(SCORE_TEXT_COLOR).Size(SCORE_TEXT_SIZE).Append(TextPart).PopAll
+	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE).Append(TextPart).PopAll
 	csb.Color(SCORE_NUM_COLOR).Size(SCORE_NUM_SIZE).Bold.Append(NumberFormat(ScorePart, 1, 1))
 	Return csb.PopAll
 End Sub
