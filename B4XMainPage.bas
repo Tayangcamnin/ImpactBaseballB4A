@@ -217,7 +217,6 @@ End Sub
 
 ' calculate the athlete's imapact score, precision score and ranking
 ' then update the UI to match.
-
 Private Sub UpdateScoresAndRanking
 	Dim SessionScoreSum As Int = 0
 	Dim AthleteImpactScore As Double = 0.0
@@ -273,7 +272,7 @@ Private Sub UpdateScoresAndRanking
 	Dim Variance As Double = 0.0
 	If (CurSessBriefList.Size > 0) Then
 		If (CurSessBriefList.Size > 1) Then
-			Variance = DevSqrSum / CurSessBriefList.Size - 1
+			Variance = DevSqrSum / (CurSessBriefList.Size - 1)
 		Else
 			Variance = DevSqrSum / CurSessBriefList.Size
 		End If
@@ -286,15 +285,46 @@ Private Sub UpdateScoresAndRanking
 	
 End Sub
 
+
+' Get the ranking of the current athlete as an int where 1 is the best ranking and
+' the number of athletes there are in the DB is the last ranking
+Private Sub GetCurAthleteRanking As Int
+	Dim RankingToRet As Int = 0
+	
+	Dim Ath As Athlete
+	Ath.Initialize()
+	If (Utilities.AthleteCurrentCopyTo(Ath) == False) Then
+		ImpLog.LogError("B4XMainPage- GetCurAthleteRanking Could not get current Athlete")
+	Else
+		Dim RankedAthIdList As List = Utilities.GetAthleteRankingList
+		Dim AthCount As Int = 0
+		For Each AthId As String In RankedAthIdList
+			AthCount = AthCount + 1
+			If (AthId == Ath.GetAthleteId) Then
+				' found the ranking for current athlete
+				RankingToRet = AthCount
+				Exit
+			End If
+		Next
+	End If
+	Return RankingToRet
+End Sub
+
+
+' update the ranking for the current athlete in the UI
 Private Sub UpdateRanking
 	Dim csb As CSBuilder
 	csb.Initialize
 	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE).VerticalAlign(-10).Append("#").PopAll
-	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE * 1.2).Bold.Append("19").PopAll
+	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE * 1.2).Bold.Append(GetCurAthleteRanking).PopAll
 	DashboardSmallRankLabel.Text = csb
 	
 End Sub
 
+
+' create and return a CSBuilder object that when set to text of a label will 
+' display a text part and a numeric part with appropriate formating for the 
+' circles above the main buttons.
 Private Sub CreateScoreCSB(TextPart As String, ScorePart As Double) As CSBuilder
 
 	Dim csb As CSBuilder
@@ -303,9 +333,6 @@ Private Sub CreateScoreCSB(TextPart As String, ScorePart As Double) As CSBuilder
 	csb.Color(SCORE_NUM_COLOR).Size(SCORE_NUM_SIZE).Bold.Append(NumberFormat(ScorePart, 1, 1))
 	Return csb.PopAll
 End Sub
-
-
-
 
 
 ' Call like this: 

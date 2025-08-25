@@ -75,7 +75,7 @@ Sub Process_Globals
 	' is desirable, but we'll use the date/time ticks initially
 	Type SortableSessBriefPair(SortField As String, WrappedSessionBrief As SessionBriefData)
 	
-	
+	Type SortableDoubleAthIdPair(SortField As Double, AthId As String)
 End Sub
 
 ' call one time before calling other functions in here
@@ -1013,6 +1013,68 @@ End Sub
 Public Sub SessionBriefListGetSortedSessionBriefs As List
 	Dim CurSensorCfgVer As Int = AppVars.SettingsGetSensorConfigVer
 	Return SessionBriefListGetSortedSessionBriefsForSensorCfg(CurSensorCfgVer)
+End Sub
+
+
+' Get a list of athlete ID strings in their ranking order
+' the ranking is based on their Impact Score.
+Public Sub GetAthleteRankingList As List
+	Dim AthIdList As List
+	AthIdList.Initialize
+	DataFactory.GetDataManager.AthleteGetAllIds(AthIdList)
+	
+	Dim WrappedAthIdList As List
+	WrappedAthIdList.Initialize
+	
+	For Each OneAthId As String In AthIdList
+		LogColor("AthID: " & OneAthId, Colors.Blue)
+		Dim OneSessBriefList As List
+		OneSessBriefList.Initialize
+		DataFactory.GetDataManager.SessionBriefGetForAthleteIdAndSensorConfig(OneAthId, AppVars.SettingsGetSensorConfigVer, OneSessBriefList)
+		Dim SessScoreSum As Double = 0
+		If (AppVars.SettingsGetUseEnhancedSamples) Then
+			' Enhanced samples
+			For Each OneSessBrief As SessionBriefData In OneSessBriefList
+				SessScoreSum = SessScoreSum + OneSessBrief.SessionScoreEnh
+			Next
+		Else
+			' raw samples
+			For Each OneSessBrief As SessionBriefData In OneSessBriefList
+				SessScoreSum = SessScoreSum + OneSessBrief.SessionScoreEnh
+			Next
+		End If
+		Dim OneImpactScore As Double = 0
+		If (OneSessBriefList.Size > 0) Then
+			OneImpactScore = SessScoreSum / OneSessBriefList.Size
+		End If
+		
+'		If (OneImpactScore = 0) Then
+'			OneImpactScore = 9999
+'		End If
+		
+		Dim WrappedAthId As SortableDoubleAthIdPair
+		WrappedAthId.Initialize
+		WrappedAthId.AthId = OneAthId
+		WrappedAthId.SortField = OneImpactScore
+		LogColor("    ImpactScore = " & OneImpactScore, Colors.Blue)
+		
+		WrappedAthIdList.Add(WrappedAthId)
+	Next
+	
+	' sort our list of athlete IDs and impact scores based on impact score
+	' from highest impact score to lowest
+	WrappedAthIdList.SortType("SortField", False)
+	
+	' list of athlete IDs to return in sorted order from highest
+	' impact score to lowest
+	Dim AthIdRankList As List
+	AthIdRankList.Initialize
+	
+	For Each Wrapper As SortableDoubleAthIdPair In WrappedAthIdList
+		AthIdRankList.Add(Wrapper.AthId)
+	Next
+	
+	Return AthIdRankList
 End Sub
 
 ' Return a list of SessionBriefData instances that are sorted in the internal order we 
