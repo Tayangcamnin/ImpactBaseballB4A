@@ -1018,7 +1018,7 @@ End Sub
 
 ' Get a list of athlete ID strings in their ranking order
 ' the ranking is based on their Impact Score.
-Public Sub GetAthleteRankingList As List
+Public Sub GetAthleteRankingListSync As List
 	Dim AthIdList As List
 	AthIdList.Initialize
 	DataFactory.GetDataManager.AthleteGetAllIds(AthIdList)
@@ -1027,7 +1027,7 @@ Public Sub GetAthleteRankingList As List
 	WrappedAthIdList.Initialize
 	
 	For Each OneAthId As String In AthIdList
-		LogColor("AthID: " & OneAthId, Colors.Blue)
+		LogInfoUtil("GetAthleteRankingList - AthID: " & OneAthId)
 		Dim OneSessBriefList As List
 		OneSessBriefList.Initialize
 		DataFactory.GetDataManager.SessionBriefGetForAthleteIdAndSensorConfig(OneAthId, AppVars.SettingsGetSensorConfigVer, OneSessBriefList)
@@ -1047,16 +1047,12 @@ Public Sub GetAthleteRankingList As List
 		If (OneSessBriefList.Size > 0) Then
 			OneImpactScore = SessScoreSum / OneSessBriefList.Size
 		End If
-		
-'		If (OneImpactScore = 0) Then
-'			OneImpactScore = 9999
-'		End If
-		
+	
 		Dim WrappedAthId As SortableDoubleAthIdPair
 		WrappedAthId.Initialize
 		WrappedAthId.AthId = OneAthId
 		WrappedAthId.SortField = OneImpactScore
-		LogColor("    ImpactScore = " & OneImpactScore, Colors.Blue)
+		LogInfoUtil("    ImpactScore = " & OneImpactScore)
 		
 		WrappedAthIdList.Add(WrappedAthId)
 	Next
@@ -1091,7 +1087,7 @@ Public Sub GetAthleteRankingListAsync(CallBackObj As Object)
 	WrappedAthIdList.Initialize
 	
 	For Each OneAthId As String In AthIdList
-		LogColor("AthID: " & OneAthId, Colors.Blue)
+		LogInfoUtil("GetAthleteRankingListAsync - AthID: " & OneAthId)
 		Dim OneSessBriefList As List
 		OneSessBriefList.Initialize
 		DataFactory.GetDataManager.SessionBriefGetForAthleteIdAndSensorConfig(OneAthId, AppVars.SettingsGetSensorConfigVer, OneSessBriefList)
@@ -1116,11 +1112,13 @@ Public Sub GetAthleteRankingListAsync(CallBackObj As Object)
 		WrappedAthId.Initialize
 		WrappedAthId.AthId = OneAthId
 		WrappedAthId.SortField = OneImpactScore
-		LogColor("    ImpactScore = " & OneImpactScore, Colors.Blue)
+		LogInfoUtil("    ImpactScore = " & OneImpactScore)
 		
 		WrappedAthIdList.Add(WrappedAthId)
 		Sleep(0)
 	
+' uncomment this loop out to simulate taking a long time to calculate
+' the ranking list.  this is useful when checking UI responsiveness etc.
 '		Dim Count As Int
 '		For Count = 0 To Power(2, 25)
 '			If Count Mod 200000 == 0 Then 
