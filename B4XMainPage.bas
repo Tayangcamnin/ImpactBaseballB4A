@@ -34,6 +34,13 @@ Sub Class_Globals
 	Private BEST_SCORE_TITLE As String = "Best" & CRLF & "Session" & CRLF
 	Private RANK_TEXT_SIZE As Int = 24
 	Private RANK_HASH_TEXT_SIZE As Int = RANK_TEXT_SIZE * 0.8
+	Private RANKING_BITMAP_BASE_FILENAME As String = "ranking_"
+	Private RANKING_BITMAP_FILE_EXT As String = ".png"
+
+	' List of Bitmap objects such that the first item (at index 0)
+	' is the bitmap for rankings greater than 3 and the bitmaps at
+	' index 1, 2, and 3 are the bitmaps to use for rankings 1, 2, and 3
+	Private RankingBitmapList As List
 
 	Private MainDashboardVersionLabel As Label 'ignore
 	Private MainDashboardGreetingLabel As Label 'ignore
@@ -197,6 +204,15 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 		ImpLog.LogInfo("B4XMainPage - not reindexing all athlete sessions")
 	End If
 	
+	RankingBitmapList.Initialize
+	Dim RankIndex As Int
+	For RankIndex = 0 To 3
+		Dim OneFileName As String = RANKING_BITMAP_BASE_FILENAME & RankIndex & RANKING_BITMAP_FILE_EXT
+		Dim OneRankBitmap As Bitmap
+		OneRankBitmap = xui.LoadBitmapResize(File.DirAssets, OneFileName, DashboardRankPanel.Width, DashboardRankPanel.Height, True)
+		RankingBitmapList.Add(OneRankBitmap)
+	Next
+	
 End Sub
 
 
@@ -350,7 +366,17 @@ Public Sub AthleteRankListDone(RankingList As List)
 	DashboardSmallRankLabel.Text = csb
 
 	DashboardRankB4XLoadingIndicator.mBase.Visible = False
-
+	
+	Dim BitmapIndex As Int = 0
+	If (CurAthRank >= 1 And CurAthRank <=3) Then
+		BitmapIndex = CurAthRank
+		DashboardSmallRankLabel.Visible = False
+	Else 
+		' BitmapIndex stays 0 for all rankings not 1st,  2nd or 3rd
+		DashboardSmallRankLabel.Visible = True
+	End If
+	DashboardRankPanel.SetBackgroundImage(RankingBitmapList.Get(BitmapIndex))
+	
 End Sub
 
 
