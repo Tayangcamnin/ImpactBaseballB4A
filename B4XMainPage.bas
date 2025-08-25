@@ -25,14 +25,15 @@ Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
 
-	Dim SCORE_TEXT_COLOR As Int = Colors.RGB(220, 220, 220)
-	Dim SCORE_NUM_COLOR As Int = Colors.White
-	Dim SCORE_TEXT_SIZE As Int = 20
-	Dim SCORE_NUM_SIZE As Int = 30
-	Dim IMPACT_SCORE_TITLE As String = "Impact" & CRLF & "Score" & CRLF
-	Dim PRECISION_SCORE_TITLE As String = "Precision" & CRLF & "Score" & CRLF
-	Dim BEST_SCORE_TITLE As String = "Best" & CRLF & "Session" & CRLF
-	
+	Private SCORE_TEXT_COLOR As Int = Colors.RGB(220, 220, 220)
+	Private SCORE_NUM_COLOR As Int = Colors.White
+	Private SCORE_TEXT_SIZE As Int = 20
+	Private SCORE_NUM_SIZE As Int = 30
+	Private IMPACT_SCORE_TITLE As String = "Impact" & CRLF & "Score" & CRLF
+	Private PRECISION_SCORE_TITLE As String = "Precision" & CRLF & "Score" & CRLF
+	Private BEST_SCORE_TITLE As String = "Best" & CRLF & "Session" & CRLF
+	Private RANK_TEXT_SIZE As Int = 24
+	Private RANK_HASH_TEXT_SIZE As Int = RANK_TEXT_SIZE * 0.8
 
 	Private MainDashboardVersionLabel As Label 'ignore
 	Private MainDashboardGreetingLabel As Label 'ignore
@@ -81,6 +82,7 @@ Sub Class_Globals
 	
 	Private DashboardRankPanel As Panel 'ignore
 	Private DashboardSmallRankLabel As Label 'ignore
+	Private DashboardRankB4XLoadingIndicator As B4XLoadingIndicator 'ignore
 End Sub
 
 Public Sub Initialize
@@ -281,45 +283,86 @@ Private Sub UpdateScoresAndRanking
 	End If
 	DashboardPrecisionScoreLabel.Text = CreateScoreCSB(PRECISION_SCORE_TITLE, AthletePrecisionScore)
 	
-	UpdateRanking
+	UpdateRankingAsync
 	
 End Sub
 
 
 ' Get the ranking of the current athlete as an int where 1 is the best ranking and
 ' the number of athletes there are in the DB is the last ranking
-Private Sub GetCurAthleteRanking As Int
-	Dim RankingToRet As Int = 0
-	
+'Private Sub GetCurAthleteRanking As Int
+'	Dim RankingToRet As Int = 0
+'	
+'	Dim Ath As Athlete
+'	Ath.Initialize()
+'	If (Utilities.AthleteCurrentCopyTo(Ath) == False) Then
+'		ImpLog.LogError("B4XMainPage- GetCurAthleteRanking Could not get current Athlete")
+'	Else
+'		Dim RankedAthIdList As List = Utilities.GetAthleteRankingList
+'		Dim AthCount As Int = 0
+'		For Each AthId As String In RankedAthIdList
+'			AthCount = AthCount + 1
+'			If (AthId == Ath.GetAthleteId) Then
+'				' found the ranking for current athlete
+'				RankingToRet = AthCount
+'				Exit
+'			End If
+'		Next
+'	End If
+'	Return RankingToRet
+'End Sub
+
+
+' Get the ranking of the current athlete as an int where 1 is the best ranking and
+' the number of athletes there are in the DB is the last ranking
+Private Sub UpdateRankingAsync
+	DashboardRankB4XLoadingIndicator.mBase.Visible = True
+	DashboardSmallRankLabel.Text = ""
+	Utilities.GetAthleteRankingListAsync(Me)
+End Sub
+
+' Callback for the Utilities.GetAthleteRankingListAsync call
+' RankingList is a list of all athlete IDs in ranked order such
+'     that the first list entry is the number 1 ranking and the second
+'     list entry is the number 2 ranked athlete etc.
+Public Sub AthleteRankListDone(RankingList As List)
+	Dim CurAthRank As Int
 	Dim Ath As Athlete
 	Ath.Initialize()
 	If (Utilities.AthleteCurrentCopyTo(Ath) == False) Then
 		ImpLog.LogError("B4XMainPage- GetCurAthleteRanking Could not get current Athlete")
 	Else
-		Dim RankedAthIdList As List = Utilities.GetAthleteRankingList
 		Dim AthCount As Int = 0
-		For Each AthId As String In RankedAthIdList
+		For Each AthId As String In RankingList
 			AthCount = AthCount + 1
 			If (AthId == Ath.GetAthleteId) Then
 				' found the ranking for current athlete
-				RankingToRet = AthCount
+				CurAthRank = AthCount
 				Exit
 			End If
 		Next
 	End If
-	Return RankingToRet
+
+	Dim csb As CSBuilder
+	csb.Initialize
+	csb.Color(Colors.Black).Size(RANK_HASH_TEXT_SIZE).VerticalAlign(-12).Append("#").PopAll
+	csb.Color(Colors.Black).Size(RANK_TEXT_SIZE).Bold.Append(CurAthRank).PopAll
+	DashboardSmallRankLabel.Text = csb
+
+	DashboardRankB4XLoadingIndicator.mBase.Visible = False
+
 End Sub
+
 
 
 ' update the ranking for the current athlete in the UI
-Private Sub UpdateRanking
-	Dim csb As CSBuilder
-	csb.Initialize
-	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE).VerticalAlign(-10).Append("#").PopAll
-	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE * 1.2).Bold.Append(GetCurAthleteRanking).PopAll
-	DashboardSmallRankLabel.Text = csb
-	
-End Sub
+'Private Sub UpdateRanking
+'	Dim csb As CSBuilder
+'	csb.Initialize
+'	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE).VerticalAlign(-10).Append("#").PopAll
+'	csb.Color(Colors.Black).Size(SCORE_TEXT_SIZE * 1.2).Bold.Append(GetCurAthleteRanking).PopAll
+'	DashboardSmallRankLabel.Text = csb
+'End Sub
 
 
 ' create and return a CSBuilder object that when set to text of a label will 
