@@ -1626,48 +1626,13 @@ End Sub
 ' Note if the athlete doesn't exist in the data store then True will 
 '      be returned and the list to fill will be unchanged.
 Public Sub SessionBriefGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
-	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
-		Return False
-	End If
-	
+
 	Dim AthId As String = Ath.GetAthleteId
 	If (AthId == AppConsts.ATHLETE_INVALID_ID) Then
 		Return False
 	End If
 	
-	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
-	If (Not(File.Exists(AthDirFullPath, ""))) Then
-		Return True
-	End If
-	
-	If (Not(File.Exists(AthDirFullPath, SESSION_BRIEF_FILE_NAME))) Then
-		BuildSessionBriefFileForAthlete(Ath)
-	End If
-	
-	Dim BriefMap As Map
-	If (File.Exists(AthDirFullPath, SESSION_BRIEF_FILE_NAME)) Then
-		Try
-			BriefMap = File.ReadMap(AthDirFullPath, SESSION_BRIEF_FILE_NAME)
-		Catch
-			LogErrorDataMgr("DataManager- Could not read session brief map file for " & AthId)
-			Dim NewMap As Map
-			NewMap.Initialize
-			BriefMap = NewMap
-		End Try
-	Else
-		' Session Brief file still doesn't exist in this case
-		' we'll just create an empty map
-		LogErrorDataMgr("DataManager- No Session Brief File for " & AthId)
-		BriefMap.Initialize
-	End If
-	
-	For Each OneKey As String In BriefMap.Keys
-		Dim BriefStr As String = BriefMap.Get(OneKey)
-		Dim OneBrief As SessionBriefData = SessionBriefHelper.CreateSessionBriefFromString(BriefStr)
-		ListToFill.Add(OneBrief)
-	Next
-
-	Return True
+	Return SessionBriefGetForAthleteIdAndSensorConfig(AthId, AppConsts.SENSOR_CONFIG_VER_INVALID, ListToFill)
 	
 End Sub
 
@@ -1683,6 +1648,11 @@ End Sub
 '      be returned and the list to fill will be unchanged.
 Public Sub SessionBriefGetForAthleteIdAndSensorConfig(AthID As String, SensorCfgVer As Int, ListToFill As List) As Boolean
 	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
+		Return False
+	End If
+	
+	If (Not(AthleteIdIsWellFormed(AthID))) Then
+		LogErrorDataMgr("SessionBriefGetForAthleteIdAndSensorConfig - malformed Athlete ID")
 		Return False
 	End If
 	

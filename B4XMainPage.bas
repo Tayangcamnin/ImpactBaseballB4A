@@ -333,6 +333,7 @@ End Sub
 ' the number of athletes there are in the DB is the last ranking
 Private Sub UpdateRankingAsync
 	DashboardRankB4XLoadingIndicator.mBase.Visible = True
+	DashboardRankPanel.SetBackgroundImage(RankingBitmapList.Get(0))
 	DashboardSmallRankLabel.Text = ""
 	Utilities.GetAthleteRankingListAsync(Me)
 End Sub
@@ -754,7 +755,6 @@ End Sub
 
 
 Private Sub SetupSessions
-	'Utilities.SessionListLoadForCurrentAthleteFromDb(True)
 	ImpLog.LogInfo("B4XMainPage- SetupSessions calling SessionBriefListLoadForCurrentAthleteFromDb")
 	
 	Utilities.SessionBriefListLoadForCurrentAthleteFromDb(True)

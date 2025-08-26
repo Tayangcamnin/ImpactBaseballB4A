@@ -1121,7 +1121,7 @@ Public Sub GetAthleteRankingListAsync(CallBackObj As Object)
 ' the ranking list.  this is useful when checking UI responsiveness etc.
 '		Dim Count As Int
 '		For Count = 0 To Power(2, 25)
-'			If Count Mod 200000 == 0 Then 
+'			If Count Mod 200000 == 0 Then
 '				LogColor("Count: " & Count, Colors.Blue)
 '				Sleep(0)
 '			End If
