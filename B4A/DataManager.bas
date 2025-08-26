@@ -912,6 +912,36 @@ Public Sub AthleteGetAll(ListToFill As List) As Boolean
 End Sub
 
 
+' Get all Athlete IDs in persistent storage add each athlete ID to the passed list to fill
+' List to fill will contain a list of strings each one being an athlete ID.  The list will
+' not be in any particular order.  Note, the list will be cleared prior to filling it.
+' Return False if pass list is null or not initialized.
+' Return True if all stored athletes are added to the list
+Public Sub AthleteGetAllIds(ListToFill As List) As Boolean
+	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
+		Return False
+	End If
+	
+	ListToFill.Clear
+	
+	Dim AllFilesList As List = File.ListFiles(DM_BASE_DIR_FULL_PATH)
+	For Each Entry As String In AllFilesList
+		If (Entry.StartsWith(ATHLETE_ID_PREFIX)) Then
+			If (AthleteIdIsWellFormed(Entry)) Then
+				If (AthleteExistsForId(Entry)) Then
+					' The directory name is the athlete ID, add it to our list to fill
+					ListToFill.Add(Entry)
+				End If		
+			End If
+		End If
+	Next
+	
+	Return True
+End Sub
+
+
+
+
 ' update Athlete in persistent storage based on the Id in object
 ' if no such id exists in persistent storage then return false
 Public Sub AthleteUpdate(AthToUpdate As Athlete) As Boolean
@@ -1590,9 +1620,9 @@ Private Sub BuildSessionBriefFileForAthleteId(AthId As String) As Boolean
 End Sub
 
 ' Get all Session Briefs for an athlete
-' Ath is the athlete for whice all session briefs will be retrieved 
+' Ath is the athlete for which all session briefs will be retrieved 
 ' ListToFile is a list that will be filled with SessionBriefData instances
-' Returns True if worked or false if encountered an error or invalide athlete ID passed.
+' Returns True if worked or false if encountered an error or invalid athlete ID passed.
 ' Note if the athlete doesn't exist in the data store then True will 
 '      be returned and the list to fill will be unchanged.
 Public Sub SessionBriefGetAllForAthlete(Ath As Athlete, ListToFill As List) As Boolean
@@ -1640,6 +1670,66 @@ Public Sub SessionBriefGetAllForAthlete(Ath As Athlete, ListToFill As List) As B
 	Return True
 	
 End Sub
+
+
+' Get all Session Briefs for an athlete based on the athlete ID
+' AthID is the athlete ID for which all session briefs will be retrieved 
+' SensorCfgVer is the sensor config version used for the session briefs
+'              requested.  Pass AppConsts.SENSOR_CONFIG_VER_INVALID to get
+'              session briefs for any and all sensor config versions
+' ListToFile is a list that will be filled with SessionBriefData instances
+' Returns True if worked or false if encountered an error or invalid athlete ID passed.
+' Note if the athlete doesn't exist in the data store then True will 
+'      be returned and the list to fill will be unchanged.
+Public Sub SessionBriefGetForAthleteIdAndSensorConfig(AthID As String, SensorCfgVer As Int, ListToFill As List) As Boolean
+	If ((ListToFill == Null) Or (Not(ListToFill.IsInitialized))) Then
+		Return False
+	End If
+	
+	If (AthID == AppConsts.ATHLETE_INVALID_ID) Then
+		Return False
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthID)
+	If (Not(File.Exists(AthDirFullPath, ""))) Then
+		Return True
+	End If
+	
+	If (Not(File.Exists(AthDirFullPath, SESSION_BRIEF_FILE_NAME))) Then
+		BuildSessionBriefFileForAthleteId(AthID)
+	End If
+	
+	Dim BriefMap As Map
+	If (File.Exists(AthDirFullPath, SESSION_BRIEF_FILE_NAME)) Then
+		Try
+			BriefMap = File.ReadMap(AthDirFullPath, SESSION_BRIEF_FILE_NAME)
+		Catch
+			LogErrorDataMgr("DataManager- Could not read session brief map file for " & AthID)
+			Dim NewMap As Map
+			NewMap.Initialize
+			BriefMap = NewMap
+		End Try
+	Else
+		' Session Brief file still doesn't exist in this case
+		' we'll just create an empty map
+		LogErrorDataMgr("DataManager- No Session Brief File for " & AthID)
+		BriefMap.Initialize
+	End If
+	
+	For Each OneKey As String In BriefMap.Keys
+		Dim BriefStr As String = BriefMap.Get(OneKey)
+		Dim OneBrief As SessionBriefData = SessionBriefHelper.CreateSessionBriefFromString(BriefStr)
+		If (SensorCfgVer == AppConsts.SENSOR_CONFIG_VER_INVALID) Or (OneBrief.SessionSensorConfigVer == SensorCfgVer) Then
+			' this sess brief was using sensor config requested 
+			ListToFill.Add(OneBrief)
+		End If
+	Next
+
+	Return True
+	
+End Sub
+
+
 
 
 Public Sub LogFatalDataMgr(Msg As String)

@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "352"
+	Public Const APP_BUILD_NUMBER As String = "356"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -210,6 +210,7 @@ Sub Process_Globals
 	Public Const SENSOR_CONFIG_VER_DUAL_GARMENT As Int = 1					' separate garments for hitting/pitching
 	Public Const SENSOR_CONFIG_VER_SINGLE_GARMENT As Int = 2				' single garment for pitching and hitting
 	Public Const SENSOR_CONFIG_VER_LAST As Int = 2							' The last sensor config version
+	Public Const SENSOR_CONFIG_VER_INVALID As Int = SENSOR_CONFIG_VER_FIRST - 1    ' an invalid sensor config version
 	Public Const SENSOR_CONFIG_VER_SHORT_DESC() As String = Array As String ("Unknown", "Dual garment", "Single garment")
 	Public Const SENSOR_CONFIG_VER_LONG_DESC() As String = Array As String ("Unknown", "Separate pitching and hitting garments.  Pre H2 2025.", "Single garment for pitching and hitting.  Introduced H2 2025.")
 	Public Const SENSOR_CONFIG_VER_SHOW_IN_UI() As Boolean  = Array As Boolean (False, True, True)
