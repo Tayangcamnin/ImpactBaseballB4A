@@ -39,6 +39,7 @@ Sub Class_Globals
 	Private RANKING_SPECIAL_IMAGE_FIRST_INDEX As Int = 1	' the first ranking with special image of its own
 	Private RANKING_SPECIAL_IMAGE_LAST_INDEX As Int = 3	' the last ranking with a special image of its own
 	Private RANKING_GENERAL_IMAGE_INDEX As Int = RANKING_SPECIAL_IMAGE_FIRST_INDEX - 1 ' bitmap image for general rankings
+	Private Athalyzer As AthleteAnalyzer
 	
 	' List of Bitmap objects such that the first item (at index 0)
 	' is the bitmap for rankings greater than 3 and the bitmaps at
@@ -235,75 +236,86 @@ Private Sub ConfirmWithUser(Title As String, ConfirmMsg As String) As ResumableS
 
 End Sub
 
+Private Sub AnalyzeScoresAndRankingAsync(AthId As String)
+	ClearRankingBadge(True)
+	
+	Dim NewAthAnalyzer As AthleteAnalyzer
+	NewAthAnalyzer.Initialize(AthId, Me)
+	Athalyzer = NewAthAnalyzer
+	If (Not(Athalyzer.AnalyzeNowAsync)) Then
+		ImpLog.LogError("B4XMainPage athlete analyzer failed to start")
+	End If
+	
+End Sub
 
 ' calculate the athlete's imapact score, precision score and ranking
 ' then update the UI to match.
-Private Sub UpdateScoresAndRanking
-	Dim SessionScoreSum As Int = 0
-	Dim AthleteImpactScore As Double = 0.0
-	Dim AthletePrecisionScore As Double = 0.0
-	Dim AthleteBestSessionScore As Double = 0.0
-	Dim CurSessBriefList As List
-	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs
-
-	If (CurSessBriefList.Size > 0) Then
-		' we have sessions so calculate the overall impact score for all sessions
-		If (AppVars.SettingsGetUseEnhancedSamples) Then
-			' using enhanced scores
-			For Each OneBrief As SessionBriefData In CurSessBriefList
-				SessionScoreSum = SessionScoreSum + OneBrief.SessionScoreEnh
-				If (OneBrief.SessionScoreEnh > AthleteBestSessionScore) Then
-					AthleteBestSessionScore = OneBrief.SessionScoreEnh
-				End If
-			Next
-		Else
-			' using raw scores
-			For Each OneBrief As SessionBriefData In CurSessBriefList
-				SessionScoreSum = SessionScoreSum + OneBrief.SessionScoreRaw
-				If (OneBrief.SessionScoreRaw > AthleteBestSessionScore) Then
-					AthleteBestSessionScore = OneBrief.SessionScoreRaw
-				End If
-			Next
-		End If
-		AthleteImpactScore = SessionScoreSum / CurSessBriefList.Size
-	End If
-
-	DashboardImpactScoreLabel.Text = CreateScoreCSB(IMPACT_SCORE_TITLE, AthleteImpactScore)
-
-	' For now use the athlete rank label to show the best score.
-	DashboardBestScoreLabel.Text = CreateScoreCSB(BEST_SCORE_TITLE, AthleteBestSessionScore)
-	Dim DevSqrSum As Double = 0.0
-	
-	If (AppVars.SettingsGetUseEnhancedSamples) Then
-		' using enhanced scores
-		For Each OneBrief As SessionBriefData In CurSessBriefList
-			Dim OneDeviation As Double = OneBrief.SessionScoreEnh - AthleteImpactScore
-			DevSqrSum = DevSqrSum + (OneDeviation * OneDeviation)
-		Next
-	Else
-		' using raw scores
-		For Each OneBrief As SessionBriefData In CurSessBriefList
-			For Each OneBrief As SessionBriefData In CurSessBriefList
-				Dim OneDeviation As Double = OneBrief.SessionScoreRaw - AthleteImpactScore
-				DevSqrSum = DevSqrSum + (OneDeviation * OneDeviation)
-			Next
-		Next
-	End If
-	
-	Dim Variance As Double = 0.0
-	If (CurSessBriefList.Size > 0) Then
-		If (CurSessBriefList.Size > 1) Then
-			Variance = DevSqrSum / (CurSessBriefList.Size - 1)
-		Else
-			Variance = DevSqrSum / CurSessBriefList.Size
-		End If
-		Dim StdDev As Double = Sqrt(Variance)  ' the standard deviation for all sessions
-		AthletePrecisionScore = 100.0 - StdDev
-	End If
-	DashboardPrecisionScoreLabel.Text = CreateScoreCSB(PRECISION_SCORE_TITLE, AthletePrecisionScore)
-	
-	UpdateRankingAsync
-End Sub
+'Private Sub UpdateScoresAndRanking
+'	Dim SessionScoreSum As Int = 0
+'	Dim AthleteImpactScore As Double = 0.0
+'	Dim AthletePrecisionScore As Double = 0.0
+'	Dim AthleteBestSessionScore As Double = 0.0
+'	Dim CurSessBriefList As List
+'	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs
+'
+'	If (CurSessBriefList.Size > 0) Then
+'		' we have sessions so calculate the overall impact score for all sessions
+'		If (AppVars.SettingsGetUseEnhancedSamples) Then
+'			' using enhanced scores
+'			For Each OneBrief As SessionBriefData In CurSessBriefList
+'				SessionScoreSum = SessionScoreSum + OneBrief.SessionScoreEnh
+'				If (OneBrief.SessionScoreEnh > AthleteBestSessionScore) Then
+'					AthleteBestSessionScore = OneBrief.SessionScoreEnh
+'				End If
+'			Next
+'		Else
+'			' using raw scores
+'			For Each OneBrief As SessionBriefData In CurSessBriefList
+'				SessionScoreSum = SessionScoreSum + OneBrief.SessionScoreRaw
+'				If (OneBrief.SessionScoreRaw > AthleteBestSessionScore) Then
+'					AthleteBestSessionScore = OneBrief.SessionScoreRaw
+'				End If
+'			Next
+'		End If
+'		AthleteImpactScore = SessionScoreSum / CurSessBriefList.Size
+'	End If
+'
+'	DashboardImpactScoreLabel.Text = CreateScoreCSB(IMPACT_SCORE_TITLE, AthleteImpactScore)
+'
+'	' For now use the athlete rank label to show the best score.
+'	DashboardBestScoreLabel.Text = CreateScoreCSB(BEST_SCORE_TITLE, AthleteBestSessionScore)
+'	Dim DevSqrSum As Double = 0.0
+'	
+'	If (AppVars.SettingsGetUseEnhancedSamples) Then
+'		' using enhanced scores
+'		For Each OneBrief As SessionBriefData In CurSessBriefList
+'			Dim OneDeviation As Double = OneBrief.SessionScoreEnh - AthleteImpactScore
+'			DevSqrSum = DevSqrSum + (OneDeviation * OneDeviation)
+'		Next
+'	Else
+'		' using raw scores
+'		For Each OneBrief As SessionBriefData In CurSessBriefList
+'			For Each OneBrief As SessionBriefData In CurSessBriefList
+'				Dim OneDeviation As Double = OneBrief.SessionScoreRaw - AthleteImpactScore
+'				DevSqrSum = DevSqrSum + (OneDeviation * OneDeviation)
+'			Next
+'		Next
+'	End If
+'	
+'	Dim Variance As Double = 0.0
+'	If (CurSessBriefList.Size > 0) Then
+'		If (CurSessBriefList.Size > 1) Then
+'			Variance = DevSqrSum / (CurSessBriefList.Size - 1)
+'		Else
+'			Variance = DevSqrSum / CurSessBriefList.Size
+'		End If
+'		Dim StdDev As Double = Sqrt(Variance)  ' the standard deviation for all sessions
+'		AthletePrecisionScore = 100.0 - StdDev
+'	End If
+'	DashboardPrecisionScoreLabel.Text = CreateScoreCSB(PRECISION_SCORE_TITLE, AthletePrecisionScore)
+'	
+'	UpdateRankingAsync
+'End Sub
 
 
 ' Get the ranking of the current athlete as an int where 1 is the best ranking and
@@ -333,35 +345,35 @@ End Sub
 
 ' Get the ranking of the current athlete as an int where 1 is the best ranking and
 ' the number of athletes there are in the DB is the last ranking
-Private Sub UpdateRankingAsync
-	ClearRankingBadge(True)
-	Utilities.GetAthleteRankingListAsync(Me)
-End Sub
+'Private Sub UpdateRankingAsync
+'	ClearRankingBadge(True)
+'	Utilities.GetAthleteRankingListAsync(Me)
+'End Sub
 
 ' Callback for the Utilities.GetAthleteRankingListAsync call
 ' RankingList is a list of all athlete IDs in ranked order such
 '     that the first list entry is the number 1 ranking and the second
 '     list entry is the number 2 ranked athlete etc.
-Public Sub AthleteRankListDone(RankingList As List)
-	Dim CurAthRank As Int
-	Dim Ath As Athlete
-	Ath.Initialize()
-	If (Utilities.AthleteCurrentCopyTo(Ath) == False) Then
-		ImpLog.LogError("B4XMainPage- GetCurAthleteRanking Could not get current Athlete")
-	Else
-		Dim AthCount As Int = 0
-		For Each AthId As String In RankingList
-			AthCount = AthCount + 1
-			If (AthId == Ath.GetAthleteId) Then
-				' found the ranking for current athlete
-				CurAthRank = AthCount
-				Exit
-			End If
-		Next
-	End If
-
-	SetRankingBadge(CurAthRank)
-End Sub
+'Public Sub AthleteRankListDone(RankingList As List)
+'	Dim CurAthRank As Int
+'	Dim Ath As Athlete
+'	Ath.Initialize()
+'	If (Utilities.AthleteCurrentCopyTo(Ath) == False) Then
+'		ImpLog.LogError("B4XMainPage- GetCurAthleteRanking Could not get current Athlete")
+'	Else
+'		Dim AthCount As Int = 0
+'		For Each AthId As String In RankingList
+'			AthCount = AthCount + 1
+'			If (AthId == Ath.GetAthleteId) Then
+'				' found the ranking for current athlete
+'				CurAthRank = AthCount
+'				Exit
+'			End If
+'		Next
+'	End If
+'
+'	SetRankingBadge(CurAthRank)
+'End Sub
 
 ' Clear the ranking badge in the UI so that the badge is visible but no 
 ' ranking is in it.  this is useful if ranking is unknown (waiting to calculate it)
@@ -417,6 +429,30 @@ Private Sub CreateScoreCSB(TextPart As String, ScorePart As Double) As CSBuilder
 	Return csb.PopAll
 End Sub
 
+
+' Callback for AthleteAnalyzer
+Public Sub AthleteAnalysisDone(AthAnalyzer As AthleteAnalyzer, DataId As Int)
+	'LogColor("AthleteAnalysisDone, DataID is: " & DataId, Colors.Blue)
+	If (DataId = AthAnalyzer.DATA_ID_BEST_SESS_SCORE) Then
+		DashboardBestScoreLabel.Text = CreateScoreCSB(BEST_SCORE_TITLE, AthAnalyzer.GetBestScore)
+		ImpLog.LogInfo("B4XMainPage - AthleteAnalysisDone Best Score: " & AthAnalyzer.GetBestScore)
+		
+	Else If (DataId == AthAnalyzer.DATA_ID_IMPACT_SCORE) Then
+		DashboardImpactScoreLabel.Text = CreateScoreCSB(IMPACT_SCORE_TITLE, AthAnalyzer.GetImpactScore)
+		ImpLog.LogInfo("B4XMainPage - AthleteAnalysisDone Impact Score: " & AthAnalyzer.GetImpactScore)
+	
+	Else If (DataId == AthAnalyzer.DATA_ID_PRECISION_SCORE) Then
+		DashboardPrecisionScoreLabel.Text = CreateScoreCSB(PRECISION_SCORE_TITLE, AthAnalyzer.GetPrecisionScore)
+		ImpLog.LogInfo("B4XMainPage - AthleteAnalysisDone Precision Score: " & AthAnalyzer.GetPrecisionScore)
+	
+	Else If (DataId == AthAnalyzer.DATA_ID_RANKING) Then
+		SetRankingBadge(AthAnalyzer.GetRanking)
+		ImpLog.LogInfo("B4XMainPage - AthleteAnalysisDone Ranking: " & AthAnalyzer.GetRanking)
+	
+	Else 
+		ImpLog.LogWarn("B4XMainPage - AthleteAnalysisDone got unexpected DataId")
+	End If
+End Sub
 
 ' Call like this: 
 '    Wait For (MessageToUser(Title, ConfirmMsg)) Complete (Result As Boolean)
@@ -905,7 +941,8 @@ Private Sub B4XPage_Appear
 		CheckFirstSetupTimer.Enabled = True
 	End If
 
-	UpdateScoresAndRanking
+	'UpdateScoresAndRanking
+	AnalyzeScoresAndRankingAsync(Ath.GetAthleteId)
 
 	CI_CoreInterface.StopAllScanning(False)
 	
