@@ -236,11 +236,25 @@ Private Sub ConfirmWithUser(Title As String, ConfirmMsg As String) As ResumableS
 
 End Sub
 
+
+' Analyze the scores and ranking while giving allowing 
+' the UI to continue processing.  The AthleteAnalysisDone callback
+' will be called as each piece of data is available.
 Private Sub AnalyzeScoresAndRankingAsync(AthId As String)
-	ClearRankingBadge(True)
+	If (Not(Athalyzer == Null)) Then
+		Athalyzer.CancelAnalysis
+	End If
+	
+	Dim ShowIndicator As Boolean = False
+	If (Utilities.AthleteListGetSize > 0) Then
+		ShowIndicator = True
+	End If
+	
+	ClearRankingBadge(ShowIndicator)
 	
 	Dim NewAthAnalyzer As AthleteAnalyzer
 	NewAthAnalyzer.Initialize(AthId, Me)
+	
 	Athalyzer = NewAthAnalyzer
 	If (Not(Athalyzer.AnalyzeNowAsync)) Then
 		ImpLog.LogError("B4XMainPage athlete analyzer failed to start")
@@ -383,6 +397,8 @@ End Sub
 Private Sub ClearRankingBadge(ShowWaitingIndicator As Boolean)
 	If (ShowWaitingIndicator) Then
 		DashboardRankB4XLoadingIndicator.Show
+	Else
+		DashboardRankB4XLoadingIndicator.Hide
 	End If
 	DashboardRankPanel.SetBackgroundImage(RankingBitmapList.Get(RANKING_GENERAL_IMAGE_INDEX))
 	DashboardSmallRankLabel.Text = ""

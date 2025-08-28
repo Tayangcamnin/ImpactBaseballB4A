@@ -27,6 +27,8 @@ Sub Class_Globals
 	
 	Private CallBackObj As Object = Null
 	
+	Private AnalysisCanceled As Boolean = False
+	
 	'Private AnalyzingLock As Lock
 End Sub
 
@@ -57,6 +59,7 @@ Private Sub ClearAnalyzedResults
 	BestSessionScore = 0.0
 	WorstSessionScore = 0.0
 	Ranking = 0
+	AnalysisCanceled = False
 End Sub
 
 ' Asynchronouslly analyze the athlete specified in the init save results for later retrieval
@@ -123,11 +126,13 @@ Private Sub AnalyzeSessionsAsync
 	End If
 
 	ImpactScore = AthleteImpactScore
-	CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_IMPACT_SCORE)
+	'CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_IMPACT_SCORE)
+	DoCallBack(DATA_ID_IMPACT_SCORE)
 
 	
 	BestSessionScore = AthleteBestSessionScore
-	CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_BEST_SESS_SCORE)
+	'CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_BEST_SESS_SCORE)
+	DoCallBack(DATA_ID_BEST_SESS_SCORE)
 	
 	Dim DevSqrSum As Double = 0.0
 	
@@ -161,10 +166,23 @@ Private Sub AnalyzeSessionsAsync
 	End If
 	
 	PrecisionScore = AthletePrecisionScore
-	CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_PRECISION_SCORE)
+	'CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_PRECISION_SCORE)
+	DoCallBack(DATA_ID_PRECISION_SCORE)
 	
 End Sub
 
+
+Private Sub DoCallBack(DataId As Int)
+	If (AnalysisCanceled) Then
+		Return
+	End If
+	
+	CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DataId)
+End Sub
+
+Public Sub CancelAnalysis
+	AnalysisCanceled = True
+End Sub
 
 ' Call back for Utilities.GetAthleteRankingListAsync
 Public Sub AthleteRankListDone(RankingList As List)
@@ -179,9 +197,10 @@ Public Sub AthleteRankListDone(RankingList As List)
 		End If
 	Next
 	Ranking = AthRank
-	CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_RANKING)
-	
+	'CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_RANKING)
+	DoCallBack(DATA_ID_RANKING)
 End Sub
+
 
 'Analyze this athlete with respect to the other athletes.
 Private Sub AnalyzeAthletesAsync
