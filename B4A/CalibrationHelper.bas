@@ -1,0 +1,173 @@
+﻿B4A=true
+Group=Default Group
+ModulesStructureVersion=1
+Type=StaticCode
+Version=13.4
+@EndOfDesignText@
+'Code module
+'Subs in this code module will be accessible from all modules.
+' Note this module contains helper subroutines related to calibration
+' Some definitions are needed:
+'   - Application Calibration Map (AppCalibMap) is a Map that contains calibration information  
+'         for Shirt and Pants (top and bottom) but has no knowledge or idea of device 1 vs device 2
+'         The CI_CoreInterface module deals with Device Calibration Maps which are not the same as
+'         App Calibration Maps.  App Calibration Maps contain keys that are muscle name IDs as found in 
+'         SessionHelper module and values that are CalibSensorData instances.
+'   - Device Calibration Map (DevCalibMap) is What is needed to actually calibrate a device and what 
+'         Is expected in CI_CoreInterface. A Device Calibration Map contains Keys that are sensor IDs (0-15)
+'         and values that are CalibSensorData instances (See CI_Interface module for more).
+Sub Process_Globals
+	'These global variables will be declared once when the application starts.
+	'These variables can be accessed from all modules.
+
+End Sub
+
+
+Public Sub InitCalibrationHelper
+	
+End Sub
+
+Private Sub CreateDefaultAppCalibMap As Map
+	Dim AppCalibMap As Map
+	AppCalibMap.Initialize
+
+	'AppCalibMap.Put()
+
+	Return AppCalibMap	 
+End Sub
+
+
+' Creates a device calibration map from the app calibration map using the current
+' Sensor config and the default motion (hitting or pitching)
+' AppCalibMap is an application calibration map for which a device calib map will be created.
+' ForceCompleteMap specifies if the map passed must have values for all top muscles
+'    If it is true and the passed map is missing any top muscle then Null will be returned
+'    If it is false then any missing muscles in the passed map will be ignored.
+Private Sub CreateTopDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Boolean) As Map
+	Dim DevCalibMap As Map
+	DevCalibMap.Initialize
+	
+	' get the full list of top muscle name Ids supported by the app and 
+	' iterate through the list.  each list item also in the appcalibmap will
+	' be translated to a device calibration data entry and added to DevCalibMap.
+	' we loop through all top muscle name ids so that we can detect when 
+	' the passed appcalibmap is missing an entry
+	Dim FullTopMuscleNameIdList As List = SessionHelper.CreateFullTopMuscleNameIdList
+	For Each MuscleNameId As String In FullTopMuscleNameIdList
+
+		If (Not(AppCalibMap.ContainsKey(MuscleNameId))) Then
+			' passed app calib map missing a muscle
+			If (ForceCompleteMap) Then
+				Return Null
+			End If
+			Continue
+		End If
+		
+		Dim AppCalibData As CalibSensorData = AppCalibMap.Get(MuscleNameId)
+
+		Dim UniversalMuscleId As Int
+		UniversalMuscleId = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameId)
+		Dim TopSensorId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UniversalMuscleId)
+		If (TopSensorId == SessionHelper.TOP_SEN_INVALID) Then
+			ImpLog.LogError("CalibrationHelper - CreateTopDeviceCalibMap - Invalid Univ Muscle ID: " & UniversalMuscleId)
+			Return Null
+		End If
+		Dim DevCalibData As CalibSensorData
+		DevCalibData.Initialize
+		
+		' copy data field values from AppCalibData to DevCalibData
+		DevCalibData = AppCalibData
+		
+		DevCalibMap.Put(TopSensorId, DevCalibData)
+	Next
+	
+	Return DevCalibMap
+End Sub
+
+
+' Creates a device calibration map from the app calibration map using the current
+' Sensor config and the default motion (hitting or pitching)
+' AppCalibMap is an application calibration map for which a device calib map will be created.
+' ForceCompleteMap specifies if the map passed must have values for all top muscles
+'    If it is true and the passed map is missing any top muscle then Null will be returned
+'    If it is false then any missing muscles in the passed map will be ignored.
+Private Sub CreateBottomDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Boolean) As Map
+	Dim DevCalibMap As Map
+	DevCalibMap.Initialize
+	
+	' get the full list of bottom muscle name Ids supported by the app and 
+	' iterate through the list.  each list item also in the appcalibmap will
+	' be translated to a device calibration data entry and added to DevCalibMap.
+	' we loop through all bottom muscle name ids so that we can detect when 
+	' the passed appcalibmap is missing an entry
+	Dim FullBotMuscleNameIdList As List = SessionHelper.CreateFullBottomMuscleNameIdList
+	For Each MuscleNameId As String In FullBotMuscleNameIdList
+
+		If (Not(AppCalibMap.ContainsKey(MuscleNameId))) Then
+			' passed app calib map missing a muscle
+			If (ForceCompleteMap) Then
+				Return Null
+			End If
+			
+			Continue
+		End If
+		
+		Dim AppCalibData As CalibSensorData = AppCalibMap.Get(MuscleNameId)
+
+		Dim UniversalMuscleId As Int
+		UniversalMuscleId = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameId)
+		Dim BotSensorId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UniversalMuscleId)
+		If (BotSensorId == SessionHelper.BOT_SEN_INVALID) Then
+			ImpLog.LogError("CalibrationHelper - CreateBottomDeviceCalibMap - Invalid Univ Muscle ID: " & UniversalMuscleId)
+			Return Null
+		End If
+		Dim DevCalibData As CalibSensorData
+		DevCalibData.Initialize
+		
+		' copy data field values from AppCalibData to DevCalibData
+		DevCalibData = AppCalibData
+		
+		DevCalibMap.Put(BotSensorId, DevCalibData)
+	Next
+	
+	Return DevCalibMap
+End Sub
+
+
+Private Sub ReadAppCalibMap(Dir As String, FileName As String) As Map
+	If ((Dir == Null) Or (FileName == Null)) Then
+		ImpLog.LogError("CalibrationHelper - ReadAppCalibMap received null parameter")
+		Return Null
+	End If
+	
+	Dim AppCalibMap As Map
+	AppCalibMap.Initialize
+	
+	
+	
+	Return AppCalibMap
+End Sub
+
+
+Public Sub WriteAppCalibMap(AppCalibMap As Map, Dir As String, FileName As String) As Boolean
+	
+	If ((AppCalibMap == Null) Or (Dir == Null) Or (FileName == Null)) Then
+		ImpLog.LogError("CalibrationHelper - WriteCalibMap received null parameter")
+		Return False
+	End If
+
+	If (Not(AppCalibMap.IsInitialized)) Then
+		ImpLog.LogError("CalibrationHelper - WriteCalibMap CalibMap not initialized")
+		Return False
+	End If
+
+	If (FileName.Length<1) Then
+		ImpLog.LogError("CalibrationHelper - WriteCalibMap FileName was empty.")
+		Return False
+	End If
+	
+
+	Return True
+End Sub
+
+

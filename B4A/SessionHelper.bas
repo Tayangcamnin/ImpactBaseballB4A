@@ -17,7 +17,9 @@ Sub Process_Globals
 	' This is a single Int that can be used to identify a muscle sensor from either the top
 	' or bottom garment core.  If you know a muscle sensor index and if it came from the top or bottom garment
 	' then you can create a universal ID for it.  Also if you have universal muscle ID you can determine if it came
-	' from the top or bottom and which sensor it came from.  
+	' from the top or bottom and which sensor it came from.  Note that the Universal IDs are only universal
+	' within a sensor configuration and only for one motion (Pitching or Hitting)  a universal muscle ID may 
+	' represent different muscles for different sensor configs and/or different motions
 	'
 	' Sensor ID or Sensor Index:
 	' This is an Int between 0 and SESSION_TOP_NUM_SENSORS-1 for top sensors or
@@ -60,7 +62,7 @@ Sub Process_Globals
 	' right peck.  The type of session hitting or pitching must be known
 	' to know how to interpret the data at that index and map it to a muscle
 	Private Const TOP_SEN_FIRST As Int  = 0  ' First sensor
-	Private Const TOP_SEN_INVALID As Int = -1 ' an invalid Sensor ID
+	Public Const TOP_SEN_INVALID As Int = -1 ' an invalid Sensor ID
 	
 	' Single garment model constants for top (shirt)
 	Private TOP_SEN_LF_LOW_AB As Int  = TOP_SEN_FIRST + 0  '1  in doc, aka oblique. Left Lower Ab
@@ -793,6 +795,32 @@ Public Sub CreateMuscleNameIdDefaultList As List
 	RetList.Initialize
 	For Each MuscleNameId As String In MuscleNameIdToUnivMuscleIdDefaultMap.Keys
 		RetList.Add(MuscleNameId)
+	Next
+	Return RetList
+End Sub
+
+
+' Return a newly created list of all the top MuscleNameIds.  Does not
+' take into consideration any device configuration.  All Top muscles that 
+' are supported will be returned.  The list will be in no particular order
+Public Sub CreateFullTopMuscleNameIdList As List
+	Dim RetList As List
+	RetList.Initialize
+	For Each MuscleNameId In TopMuscleNameIdsSet
+		RetList.Add(MuscleNameId)	
+	Next
+	Return RetList
+End Sub
+
+
+' Return a newly created list of all the bottom MuscleNameIds.  Does not
+' take into consideration any device configuration.  All bottom muscles that 
+' are supported will be returned.The list will be in no particular order
+Public Sub CreateFullBottomMuscleNameIdList As List
+	Dim RetList As List
+	RetList.Initialize
+	For Each MuscleNameId In BottomMuscleNameIdsSet
+		RetList.Add(MuscleNameId)	
 	Next
 	Return RetList
 End Sub
