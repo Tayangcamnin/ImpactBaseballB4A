@@ -241,8 +241,11 @@ End Sub
 ' the UI to continue processing.  The AthleteAnalysisDone callback
 ' will be called as each piece of data is available.
 Private Sub AnalyzeScoresAndRankingAsync(AthId As String)
+	
 	If (Not(Athalyzer == Null)) Then
-		Athalyzer.CancelAnalysis
+		If (Athalyzer.IsInitialized) Then
+			Athalyzer.CancelAnalysis
+		End If
 	End If
 	
 	Dim ShowIndicator As Boolean = False

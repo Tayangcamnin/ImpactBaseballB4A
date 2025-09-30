@@ -188,7 +188,9 @@ End Sub
 Public Sub AthleteRankListDone(RankingList As List)
 	Dim AthRank As Int
 	Dim AthCount As Int = 0
-	For Each AthId As String In RankingList
+	'For Each AthId As String In RankingList
+	For Each AthIdObj As Object In RankingList
+		Dim AthId As String = AthIdObj.As(String)
 		AthCount = AthCount + 1
 		If (AthId == Ath.GetAthleteId) Then
 			' found the ranking for current athlete

@@ -27,11 +27,20 @@ Public Sub InitCalibrationHelper
 	
 End Sub
 
-Private Sub CreateDefaultAppCalibMap As Map
+' Create a default App Calibration Map with values that should provide some
+' usable calibration 
+Public Sub CreateDefaultAppCalibMap As Map
 	Dim AppCalibMap As Map
 	AppCalibMap.Initialize
 
-	'AppCalibMap.Put()
+	Dim MuscleNameIdList As List = SessionHelper.CreateFullMuscleNameIdList
+	For Each MuscleNameId As String In MuscleNameIdList
+		Dim CalibData As CalibSensorData
+		CalibData.Initialize
+		CalibData.MinVal = 0
+		CalibData.MaxVal = 800.0
+		AppCalibMap.Put(MuscleNameId, CalibData)
+	Next
 
 	Return AppCalibMap	 
 End Sub
@@ -43,7 +52,9 @@ End Sub
 ' ForceCompleteMap specifies if the map passed must have values for all top muscles
 '    If it is true and the passed map is missing any top muscle then Null will be returned
 '    If it is false then any missing muscles in the passed map will be ignored.
-Private Sub CreateTopDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Boolean) As Map
+' Returns a DeviceCalibrationMap for the Top.  This is based on the default action(pitching or hitting)
+'    in the SessionHelper and also the current sensor mapping also in SessionHelper
+Public Sub CreateTopDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Boolean) As Map
 	Dim DevCalibMap As Map
 	DevCalibMap.Initialize
 	
@@ -66,7 +77,13 @@ Private Sub CreateTopDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Bool
 		Dim AppCalibData As CalibSensorData = AppCalibMap.Get(MuscleNameId)
 
 		Dim UniversalMuscleId As Int
+
 		UniversalMuscleId = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameId)
+		If (UniversalMuscleId == SessionHelper.UNIVERSAL_MUSCLE_ID_INVALID) Then
+			' this muscle ID isn't in the currently mapped muscles
+			Continue
+		End If
+		
 		Dim TopSensorId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UniversalMuscleId)
 		If (TopSensorId == SessionHelper.TOP_SEN_INVALID) Then
 			ImpLog.LogError("CalibrationHelper - CreateTopDeviceCalibMap - Invalid Univ Muscle ID: " & UniversalMuscleId)
@@ -91,7 +108,8 @@ End Sub
 ' ForceCompleteMap specifies if the map passed must have values for all top muscles
 '    If it is true and the passed map is missing any top muscle then Null will be returned
 '    If it is false then any missing muscles in the passed map will be ignored.
-Private Sub CreateBottomDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Boolean) As Map
+' Returns a DeviceCalibrationMap for the Bottom 
+Public Sub CreateBottomDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Boolean) As Map
 	Dim DevCalibMap As Map
 	DevCalibMap.Initialize
 	
@@ -116,6 +134,10 @@ Private Sub CreateBottomDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As B
 
 		Dim UniversalMuscleId As Int
 		UniversalMuscleId = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameId)
+		If (UniversalMuscleId == SessionHelper.UNIVERSAL_MUSCLE_ID_INVALID) Then
+			' this muscle ID isn't in the currently mapped muscles
+			Continue
+		End If
 		Dim BotSensorId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UniversalMuscleId)
 		If (BotSensorId == SessionHelper.BOT_SEN_INVALID) Then
 			ImpLog.LogError("CalibrationHelper - CreateBottomDeviceCalibMap - Invalid Univ Muscle ID: " & UniversalMuscleId)

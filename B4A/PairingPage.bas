@@ -116,6 +116,9 @@ Sub Class_Globals
 	Private Dev2DisconnectLabel As Label 'ignore
 	Private Dev1BatLevelB4XImageView As B4XImageView 'ignore
 	Private Dev2BatLevelB4XImageView As B4XImageView 'ignore
+	
+	' NPS Calibration
+	Private DefaultAppSensorCalibMap As Map
 End Sub
 
 'You can add more parameters here.
@@ -132,6 +135,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Set the page background color
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, PageConsts.PAIRING_PAGE_TITLE)
+	
+	' initialize it just in case it gets used before its supposed to
+	' but it should always be set before use.
+	DefaultAppSensorCalibMap.Initialize
 	
 	PairingLayoutMainPanel.Width = 100%x
 	PairingLayoutMainPanel.Height = 100%y
@@ -253,7 +260,7 @@ Private Sub StartStateConnectedDev1(ServicesList As List)
 	Dev1B4XImageView.Bitmap = CoreImageConnected
 	Dev1DisconnectLabelEnable(True)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
-			CI_CoreInterface.Manager1_Connected(ServicesList)
+		CI_CoreInterface.Manager1_Connected(ServicesList)
 	End If
 End Sub
 
@@ -550,9 +557,23 @@ End Sub
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
+	Dim IsHitting As Boolean = Utilities.AthleteCurrentIsHitting
+
+	If (IsHitting) Then
+		SessionHelper.SetDefaultMapsToHitting
+	Else
+		' must be pitching session
+		SessionHelper.SetDefaultMapsToPitching
+	End If
+
+
+
 	NoDeviceCount = 0
 	TicksAtFirstTry = 0
 	CheckDevicesTimer.Enabled = True
+	
+	' Get the current default app sensor calibration Map and keep it locally.
+	DefaultAppSensorCalibMap = CalibrationHelper.CreateDefaultAppCalibMap
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
 		AddToStatusContent("One or more devices not yet connected")
@@ -755,6 +776,13 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
+		Dim DevCalibMap As Map
+		If (CI_CoreInterface.IsDev1Pants) Then
+			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(DefaultAppSensorCalibMap, False)
+		Else If (CI_CoreInterface.IsDev1Shirt) Then
+			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(DefaultAppSensorCalibMap, False)
+		End If
+		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
 	End If
 	
 	UpdateDev1Status
@@ -827,6 +855,14 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else
 			Dev2BatLevelB4XImageView.mBase.Visible = False
 		End If
+		
+		Dim DevCalibMap As Map
+		If (CI_CoreInterface.IsDev1Pants) Then
+			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(DefaultAppSensorCalibMap, False)
+		Else If (CI_CoreInterface.IsDev1Shirt) Then
+			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(DefaultAppSensorCalibMap, False)
+		End If
+		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
 
 	End If
 	UpdateDev2Status
