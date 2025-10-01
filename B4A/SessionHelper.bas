@@ -1308,20 +1308,20 @@ End Sub
 
 
 
-' Will return a universal muscle id for the specified muscle name.
+' Will return a universal muscle id for the specified muscle name ID.
 ' Universal muscle IDs can identify a top or bottom muscle
-' MuscleName must be a string returned from CreateMuscleNameHittingList
+' MuscleNameId must be a MuscleNameId string returned from CreateMuscleNameHittingList
 ' IsHitting should be passed True for a hitting muscle or False for a pitching muscle
 ' The caller will need to pass the result of this subroutine to 
 ' UniversalMuscleIdIsTop or UniversialMuscleIdIsBottom to determine
 ' if its a top or bottom muscle
-Public Sub UniversalMuscleGetIdForName(MuscleName As String, IsHitting As Boolean) As Int
+Public Sub UniversalMuscleGetIdForName(MuscleNameId As String, IsHitting As Boolean) As Int
 	
 	Dim UniversalId As Int = -1
 	If (IsHitting) Then
-		UniversalId = MuscleNameIdToUnivMuscleIdHittingMap.Get(MuscleName)
+		UniversalId = MuscleNameIdToUnivMuscleIdHittingMap.Get(MuscleNameId)
 	Else
-		UniversalId = MuscleNameIdToUnivMuscleIdPitchingMap.Get(MuscleName)
+		UniversalId = MuscleNameIdToUnivMuscleIdPitchingMap.Get(MuscleNameId)
 	End If
 	
 	Return UniversalId

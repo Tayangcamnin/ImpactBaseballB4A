@@ -279,6 +279,9 @@ Private Sub UpdateDefaultAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom 
 			Dim MuscleLevelTop As Int = SessionHelper.SensorValueToMuscleLevel(DeviceSensorValArr(SensorIndex))
 			If (DeviceSensorValArr(SensorIndex) >= MUSCLE_TEST_MIN_PASS) Then
 				'ImpLog.LogInfo("Device Test Page Dev 2 (top) Found active muscle at index: " & SensorIndex)
+				
+				'LogColor("Device Test Page (top) Found active muscle at index: " & SensorIndex, Colors.RGB(100, 100, 255))
+				
 				Dim FrontAvatarMuscleId As Int = SessionHelper.MapDefaultTopSensorIdToFrontAvatarMuscleId(SensorIndex)
 				If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
 					'must be muscle for front avatar
@@ -352,6 +355,12 @@ End Sub
 Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	LogBleDevTestVerbose("Device Test Page, Manager1_DataAvailable for service ID: " & ServiceId)
 	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+	
+	
+'	LogColor("DataFromManager1 Index 10: " & CI_CoreInterface.muscleData1(10), Colors.Red)
+'	LogColor("DataFromManager1 Index 7: " & CI_CoreInterface.muscleData1(7), Colors.Red)
+'	Log("-")
+	
 	SaveMaxValues(CI_CoreInterface.muscleData1, Dev1MaxValues, "Device 1")
 	SaveMinValues(CI_CoreInterface.muscleData1, Dev1MinValues, "Device 1")
 End Sub

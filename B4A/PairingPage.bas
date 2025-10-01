@@ -783,6 +783,9 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(DefaultAppSensorCalibMap, False)
 		End If
 		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
+		Log("***")
+		CI_CoreInterface.CalibSetSensorData(1, 0, 0, 888)
+		Log("***")
 	End If
 	
 	UpdateDev1Status

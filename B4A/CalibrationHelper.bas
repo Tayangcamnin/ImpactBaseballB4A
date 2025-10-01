@@ -37,10 +37,44 @@ Public Sub CreateDefaultAppCalibMap As Map
 	For Each MuscleNameId As String In MuscleNameIdList
 		Dim CalibData As CalibSensorData
 		CalibData.Initialize
-		CalibData.MinVal = 0
-		CalibData.MaxVal = 800.0
+		CalibData.MinVal = 0.0
+		CalibData.MaxVal = 0.0
 		AppCalibMap.Put(MuscleNameId, CalibData)
 	Next
+
+
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_DELT
+	Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_OBLIQUE
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_OBLIQUE
+	
+	Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameIdToTest)
+	Dim UnivMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameIdToTest)
+	Dim SensorId As Int = -1
+	If (SessionHelper.UniversalMuscleIdIsTop(UnivMuscleId)) Then
+		SensorId = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivMuscleId)
+	Else
+		SensorId = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivMuscleId)
+	End If
+	
+	Log("------------")
+	LogColor("Turning on only this muscle:", Colors.Red)
+	LogColor("  MuscleNameId: " & MuscleNameIdToTest, Colors.Red)
+	LogColor("  MuscleDisplayName: " & MuscleDisplayName, Colors.Red)
+	LogColor("  UniversalMuscleId: " & UnivMuscleId, Colors.Red)
+	LogColor("  SensorId: " & SensorId, Colors.Red)
+	Log("------------")
+	
+	
+	If (AppCalibMap.ContainsKey(MuscleNameIdToTest)) Then
+		AppCalibMap.Remove(MuscleNameIdToTest)
+		Dim OneCalibData As CalibSensorData
+		OneCalibData.Initialize
+		OneCalibData.MinVal = 0.0
+		OneCalibData.MaxVal = 800.0
+		AppCalibMap.Put(MuscleNameIdToTest, OneCalibData)
+	Else
+		LogColor("CalibrationHelper.CreateDefaultAppCalibMap MuscleNameIdToTest not found", Colors.Red)
+	End If
 
 	Return AppCalibMap	 
 End Sub

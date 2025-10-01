@@ -345,10 +345,10 @@ Public Sub devInit
 	rts2 = 0
 	br1 = 0
 	br2 = 0
-	For i = 0 To 14
+	For i = 0 To muscleData1.Length - 1
 		muscleData1(i) = 0
 	Next
-	For i = 0 To 14
+	For i = 0 To muscleData2.Length -1
 		muscleData2(i) = 0
 	Next
 	devConnType1 = ""
@@ -537,6 +537,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 				cmdB(0) = inData(2)
 				cmdB(1) = inData(1)
 				cmd = bc.ShortsFromBytes(cmdB)(0)
+				LogColor("Verbose (cmd=" & cmd & "): " & bc.HexFromBytes(inData), Colors.Red)
 				LogBleVerbose("Cmd: " & cmd)
 				If cmd = BLE_CMD_TIME Then
 					If payloadLen = 8 Then
@@ -612,6 +613,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						End If
 					End If
 				Else If cmd >= 80 And cmd < 80 + (27 * 8) And (((cmd - 80) Mod 8) = 0) Then
+				'Else If cmd >= 72 And cmd < 72 + (15 * 8) And (((cmd - 72) Mod 8) = 0) Then
 					' Muscle calibration read: 8-byte payload [max LE][min LE]
 					Log("Raw muscle calib resp (cmd=" & cmd & "): " & bc.HexFromBytes(inData))
 					If payloadLen = 8 Then
@@ -627,8 +629,12 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						minB(3) = inData(8)
 						Dim maxF As Float = bc.FloatsFromBytes(maxB)(0)
 						Dim minF As Float = bc.FloatsFromBytes(minB)(0)
-						Dim muscleIdx As Int = ((cmd - 80) / 8) + 1
-						Log("Calibration: Dev: " & devNum & " SensorId " & muscleIdx & " min=" & minF & " max=" & maxF)
+						
+						' NPS Calibration translate from one based to zero based sensor index
+						'Dim muscleIdx As Int = ((cmd - 80) / 8) + 1
+						Dim muscleIdx As Int = ((cmd - 80) / 8)
+						
+						Log("Calibration: Dev: " & devNum & "    SensorId " & NumberFormat(muscleIdx, 2, 0) & "    (" & minF & ", " & maxF & ")")
 						If (devNum == 1) Then
 							' save the dev 1 calibration data.
 							Dim CalibData As CalibSensorData
@@ -893,6 +899,11 @@ Private Sub UpdateDevDataValues(data() As Byte, devNum As Int)
 			cnv = Bit.And(0xFF, data(i))
 			muscleData1(i) = cnv
 		Next
+		
+'		LogColor("CI_CoreInterface.UpdateDevDataValues Index 10: " & muscleData1(10), Colors.Red)
+'		LogColor("CI_CoreInterface.UpdateDevDataValues Index 7: " & muscleData1(7), Colors.Red)
+'		Log("-")
+		
 	Else If devNum = 2 Then
 		For i = 0 To data.Length - 1
 			cnv = Bit.And(0xFF, data(i))
@@ -932,6 +943,7 @@ Private Sub UpdateDevDataValues(data() As Byte, devNum As Int)
 			For SensorIndex = 0 To muscleData1.Length - 1
 				SenSampData.SensorValList.Add(muscleData1(SensorIndex))
 			Next
+			
 			' NPS Adding an empty sensor value to match the assumption of 16 sensors per Core
 			' NPS TODO: change the SessionHelper.SESSION_BOTTOM_NUM_SENSORS and SESSION_TOP_NUM_SENSORS 
 			'           to match muscleData1.Length and muscleData2.Length so we can remove the extra value here
@@ -1825,7 +1837,7 @@ Public Sub CalibClearAllSensorData(DevId As Int) As Boolean
 	Dev1SensorCalibMap.Clear
 	Dim SubRetVal As Boolean
 	Dim RetVal As Boolean = True
-	For SensorId = 1 To MUSCLE_DATA_COUNT
+	For SensorId = 0 To MUSCLE_DATA_COUNT-1
 		SubRetVal = CalibClearSensorData(DevId, SensorId)
 		RetVal = RetVal And SubRetVal
 	Next
@@ -1909,15 +1921,15 @@ End Sub
 ' moved Subroutine from GroupCalibrationManager to here.
 ' Build list of frames to apply stats (avgMin/avgMax) for a set of muscles
 ' Convert a stats map (as returned by ComputeStats) into CMD frames to send to the device.
-Private Sub BuildFramesFromStats(stats As Map) As List
-	Dim lst As List : lst.Initialize
-	For Each mid As Int In stats.Keys
-		Dim ms As MuscleStat = stats.Get(mid)
-		Dim f() As Byte = BuildCalibrateMuscleFrame(mid, ms.avgMin, ms.avgMax)
-		If f <> Null Then lst.Add(f)
-	Next
-	Return lst
-End Sub
+'Private Sub BuildFramesFromStats(stats As Map) As List
+'	Dim lst As List : lst.Initialize
+'	For Each mid As Int In stats.Keys
+'		Dim ms As MuscleStat = stats.Get(mid)
+'		Dim f() As Byte = BuildCalibrateMuscleFrame(mid, ms.avgMin, ms.avgMax)
+'		If f <> Null Then lst.Add(f)
+'	Next
+'	Return lst
+'End Sub
 
 
 ' Send a single CMD frame to the specified device
@@ -1940,15 +1952,15 @@ End Sub
 ' ------------------------------------------------------------------------------
 
 ' Read the garment calibration flag (1 byte: 0/1) for Shirt or Pants
-Private Sub BuildReadCalibrationFlag(isShirt As Boolean) As Byte()
-	Dim cmd As Short
-	If isShirt Then
-		cmd = COREDATA_FLAG_SHIRT
-	Else
-		cmd = COREDATA_FLAG_PANTS
-	End If
-	Return CmdDataRead(cmd, 1)
-End Sub
+'Private Sub BuildReadCalibrationFlag(isShirt As Boolean) As Byte()
+'	Dim cmd As Short
+'	If isShirt Then
+'		cmd = COREDATA_FLAG_SHIRT
+'	Else
+'		cmd = COREDATA_FLAG_PANTS
+'	End If
+'	Return CmdDataRead(cmd, 1)
+'End Sub
 
 ' Returns a 4-byte little-endian representation of a Float
 Private Sub FloatToLEBytes(f As Float) As Byte()
@@ -1963,17 +1975,17 @@ Private Sub FloatToLEBytes(f As Float) As Byte()
 	Return le
 End Sub
 
-' Returns a 4-byte little-endian representation of an Int
-Private Sub IntToLEBytes(v As Int) As Byte()
-	Dim bc As ByteConverter
-	Dim be() As Byte = bc.IntsToBytes(Array As Int(v)) ' big-endian default
-	Dim le(4) As Byte
-	le(0) = be(3)
-	le(1) = be(2)
-	le(2) = be(1)
-	le(3) = be(0)
-	Return le
-End Sub
+'' Returns a 4-byte little-endian representation of an Int
+'Private Sub IntToLEBytes(v As Int) As Byte()
+'	Dim bc As ByteConverter
+'	Dim be() As Byte = bc.IntsToBytes(Array As Int(v)) ' big-endian default
+'	Dim le(4) As Byte
+'	le(0) = be(3)
+'	le(1) = be(2)
+'	le(2) = be(1)
+'	le(3) = be(0)
+'	Return le
+'End Sub
 
 ' Map an APP Muscle No. (1..27) to the command ID used for min/max
 Private Sub MuscleCmdId(muscleId As Int) As Short
@@ -1984,10 +1996,30 @@ Private Sub MuscleCmdId(muscleId As Int) As Short
 	Return 80 + (muscleId - 1) * 8
 End Sub
 
+' Map an APP Muscle No. (0-15) to the command ID used for min/max
+Private Sub NpsMuscleCmdId(muscleId As Int) As Short
+'	If muscleId < 1 Or muscleId > 27 Then
+'		Log("MuscleCmdId: invalid muscleId " & muscleId)
+'		Return -1
+'	End If
+'	Return 80 + (muscleId - 1) * 8
+
+	' NPS Calibration DEBUGGING
+	If muscleId < 0 Or muscleId >= MUSCLE_DATA_COUNT Then
+		Log("MuscleCmdId: invalid muscleId " & muscleId)
+		Return -1
+	End If
+	Return 80 + (muscleId) * 8
+
+End Sub
+
+
 ' Build a CMD write frame (A0 ...) to set max/min for a specific muscle.
 ' Payload layout (8 bytes total): [max float LE (4)] [min float LE (4)]
 Private Sub BuildCalibrateMuscleFrame(muscleId As Int, minValue As Float, maxValue As Float) As Byte()
-	Dim cmd As Short = MuscleCmdId(muscleId)
+	'Dim cmd As Short = MuscleCmdId(muscleId)
+	Dim cmd As Short = NpsMuscleCmdId(muscleId)
+
 	If cmd = -1 Then Return Null
 
 	Dim maxLE() As Byte = FloatToLEBytes(maxValue)
@@ -2009,41 +2041,41 @@ End Sub
 
 ' Convenience: build a CMD read (B0 ...) to fetch max/min (8 bytes) for a muscle
 Private Sub BuildReadMuscleCalibrationFrame(muscleId As Int) As Byte()
-	Dim cmd As Short = MuscleCmdId(muscleId)
+	Dim cmd As Short = NpsMuscleCmdId(muscleId)
 	If cmd = -1 Then Return Null
 	Return CmdDataRead(cmd, 8)
 End Sub
 
-' Build a CMD write (A0 ...) with zeroed thresholds for a muscle (8 bytes of zeros)
-Private Sub BuildClearMuscleCalibrationFrame(muscleId As Int) As Byte()
-	Dim cmd As Short = MuscleCmdId(muscleId)
-	If cmd = -1 Then Return Null
-	Dim payload(8) As Byte ' all zeros
-	Return CmdDataWriteParam(cmd, payload)
-End Sub
+'' Build a CMD write (A0 ...) with zeroed thresholds for a muscle (8 bytes of zeros)
+'Private Sub BuildClearMuscleCalibrationFrame(muscleId As Int) As Byte()
+'	Dim cmd As Short = MuscleCmdId(muscleId)
+'	If cmd = -1 Then Return Null
+'	Dim payload(8) As Byte ' all zeros
+'	Return CmdDataWriteParam(cmd, payload)
+'End Sub
 
-' Build a list of frames to clear all muscles (1..27)
-Private Sub BuildClearAllMuscleCalibrationFrames() As List
-	Dim lst As List
-	lst.Initialize
-	For i = 1 To 27
-		Dim f() As Byte = BuildClearMuscleCalibrationFrame(i)
-		If f <> Null Then lst.Add(f)
-	Next
-	Return lst
-End Sub
-
-' Build a CMD write to set the garment calibration flag value (4-byte LE int)
-Private Sub BuildSetCalibrationFlagFrame(isShirt As Boolean, value As Int) As Byte()
-	Dim cmd As Short
-	If isShirt Then
-		cmd = COREDATA_FLAG_SHIRT ' 78
-	Else
-		cmd = COREDATA_FLAG_PANTS ' 79
-	End If
-	Dim payload() As Byte = IntToLEBytes(value)
-	Return CmdDataWriteParam(cmd, payload)
-End Sub
+'' Build a list of frames to clear all muscles (1..27)
+'Private Sub BuildClearAllMuscleCalibrationFrames() As List
+'	Dim lst As List
+'	lst.Initialize
+'	For i = 1 To 27
+'		Dim f() As Byte = BuildClearMuscleCalibrationFrame(i)
+'		If f <> Null Then lst.Add(f)
+'	Next
+'	Return lst
+'End Sub
+'
+'' Build a CMD write to set the garment calibration flag value (4-byte LE int)
+'Private Sub BuildSetCalibrationFlagFrame(isShirt As Boolean, value As Int) As Byte()
+'	Dim cmd As Short
+'	If isShirt Then
+'		cmd = COREDATA_FLAG_SHIRT ' 78
+'	Else
+'		cmd = COREDATA_FLAG_PANTS ' 79
+'	End If
+'	Dim payload() As Byte = IntToLEBytes(value)
+'	Return CmdDataWriteParam(cmd, payload)
+'End Sub
 
 
 
