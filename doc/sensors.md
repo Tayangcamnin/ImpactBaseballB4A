@@ -8,7 +8,7 @@ relevant number which the Core will report to the app.
 
 |Hitting Top Front|
 |-------|
-**$${\color{red}Important-Note}$$**, the following sensors are known to be reversed in at least some **hitting garments** such that what is denoted as a Right muscle in document image below is the Left muscle on the actual garment and vice versa. **Delt, Pec, Trap**
+**$${\color{red}Important-Note}$$**, the following sensors are known to be reversed in at least some **hitting garments** such that what is denoted as a Right muscle in document image below is the Left muscle on the actual garment and vice versa. **Delt, Pec, Trap, Forearm**
 | ![HitterTopFrontSensors](https://github.com/user-attachments/assets/fc3cfc12-87fc-4e11-b31c-652e83f1d0c2) |
 
 
