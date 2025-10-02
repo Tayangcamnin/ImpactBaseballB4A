@@ -537,7 +537,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 				cmdB(0) = inData(2)
 				cmdB(1) = inData(1)
 				cmd = bc.ShortsFromBytes(cmdB)(0)
-				LogColor("Verbose (cmd=" & cmd & "): " & bc.HexFromBytes(inData), Colors.Red)
+				'LogColor("Verbose (cmd=" & cmd & "): " & bc.HexFromBytes(inData), Colors.Red)
 				LogBleVerbose("Cmd: " & cmd)
 				If cmd = BLE_CMD_TIME Then
 					If payloadLen = 8 Then
@@ -615,7 +615,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 				Else If cmd >= 80 And cmd < 80 + (27 * 8) And (((cmd - 80) Mod 8) = 0) Then
 				'Else If cmd >= 72 And cmd < 72 + (15 * 8) And (((cmd - 72) Mod 8) = 0) Then
 					' Muscle calibration read: 8-byte payload [max LE][min LE]
-					Log("Raw muscle calib resp (cmd=" & cmd & "): " & bc.HexFromBytes(inData))
+					'Log("Raw muscle calib resp (cmd=" & cmd & "): " & bc.HexFromBytes(inData))
 					If payloadLen = 8 Then
 						Dim maxB(4) As Byte, minB(4) As Byte
 						' Convert from Little Endian to Big Endian for Float parsing
@@ -634,7 +634,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						'Dim muscleIdx As Int = ((cmd - 80) / 8) + 1
 						Dim muscleIdx As Int = ((cmd - 80) / 8)
 						
-						Log("Calibration: Dev: " & devNum & "    SensorId " & NumberFormat(muscleIdx, 2, 0) & "    (" & minF & ", " & maxF & ")")
+						'Log("Calibration: Dev: " & devNum & "    SensorId " & NumberFormat(muscleIdx, 2, 0) & "    (" & minF & ", " & maxF & ")")
 						If (devNum == 1) Then
 							' save the dev 1 calibration data.
 							Dim CalibData As CalibSensorData
@@ -1755,7 +1755,7 @@ Public Sub CalibSetSensorData(DevId As Int, SensorId As Int, MinVal As Float, Ma
 		LogBleError("CalibSetSensorData - Invalid Device ID")
 		Return False
 	End If
-	If ((SensorId < 0) Or (SensorId > (MUSCLE_DATA_COUNT-1))) Then
+	If ((SensorId < 0) Or (SensorId > 27)) Then '(MUSCLE_DATA_COUNT-1))) Then
 		LogBleError("CalibSetSensorData - Invalid Sensor ID")
 		Return False
 	End If
@@ -1837,8 +1837,28 @@ Public Sub CalibClearAllSensorData(DevId As Int) As Boolean
 	Dev1SensorCalibMap.Clear
 	Dim SubRetVal As Boolean
 	Dim RetVal As Boolean = True
-	For SensorId = 0 To MUSCLE_DATA_COUNT-1
+	For SensorId = 0 To 27 - 1 'MUSCLE_DATA_COUNT-1
 		SubRetVal = CalibClearSensorData(DevId, SensorId)
+		RetVal = RetVal And SubRetVal
+	Next
+	Return RetVal
+End Sub
+
+
+' Set all sensor calibration data for all sensors on the specified device
+' to the min and max values specified
+' return true if worked or false if did not.
+Public Sub CalibSetAllSensorData(DevId As Int, CalibMin As Float, CalibMax As Float) As Boolean
+	If ((DevId <> 1) And (DevId <> 2)) Then
+		LogBleError("CalibSetAllSensorData - Invalid Device ID")
+		Return False
+	End If
+
+	Dev1SensorCalibMap.Clear
+	Dim SubRetVal As Boolean
+	Dim RetVal As Boolean = True
+	For SensorId = 0 To 27 - 1 'MUSCLE_DATA_COUNT-1
+		SubRetVal = CalibSetSensorData(DevId, SensorId, CalibMin, CalibMax)
 		RetVal = RetVal And SubRetVal
 	Next
 	Return RetVal
@@ -1902,7 +1922,7 @@ End Sub
 Private Sub CalibForceRefreshAllSensorDataDev1
 	Dev1SensorCalibMap.Clear
 	Dim DevId As Int = 1
-	For SensorId = 1 To MUSCLE_DATA_COUNT
+	For SensorId = 0 To 27 - 1 'MUSCLE_DATA_COUNT - 1
 		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
 	Next
 End Sub
@@ -1912,7 +1932,7 @@ End Sub
 Private Sub CalibForceRefreshAllSensorDataDev2
 	Dev2SensorCalibMap.Clear
 	Dim DevId As Int = 2
-	For SensorId = 1 To MUSCLE_DATA_COUNT
+	For SensorId = 0 To 27 - 1 'MUSCLE_DATA_COUNT - 1
 		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
 	Next
 End Sub
@@ -1988,16 +2008,16 @@ End Sub
 'End Sub
 
 ' Map an APP Muscle No. (1..27) to the command ID used for min/max
-Private Sub MuscleCmdId(muscleId As Int) As Short
-	If muscleId < 1 Or muscleId > 27 Then
-		Log("MuscleCmdId: invalid muscleId " & muscleId)
-		Return -1
-	End If
-	Return 80 + (muscleId - 1) * 8
-End Sub
+'Private Sub MuscleCmdId(muscleId As Int) As Short
+'	If muscleId < 1 Or muscleId > 27 Then
+'		Log("MuscleCmdId: invalid muscleId " & muscleId)
+'		Return -1
+'	End If
+'	Return 80 + (muscleId - 1) * 8
+'End Sub
 
 ' Map an APP Muscle No. (0-15) to the command ID used for min/max
-Private Sub NpsMuscleCmdId(muscleId As Int) As Short
+Private Sub NpsCalibMuscleCmdId(muscleId As Int) As Short
 '	If muscleId < 1 Or muscleId > 27 Then
 '		Log("MuscleCmdId: invalid muscleId " & muscleId)
 '		Return -1
@@ -2005,8 +2025,8 @@ Private Sub NpsMuscleCmdId(muscleId As Int) As Short
 '	Return 80 + (muscleId - 1) * 8
 
 	' NPS Calibration DEBUGGING
-	If muscleId < 0 Or muscleId >= MUSCLE_DATA_COUNT Then
-		Log("MuscleCmdId: invalid muscleId " & muscleId)
+	If muscleId < 0 Or muscleId >= 27 Then 'MUSCLE_DATA_COUNT Then
+		Log("NpsCalibMuscleCmdId: invalid muscleId " & muscleId)
 		Return -1
 	End If
 	Return 80 + (muscleId) * 8
@@ -2018,7 +2038,7 @@ End Sub
 ' Payload layout (8 bytes total): [max float LE (4)] [min float LE (4)]
 Private Sub BuildCalibrateMuscleFrame(muscleId As Int, minValue As Float, maxValue As Float) As Byte()
 	'Dim cmd As Short = MuscleCmdId(muscleId)
-	Dim cmd As Short = NpsMuscleCmdId(muscleId)
+	Dim cmd As Short = NpsCalibMuscleCmdId(muscleId)
 
 	If cmd = -1 Then Return Null
 
@@ -2041,7 +2061,7 @@ End Sub
 
 ' Convenience: build a CMD read (B0 ...) to fetch max/min (8 bytes) for a muscle
 Private Sub BuildReadMuscleCalibrationFrame(muscleId As Int) As Byte()
-	Dim cmd As Short = NpsMuscleCmdId(muscleId)
+	Dim cmd As Short = NpsCalibMuscleCmdId(muscleId)
 	If cmd = -1 Then Return Null
 	Return CmdDataRead(cmd, 8)
 End Sub

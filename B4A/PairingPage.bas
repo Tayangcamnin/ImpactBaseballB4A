@@ -777,15 +777,16 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
 		Dim DevCalibMap As Map
+		'DevCalibMap.Initialize
 		If (CI_CoreInterface.IsDev1Pants) Then
 			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(DefaultAppSensorCalibMap, False)
 		Else If (CI_CoreInterface.IsDev1Shirt) Then
 			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(DefaultAppSensorCalibMap, False)
 		End If
+
+		'CI_CoreInterface.CalibSetAllSensorData(1, 0.0, 0.0)
 		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
-		Log("***")
-		CI_CoreInterface.CalibSetSensorData(1, 0, 0, 888)
-		Log("***")
+		'CI_CoreInterface.CalibSetSensorData(1, 9+15, 0, 888)
 	End If
 	
 	UpdateDev1Status
@@ -860,12 +861,15 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		End If
 		
 		Dim DevCalibMap As Map
+		'DevCalibMap.Initialize
 		If (CI_CoreInterface.IsDev1Pants) Then
 			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(DefaultAppSensorCalibMap, False)
 		Else If (CI_CoreInterface.IsDev1Shirt) Then
 			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(DefaultAppSensorCalibMap, False)
 		End If
 		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
+		'CI_CoreInterface.CalibSetAllSensorData(2, 0.0, 0.0)
+
 
 	End If
 	UpdateDev2Status

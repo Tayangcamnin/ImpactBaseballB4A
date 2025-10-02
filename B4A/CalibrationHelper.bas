@@ -14,8 +14,10 @@ Version=13.4
 '         App Calibration Maps.  App Calibration Maps contain keys that are muscle name IDs as found in 
 '         SessionHelper module and values that are CalibSensorData instances.
 '   - Device Calibration Map (DevCalibMap) is What is needed to actually calibrate a device and what 
-'         Is expected in CI_CoreInterface. A Device Calibration Map contains Keys that are sensor IDs (0-15)
+'         Is expected in CI_CoreInterface. A Device Calibration Map contains Keys that are sensor IDs (0-26)
 '         and values that are CalibSensorData instances (See CI_Interface module for more).
+'         Note that the keys for top garments are 0-14 (1-15 in docs) and keys for 
+'              bottom garments are 15-26 (16 - 27 in docs)
 Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
@@ -27,9 +29,29 @@ Public Sub InitCalibrationHelper
 	
 End Sub
 
+
 ' Create a default App Calibration Map with values that should provide some
 ' usable calibration 
 Public Sub CreateDefaultAppCalibMap As Map
+	Dim AppCalibMap As Map
+	AppCalibMap.Initialize
+
+	Dim MuscleNameIdList As List = SessionHelper.CreateFullMuscleNameIdList
+	For Each MuscleNameId As String In MuscleNameIdList
+		Dim CalibData As CalibSensorData
+		CalibData.Initialize
+		CalibData.MinVal = 0.0
+		CalibData.MaxVal = 800.0
+		AppCalibMap.Put(MuscleNameId, CalibData)
+	Next
+	
+	Return AppCalibMap
+End Sub
+
+
+' Create a default App Calibration Map with values that should provide some
+' usable calibration 
+Public Sub CreateSingleMuscleAppCalibMap(MuscleNameIdToTurnOn As String) As Map
 	Dim AppCalibMap As Map
 	AppCalibMap.Initialize
 
@@ -43,10 +65,35 @@ Public Sub CreateDefaultAppCalibMap As Map
 	Next
 
 
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_AB
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_AB
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_DELT
 	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_DELT
-	Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_OBLIQUE
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_FOREARM   ' doc reversed ids
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_FOREARM   ' doc reversed left/right ids
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_OBLIQUE
 	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_OBLIQUE
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_PEC       ' LF forearm also goes??
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_PEC       ' LF forearm also goes??			
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_TRAP
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_TRAP
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_BICEPT     
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_BICEPT     
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_TRICEPT    
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_TRICEPT    
 	
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_BACK_THIGH  
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_BACK_THIGH  
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_FRONT_THIGH
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_FRONT_THIGH
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_GLUTE
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_GLUTE
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_TIB
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_TIB
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_LF_CALF
+	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_CALF
+	
+	Dim MuscleNameIdToTest As String = MuscleNameIdToTurnOn
 	Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameIdToTest)
 	Dim UnivMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameIdToTest)
 	Dim SensorId As Int = -1
@@ -183,7 +230,10 @@ Public Sub CreateBottomDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Bo
 		' copy data field values from AppCalibData to DevCalibData
 		DevCalibData = AppCalibData
 		
-		DevCalibMap.Put(BotSensorId, DevCalibData)
+		' Note, for bottom sensor IDs the calibration data is stored at an offset from the 
+		' top data.  this way each core can store both top and bottom calibration data.
+		' sensors 0-15 are top and 16-26 are bottom
+		DevCalibMap.Put(BotSensorId+15, DevCalibData)
 	Next
 	
 	Return DevCalibMap

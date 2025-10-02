@@ -3,7 +3,8 @@ FileFormatVersion=1
 'Left Ab','Left Ab',14,14
 #'Left Delt','Left Delt',10,10
 'Left Delt','Left Delt',7,10
-'Left Forearm','Left Forearm',12,12
+#'Left Forearm','Left Forearm',12,12
+'Left Forearm','Left Forearm',5,5
 'Left Oblique','Left Oblique',0,-1
 'Left Pec','Left Pec',4,-1
 # 'Left Pec','Left Pec',13,-1
@@ -19,7 +20,8 @@ FileFormatVersion=1
 'Right Ab','Right Ab',3,3
 #'Right Delt','Right Delt',7,7
 'Right Delt','Right Delt',10,7
-'Right Forearm','Right Forearm',5,5
+#'Right Forearm','Right Forearm',5,5
+'Right Forearm','Right Forearm',12,12
 'Right Oblique','Right Oblique',1,-1
 # 'Right Pec','Right Pec',4,-1
 'Right Pec','Right Pec',13,-1
