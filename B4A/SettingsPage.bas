@@ -67,6 +67,10 @@ Sub Class_Globals
 	Private SettingsSensorConfigB4XPlusMinus As B4XPlusMinus	'ignore
 	Private SettingsSensorConfigVerLabel As Label 				'ignore
 	Private SettingsSensorConfigDescriptionLabel As Label		'ignore
+	Private SettingsCalibMinMultLabel As Label
+	Private SettingsCalibMaxMultLabel As Label
+	Private SettingsCalibMinMultEditText As EditText
+	Private SettingsCalibMaxMultEditText As EditText
 End Sub
 
 'You can add more parameters here.
@@ -187,6 +191,16 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsSensorConfigDescriptionLabel.Width = SettingsDevicePanel.Width * 0.9
 	UiHelper.HorizCenterInParent(SettingsSensorConfigDescriptionLabel)
 	
+	SettingsCalibMinMultLabel.Top = SettingsSensorConfigDescriptionLabel.Top + SettingsSensorConfigDescriptionLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	SettingsCalibMinMultEditText.Top = SettingsCalibMinMultLabel.Top
+	UiHelper.HorizCenterTwoInParent(SettingsCalibMinMultLabel, SettingsCalibMinMultEditText)
+
+	SettingsCalibMaxMultLabel.Top = SettingsCalibMinMultLabel.Top + SettingsCalibMinMultLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	SettingsCalibMaxMultEditText.Top = SettingsCalibMaxMultLabel.Top
+	UiHelper.HorizCenterTwoInParent(SettingsCalibMaxMultLabel, SettingsCalibMaxMultEditText)
+
+	
+	
 	' Populate log level combo box
 	Dim LogLevelsList As List
 	LogLevelsList.Initialize
@@ -261,6 +275,13 @@ Private Sub SettingsToPage
 	Dim SensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
 	SettingsSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(SensorConfigVer)
 	SetSensorConfigLongDescription(SensorConfigVer)
+	
+	' Min/Max Multipliers
+	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
+	SettingsCalibMinMultEditText.Text = MinMult
+	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
+	SettingsCalibMaxMultEditText.Text = MaxMult
+
 End Sub
 
 
@@ -312,6 +333,13 @@ Private Sub PageToSettings
 	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
 
 	AppVars.SettingsSetViewSessionShowScoreScale(SettingsShowScoreScaleB4XSwitch.Value)
+
+	Dim MinMult As Double = SettingsCalibMinMultEditText.Text
+	AppVars.SettingsSetCalibMinMultiplier(MinMult)
+
+	Dim MaxMult As Double = SettingsCalibMaxMultEditText.Text
+	AppVars.SettingsSetCalibMaxMultiplier(MaxMult)
+
 
 End Sub
 
@@ -634,4 +662,45 @@ Private Sub SettingsSensorConfigB4XPlusMinus_ValueChanged (Value As Object)
 	Dim NewSensorConfigVer As Int = GetSensorConfigVerFromPage
 	SetSensorConfigLongDescription(NewSensorConfigVer)
 	PageHasChanged = True
+End Sub
+
+Private Sub SettingsCalibMinMultEditText_TextChanged (Old As String, New As String)
+	If (New.Length == 0) Then
+		Return
+	End If
+	
+	Try
+		Dim NewToUse As String = New
+		If (NewToUse.EndsWith(".")) Then
+			NewToUse = NewToUse.SubString2(0, NewToUse.Length-1)
+		End If
+		Dim TempDouble As Double = New
+		ImpLog.LogVerbose("MinMult updated to: " & TempDouble)
+	Catch
+		Log(LastException)
+		SettingsCalibMinMultEditText.Text = Old
+		SettingsCalibMinMultEditText.SetSelection(Old.Length, 0)
+	End Try
+	
+End Sub
+
+Private Sub SettingsCalibMaxMultEditText_TextChanged (Old As String, New As String)
+	If (New.Length == 0) Then
+		Return
+	End If
+	
+	Try
+		Dim NewToUse As String = New
+		If (NewToUse.EndsWith(".")) Then
+			NewToUse = NewToUse.SubString2(0, NewToUse.Length-1)
+		End If
+		Dim TempDouble As Double = New
+		ImpLog.LogVerbose("MaxMult updated to: " & TempDouble)
+
+	Catch
+		Log(LastException)
+		SettingsCalibMaxMultEditText.Text = Old
+		SettingsCalibMaxMultEditText.SetSelection(Old.Length, 0)
+	End Try
+
 End Sub

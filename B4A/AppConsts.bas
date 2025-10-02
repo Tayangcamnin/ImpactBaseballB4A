@@ -275,4 +275,7 @@ Sub Process_Globals
 	Public Const SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT As Int = 4			' the default scale variant on view session page. must be between SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
 	Public Const INTRO_MUTE_DEFAULT As Boolean = False
 
+	Public Const CALIB_MIN_MULT_DEFAULT As Double = 1.0
+	Public Const CALIB_MAX_MULT_DEFAULT As Double = 1.0
+
 End Sub

@@ -138,6 +138,16 @@ Public Sub CreateSingleMuscleAppCalibMap(MuscleNameIdToTurnOn As String) As Map
 End Sub
 
 
+Public Sub AdjustAppCalibMap(AppCalibMap As Map, MinMultiplier As Double, MaxMultiplier As Double)
+	
+	For Each OneMuscleNameId As String In AppCalibMap.Keys
+		Dim OneCalibData As CalibSensorData = AppCalibMap.Get(OneMuscleNameId).As(CalibSensorData)
+		OneCalibData.MinVal	= OneCalibData.MinVal * MinMultiplier
+		OneCalibData.MaxVal = OneCalibData.MaxVal * MaxMultiplier
+	Next
+
+End Sub
+
 ' Creates a device calibration map from the app calibration map using the current
 ' Sensor config and the default motion (hitting or pitching)
 ' AppCalibMap is an application calibration map for which a device calib map will be created.

@@ -118,7 +118,7 @@ Sub Class_Globals
 	Private Dev2BatLevelB4XImageView As B4XImageView 'ignore
 	
 	' NPS Calibration
-	Private DefaultAppSensorCalibMap As Map
+	Private AppSensorCalibMap As Map
 End Sub
 
 'You can add more parameters here.
@@ -138,7 +138,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' initialize it just in case it gets used before its supposed to
 	' but it should always be set before use.
-	DefaultAppSensorCalibMap.Initialize
+	AppSensorCalibMap.Initialize
 	
 	PairingLayoutMainPanel.Width = 100%x
 	PairingLayoutMainPanel.Height = 100%y
@@ -573,12 +573,10 @@ Private Sub B4XPage_Appear
 	CheckDevicesTimer.Enabled = True
 	
 	' Get the current default app sensor calibration Map and keep it locally.
-	DefaultAppSensorCalibMap = CalibrationHelper.CreateDefaultAppCalibMap
-	'CalibrationHelper.WriteAppCalibMap(FileHelper.GetTempDirPath, "AppCalibMapDefault.txt", DefaultAppSensorCalibMap)
-	'Dim MapStr As String = File.ReadString(FileHelper.GetTempDirPath, "AppCalibMapDefault.txt")
-	'LogColor("---- Calibration Map String ----", Colors.RGB(255, 128, 128))
-	'LogColor(MapStr, Colors.RGB(255, 128, 128))
-	'LogColor("---- End Calibration Map String ----", Colors.RGB(255, 128, 128))
+	AppSensorCalibMap = CalibrationHelper.CreateDefaultAppCalibMap
+	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
+	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
+	CalibrationHelper.AdjustAppCalibMap(AppSensorCalibMap, MinMult, MaxMult)
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
 		AddToStatusContent("One or more devices not yet connected")
@@ -784,9 +782,9 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		Dim DevCalibMap As Map
 		'DevCalibMap.Initialize
 		If (CI_CoreInterface.IsDev1Pants) Then
-			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(DefaultAppSensorCalibMap, False)
+			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
 		Else If (CI_CoreInterface.IsDev1Shirt) Then
-			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(DefaultAppSensorCalibMap, False)
+			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
 		End If
 
 		'CI_CoreInterface.CalibSetAllSensorData(1, 0.0, 0.0)
@@ -868,9 +866,9 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		Dim DevCalibMap As Map
 		DevCalibMap.Initialize
 		If (CI_CoreInterface.IsDev2Pants) Then
-			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(DefaultAppSensorCalibMap, False)
+			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
 		Else If (CI_CoreInterface.IsDev2Shirt) Then
-			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(DefaultAppSensorCalibMap, False)
+			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
 		End If
 		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
 		'CI_CoreInterface.CalibSetAllSensorData(2, 0.0, 0.0)
