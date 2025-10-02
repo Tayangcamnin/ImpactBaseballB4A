@@ -574,6 +574,11 @@ Private Sub B4XPage_Appear
 	
 	' Get the current default app sensor calibration Map and keep it locally.
 	DefaultAppSensorCalibMap = CalibrationHelper.CreateDefaultAppCalibMap
+	'CalibrationHelper.WriteAppCalibMap(FileHelper.GetTempDirPath, "AppCalibMapDefault.txt", DefaultAppSensorCalibMap)
+	'Dim MapStr As String = File.ReadString(FileHelper.GetTempDirPath, "AppCalibMapDefault.txt")
+	'LogColor("---- Calibration Map String ----", Colors.RGB(255, 128, 128))
+	'LogColor(MapStr, Colors.RGB(255, 128, 128))
+	'LogColor("---- End Calibration Map String ----", Colors.RGB(255, 128, 128))
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
 		AddToStatusContent("One or more devices not yet connected")
@@ -861,10 +866,10 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		End If
 		
 		Dim DevCalibMap As Map
-		'DevCalibMap.Initialize
-		If (CI_CoreInterface.IsDev1Pants) Then
+		DevCalibMap.Initialize
+		If (CI_CoreInterface.IsDev2Pants) Then
 			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(DefaultAppSensorCalibMap, False)
-		Else If (CI_CoreInterface.IsDev1Shirt) Then
+		Else If (CI_CoreInterface.IsDev2Shirt) Then
 			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(DefaultAppSensorCalibMap, False)
 		End If
 		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)

@@ -634,7 +634,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						'Dim muscleIdx As Int = ((cmd - 80) / 8) + 1
 						Dim muscleIdx As Int = ((cmd - 80) / 8)
 						
-						'Log("Calibration: Dev: " & devNum & "    SensorId " & NumberFormat(muscleIdx, 2, 0) & "    (" & minF & ", " & maxF & ")")
+						Log("Calibration: Dev: " & devNum & "    SensorId " & NumberFormat(muscleIdx, 2, 0) & "    (" & minF & ", " & maxF & ")")
 						If (devNum == 1) Then
 							' save the dev 1 calibration data.
 							Dim CalibData As CalibSensorData

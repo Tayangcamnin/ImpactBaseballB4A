@@ -29,22 +29,33 @@ Public Sub InitCalibrationHelper
 	
 End Sub
 
-
-' Create a default App Calibration Map with values that should provide some
-' usable calibration 
-Public Sub CreateDefaultAppCalibMap As Map
+' Create an app calibration map for all muscles that contain the same min and max
+' values for every muscle sensor.
+' MinVal is the min calibration value to set for each sensor
+' MaxVal is the max calibration value to set for each sensor.
+' returns the app calibration map
+Public Sub CreateSingleValueAppCalibMap(MinVal As Float, MaxVal As Float) As Map
 	Dim AppCalibMap As Map
 	AppCalibMap.Initialize
-
+	
 	Dim MuscleNameIdList As List = SessionHelper.CreateFullMuscleNameIdList
 	For Each MuscleNameId As String In MuscleNameIdList
 		Dim CalibData As CalibSensorData
 		CalibData.Initialize
-		CalibData.MinVal = 0.0
-		CalibData.MaxVal = 800.0
+		CalibData.MinVal = MinVal
+		CalibData.MaxVal = MaxVal
 		AppCalibMap.Put(MuscleNameId, CalibData)
 	Next
 	
+	Return AppCalibMap
+End Sub
+
+
+' Create a default App Calibration Map with values that should provide some
+' usable calibration.  
+' Returns the default app calibration map if worked or Null if didn't
+Public Sub CreateDefaultAppCalibMap As Map
+	Dim AppCalibMap As Map = ReadAppCalibMap(File.DirAssets, "app_calibration_default.txt")
 	Return AppCalibMap
 End Sub
 
@@ -240,22 +251,71 @@ Public Sub CreateBottomDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Bo
 End Sub
 
 
+' Read an App Calibration Map from file that was written with 
+' the WriteAppCalibMap subroutine.
+' Returns the map read if worked or Null if did not work
 Private Sub ReadAppCalibMap(Dir As String, FileName As String) As Map
 	If ((Dir == Null) Or (FileName == Null)) Then
 		ImpLog.LogError("CalibrationHelper - ReadAppCalibMap received null parameter")
 		Return Null
 	End If
 	
+	If (FileName.Length<1) Then
+		ImpLog.LogError("CalibrationHelper - ReadAppCalibMap FileName was empty.")
+		Return Null
+	End If
+	
+	Dim AppCalibLineList As List
+	AppCalibLineList = File.ReadList(Dir, FileName)
+	
+	CsvHelper.RemoveExtraLines(AppCalibLineList)
+	Dim AppCalibFileVer As Int = CsvHelper.GetFileVersionAndRemoveHeader(AppCalibLineList)
+	If (AppCalibFileVer == -1) Then
+		Return Null
+	End If
+	If (AppCalibFileVer <> 1) Then
+		ImpLog.LogError("CalibrationHelper - ReadAppCalibMap unexpected file version "& AppCalibFileVer)
+		Return Null
+	End If
+	
 	Dim AppCalibMap As Map
 	AppCalibMap.Initialize
-	
-	
+	Try
+		For Each OneLine As String In AppCalibLineList
+			
+			
+			Dim FieldArr() As String = CsvHelper.GetAllFieldsFromLine(OneLine, True, True)
+			If (FieldArr.Length <> 3) Then
+				ImpLog.LogWarn("CalibrationHelper - ReadAppCalibMap ignoring bad line: " & OneLine)
+				Continue
+			End If
+			
+			' First field is Muscle Name Id
+			Dim MuscleNameId As String = CsvHelper.GetStringField(FieldArr, 0)
+			
+			' Second field is min calibration value
+			Dim CalibMinVal As Float = FieldArr(1)
+			
+			' third field is max calibration value
+			Dim CalibMaxVal As Float = FieldArr(2)
+
+			Dim OneCalibData As CalibSensorData
+			OneCalibData.Initialize
+			OneCalibData.MinVal = CalibMinVal
+			OneCalibData.MaxVal = CalibMaxVal
+			
+			AppCalibMap.Put(MuscleNameId, OneCalibData)
+		Next
+	Catch
+		Log(LastException)
+	End Try
 	
 	Return AppCalibMap
 End Sub
 
 
-Public Sub WriteAppCalibMap(AppCalibMap As Map, Dir As String, FileName As String) As Boolean
+' Write an app calibration map to file that can later be read via ReadAppCalibMap
+Public Sub WriteAppCalibMap(Dir As String, FileName As String, AppCalibMap As Map) As Boolean
 	
 	If ((AppCalibMap == Null) Or (Dir == Null) Or (FileName == Null)) Then
 		ImpLog.LogError("CalibrationHelper - WriteCalibMap received null parameter")
@@ -272,6 +332,23 @@ Public Sub WriteAppCalibMap(AppCalibMap As Map, Dir As String, FileName As Strin
 		Return False
 	End If
 	
+	Dim AppCalibFileStrList As List
+	AppCalibFileStrList.Initialize
+	AppCalibFileStrList.Add("AppCalibrationMapFileVer=1")
+	AppCalibFileStrList.Add("'MuscleNameId', 'MinVal', 'MaxVal'")
+	
+	For Each OneKey In AppCalibMap.Keys
+		Dim OneLineStrBld As StringBuilder
+		OneLineStrBld.Initialize
+		Dim OneCalibSensorData As CalibSensorData
+		OneCalibSensorData = AppCalibMap.Get(OneKey).As(CalibSensorData)
+		CsvHelper.AddStringField(OneLineStrBld, OneKey)
+		CsvHelper.AddDoubleField(OneLineStrBld, OneCalibSensorData.MinVal)
+		CsvHelper.AddDoubleField(OneLineStrBld, OneCalibSensorData.MaxVal)
+		AppCalibFileStrList.Add(OneLineStrBld.ToString)
+	Next
+	
+	File.WriteList(Dir, FileName, AppCalibFileStrList)
 
 	Return True
 End Sub

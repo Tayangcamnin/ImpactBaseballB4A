@@ -44,6 +44,23 @@ Public Sub AddStringField(StrBuild As StringBuilder, StrToAdd As String)
 End Sub
 
 
+' Adds a Double field to a string builder.
+' strBuild is a StringBuilder that contains a CSV line.  If it hasn't been
+' initialized it will be in here.
+' DoubleToAdd is the new Double field to add to the CSV line (StrBuild)
+Public Sub AddDoubleField(StrBuild As StringBuilder, DoubleToAdd As Long)
+	If (Not(StrBuild.IsInitialized)) Then
+		StrBuild.Initialize
+	End If
+	
+	If (StrBuild.ToString.Length > 0) Then
+		' already some values in the string so add a separator
+		StrBuild.Append(CSV_SEP)
+	End If
+	
+	StrBuild.Append(DoubleToAdd)
+End Sub
+
 ' Adds an int field to a string builder.
 ' strBuild is a StringBuilder that contains a CSV line.  If it hasn't been
 ' initialized it will be in here.
@@ -119,6 +136,70 @@ Public Sub GetAllFieldsFromLine(CsvLine As String, TrimFields As Boolean, Remove
 End Sub
 
 
+' Remove lines considered comments (Start with #) and also remove blank
+' lines from the passed list which is assumed to be read from a CVS file.
+Public Sub RemoveExtraLines(LineList As List)
+	
+	' Remove all comment lines and blank lines from the configuration lines
+	Dim Index As Int = 0
+	Do While (Index < LineList.Size)
+		Dim CurLine As String = LineList.Get(Index).As(String).Trim
+		If ((CurLine.StartsWith("#")) Or (CurLine.Length < 1)) Then
+			LineList.RemoveAt(Index)
+		Else
+			Index = Index + 1
+		End If
+	Loop
+	
+End Sub
+
+
+' Get the file version from the first line of the list.
+' LineList is a list of strings read from a csv file.
+' This list must have at least one item in it (version line)
+' The first line of the file is assumed to be of the format
+' XXX=1 where XXX can be anything and everything after the equal
+' sign must be an int that specifies the version number of the file.
+' The second line of the list is assumed to be a header line that 
+' describes the values for the following lines.
+' Returns the fileversion if worked or -1 if didn't work 
+' If the sub works LineList will only have the csv data with 
+' no version and no header row upon return.
+Public Sub GetFileVersionAndRemoveHeader(LineList As List) As Int
+	
+	If ((LineList == Null) Or (LineList.Size<1)) Then
+		Return -1
+	End If
+	
+	Dim VerLine As String = LineList.Get(0)
+	If (VerLine.Length<3) Then
+		Return -1
+	End If
+	Dim TempStrArr() As String = Regex.Split("=", VerLine)
+	If (TempStrArr.Length <> 2) Then
+		' Version line was not a valid format
+		Return -1
+	End If
+	Dim FileFormatVersion As Int
+	Try
+		FileFormatVersion = TempStrArr(1).Trim
+	Catch
+		' couldn't get the file format version as an int.
+		Return -1
+	End Try
+	
+	' Remove the version line
+	LineList.RemoveAt(0)
+	
+	' remove the column header line if it exists.
+	If (LineList.Size >= 1) Then
+		LineList.RemoveAt(0)
+	End If
+	
+	Return FileFormatVersion
+	
+End Sub
+
 ' Gets a single string field value from a line out of a csv file.
 ' Will Throw an exception if Index is less than zero or
 ' greater than the number of fields in the line -1
@@ -133,8 +214,6 @@ Public Sub GetStringFieldFromLine(CsvLine As String, Index As Int) As String
 		Return ""
 	End If
 	Return FieldArr(Index)
-	
-
 End Sub
 
 
