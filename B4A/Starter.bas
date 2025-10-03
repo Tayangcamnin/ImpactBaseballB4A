@@ -73,6 +73,8 @@ Sub Service_Create
 	
 	ImpToast.InitImpToast
 	
+	CalibrationHelper.InitCalibrationHelper
+	
 End Sub
 
 

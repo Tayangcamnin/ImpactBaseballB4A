@@ -137,8 +137,15 @@ Sub Process_Globals
 	Public battState1 As String
 	Public battState2 As String
 	Public hr1 As Int
-	Public muscleData1(15) As Int
-	Public muscleData2(15) As Int
+	Public Const SENSOR_CALIB_COUNT As Int = 27 		  ' The total number of sensors calibration IDs 
+	Public Const SENSOR_CALIB_ID_TOP_FIRST As Int = 0	  ' the first sensor calibration ID for top garments
+	Public Const SENSOR_CALIB_ID_TOP_LAST As Int = 14	  ' The last sensor calibration ID for top garments
+	Public Const SENSOR_CALIB_ID_BOTTOM_FIRST As Int = 15 ' the first sensor calibration ID for bottom garments
+	Public Const SENSOR_CALIB_ID_BOTTOM_LAST As Int = 26  ' The last sensor calibration ID for Bottom garments
+	
+	Public Const MUSCLE_DATA_COUNT As Int= 16			  ' For reporting sake, both sensors report this many values
+	Public muscleData1(MUSCLE_DATA_COUNT-1) As Int        ' Array of sensor values for device 1
+	Public muscleData2(MUSCLE_DATA_COUNT-1) As Int        ' Array of sensor values for device 2
 	Public rts1 As Int
 	Public hr2 As Int
 	Public rts2 As Int
@@ -167,6 +174,26 @@ Sub Process_Globals
 	Private FW_VER_PREFIX As String = "FW Ver: "
 	Private BT_VER_PREFIX As String = "BT Ver: "
 	
+	'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+	' NPS Calibration additions
+	
+	Type CalibSensorData(MinVal As Float, MaxVal As Float)
+	
+	' Lists of sensor calibration data for each device
+	
+	' key is A CalibSensorID (Int), value is CalibSensorData (Custom Type)
+	' The sensor IDs will be between 0 and 26 inclusive.  The values
+	' of 0-14 for Shirt and 15-26 for pants
+	Private Dev1SensorCalibMap As Map
+	
+	' key is A CalibSensorID (Int), value is CalibSensorData (Custom Type)
+	' The sensor IDs will be between 0 and 26 inclusive.  The values
+	' of 0-14 for Shirt and 15-26 for pants
+	Private Dev2SensorCalibMap As Map
+	
+	' NPS Calibration end of additions
+	'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
 End Sub
 
 ' Get the battery level for device 1 as an integer percentage
@@ -312,16 +339,28 @@ End Sub
 
 
 Public Sub devInit 
+	' initialize and/or clear the device 1 calibration list.
+	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
+		Dev1SensorCalibMap.Initialize
+	End If
+	Dev1SensorCalibMap.Clear
+	
+	' initialize and/or clear the device 2 calibration list.
+	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
+		Dev2SensorCalibMap.Initialize
+	End If
+	Dev2SensorCalibMap.Clear
+	
 	hr1 = 0 'Initialize values for device data such as connection state, hr, br, and emg data
 	hr2 = 0
 	rts1 = 0
 	rts2 = 0
 	br1 = 0
 	br2 = 0
-	For i = 0 To 14
+	For i = 0 To muscleData1.Length - 1
 		muscleData1(i) = 0
 	Next
-	For i = 0 To 14
+	For i = 0 To muscleData2.Length -1
 		muscleData2(i) = 0
 	Next
 	devConnType1 = ""
@@ -510,6 +549,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 				cmdB(0) = inData(2)
 				cmdB(1) = inData(1)
 				cmd = bc.ShortsFromBytes(cmdB)(0)
+				'LogColor("Verbose (cmd=" & cmd & "): " & bc.HexFromBytes(inData), Colors.Red)
 				LogBleVerbose("Cmd: " & cmd)
 				If cmd = BLE_CMD_TIME Then
 					If payloadLen = 8 Then
@@ -570,7 +610,64 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						UpdateHWVer(txt, devNum)
 						DoPasswordCheck(devNum)
 					End If
+					
+				'''''''''''''''''''''''''''''''''''''''''''''''''''''
+				' NPS Calibration, added these commands
+				Else If cmd = COREDATA_FLAG_SHIRT Or cmd = COREDATA_FLAG_PANTS Then
+					' Garment calibration flag: 1-byte payload (0 or 1)
+					Log("Raw calibration flag resp (cmd=" & cmd & "): " & bc.HexFromBytes(inData))
+					If payloadLen = 1 Then
+						Dim flagVal As Short = Bit.And(0xFF, inData(4))
+						If cmd = COREDATA_FLAG_SHIRT Then
+							Log("Shirt calibration flag: " & flagVal)
+						Else
+							Log("Pants calibration flag: " & flagVal)
+						End If
+					End If
+				Else If cmd >= 80 And cmd < 80 + (SENSOR_CALIB_COUNT * 8) And (((cmd - 80) Mod 8) = 0) Then
+					' Muscle calibration read: 8-byte payload [max LE][min LE]
+					'Log("Raw muscle calib resp (cmd=" & cmd & "): " & bc.HexFromBytes(inData))
+					If payloadLen = 8 Then
+						Dim maxB(4) As Byte, minB(4) As Byte
+						' Convert from Little Endian to Big Endian for Float parsing
+						maxB(0) = inData(7)
+						maxB(1) = inData(6)
+						maxB(2) = inData(5)
+						maxB(3) = inData(4)
+						minB(0) = inData(11)
+						minB(1) = inData(10)
+						minB(2) = inData(9)
+						minB(3) = inData(8)
+						Dim maxF As Float = bc.FloatsFromBytes(maxB)(0)
+						Dim minF As Float = bc.FloatsFromBytes(minB)(0)
+						
+						' NPS Calibration translate from one based to zero based sensor index
+						'Dim muscleIdx As Int = ((cmd - 80) / 8) + 1
+						Dim SensorCalibId As Int = ((cmd - 80) / 8)
+						
+						'Log("Calibration: Dev: " & devNum & "    SensorCalibId " & NumberFormat(SensorCalibId, 2, 0) & "    (" & NumberFormat(minF, 1, 2) & ", " & NumberFormat(maxF, 1, 2) & ")")
+						LogBleInfo("Calibration: Dev: " & devNum & "    SensorId " & NumberFormat(SensorCalibId, 2, 0) & "    (" & NumberFormat(minF, 1, 2) & " - " & NumberFormat(maxF, 1, 2) & ")")
+						
+						If (devNum == 1) Then
+							' save the dev 1 calibration data.
+							Dim CalibData As CalibSensorData
+							CalibData.Initialize
+							CalibData.MinVal = minF
+							CalibData.MaxVal = maxF
+							Dev1SensorCalibMap.Put(SensorCalibId, CalibData)
+						Else
+							' save the dev 2 calibration data
+							Dim CalibData As CalibSensorData
+							CalibData.Initialize
+							CalibData.MinVal = minF
+							CalibData.MaxVal = maxF
+							Dev2SensorCalibMap.Put(SensorCalibId, CalibData)
+						End If
+					End If
 				End If
+				' NPS Calibration, End of added commands
+				'''''''''''''''''''''''''''''''''''''''''''''''''''''
+				
 			End If
 		End If
 	Else If rw = 0xA0 Then ' Write Command
@@ -604,6 +701,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 		End If
 	End If
 End Sub
+
 
 Private Sub dataProcess(inData() As Byte, devNum As Byte)
 	Dim bc As ByteConverter
@@ -814,6 +912,11 @@ Private Sub UpdateDevDataValues(data() As Byte, devNum As Int)
 			cnv = Bit.And(0xFF, data(i))
 			muscleData1(i) = cnv
 		Next
+		
+'		LogColor("CI_CoreInterface.UpdateDevDataValues Index 10: " & muscleData1(10), Colors.Red)
+'		LogColor("CI_CoreInterface.UpdateDevDataValues Index 7: " & muscleData1(7), Colors.Red)
+'		Log("-")
+		
 	Else If devNum = 2 Then
 		For i = 0 To data.Length - 1
 			cnv = Bit.And(0xFF, data(i))
@@ -853,6 +956,7 @@ Private Sub UpdateDevDataValues(data() As Byte, devNum As Int)
 			For SensorIndex = 0 To muscleData1.Length - 1
 				SenSampData.SensorValList.Add(muscleData1(SensorIndex))
 			Next
+			
 			' NPS Adding an empty sensor value to match the assumption of 16 sensors per Core
 			' NPS TODO: change the SessionHelper.SESSION_BOTTOM_NUM_SENSORS and SESSION_TOP_NUM_SENSORS 
 			'           to match muscleData1.Length and muscleData2.Length so we can remove the extra value here
@@ -953,6 +1057,13 @@ Private Sub ClearDevInfo1
 	hwVer1 = ""
 	fwVer1 = ""
 	btVer1 = ""
+
+	' initialize and/or clear the device 1 calibration list.
+	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
+		Dev1SensorCalibMap.Initialize
+	End If
+	Dev1SensorCalibMap.Clear
+	
 End Sub
 
 Private Sub ClearDevInfo2
@@ -961,6 +1072,14 @@ Private Sub ClearDevInfo2
 	hwVer2 = ""
 	fwVer2 = ""
 	btVer2 = ""
+
+	' initialize and/or clear the device 2 calibration list.
+	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
+		Dev2SensorCalibMap.Initialize
+	End If
+	Dev2SensorCalibMap.Clear
+
+
 End Sub
 
 Public Sub Manager1_StateChanged (State As Int)
@@ -1181,6 +1300,7 @@ Public Sub Manager2_Disconnected
 	StateChanged
 End Sub
 
+
 Public Sub Manager1_Connected (services As List)
 	connected1 = True
 	devComStatus = "Dev 1 Connected"
@@ -1190,6 +1310,10 @@ Public Sub Manager1_Connected (services As List)
 		LogBleVerbose(s)
 		manager1.ReadData(s)
 	Next
+	
+	' NPS Calibration
+	CalibForceRefreshAllSensorDataDev1
+	
 	StateChanged
 End Sub
 
@@ -1202,6 +1326,10 @@ Public Sub Manager2_Connected (services As List)
 		LogBleVerbose(s)
 		manager2.ReadData(s)
 	Next
+	
+	' NPS Calibration
+	CalibForceRefreshAllSensorDataDev2
+	
 	StateChanged
 End Sub
 
@@ -1622,61 +1750,407 @@ End Sub
 
 
 
-'Original record to file subroutine
-'Public Sub recordToFile
-'	If Not(isRecording) Then
-'		Dim OrigFormat As String=DateTime.DateFormat
-'		DateTime.DateFormat="MM-dd-yyyy HH-mm-ss"
-'		Dim MyDate As String=DateTime.Date(DateTime.Now)
-'		DateTime.DateFormat=OrigFormat
-'		MyDate = MyDate.Replace(" ", "_")
-'		
-'		If connected1 Then
-'			If devConnType1 = "Shirt" Or devConnType1 = "Pants" Then
-'				Dim outFilename1 As String = txtFilePrefix & "_"
-'				outFilename1 = outFilename1 & txtSerialNum1 & "_"
-'				outFilename1 = outFilename1 & MyDate & "_" & devConnType1 & ".csv"
-'				fileOutPath1 = "Documents/" & outFilename1
-'				Writer1.Initialize(File.OpenOutput(File.DirRootExternal, "Documents/" & outFilename1, False))
-'				Writer1.WriteLine("ts,rts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
-'				isWriting1 = True
-'			Else
-'				MsgboxAsync("Device 1 needs to be connected to a garment", "Warning")
-'				'Wait For Msgbox_Result (Result As Int) 'This line awaits for an event. This cannot be handled in a code module. This is left as reference
-'			End If
-'		End If
-'		If connected2 Then
-'			If devConnType2 = "Shirt" Or devConnType2 = "Pants" Then
-'				Dim outFilename2 As String = txtFilePrefix & "_"
-'				outFilename2 = outFilename2 & txtSerialNum2 & "_"
-'				outFilename2 = outFilename2 & MyDate & "_" & devConnType2 & ".csv"
-'				fileOutPath2 = "Documents/" & outFilename2
-'				Writer2.Initialize(File.OpenOutput(File.DirRootExternal, "Documents/" & outFilename2, False))
-'				Writer2.WriteLine("ts,rts,hr,br,e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15")
-'				isWriting2 = True
-'			Else
-'				MsgboxAsync("Device 2 needs to be connected to a garment", "Warning")
-'				'Wait For Msgbox_Result (Result As Int) 'This line awaits for an event. This cannot be handled in a code module. This is left as reference
-'			End If
-'		End If
-'		
-'		If isWriting1 Or isWriting2 Then
-'			isRecording = True
-'		End If
-'	Else
-'		If isWriting1 Then
-'			Writer1.Close
-'			isWriting1 = False
-'		End If
-'		If isWriting2 Then
-'			Writer2.Close
-'			isWriting2 = False
-'		End If
-'
-'		fileOutPath1 = ""
-'		fileOutPath2 = ""
-'		isRecording = False
-'	End If
+
+'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+''''' NPS: Calibration changes
+'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+
+' Calibrate a single sensor for a single device.  Write the new calibration data to the 
+' core device
+' DevId is the device to calibrate valide values are 1 or 2.
+' SensorCalibId is the Sensor calibration ID to calibrate valid values are
+'     0 - (SENSOR_CALIB_COUNT-1)
+' MinVal is the Minimum value for the calibration
+' MaxVal is the Maximum value for the calibration
+Public Sub CalibSetSensorData(DevId As Int, SensorCalibId As Int, MinVal As Float, MaxVal As Float) As Boolean
+	
+	If ((DevId <> 1) And (DevId <> 2)) Then
+		LogBleError("CalibSetSensorData - Invalid Device ID")
+		Return False
+	End If
+	If ((SensorCalibId < 0) Or (SensorCalibId >= SENSOR_CALIB_COUNT)) Then 
+		LogBleError("CalibSetSensorData - Invalid Sensor ID")
+		Return False
+	End If
+	
+	' Build command and write sensor data 
+	Dim FrameByteArr() As Byte = BuildCalibrateMuscleFrame(SensorCalibId, MinVal, MaxVal)
+	
+	' Send the new calibration data for the sensor to the core device
+	SendCmdFrameForDevice(FrameByteArr, DevId)
+	
+	' query the core device for its calibration data so that the new calibration data is
+	' cached in our Dev1SensorCalibMap and Dev2SensorCalibMap
+	CalibForceRefreshForDeviceAndSensor(DevId, SensorCalibId)
+	
+	Return True
+	
+End Sub
+
+
+' Calibrate all sensors for a single device.  Write the new calibration data to the 
+' core device and save the data in the internal caches Dev1SensorCalibMap and 
+' Dev2SensorCalibMap.
+' Note that any sensors that doen't appear as keys in CalibMap will remain unchanged.
+' DevId is the device to calibrate valide values are 1 or 2.
+' CalibMap is a Map with keys that are SensorIDs (0-15) and values that are 
+'    CalibSensorData instances.  For each sensor ID key in the map the min and
+'    max values will be red from the CalibSensorData instance and then written 
+'    to the calibration data on the core device.
+Public Sub CalibSetSelectSensorData(DevId As Int, CalibMap As Map) As Boolean
+
+	If ((DevId <> 1) And (DevId <> 2)) Then
+		LogBleError("CalibSetAllSensorData - Invalid Device ID")
+		Return False
+	End If
+	
+	If (CalibMap == Null) Then
+		LogBleError("CalibSetAllSensorData - Null CalibMap")
+		Return False
+	End If
+	If (Not(CalibMap.IsInitialized)) Then
+		LogBleError("CalibSetAllSensorData - Uninitialized CalibMap")
+		Return False
+	End If
+	
+	Dim RetVal As Boolean = True
+	Dim SubVal As Boolean
+	For Each OneKey As Int In CalibMap.Keys
+		Dim CalibData As CalibSensorData = CalibMap.Get(OneKey)
+		SubVal = CalibSetSensorData(DevId, OneKey, CalibData.MinVal, CalibData.MaxVal)
+		RetVal = RetVal And SubVal   
+	Next
+
+	Return RetVal
+End Sub
+
+
+' Clears the calibration data for a sensor on a device.  
+' This is done by setting the min and max to zero
+' No usable data will stream for the sensor while the calibration is 
+' in this cleared state.  It must be calibrated with reasonable values 
+' to get data for the sensor.
+' DevId is the device for which we are clearing calibration data
+'       valid values are 1 or 2
+' SensorCalibId Is the sensor calibration ID for the device to clear 
+' valid vals are 0-26.  0-14 are shirt sensors and 15-26 are pants sensors
+' Return True if worked or false if did not.
+Public Sub CalibClearSensorData(DevId As Int, SensorCalibId As Int) As Boolean
+	Return CalibSetSensorData(DevId, SensorCalibId, 0.0, 0.0)
+End Sub
+
+
+' Clear all sensor calibration data for specified device
+' DevId is the device for which all sensor calibration data 
+'       will be cleared (1 or 2).  Note that regardless of what garments
+'       the devices are in calibration data will be cleared for 
+'       every single sensor both top and bottom.
+' return true if worked or false if did not.
+Public Sub CalibClearAllSensorData(DevId As Int) As Boolean
+	If ((DevId <> 1) And (DevId <> 2)) Then
+		LogBleError("CalibClearAllSensorData - Invalid Device ID")
+		Return False
+	End If
+
+	Dev1SensorCalibMap.Clear
+	Dim SubRetVal As Boolean
+	Dim RetVal As Boolean = True
+	For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1
+		SubRetVal = CalibClearSensorData(DevId, SensorCalibId)
+		RetVal = RetVal And SubRetVal
+	Next
+	Return RetVal
+End Sub
+
+
+' Set all sensor calibration data for specified device to specified
+' min and max values.  This will result in the cached sensor calibration 
+' values being updated
+' DevId is the device for which all sensor calibration data 
+'       will be cleared.  (1 or 2) Note that regardless of what garments
+'       the devices are in calibration data will be cleared for 
+'       every single sensor both top and bottom.
+' return true if worked or false if did not.
+Public Sub CalibSetAllSensorData(DevId As Int, CalibMin As Float, CalibMax As Float) As Boolean
+	If ((DevId <> 1) And (DevId <> 2)) Then
+		LogBleError("CalibSetAllSensorData - Invalid Device ID")
+		Return False
+	End If
+
+	Dev1SensorCalibMap.Clear
+	Dim SubRetVal As Boolean
+	Dim RetVal As Boolean = True
+	For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1 
+		SubRetVal = CalibSetSensorData(DevId, SensorCalibId, CalibMin, CalibMax)
+		RetVal = RetVal And SubRetVal
+	Next
+	Return RetVal
+End Sub
+
+
+' Gets the sensor data for a given device and sensor calibration ID. This
+' Subroutine does not query the core, it only returns cached values
+' that were saved upon connect or upon last refresh of the cached data.
+' Note that this can only be called after the core device is has been
+' connected.
+' Returns the CalibSensorData if worked or Null if did not work or there 
+'         has been no value retrieved from the core for the sensor calib ID
+'         yet.
+Public Sub CalibGetSensorDataDev1(SensorCalibId As Int) As CalibSensorData
+	If (Not(IsDev1Connected)) Then
+		Return Null
+	End If
+	
+	Dim CalibData As CalibSensorData = Null
+	If (Dev1SensorCalibMap.ContainsKey(SensorCalibId)) Then
+		CalibData = Dev1SensorCalibMap.Get(SensorCalibId)
+	End If
+	Return CalibData
+End Sub
+
+
+' For the user to call, Does not query the core, only returns cached values
+' that were saved upon connect or upon last refresh of the cached data
+' Note that this can only be called while the core device is connected
+' Returns the CalibSensorData if worked or Null if did not.
+Public Sub CalibGetSensorDataDev2(SensorId As Int) As CalibSensorData
+	If (Not(IsDev2Connected)) Then
+		Return Null
+	End If
+	
+	Dim CalibData As CalibSensorData = Null
+	If (Dev2SensorCalibMap.ContainsKey(SensorId)) Then
+		CalibData = Dev2SensorCalibMap.Get(SensorId)
+	End If
+	Return CalibData
+End Sub
+
+' Sends command to core device to query the calibration data for 
+' the specified sensor ID.  The calibration data is not returned here
+' but is cached for calls and available for calls to CalibGetSensorDataDev2
+' or CalibGetSensorDataDev1 to get it. 
+' There could be some delay after calling this before the refresh is done.
+' DevId is the device for which the calibraiton data will be refreshed
+'       valid values are 1 or 2
+' SensorCalibId is the sensor calibration ID on the device for which calib
+'               data will be refreshed.  Valid values are 0 - (SENSOR_CALIB_COUNT-1)
+Private Sub CalibForceRefreshForDeviceAndSensor(DevId As Int, SensorCalibId As Int)
+	Dim RetData As CalibSensorData
+	RetData.Initialize
+	
+	Dim FrameData() As Byte = BuildReadMuscleCalibrationFrame(SensorCalibId)
+	If (FrameData <> Null) Then
+		' Note: this will cause cmdProcess to be called
+		' and the calibration data will be parsed out of there
+		' and then saved to
+		' Dev1SensorCalibList or Dev2SensorCalibDataList
+		SendCmdFrameForDevice(FrameData, DevId)
+	End If
+End Sub
+
+
+' Force a refresh of the cached calibration data by querying for data 
+' on all the sensors of core device 1
+Private Sub CalibForceRefreshAllSensorDataDev1
+	Dev1SensorCalibMap.Clear
+	Dim DevId As Int = 1
+	For SensorId = 0 To SENSOR_CALIB_COUNT - 1
+		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
+	Next
+End Sub
+
+' Force a refresh of the cached calibration data by querying for data 
+' on all the sensors on core device 2
+Private Sub CalibForceRefreshAllSensorDataDev2
+	Dev2SensorCalibMap.Clear
+	Dim DevId As Int = 2
+	For SensorId = 0 To SENSOR_CALIB_COUNT - 1 
+		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
+	Next
+End Sub
+
+
+' moved Subroutine from GroupCalibrationManager to here.
+' Build list of frames to apply stats (avgMin/avgMax) for a set of muscles
+' Convert a stats map (as returned by ComputeStats) into CMD frames to send to the device.
+'Private Sub BuildFramesFromStats(stats As Map) As List
+'	Dim lst As List : lst.Initialize
+'	For Each mid As Int In stats.Keys
+'		Dim ms As MuscleStat = stats.Get(mid)
+'		Dim f() As Byte = BuildCalibrateMuscleFrame(mid, ms.avgMin, ms.avgMax)
+'		If f <> Null Then lst.Add(f)
+'	Next
+'	Return lst
 'End Sub
 
+
+' Send a single CMD frame to the specified device
+Private Sub SendCmdFrameForDevice(frame() As Byte, devNum As Int)
+	If frame = Null Then Return
+	If devNum = 1 Then
+		manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, frame)
+	Else If devNum = 2 Then
+		manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, frame)
+	End If
+End Sub
+
+
+
+
+''' subroutines from data-val calibration CoreImpact Module
+
+' ------------------------------------------------------------------------------
+'  Calibration helpers and frames
+' ------------------------------------------------------------------------------
+
+' Read the garment calibration flag (1 byte: 0/1) for Shirt or Pants
+'Private Sub BuildReadCalibrationFlag(isShirt As Boolean) As Byte()
+'	Dim cmd As Short
+'	If isShirt Then
+'		cmd = COREDATA_FLAG_SHIRT
+'	Else
+'		cmd = COREDATA_FLAG_PANTS
+'	End If
+'	Return CmdDataRead(cmd, 1)
+'End Sub
+
+' Returns a 4-byte little-endian representation of a Float
+Private Sub FloatToLEBytes(f As Float) As Byte()
+	Dim bc As ByteConverter
+	Dim be() As Byte = bc.FloatsToBytes(Array As Float(f)) ' big-endian by default
+	' reverse to little-endian
+	Dim le(4) As Byte
+	le(0) = be(3)
+	le(1) = be(2)
+	le(2) = be(1)
+	le(3) = be(0)
+	Return le
+End Sub
+
+'' Returns a 4-byte little-endian representation of an Int
+'Private Sub IntToLEBytes(v As Int) As Byte()
+'	Dim bc As ByteConverter
+'	Dim be() As Byte = bc.IntsToBytes(Array As Int(v)) ' big-endian default
+'	Dim le(4) As Byte
+'	le(0) = be(3)
+'	le(1) = be(2)
+'	le(2) = be(1)
+'	le(3) = be(0)
+'	Return le
+'End Sub
+
+' Map an APP Muscle No. (1..27) to the command ID used for min/max
+'Private Sub MuscleCmdId(muscleId As Int) As Short
+'	If muscleId < 1 Or muscleId > 27 Then
+'		Log("MuscleCmdId: invalid muscleId " & muscleId)
+'		Return -1
+'	End If
+'	Return 80 + (muscleId - 1) * 8
+'End Sub
+
+' Map a sensor calibration ID (0-26) to the command ID used for setting calib min/max
+' Return the command ID if worked or -1 if didn't work (invalid param)
+Private Sub SensorCalibIdToCmdId(SensorCalibId As Int) As Short
+	' NPS Calibration DEBUGGING
+	If SensorCalibId < 0 Or SensorCalibId >= SENSOR_CALIB_COUNT Then 
+		Log("SensorCalibIdToCmdId: invalid muscleId " & SensorCalibId)
+		Return -1
+	End If
+	Return 80 + (SensorCalibId) * 8
+End Sub
+
+
+' Build a CMD write frame (A0 ...) to set max/min for a specific muscle.
+' Payload layout (8 bytes total): [max float LE (4)] [min float LE (4)]
+' SensorCalibId is the sensor calibration ID 0 - SENSOR_CALIB_COUNT - 1
+' MinValue is the min calibration value to set
+' MaxValue is the max calibtation value to set.
+Private Sub BuildCalibrateMuscleFrame(SensorCalibId As Int, minValue As Float, maxValue As Float) As Byte()
+	'Dim cmd As Short = MuscleCmdId(muscleId)
+	Dim cmd As Short = SensorCalibIdToCmdId(SensorCalibId)
+
+	If cmd = -1 Then Return Null
+
+	Dim maxLE() As Byte = FloatToLEBytes(maxValue)
+	Dim minLE() As Byte = FloatToLEBytes(minValue)
+
+	Dim payload(8) As Byte
+	payload(0) = maxLE(0)
+	payload(1) = maxLE(1)
+	payload(2) = maxLE(2)
+	payload(3) = maxLE(3)
+	payload(4) = minLE(0)
+	payload(5) = minLE(1)
+	payload(6) = minLE(2)
+	payload(7) = minLE(3)
+
+	' Wrap into full A0 frame with CRC using existing builder
+	Return CmdDataWriteParam(cmd, payload)
+End Sub
+
+' Convenience: build a CMD read (B0 ...) to fetch max/min (8 bytes) for a muscle
+' SensorCalibId is the sensor calibration ID valid values: 0 - SENSOR_CALIB_COUNT-1
+' Return the byte array with the calibration frame if worked or Null if didn't work.
+Private Sub BuildReadMuscleCalibrationFrame(SensorCalibId As Int) As Byte()
+	Dim cmd As Short = SensorCalibIdToCmdId(SensorCalibId)
+	If cmd = -1 Then Return Null
+	Return CmdDataRead(cmd, 8)
+End Sub
+
+'' Build a CMD write (A0 ...) with zeroed thresholds for a muscle (8 bytes of zeros)
+'Private Sub BuildClearMuscleCalibrationFrame(muscleId As Int) As Byte()
+'	Dim cmd As Short = MuscleCmdId(muscleId)
+'	If cmd = -1 Then Return Null
+'	Dim payload(8) As Byte ' all zeros
+'	Return CmdDataWriteParam(cmd, payload)
+'End Sub
+
+'' Build a list of frames to clear all muscles (1..27)
+'Private Sub BuildClearAllMuscleCalibrationFrames() As List
+'	Dim lst As List
+'	lst.Initialize
+'	For i = 1 To 27
+'		Dim f() As Byte = BuildClearMuscleCalibrationFrame(i)
+'		If f <> Null Then lst.Add(f)
+'	Next
+'	Return lst
+'End Sub
+'
+'' Build a CMD write to set the garment calibration flag value (4-byte LE int)
+'Private Sub BuildSetCalibrationFlagFrame(isShirt As Boolean, value As Int) As Byte()
+'	Dim cmd As Short
+'	If isShirt Then
+'		cmd = COREDATA_FLAG_SHIRT ' 78
+'	Else
+'		cmd = COREDATA_FLAG_PANTS ' 79
+'	End If
+'	Dim payload() As Byte = IntToLEBytes(value)
+'	Return CmdDataWriteParam(cmd, payload)
+'End Sub
+
+
+
+
+'' Query the device to get all the sensor calibration data for device 1.
+'' After this is called the calibration data will be 
+'' availble in Dev1SensorCalibMap
+'Private Sub GetAllCalibDataFromDev1
+'	Dev1SensorCalibMap.Clear
+'	Dim DevId As Int = 1
+'	For SensorId = 1 To 16
+'		CalibGetDataFromDeviceForSensor(DevId, SensorId)
+'	Next
+'End Sub
+'
+'' Query the device to get all the sensor calibration data for device 2.
+'' After this is called the calibration data will be 
+'' availble in Dev2SensorCalibMap
+'Private Sub GetAllCalibDataFromDev2
+'	Dev2SensorCalibMap.Clear
+'	Dim DevId As Int = 2
+'	For SensorId = 1 To 16
+'		CalibGetDataFromDeviceForSensor(DevId, SensorId)
+'	Next
+'End Sub
 

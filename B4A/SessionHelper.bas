@@ -17,7 +17,10 @@ Sub Process_Globals
 	' This is a single Int that can be used to identify a muscle sensor from either the top
 	' or bottom garment core.  If you know a muscle sensor index and if it came from the top or bottom garment
 	' then you can create a universal ID for it.  Also if you have universal muscle ID you can determine if it came
-	' from the top or bottom and which sensor it came from.  
+	' from the top or bottom and which sensor it came from.  Note that the Universal IDs are only universal
+	' within a sensor configuration and only for one motion (Pitching or Hitting)  a universal muscle ID may 
+	' represent different muscles for different sensor configs and/or different motions
+	' UNIVERSAL_MUSCLE_ID_INVALID is an invalid value
 	'
 	' Sensor ID or Sensor Index:
 	' This is an Int between 0 and SESSION_TOP_NUM_SENSORS-1 for top sensors or
@@ -46,6 +49,8 @@ Sub Process_Globals
 	' but should be clear and consise for user so it can be displayed in a list or dropdown
 	'------------------------------------------------------------------------
 	
+	' Invalid value for universal muscle IDs
+	Public Const UNIVERSAL_MUSCLE_ID_INVALID As Int = -1
 
 	Public Const SESSION_DEFAULT_VIDEO_FILE_NAME As String = "SessionVideo.mp4"
 	
@@ -60,7 +65,7 @@ Sub Process_Globals
 	' right peck.  The type of session hitting or pitching must be known
 	' to know how to interpret the data at that index and map it to a muscle
 	Private Const TOP_SEN_FIRST As Int  = 0  ' First sensor
-	Private Const TOP_SEN_INVALID As Int = -1 ' an invalid Sensor ID
+	Public Const TOP_SEN_INVALID As Int = -1 ' an invalid Sensor ID
 	
 	' Single garment model constants for top (shirt)
 	Private TOP_SEN_LF_LOW_AB As Int  = TOP_SEN_FIRST + 0  '1  in doc, aka oblique. Left Lower Ab
@@ -745,7 +750,7 @@ Public Sub SetDefaultMapsToPitching
 	BottomSensorIdToFrontAvatarDefaultMap = BottomSensorIdToFrontAvatarPitchingMap
 	TopSensorIdToFrontAvatarDefaultMap = TopSensorIdToFrontAvatarPitchingMap
 	UnivMuscleIdToMuscleNameIdDefaultMap = UnivMuscleIdToMuscleNameIdPitchingMap
-	MuscleNameIdToUnivMuscleIdDefaultMap = MuscleNameIdToUnivMuscleIdPitchingMap
+	'MuscleNameIdToUnivMuscleIdDefaultMap = MuscleNameIdToUnivMuscleIdPitchingMap
 
 
 End Sub
@@ -761,7 +766,7 @@ Public Sub SetDefaultMapsToHitting
 	BottomSensorIdToFrontAvatarDefaultMap = BottomSensorIdToFrontAvatarHittingMap
 	TopSensorIdToFrontAvatarDefaultMap = TopSensorIdToFrontAvatarHittingMap
 	UnivMuscleIdToMuscleNameIdDefaultMap = UnivMuscleIdToMuscleNameIdHittingMap
-	MuscleNameIdToUnivMuscleIdDefaultMap = MuscleNameIdToUnivMuscleIdHittingMap
+	'MuscleNameIdToUnivMuscleIdDefaultMap = MuscleNameIdToUnivMuscleIdHittingMap
 End Sub
 
 ' creates a new list of muscle names for pitching motion and returns it
@@ -793,6 +798,44 @@ Public Sub CreateMuscleNameIdDefaultList As List
 	RetList.Initialize
 	For Each MuscleNameId As String In MuscleNameIdToUnivMuscleIdDefaultMap.Keys
 		RetList.Add(MuscleNameId)
+	Next
+	Return RetList
+End Sub
+
+
+' Return a newly created list of all the MuscleNameIds (Top and Bottom).  Does not
+' take into consideration any device configuration or motion.  All muscles that 
+' are supported will be returned.  The list will be in no particular order
+Public Sub CreateFullMuscleNameIdList As List
+	Dim RetList As List
+	RetList.Initialize
+	For Each MuscleNameId In AllMuscleNameIdsSet.AsList
+		RetList.Add(MuscleNameId)
+	Next
+	Return RetList
+End Sub
+
+' Return a newly created list of all the top MuscleNameIds.  Does not
+' take into consideration any device configuration.  All Top muscles that 
+' are supported will be returned.  The list will be in no particular order
+Public Sub CreateFullTopMuscleNameIdList As List
+	Dim RetList As List
+	RetList.Initialize
+	For Each MuscleNameId In TopMuscleNameIdsSet.AsList
+		RetList.Add(MuscleNameId)	
+	Next
+	Return RetList
+End Sub
+
+
+' Return a newly created list of all the bottom MuscleNameIds.  Does not
+' take into consideration any device configuration.  All bottom muscles that 
+' are supported will be returned.The list will be in no particular order
+Public Sub CreateFullBottomMuscleNameIdList As List
+	Dim RetList As List
+	RetList.Initialize
+	For Each BottomMuscleNameId In BottomMuscleNameIdsSet.AsList
+		RetList.Add(BottomMuscleNameId)
 	Next
 	Return RetList
 End Sub
@@ -1265,20 +1308,20 @@ End Sub
 
 
 
-' Will return a universal muscle id for the specified muscle name.
+' Will return a universal muscle id for the specified muscle name ID.
 ' Universal muscle IDs can identify a top or bottom muscle
-' MuscleName must be a string returned from CreateMuscleNameHittingList
+' MuscleNameId must be a MuscleNameId string returned from CreateMuscleNameHittingList
 ' IsHitting should be passed True for a hitting muscle or False for a pitching muscle
 ' The caller will need to pass the result of this subroutine to 
 ' UniversalMuscleIdIsTop or UniversialMuscleIdIsBottom to determine
 ' if its a top or bottom muscle
-Public Sub UniversalMuscleGetIdForName(MuscleName As String, IsHitting As Boolean) As Int
+Public Sub UniversalMuscleGetIdForName(MuscleNameId As String, IsHitting As Boolean) As Int
 	
 	Dim UniversalId As Int = -1
 	If (IsHitting) Then
-		UniversalId = MuscleNameIdToUnivMuscleIdHittingMap.Get(MuscleName)
+		UniversalId = MuscleNameIdToUnivMuscleIdHittingMap.Get(MuscleNameId)
 	Else
-		UniversalId = MuscleNameIdToUnivMuscleIdPitchingMap.Get(MuscleName)
+		UniversalId = MuscleNameIdToUnivMuscleIdPitchingMap.Get(MuscleNameId)
 	End If
 	
 	Return UniversalId
@@ -1293,8 +1336,12 @@ End Sub
 ' if its a top or bottom muscle.
 ' The default motion maps must be set prior to calling this routine via
 ' SetDefaultMapsToPitching or SetDefaultMapsToHitting
-' Returns null if the MuscleName is invalid
+' Returns UNIVERSAL_MUSCLE_ID_INVALID if the MuscleName is invalid
 Public Sub UniversalMuscleGetIdForNameDefault(MuscleNameId As String) As Int
+	If (Not(MuscleNameIdToUnivMuscleIdDefaultMap.ContainsKey(MuscleNameId))) Then
+		Return UNIVERSAL_MUSCLE_ID_INVALID
+	End If
+	
 	Return MuscleNameIdToUnivMuscleIdDefaultMap.Get(MuscleNameId)
 End Sub
 

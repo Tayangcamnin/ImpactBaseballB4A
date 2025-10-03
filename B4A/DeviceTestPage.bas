@@ -27,10 +27,15 @@ Sub Class_Globals
 	' rather than hardcoding 15, or maybe use a list
 	Private Dev1MaxValues(15) As Int
 	Private Dev2MaxValues(15) As Int
+	
+	Private Dev1MinValues(15) As Int
+	Private Dev2MinValues(15) As Int
+	
 	Private UpdateAvatarTimer As Timer
 	
 	' min value accepted to pass test for the muscle.
 	Private Const MUSCLE_TEST_MIN_PASS As Int = 2
+	
 End Sub
 
 'You can add more parameters here.
@@ -79,6 +84,14 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 		Dev2MaxValues(ArrIndex) = 0
 	Next
 
+	For ArrIndex = 0 To Dev1MinValues.Length-1
+		Dev1MinValues(ArrIndex) = AppConsts.MAX_INT
+	Next
+	
+	For ArrIndex = 0 To Dev2MinValues.Length-1
+		Dev2MinValues(ArrIndex) = AppConsts.MAX_INT
+	Next
+	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
@@ -101,6 +114,13 @@ Private Sub B4XPage_Appear
 		Dev2MaxValues(ArrIndex) = 0
 	Next
 
+	For ArrIndex = 0 To Dev1MinValues.Length-1
+		Dev1MinValues(ArrIndex) = AppConsts.MAX_INT
+	Next
+	
+	For ArrIndex = 0 To Dev2MinValues.Length-1
+		Dev2MinValues(ArrIndex) = AppConsts.MAX_INT
+	Next
 	
 	
 	If (Not(Utilities.AthleteCurrentIsSet)) Then
@@ -139,6 +159,16 @@ Private Sub B4XPage_Appear
 	If (Dev2IsTop) Then ImpLog.LogInfo("Device Test Page, Dev 2 is in Top")
 	If (Dev2IsBottom) Then ImpLog.LogInfo("Device Test Page, Dev 2 is in Bottom")
 
+' NPS Calibration debugging
+'	Dim DevId As Int = 1
+'	Dim SensorId As Int = 6
+'	CI_CoreInterface.GetCalibrationData(DevId, SensorId)
+'	CI_CoreInterface.CalibrateSensor(DevId, SensorId, 1.0, 1300.0)
+'	CI_CoreInterface.GetCalibrationData(DevId, SensorId)
+
+'	'CI_CoreInterface.ForceRefreshAllSensorCalibrationDataDev1
+'	'CI_CoreInterface.ForceRefreshAllSensorCalibrationDataDev2
+
 	CI_CoreInterface.EnableDataStreams(1)
 	CI_CoreInterface.EnableDataStreams(2)
 	
@@ -152,6 +182,10 @@ Private Sub B4XPage_Disappear
 End Sub
 
 Private Sub DevTestPageRecordButton_Click
+	
+	' NPS TODO set the calibration values here
+	
+	
 	B4XPages.ShowPage(PageConsts.RECORD_SESSION_PAGE_ID)
 End Sub
 
@@ -200,6 +234,20 @@ Private Sub SaveMaxValues(DeviceSensorValArr() As Int, MaxSensorValArr() As Int,
 End Sub
 
 
+Private Sub SaveMinValues(DeviceSensorValArr() As Int, MinSensorValArr() As Int, LogTag As String)
+	Dim SensorIndex As Int
+	For SensorIndex = 0 To DeviceSensorValArr.Length-1
+		'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
+		If ((DeviceSensorValArr(SensorIndex) <> 0) And (DeviceSensorValArr(SensorIndex) < MinSensorValArr(SensorIndex))) Then
+			ImpLog.LogInfo("Device Test Page, " & LogTag & " Found min value for sensor " & SensorIndex & " val: " & DeviceSensorValArr(SensorIndex))
+			MinSensorValArr(SensorIndex) = DeviceSensorValArr(SensorIndex)	
+		End If
+	Next
+End Sub
+
+
+
+
 ' updates the avatar muscles for the default motion (Pitching or Hitting) to reflect device sensor values
 Private Sub UpdateDefaultAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom As Boolean)
 	If (IsBottom) Then
@@ -207,16 +255,19 @@ Private Sub UpdateDefaultAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom 
 		Dim SensorIndex As Int
 		For SensorIndex = 0 To DeviceSensorValArr.Length-1
 			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
+			Dim MuscleLevelBot As Int = SessionHelper.SensorValueToMuscleLevel(DeviceSensorValArr(SensorIndex))
 			If (DeviceSensorValArr(SensorIndex) >= MUSCLE_TEST_MIN_PASS) Then
 				'ImpLog.LogInfo("Device Test Page Dev 2 (Bottom) Found active muscle at index: " & SensorIndex)
 				Dim FrontAvatarMuscleId As Int = SessionHelper.MapDefaultBottomSensorIdToFrontAvatarMuscleId(SensorIndex)
 				If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
 					' muscle for front avatar
-					SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+					'SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+					SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, MuscleLevelBot, True)
+					
 				Else
 					' muscle for back avatar
 					Dim BackAvatarMuscleId As Int = SessionHelper.MapDefaultBottomSensorIdToBackAvatarMuscleId(SensorIndex)
-					SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+					SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, MuscleLevelBot, True)
 				End If
 			End If
 		Next
@@ -225,16 +276,20 @@ Private Sub UpdateDefaultAvatarsForDevice(DeviceSensorValArr() As Int, IsBottom 
 		Dim SensorIndex As Int
 		For SensorIndex = 0 To DeviceSensorValArr.Length-1
 			'ImpLog.LogInfo("Dev 2 Hitting Bottom Sensor " & SensorIndex & " = " & CI_CoreInterface.muscleData1(SensorIndex))
+			Dim MuscleLevelTop As Int = SessionHelper.SensorValueToMuscleLevel(DeviceSensorValArr(SensorIndex))
 			If (DeviceSensorValArr(SensorIndex) >= MUSCLE_TEST_MIN_PASS) Then
 				'ImpLog.LogInfo("Device Test Page Dev 2 (top) Found active muscle at index: " & SensorIndex)
+				
+				'LogColor("Device Test Page (top) Found active muscle at index: " & SensorIndex, Colors.RGB(100, 100, 255))
+				
 				Dim FrontAvatarMuscleId As Int = SessionHelper.MapDefaultTopSensorIdToFrontAvatarMuscleId(SensorIndex)
 				If (Not(FrontAvatarMuscleId == FrontAvatarHelper.FT_INVALID)) Then
 					'must be muscle for front avatar
-					SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+					SessFrontAvatar.SetMuscleLevel(FrontAvatarMuscleId, MuscleLevelTop, True)
 				Else
 					' must be muscle for back avatar
 					Dim BackAvatarMuscleId As Int = SessionHelper.MapDefaultTopSensorIdToBackAvatarMuscleId(SensorIndex)
-					SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, AppConsts.MUSCLE_LEVEL_HIGH, True)
+					SessBackAvatar.SetMuscleLevel(BackAvatarMuscleId, MuscleLevelTop, True)
 				End If
 			End If
 		Next
@@ -300,13 +355,21 @@ End Sub
 Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	LogBleDevTestVerbose("Device Test Page, Manager1_DataAvailable for service ID: " & ServiceId)
 	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
+	
+	
+'	LogColor("DataFromManager1 Index 10: " & CI_CoreInterface.muscleData1(10), Colors.Red)
+'	LogColor("DataFromManager1 Index 7: " & CI_CoreInterface.muscleData1(7), Colors.Red)
+'	Log("-")
+	
 	SaveMaxValues(CI_CoreInterface.muscleData1, Dev1MaxValues, "Device 1")
+	SaveMinValues(CI_CoreInterface.muscleData1, Dev1MinValues, "Device 1")
 End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	LogBleDevTestVerbose("Device Test Page, Manager2_DataAvailable for service ID: " & ServiceId)
 	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 	SaveMaxValues(CI_CoreInterface.muscleData2, Dev2MaxValues, "Device 2")
+	SaveMinValues(CI_CoreInterface.muscleData2, Dev2MinValues, "Device 2")
 End Sub
 
 Public Sub Manager1_Disconnected
