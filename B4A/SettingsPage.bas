@@ -724,6 +724,10 @@ Private Sub SettingsCalibMaxMultEditText_TextChanged (Old As String, New As Stri
 End Sub
 
 Private Sub SettingsUseDefaultCalibB4XSwitch_ValueChanged (Value As Boolean)
+	If (Value) Then
+		Wait For (ShowWarning("Enabling default calibration will overwrite the current calibration in any core device that is connected while this setting is enabled.", "Warning")) Complete (Result As Boolean)
+	End If
+
 	SettingsCalibMinMultEditText.Enabled = Value
 	SettingsCalibMaxMultEditText.Enabled = Value
 End Sub
