@@ -88,6 +88,8 @@ Sub Process_Globals
 	
 	Private Const KEY_CALIB_MIN_MULTIPLIER As String = "CalibMinMult"
 	Private Const KEY_CALIB_MAX_MULTIPLIER As String = "CalibMaxMult"
+	
+	Private Const KEY_CALIB_USE_DEFAULT As String = "CalibUseDefault"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -293,7 +295,7 @@ Private Sub SettingsDefaultMapInit
 	
 	SettingsDefaultMap.Put(KEY_CALIB_MIN_MULTIPLIER, AppConsts.CALIB_MIN_MULT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_MAX_MULTIPLIER, AppConsts.CALIB_MAX_MULT_DEFAULT)
-	
+	SettingsDefaultMap.Put(KEY_CALIB_USE_DEFAULT, AppConsts.CALIB_USE_DEFAULT_DEFAULT)
 	
 End Sub
 
@@ -764,6 +766,18 @@ End Sub
 Public Sub SettingsSetCalibMaxMultiplier(NewVal As Double)
 	SettingsSetDouble(KEY_CALIB_MAX_MULTIPLIER, NewVal)
 End Sub
+
+' Gets and returns the current setting that specifies auto calibration is on.
+Public Sub SettingsGetCalibUseDefault As Boolean
+	Return SettingsGetBoolean(KEY_CALIB_USE_DEFAULT)
+End Sub
+
+' Sets the whether the score scale is shown in view sessions page.
+Public Sub SettingsSetCalibUseDefault(NewVal As Boolean)
+	SettingsSetBoolean(KEY_CALIB_USE_DEFAULT, NewVal)
+End Sub
+
+
 
 ''''
 

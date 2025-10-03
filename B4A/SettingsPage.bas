@@ -71,6 +71,8 @@ Sub Class_Globals
 	Private SettingsCalibMaxMultLabel As Label
 	Private SettingsCalibMinMultEditText As EditText
 	Private SettingsCalibMaxMultEditText As EditText
+	Private SettingsUseDefaultCalibLabel As Label
+	Private SettingsUseDefaultCalibB4XSwitch As B4XSwitch
 End Sub
 
 'You can add more parameters here.
@@ -191,7 +193,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsSensorConfigDescriptionLabel.Width = SettingsDevicePanel.Width * 0.9
 	UiHelper.HorizCenterInParent(SettingsSensorConfigDescriptionLabel)
 	
-	SettingsCalibMinMultLabel.Top = SettingsSensorConfigDescriptionLabel.Top + SettingsSensorConfigDescriptionLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	
+	' Calibration stuff
+	SettingsUseDefaultCalibLabel.Top = SettingsSensorConfigDescriptionLabel.Top + SettingsSensorConfigDescriptionLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	SettingsUseDefaultCalibB4XSwitch.mBase.Top = SettingsUseDefaultCalibLabel.Top
+	UiHelper.HorizCenterTwoInParent(SettingsUseDefaultCalibLabel, SettingsUseDefaultCalibB4XSwitch.mBase)
+	
+	SettingsCalibMinMultLabel.Top = SettingsUseDefaultCalibLabel.Top + SettingsUseDefaultCalibLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	SettingsCalibMinMultEditText.Top = SettingsCalibMinMultLabel.Top
 	UiHelper.HorizCenterTwoInParent(SettingsCalibMinMultLabel, SettingsCalibMinMultEditText)
 
@@ -276,11 +284,18 @@ Private Sub SettingsToPage
 	SettingsSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(SensorConfigVer)
 	SetSensorConfigLongDescription(SensorConfigVer)
 	
-	' Min/Max Multipliers
+	' use default calibration
+	SettingsUseDefaultCalibB4XSwitch.Value = AppVars.SettingsGetCalibUseDefault
+
+	' default calibration Min Multipliers
 	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
 	SettingsCalibMinMultEditText.Text = MinMult
+	SettingsCalibMinMultEditText.Enabled = SettingsUseDefaultCalibB4XSwitch.Value
+	
+	' default calibration Max Multiplier
 	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
 	SettingsCalibMaxMultEditText.Text = MaxMult
+	SettingsCalibMaxMultEditText.Enabled = SettingsUseDefaultCalibB4XSwitch.Value
 
 End Sub
 
@@ -333,6 +348,9 @@ Private Sub PageToSettings
 	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
 
 	AppVars.SettingsSetViewSessionShowScoreScale(SettingsShowScoreScaleB4XSwitch.Value)
+
+	' use default calibration
+	AppVars.SettingsSetCalibUseDefault(SettingsUseDefaultCalibB4XSwitch.Value)
 
 	Dim MinMult As Double = SettingsCalibMinMultEditText.Text
 	AppVars.SettingsSetCalibMinMultiplier(MinMult)
@@ -703,4 +721,9 @@ Private Sub SettingsCalibMaxMultEditText_TextChanged (Old As String, New As Stri
 		SettingsCalibMaxMultEditText.SetSelection(Old.Length, 0)
 	End Try
 
+End Sub
+
+Private Sub SettingsUseDefaultCalibB4XSwitch_ValueChanged (Value As Boolean)
+	SettingsCalibMinMultEditText.Enabled = Value
+	SettingsCalibMaxMultEditText.Enabled = Value
 End Sub

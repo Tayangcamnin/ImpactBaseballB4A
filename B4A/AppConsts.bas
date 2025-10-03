@@ -277,5 +277,6 @@ Sub Process_Globals
 
 	Public Const CALIB_MIN_MULT_DEFAULT As Double = 1.0
 	Public Const CALIB_MAX_MULT_DEFAULT As Double = 1.0
+	Public Const CALIB_USE_DEFAULT_DEFAULT As Boolean = False
 
 End Sub

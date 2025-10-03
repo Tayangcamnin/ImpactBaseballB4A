@@ -794,9 +794,10 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
 		End If
 
-		'CI_CoreInterface.CalibSetAllSensorData(1, 0.0, 0.0)
-		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
-		'CI_CoreInterface.CalibSetSensorData(1, 9+15, 0, 888)
+		If (AppVars.SettingsGetCalibUseDefault) Then
+			CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
+		End If
+
 	End If
 	
 	UpdateDev1Status
@@ -877,7 +878,10 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else If (CI_CoreInterface.IsDev2Shirt) Then
 			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
 		End If
-		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
+		
+		If (AppVars.SettingsGetCalibUseDefault) Then
+			CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
+		End If
 		'CI_CoreInterface.CalibSetAllSensorData(2, 0.0, 0.0)
 
 
