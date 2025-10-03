@@ -14,7 +14,7 @@ Version=13.4
 '         App Calibration Maps.  App Calibration Maps contain keys that are muscle name IDs as found in 
 '         SessionHelper module and values that are CalibSensorData instances.
 '   - Device Calibration Map (DevCalibMap) is What is needed to actually calibrate a device and what 
-'         Is expected in CI_CoreInterface. A Device Calibration Map contains Keys that are sensor IDs (0-26)
+'         Is expected in CI_CoreInterface. A Device Calibration Map contains Keys that are sensor calibration IDs (0-26)
 '         and values that are CalibSensorData instances (See CI_Interface module for more).
 '         Note that the keys for top garments are 0-14 (1-15 in docs) and keys for 
 '              bottom garments are 15-26 (16 - 27 in docs)

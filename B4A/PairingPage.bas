@@ -117,8 +117,13 @@ Sub Class_Globals
 	Private Dev1BatLevelB4XImageView As B4XImageView 'ignore
 	Private Dev2BatLevelB4XImageView As B4XImageView 'ignore
 	
-	' NPS Calibration
-	Private AppSensorCalibMap As Map
+	' This is the app sensor calibration map as defined in CalibrationHelper.
+	' keys are MuscleNameId strings and values are CalibSensorData in CI_CoreInterface
+	' This app is populated and applied to sensors when devices are connected if 
+	' the app settings indicate that they should be applied.  Also the calibration 
+	' data may be adjusted by the AppVars.SettingsGetCalibMinMultiplier and 
+	' AppVars.SettingsGetCalibMinMultiplier values prior to being applied
+	Private AppSensorCalibMap As Map 
 End Sub
 
 'You can add more parameters here.
@@ -137,7 +142,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	B4XPages.SetTitle(Me, PageConsts.PAIRING_PAGE_TITLE)
 	
 	' initialize it just in case it gets used before its supposed to
-	' but it should always be set before use.
+	' but it should always be set before used.
 	AppSensorCalibMap.Initialize
 	
 	PairingLayoutMainPanel.Width = 100%x
@@ -572,7 +577,9 @@ Private Sub B4XPage_Appear
 	TicksAtFirstTry = 0
 	CheckDevicesTimer.Enabled = True
 	
-	' Get the current default app sensor calibration Map and keep it locally.
+	' Get the current default app sensor calibration Map then make any adjustments
+	' and keep the result locally in AppSensorCalibMap.  After connection we will 
+	' force these calibration values for each sensor.
 	AppSensorCalibMap = CalibrationHelper.CreateDefaultAppCalibMap
 	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
 	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
