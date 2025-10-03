@@ -254,7 +254,7 @@ Public Sub CreateBottomDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Bo
 		' Note, for bottom sensor IDs the calibration data is stored at an offset from the 
 		' top data.  this way each core can store both top and bottom calibration data.
 		' sensors 0-15 are top and 16-26 are bottom
-		DevCalibMap.Put(BotSensorId+15, DevCalibData)
+		DevCalibMap.Put(BotSensorId + CI_CoreInterface.SENSOR_CALIB_ID_BOTTOM_FIRST, DevCalibData)
 	Next
 	
 	Return DevCalibMap
