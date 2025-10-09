@@ -1926,6 +1926,43 @@ Public Sub CalibGetSensorDataDev2(SensorId As Int) As CalibSensorData
 	Return CalibData
 End Sub
 
+
+Public Sub CalibEnableRawDataStreams(devNum As Int) As Byte()
+	Dim selector As Byte = GarmentSelectorForDevice(devNum)
+	Dim mask As Byte = BuildEmgMask(False, True, False, False)
+	Return BuildStartRawEmgFrame(selector, mask)
+End Sub
+
+Public Sub CalibDisableRawDataStreams(devNum As Int) As Byte()
+	Dim selector As Byte = GarmentSelectorForDevice(devNum)
+	Return BuildStopRawEmgFrame(selector)
+End Sub
+
+Private Sub GarmentSelectorForDevice(devNum As Int) As Byte
+	If devNum = 1 Then Return 0x02 ' shirt/upper
+	Return 0x00 ' pants/lower defaults to 0
+End Sub
+
+Private Sub BuildStartRawEmgFrame(garmentSelector As Byte, mask As Byte) As Byte()
+	Dim payload() As Byte = Array As Byte(0x01, garmentSelector, mask, 0x00, 0x00, 0x00, 0x00)
+	Return CmdDataWriteParam(BLE_CMD_UPLOAD_DATA, payload)
+End Sub
+
+' Returns the value to drop in payload byte 2 when you send BLE_CMD_UPLOAD_DATA.
+Private Sub BuildEmgMask(enableNormalized As Boolean, enableRms As Boolean, enableFiltered As Boolean, enableRaw As Boolean) As Byte
+	Dim mask As Int = 0
+	If enableNormalized Then mask = Bit.Or(mask, 0x01)   ' normalized percentage
+	If enableRms Then mask = Bit.Or(mask, 0x02)          ' RMS
+	If enableFiltered Then mask = Bit.Or(mask, 0x04)     ' filtered stream
+	If enableRaw Then mask = Bit.Or(mask, 0x08)          ' raw EMG
+	Return mask
+End Sub
+
+Private Sub BuildStopRawEmgFrame(garmentSelector As Byte) As Byte()
+	Dim payload() As Byte = Array As Byte(0x00, garmentSelector, 0x00, 0x00, 0x00, 0x00, 0x00)
+	Return CmdDataWriteParam(BLE_CMD_UPLOAD_DATA, payload)
+End Sub
+
 ' Sends command to core device to query the calibration data for 
 ' the specified sensor ID.  The calibration data is not returned here
 ' but is cached for calls and available for calls to CalibGetSensorDataDev2
