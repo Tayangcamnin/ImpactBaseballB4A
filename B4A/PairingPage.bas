@@ -265,10 +265,17 @@ Private Sub StartStateConnectedDev1(ServicesList As List)
 	Dev1B4XImageView.Bitmap = CoreImageConnected
 	Dev1DisconnectLabelEnable(True)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
-		CI_CoreInterface.Manager1_Connected(ServicesList)
+		CI_CoreInterface.Manager1_Connected(ServicesList, Me)
 	End If
 End Sub
 
+
+' Called from CI_CoreInterface when calibration data is set or read
+Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)	
+	Dim MinStr As String = " Min: " & NumberFormat(FullCalibData.MinVal, 1, 2)
+	Dim MaxStr As String = " Max: " & NumberFormat(FullCalibData.MaxVal, 1, 2)
+	AddToStatusContent("Dev: " & FullCalibData.DevNum & " Sensor: " & FullCalibData.CalibSensorId & MinStr & MaxStr)
+End Sub
 
 ' Move to the connected to dev2 state.
 ' ServiceList should be the list received in Manager2_Connected if called from
@@ -279,7 +286,7 @@ Private Sub StartStateConnectedDev2(ServicesList As List)
 	Dev2B4XImageView.Bitmap = CoreImageConnected
 	Dev2DisconnectLabelEnable(True)
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
-		CI_CoreInterface.Manager2_Connected(ServicesList)
+		CI_CoreInterface.Manager2_Connected(ServicesList, Me)
 	End If
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
 		StartStateScanDev1
@@ -297,7 +304,7 @@ Private Sub StartStateConnectingDev1(DevId As String)
 	PairingDeviceCustomListView.Clear
 	ImpLog.LogInfo("Pairing Page connecting device 1 to ID: " & DevId)
 	Dev1B4XImageView.Bitmap = CoreImageConnecting
-	CI_CoreInterface.bleScanViewSelect(-1, DevId)
+	CI_CoreInterface.ConnectToFoundDevice(DevId)
 	Dev1Id = DevId
 	Dev1DisplayId = DevId
 
@@ -310,7 +317,7 @@ Private Sub StartStateConnectingDev2(DevId As String)
 	PairingDeviceCustomListView.Clear
 	ImpLog.LogInfo("Pairing Page connecting device 2 to ID: " & DevId)
 	Dev2B4XImageView.Bitmap = CoreImageConnecting
-	CI_CoreInterface.bleScanViewSelect(-1, DevId)
+	CI_CoreInterface.ConnectToFoundDevice(DevId)
 	Dev2Id = DevId
 	Dev2DisplayId = DevId
 End Sub
@@ -786,20 +793,35 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
-		Dim DevCalibMap As Map
-		'DevCalibMap.Initialize
+		Dim DevCalibMap As Map = Null
+
 		If (CI_CoreInterface.IsDev1Pants) Then
 			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
 		Else If (CI_CoreInterface.IsDev1Shirt) Then
 			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
 		End If
 
-		If (AppVars.SettingsGetCalibUseDefault) Then
-			CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
+		If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
+			' The device calibration map was set for pants or shirt above
+			If (AppVars.SettingsGetCalibUseDefault) Then
+				CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
+			End If
 		End If
-
 	End If
-	
+
+'	Dim CalibSensorMap As Map = CI_CoreInterface.CalibGetAllSensorDataDev1.As(Map)
+'	If (CalibSensorMap <> Null) Then
+'		If (CalibSensorMap.IsInitialized) Then
+'			AddToStatusContent("Sensor Calibration Map: ")
+'			For Each OneKey As Int In CalibSensorMap.Keys
+'				Dim OneCalibData As CalibSensorData = CalibSensorMap.Get(OneKey)
+'				Dim MinStr As String = " Min: " & NumberFormat(OneCalibData.MinVal, 1, 2)
+'				Dim MaxStr As String = " Max: " & NumberFormat(OneCalibData.MaxVal, 1, 2)
+'				AddToStatusContent("SensorID: " & OneKey & MinStr & MaxStr)
+'			Next
+'		End If
+'	End If
+
 	UpdateDev1Status
 End Sub
 
@@ -883,8 +905,6 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 			CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
 		End If
 		'CI_CoreInterface.CalibSetAllSensorData(2, 0.0, 0.0)
-
-
 	End If
 	UpdateDev2Status
 	

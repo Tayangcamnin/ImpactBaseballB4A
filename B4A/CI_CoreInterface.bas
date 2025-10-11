@@ -178,6 +178,7 @@ Sub Process_Globals
 	' NPS Calibration additions
 	
 	Type CalibSensorData(MinVal As Float, MaxVal As Float)
+	Type CalibSensorFullData(DevNum As Int, CalibSensorId As Int, MinVal As Float, MaxVal As Float)
 	
 	' Lists of sensor calibration data for each device
 	
@@ -191,9 +192,20 @@ Sub Process_Globals
 	' of 0-14 for Shirt and 15-26 for pants
 	Private Dev2SensorCalibMap As Map
 	
+	' Call back objects for device 1 and device 2
+	Private CallBackObj1 As Object
+	Private CallBackObj2 As Object
+
+	
 	' NPS Calibration end of additions
 	'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
+End Sub
+
+
+' Call once prior to using anything in this module
+Public Sub CoreInterfaceInit
+	DeviceInit
 End Sub
 
 ' Get the battery level for device 1 as an integer percentage
@@ -337,8 +349,14 @@ Public Sub GetDevConnType2 As String
 	Return devConnType2
 End Sub
 
-
-Public Sub devInit 
+' Initializes everything related to both devices.  This should be called once
+' prior to using anything device related in this modulee
+Private Sub DeviceInit
+	
+	' Clear the call back object it will need to be set after connected.
+	CallBackObj1 = Null
+	CallBackObj2 = Null
+	
 	' initialize and/or clear the device 1 calibration list.
 	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
 		Dev1SensorCalibMap.Initialize
@@ -648,20 +666,26 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						'Log("Calibration: Dev: " & devNum & "    SensorCalibId " & NumberFormat(SensorCalibId, 2, 0) & "    (" & NumberFormat(minF, 1, 2) & ", " & NumberFormat(maxF, 1, 2) & ")")
 						LogBleInfo("Calibration: Dev: " & devNum & "    SensorId " & NumberFormat(SensorCalibId, 2, 0) & "    (" & NumberFormat(minF, 1, 2) & " - " & NumberFormat(maxF, 1, 2) & ")")
 						
+						Dim CalibData As CalibSensorData
+						CalibData.Initialize
+						CalibData.MinVal = minF
+						CalibData.MaxVal = maxF						
 						If (devNum == 1) Then
 							' save the dev 1 calibration data.
-							Dim CalibData As CalibSensorData
-							CalibData.Initialize
-							CalibData.MinVal = minF
-							CalibData.MaxVal = maxF
 							Dev1SensorCalibMap.Put(SensorCalibId, CalibData)
 						Else
 							' save the dev 2 calibration data
-							Dim CalibData As CalibSensorData
-							CalibData.Initialize
-							CalibData.MinVal = minF
-							CalibData.MaxVal = maxF
 							Dev2SensorCalibMap.Put(SensorCalibId, CalibData)
+						End If
+
+						If (CallBackObj1 <> Null) Then
+							Dim FullData As CalibSensorFullData
+							FullData.Initialize
+							FullData.DevNum = devNum
+							FullData.CalibSensorId = SensorCalibId
+							FullData.MinVal = minF
+							FullData.MaxVal = maxF
+							CallSubDelayed2(CallBackObj1, "CalibDataReceived", FullData)
 						End If
 					End If
 				End If
@@ -1300,9 +1324,18 @@ Public Sub Manager2_Disconnected
 	StateChanged
 End Sub
 
-
-Public Sub Manager1_Connected (services As List)
+' The page that receives the Manager1_Connected call should do any processing
+' it needs to do and then call this subroutine of the same name
+' services is the same services that was passed from the BLE subsystem
+' CallBackObjDev1 is an object that will be called back during the lifetime of the 
+'    connection.  It must have the following subroutines defined on it which
+'    will be called on the UI thread via CallSubDelayed
+'    Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)
+Public Sub Manager1_Connected (services As List, CallBackObjDev1 As Object)
 	connected1 = True
+	
+	CallBackObj1 = CallBackObjDev1
+	
 	devComStatus = "Dev 1 Connected"
 	LogBleInfo(devComStatus)
 	ConnectedServices1 = services
@@ -1315,10 +1348,14 @@ Public Sub Manager1_Connected (services As List)
 	CalibForceRefreshAllSensorDataDev1
 	
 	StateChanged
+	
 End Sub
 
-Public Sub Manager2_Connected (services As List)
+Public Sub Manager2_Connected (services As List, CallBackObjDev2 As Object)
 	connected2 = True
+	
+	CallBackObj2 = CallBackObjDev2
+	
 	devComStatus = "Dev 2 Connected"
 	LogBleInfo(devComStatus)
 	ConnectedServices2 = services
@@ -1333,21 +1370,45 @@ Public Sub Manager2_Connected (services As List)
 	StateChanged
 End Sub
 
-Public Sub bleScanViewSelect(Position As Int, Value As Object)
+'Private Sub bleScanViewSelect(Position As Int, Value As Object)
+'	ResetState
+'	devComStatus = "Connecting..."
+'	If ActiveDevIdx = 1 Then
+'		manager1.StopScan()
+'		manager1.Connect2(Value, False)
+'		txtMacAddr1 = Value.As(String)
+'		LogBleInfo("connected to:" & txtMacAddr1)
+'	Else If ActiveDevIdx = 2 Then
+'		manager2.StopScan()
+'		manager2.Connect2(Value, False)
+'		txtMacAddr2 = Value.As(String)
+'		LogBleInfo("connected to:" & txtMacAddr2)
+'	End If
+'End Sub
+
+' Connect to a core device that was found during the scan.
+' Note that the device (1 or 2) being connected to is the one
+' that has been indicated as the active device index by calling
+' devPair1 or devPair2.
+' DevId is a string that contains the device's identifier
+'   It's format should be similar to this: "FB:44:FD:8B:C7:DE"
+'   Note this is not the device number (1 or 2)
+Public Sub ConnectToFoundDevice(DevId As String)
 	ResetState
 	devComStatus = "Connecting..."
 	If ActiveDevIdx = 1 Then
 		manager1.StopScan()
-		manager1.Connect2(Value, False)
-		txtMacAddr1 = Value.As(String)
+		manager1.Connect2(DevId, False)
+		txtMacAddr1 = DevId
 		LogBleInfo("connected to:" & txtMacAddr1)
 	Else If ActiveDevIdx = 2 Then
 		manager2.StopScan()
-		manager2.Connect2(Value, False)
-		txtMacAddr2 = Value.As(String)
+		manager2.Connect2(DevId, False)
+		txtMacAddr2 = DevId
 		LogBleInfo("connected to:" & txtMacAddr2)
 	End If
 End Sub
+
 
 Private Sub DoPasswordCheck(devNum As Int)
 	Dim bc As ByteConverter
@@ -1910,6 +1971,61 @@ Public Sub CalibGetSensorDataDev1(SensorCalibId As Int) As CalibSensorData
 End Sub
 
 
+' Gets the all sensor calibration data for a given device. This
+' Subroutine does not query the core, it only returns cached values
+' that were saved upon connect or upon last refresh of the cached data.
+' Note that this can only be called after the core device is has been
+' connected.
+' Returns a map of the sensor IDs to CalibSensorData if worked or Null 
+'         if did not work or there has been no value retrieved from the 
+'		  core for the sensor calib ID yet.
+Public Sub CalibGetAllSensorDataDev1 As Map
+	If (Not(IsDev1Connected)) Then
+		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 called while not connected")
+		Return Null
+	End If
+	
+	If (Dev1SensorCalibMap == Null) Then
+		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap is NULL")
+		Return Null
+	End If
+
+	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
+		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap is not initialized")
+		Return Null
+	End If
+
+	Dim ExpectedNumberOfSensors As Int = SENSOR_CALIB_ID_TOP_LAST - SENSOR_CALIB_ID_TOP_FIRST + 1
+	If (IsDev1Pants) Then
+		ExpectedNumberOfSensors = SENSOR_CALIB_ID_BOTTOM_LAST - SENSOR_CALIB_ID_BOTTOM_FIRST + 1
+	End If
+	If (Dev1SensorCalibMap.Size <> ExpectedNumberOfSensors) Then
+		' the cached sensor map hasn't been filled up yet.
+		LogBleWarn("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap not fully populated.  Expected: " & ExpectedNumberOfSensors & " contains: " & Dev1SensorCalibMap.Size)
+		Return Null
+	End If
+	
+	
+	' at this point the Dev1SensorCalibMap is initialized and fully populated.
+	' we'll copy the map and return it
+	Dim RetSensorCalibMap As Map
+	RetSensorCalibMap.Initialize
+
+	For Each OneKey As Int In Dev1SensorCalibMap.Keys
+		Dim OneVal As CalibSensorData = Dev1SensorCalibMap.Get(OneKey).As(CalibSensorData)
+		
+		Dim CalibData As CalibSensorData
+		CalibData.Initialize
+		CalibData.MinVal = OneVal.MinVal
+		CalibData.MaxVal = OneVal.MaxVal
+		
+		RetSensorCalibMap.Put(OneKey, CalibData)
+	Next
+
+	Return RetSensorCalibMap	
+End Sub
+
+
 ' For the user to call, Does not query the core, only returns cached values
 ' that were saved upon connect or upon last refresh of the cached data
 ' Note that this can only be called while the core device is connected
@@ -1992,7 +2108,14 @@ End Sub
 Private Sub CalibForceRefreshAllSensorDataDev1
 	Dev1SensorCalibMap.Clear
 	Dim DevId As Int = 1
-	For SensorId = 0 To SENSOR_CALIB_COUNT - 1
+	Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
+	Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
+	
+	If (IsDev1Pants) Then
+		FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
+		LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
+	End If
+	For SensorId = FirstCalibSensorId To LastCalibSensorId
 		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
 	Next
 End Sub
@@ -2002,7 +2125,15 @@ End Sub
 Private Sub CalibForceRefreshAllSensorDataDev2
 	Dev2SensorCalibMap.Clear
 	Dim DevId As Int = 2
-	For SensorId = 0 To SENSOR_CALIB_COUNT - 1 
+	Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
+	Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
+	
+	If (IsDev1Pants) Then
+		FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
+		LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
+	End If
+
+	For SensorId = FirstCalibSensorId To LastCalibSensorId
 		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
 	Next
 End Sub

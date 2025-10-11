@@ -184,7 +184,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	CheckFirstSetupTimer.Initialize("CheckFirstSetup", 1000)
 	CheckFirstSetupTimer.Enabled = True
 	
-	CI_CoreInterface.devInit
+	CI_CoreInterface.CoreInterfaceInit
 
 
 	MetricsB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_METRICS_FILENAME)
@@ -1122,7 +1122,7 @@ Sub Manager1_Connected (services As List)
 		PairPg.Manager1_Connected(services)
 	Else
 		LogBleMainError("B4XMainPage Manager1_Connected Called while PairingPage not on top")
-		CI_CoreInterface.Manager1_Connected(services)
+		CI_CoreInterface.Manager1_Connected(services, Null)
 		CI_CoreInterface.devPair2
 	End If
 End Sub
@@ -1135,7 +1135,7 @@ Sub Manager2_Connected (services As List)
 		PairPg.Manager2_Connected(services)
 	Else
 		LogBleMainError("B4XMainPage Manager2_Connected Called while PairingPage not on top")
-		CI_CoreInterface.Manager2_Connected(services)
+		CI_CoreInterface.Manager2_Connected(services, Null)
 	End If
 End Sub
 
