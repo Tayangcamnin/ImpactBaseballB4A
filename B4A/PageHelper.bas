@@ -21,6 +21,7 @@ Sub Class_Globals
 	Private SetPage As SettingsPage
 	Private LogPage As LoginPage
 	Private LicPage As LicensePage
+	Private CalibPage As CalibratePage
 	
 End Sub
 
@@ -90,5 +91,10 @@ Public Sub PreparePages
 	' prepare the license page
 	LicPage.Initialize
 	B4XPages.AddPage(PageConsts.LICENSE_PAGE_ID, LicPage)
+
+	' prepare the Calibrate page
+	CalibPage.Initialize
+	B4XPages.AddPage(PageConsts.CALIBRATE_PAGE_ID, CalibPage)
+
 	
 End Sub

@@ -1151,6 +1151,10 @@ Sub Manager1_Disconnected
 		' Device test page on top
 		Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
 		DevTestPage.Manager1_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.CALIBRATE_PAGE_ID.ToLowerCase) Then
+		' Calibrate page on top
+		Dim CalibPage As CalibratePage = B4XPages.GetManager.GetPage(PageConsts.CALIBRATE_PAGE_ID)
+		CalibPage.Manager1_Disconnected
 	Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
 		' Record Session page on top
 		Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
@@ -1172,6 +1176,10 @@ Sub Manager2_Disconnected
 		' Device test page on top
 		Dim DevTestPage As DeviceTestPage = B4XPages.GetManager.GetPage(PageConsts.DEVICE_TEST_PAGE_ID)
 		DevTestPage.Manager2_Disconnected
+	Else If (PageInfo.Id.ToLowerCase == PageConsts.CALIBRATE_PAGE_ID.ToLowerCase) Then
+		' Calibrate page on top
+		Dim CalibPage As CalibratePage = B4XPages.GetManager.GetPage(PageConsts.CALIBRATE_PAGE_ID)
+		CalibPage.Manager2_Disconnected
 	Else If (PageInfo.Id.ToLowerCase == PageConsts.RECORD_SESSION_PAGE_ID.ToLowerCase) Then
 		' RecordSession page on top
 		Dim RecPage As RecordSessionPage = B4XPages.GetManager.GetPage(PageConsts.RECORD_SESSION_PAGE_ID)
@@ -1195,6 +1203,10 @@ Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
 			Dim PairPage As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 			PairPage.Manager1_DataAvailable(ServiceId, Characteristics)
+		Else If (PageInfo.Id.ToLowerCase == PageConsts.CALIBRATE_PAGE_ID.ToLowerCase) Then
+			' Calibrate page on top
+			Dim CalibPage As CalibratePage = B4XPages.GetManager.GetPage(PageConsts.CALIBRATE_PAGE_ID)
+			CalibPage.Manager1_DataAvailable(ServiceId, Characteristics)
 		Else
 			CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
 		End If
@@ -1217,6 +1229,10 @@ Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else If (PageInfo.Id.ToLowerCase == PageConsts.PAIRING_PAGE_ID.ToLowerCase) Then
 			Dim PairPage As PairingPage = B4XPages.GetManager.GetPage(PageConsts.PAIRING_PAGE_ID)
 			PairPage.Manager2_DataAvailable(ServiceId, Characteristics)
+		Else If (PageInfo.Id.ToLowerCase == PageConsts.CALIBRATE_PAGE_ID.ToLowerCase) Then
+			' Calibrate page on top
+			Dim CalibPage As CalibratePage = B4XPages.GetManager.GetPage(PageConsts.CALIBRATE_PAGE_ID)
+			CalibPage.Manager2_DataAvailable(ServiceId, Characteristics)
 		Else
 			CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
 		End If

@@ -36,7 +36,7 @@ Sub Class_Globals
 	' min value accepted to pass test for the muscle.
 	Private Const MUSCLE_TEST_MIN_PASS As Int = 2
 	
-	Private MENU_MANUAL_CALIB_START As String = "Start Calibration"
+	Private MENU_MANUAL_CALIB_START As String = "Calibrate"
 	
 End Sub
 
@@ -224,10 +224,7 @@ Sub b4xpage_MenuClick(Tag As String)
 	
 	If (Not(MenuHelper.HandleClick(Tag))) Then
 		If (Tag == MENU_MANUAL_CALIB_START) Then
-			'CI_CoreInterface.DisableDataStreams(1)
-			'CI_CoreInterface.DisableDataStreams(2)
-			CI_CoreInterface.CalibEnableRawDataStreams(1)
-			CI_CoreInterface.CalibEnableRawDataStreams(2)
+			B4XPages.ShowPage(PageConsts.CALIBRATE_PAGE_ID)
 		End If
 	End If
 
