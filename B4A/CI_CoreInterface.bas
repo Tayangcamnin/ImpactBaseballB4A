@@ -286,6 +286,27 @@ Private Sub LogBleWarn(Msg As String)
 	ImpLog.LogCatWarn(Msg, ImpLog.LOG_CAT_BLE_CORE)
 End Sub
 
+Public Sub IsDevPants(DevNum As Int) As Boolean
+	If (DevNum == 1) Then
+		Return IsDev1Pants
+	Else If (DevNum == 2) Then
+		Return IsDev2Pants
+	End If
+	
+	Return False
+End Sub
+
+Public Sub IsDevShirt(DevNum As Int) As Boolean
+	If (DevNum == 1) Then
+		Return IsDev1Shirt
+	Else If (DevNum == 2) Then
+		Return IsDev2Shirt
+	End If
+	
+	Return False
+End Sub
+
+
 Public Sub IsDev1Pants As Boolean
 	Return (devConnType1 == "Pants")
 End Sub
@@ -757,6 +778,9 @@ Private Sub dataProcess(inData() As Byte, devNum As Byte)
 		'LogBleInfo(rt)
 		UpdateDevRTS(rt, devNum)
 		rw = Bit.And(0xFF, inData(0))
+		
+		'LogColor("rw = " & rw, Colors.RGB(80, 80, 190))
+		
 		If rw = 1 Then
 			LogBleInfo("ECG Monitor")
 			
@@ -808,10 +832,20 @@ Private Sub dataProcess(inData() As Byte, devNum As Byte)
 			LogBleInfo("Speed")
 		Else If rw = 16 Then
 			LogBleInfo("Altitude")
-		Else If rw = 17 Then
-			LogBleInfo("Muscle Calib Upper")
-		Else If rw = 18 Then
-			LogBleInfo("Muscle Calib Lower")
+
+'		Else If rw = 17 Then
+'			LogBleInfo("Muscle Calib Upper")
+'		Else If rw = 18 Then
+'			LogBleInfo("Muscle Calib Lower")
+
+		Else If (rw == 17) Then
+			LogColor("rw = " & rw & " MuscleCalibUpper", Colors.RGB(190, 80, 80))
+			CalibUpdateDevDataValues(devNum, inData)
+
+		Else If (rw == 18) Then
+			LogColor("rw = " & rw & " MuscleCalibLower", Colors.RGB(80, 80, 190))
+			CalibUpdateDevDataValues(devNum, inData)
+
 			
 		End If
 	Else
@@ -1816,6 +1850,112 @@ End Sub
 ''''' NPS: Calibration changes
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
+' Parse out the floating point raw calibration values from the data arra
+'Public Sub FeedEmg(devNum As Int, data() As Byte)
+Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
+	Dim DebugColor As Int = Colors.RGB(50, 120, 50)
+	LogColor("=====", DebugColor)
+	LogColor("CalibUpdateDevDataValues Entry DevNum: " & DevNum, DebugColor)
+
+	If (data == Null) Then
+		LogBleError("CI_CoreInterface - CalibUpdateDevDataValues data was null")
+		Return
+	End If
+
+	If data.Length <> 20 Then
+		' unexpected data length
+		LogBleError("CI_CoreInterface - CalibUpdateDevDataValues unexpected data length")
+		Return
+	End If
+	
+'	Dim rw As Int = Bit.And(0xFF, data(0))
+'	If rw <> 17 And rw <> 18 Then Return
+	
+	Dim IsTop As Boolean = IsDevShirt(DevNum)
+	Dim IsBottom As Boolean = IsDevPants(DevNum)
+	If ( (Not(IsTop)) And (Not(IsBottom)) ) Then
+		LogBleVerbose("CI_CoreInterface - CalibUpdateDevDataValues device not in top or bottom garment")
+		Return
+	End If
+
+	If (IsTop) Then
+		LogColor("Data is for TOP: ", DebugColor)
+	End If
+	If (IsBottom) Then
+		LogColor("Data is for BOTTOM: ", DebugColor)
+	End If
+
+	
+'	If sessions.ContainsKey(DevNum) = False Then Return
+	
+'	Dim garment As String = B4XPages.MainPage.GarmentForDevice(devNum)
+'	Dim IsUpper As Boolean = (rw = 17)
+'	If garment = "Shirt" Then
+'		IsUpper = True
+'	Else If garment = "Pants" Then
+'		IsUpper = False
+'	End If
+
+	Dim channelIdx As Int = Bit.And(data(1), 0x0F)
+	Dim maxChannels As Int = IIf(IsTop, 15, 15)
+	If ((channelIdx < 0) Or (channelIdx >= maxChannels)) Then
+		LogBleVerbose("CI_CoreInterface - CalibUpdateDevDataValues unexpected channel Index")
+		LogColor("Unexpected channel Index: " & channelIdx & " maxChannels: " & maxChannels, DebugColor)
+		Return
+	End If
+	
+	Dim muscleId As Int = channelIdx + IIf(IsTop, 1, 16)
+	
+	Dim rms As Float
+	If (IsTop) Then
+		rms = SlotRms(data, 15)
+	Else
+		Dim slot0 As Float = SlotRms(data, 7)
+		Dim slot1 As Float = SlotRms(data, 11)
+		Dim total As Float = 0
+		Dim cnt As Int = 0
+		If slot0 = slot0 Then
+			total = total + slot0
+			cnt = cnt + 1
+		End If
+		If slot1 = slot1 Then
+			total = total + slot1
+			cnt = cnt + 1
+		End If
+		If cnt > 0 Then
+			rms = total / cnt
+		Else
+			rms = 0
+		End If
+	End If
+	
+	LogColor("rms from data: " & rms, DebugColor)
+	
+	If (rms <> rms) Then 
+		LogColor("For some reason (rms <> rms) setting to zero. rms was " & rms, DebugColor)
+		rms = 0
+	End If
+	LogColor("Dev: " & DevNum & " muscleId: " & muscleId, DebugColor)
+	LogColor("ChannelIdx: " & channelIdx & " maxChannels: " & maxChannels, DebugColor)
+	LogColor("Value: " & rms, DebugColor)
+	
+	'If IsActive(DevNum) Then FeedEmgValue(DevNum, muscleId, rms)
+End Sub
+
+
+Private Sub SlotRms(data() As Byte, startIdx As Int) As Float
+	Return RmsFromBytes(data(startIdx), data(startIdx + 1), data(startIdx + 2), data(startIdx + 3))
+End Sub
+
+Private Sub RmsFromBytes(b0 As Byte, b1 As Byte, b2 As Byte, b3 As Byte) As Float
+	Dim bits As Int = Bit.And(0xFF, b0)
+	bits = Bit.Or(bits, Bit.ShiftLeft(Bit.And(0xFF, b1), 8))
+	bits = Bit.Or(bits, Bit.ShiftLeft(Bit.And(0xFF, b2), 16))
+	bits = Bit.Or(bits, Bit.ShiftLeft(Bit.And(0xFF, b3), 24))
+	Dim jo As JavaObject
+	jo.InitializeStatic("java.lang.Float")
+	Return jo.RunMethod("intBitsToFloat", Array(bits))
+End Sub
 
 ' Calibrate a single sensor for a single device.  Write the new calibration data to the 
 ' core device
@@ -2043,39 +2183,84 @@ Public Sub CalibGetSensorDataDev2(SensorId As Int) As CalibSensorData
 End Sub
 
 
-Public Sub CalibEnableRawDataStreams(devNum As Int) As Byte()
-	Dim selector As Byte = GarmentSelectorForDevice(devNum)
-	Dim mask As Byte = BuildEmgMask(False, True, False, False)
-	Return BuildStartRawEmgFrame(selector, mask)
+
+' Enable the raw emg streams for the device specified 
+' Calling this subroutine will turn on the raw emg data 
+' stream for the specified device.  the raw values will be 
+' floating point numbers that can be used to calibrate the 
+' device/garment.
+' Return True if worked or false if did not work.  If the 
+'        device isn't connected or isn't in top or bottom then 
+'        thiw will return false.
+Public Sub CalibEnableRawDataStreams(DevNum As Int) As Boolean
+	Dim selector As Byte = GarmentSelectorForDevice(DevNum)
+	If (selector == 0xFF) Then
+		' the device must not be in shirt or pants so we 
+		' wont enable raw streams, we'll return False instead
+		Return False
+	End If
+	
+	'Dim mask As Byte = BuildEmgMask(False, True, False, False)
+	Dim StartFrame() As Byte = BuildStartRawEmgFrame
+	If ((StartFrame == Null) Or (StartFrame.Length == 0)) Then
+		Return False
+	End If
+
+	If ((DevNum == 1) And (IsDev1Connected)) Then
+		manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, StartFrame)
+	Else If ((DevNum == 2) And (IsDev2Connected)) Then
+		manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, StartFrame)
+	End If
+	
+	Return True
 End Sub
 
 Public Sub CalibDisableRawDataStreams(devNum As Int) As Byte()
 	Dim selector As Byte = GarmentSelectorForDevice(devNum)
+	If (selector == 0xFF) Then
+		Return Null
+	End If
+	
 	Return BuildStopRawEmgFrame(selector)
 End Sub
 
-Private Sub GarmentSelectorForDevice(devNum As Int) As Byte
-	If devNum = 1 Then Return 0x02 ' shirt/upper
-	Return 0x00 ' pants/lower defaults to 0
+
+' Get the garment selector byte for device to be used in the 
+' Start Frame for Raw EMG streams.  The byte is different 
+' depending on if the device is in the top or bottom garment
+' DevNum is the device number for which we want the selector byte
+' Returns the selector byte for the device if works or 
+'         0xFF if the device is not in shirt or pants
+Private Sub GarmentSelectorForDevice(DevNum As Int) As Byte
+	If (IsDevShirt(DevNum)) Then
+		Return 0x02
+	End If
+	If (IsDevPants(DevNum)) Then
+		Return 0x00
+	End If
+	Return 0xFF
 End Sub
 
-Private Sub BuildStartRawEmgFrame(garmentSelector As Byte, mask As Byte) As Byte()
-	Dim payload() As Byte = Array As Byte(0x01, garmentSelector, mask, 0x00, 0x00, 0x00, 0x00)
+
+
+Private Sub BuildStartRawEmgFrame As Byte()
+	Dim payload() As Byte = Array As Byte(0x01, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00)
+	LogPacket("BuildStartRawEmgFrame", payload)
 	Return CmdDataWriteParam(BLE_CMD_UPLOAD_DATA, payload)
 End Sub
 
 ' Returns the value to drop in payload byte 2 when you send BLE_CMD_UPLOAD_DATA.
-Private Sub BuildEmgMask(enableNormalized As Boolean, enableRms As Boolean, enableFiltered As Boolean, enableRaw As Boolean) As Byte
-	Dim mask As Int = 0
-	If enableNormalized Then mask = Bit.Or(mask, 0x01)   ' normalized percentage
-	If enableRms Then mask = Bit.Or(mask, 0x02)          ' RMS
-	If enableFiltered Then mask = Bit.Or(mask, 0x04)     ' filtered stream
-	If enableRaw Then mask = Bit.Or(mask, 0x08)          ' raw EMG
-	Return mask
-End Sub
+'Private Sub BuildEmgMask(enableNormalized As Boolean, enableRms As Boolean, enableFiltered As Boolean, enableRaw As Boolean) As Byte
+'	Dim mask As Int = 0
+'	If enableNormalized Then mask = Bit.Or(mask, 0x01)   ' normalized percentage
+'	If enableRms Then mask = Bit.Or(mask, 0x02)          ' RMS
+'	If enableFiltered Then mask = Bit.Or(mask, 0x04)     ' filtered stream
+'	If enableRaw Then mask = Bit.Or(mask, 0x08)          ' raw EMG
+'	Return mask
+'End Sub
 
 Private Sub BuildStopRawEmgFrame(garmentSelector As Byte) As Byte()
-	Dim payload() As Byte = Array As Byte(0x00, garmentSelector, 0x00, 0x00, 0x00, 0x00, 0x00)
+	Dim payload() As Byte = Array As Byte(0x00, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00)
 	Return CmdDataWriteParam(BLE_CMD_UPLOAD_DATA, payload)
 End Sub
 
@@ -2264,6 +2449,17 @@ Private Sub BuildReadMuscleCalibrationFrame(SensorCalibId As Int) As Byte()
 	Dim cmd As Short = SensorCalibIdToCmdId(SensorCalibId)
 	If cmd = -1 Then Return Null
 	Return CmdDataRead(cmd, 8)
+End Sub
+
+
+private Sub LogPacket(label As String, data() As Byte)
+	Dim sb As StringBuilder
+	sb.Initialize
+	For Each b As Byte In data
+		If sb.Length > 0 Then sb.Append(" ")
+		sb.Append(NumberFormat(Bit.And(b, 0xFF), 0, 0))   ' or use hex helper
+	Next
+	Log($"${label}: [${sb.ToString}]"$)
 End Sub
 
 '' Build a CMD write (A0 ...) with zeroed thresholds for a muscle (8 bytes of zeros)
