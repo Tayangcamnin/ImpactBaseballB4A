@@ -86,7 +86,7 @@ End Sub
 Private Sub CalibTimer_Tick
 	
 	Dim TimeLeftMs As Long = UpdateCounter
-	LogColor("Tick MS Left: " & TimeLeftMs, Colors.Blue)
+	'LogColor("Tick MS Left: " & TimeLeftMs, Colors.Blue)
 	If (TimeLeftMs <= 100) Then
 		DoStopCalib
 	End If
@@ -224,6 +224,7 @@ End Sub
 
 
 Private Sub CalibrateSaveLabel_Click
-
-
+	UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
+	UiHelper.LabelButtonEnable(CalibrateStopLabel, False)
+	UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
 End Sub
