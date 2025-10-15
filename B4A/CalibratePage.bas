@@ -10,6 +10,15 @@ Sub Class_Globals
 	
 	Private MenuHelper As PageMenuHelper
 
+	Private CalibrateInstructionLabel As Label 'ignore
+	Private CalibrateStartLabel As Label 'ignore
+	Private CalibrateStopLabel As Label 'ignore
+	Private CalibrateSaveLabel As Label 'ignore
+	
+	' Video player stuff
+	Private CalibrateVideoPanel As Panel 'ignore
+	Private CalibrateSimpleExoPlayerView As SimpleExoPlayerView 'ignore
+	Private CalibVidPlayer As SimpleExoPlayer
 End Sub
 
 'You can add more parameters here.
@@ -32,25 +41,34 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
+	
 End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 	
-'	CI_CoreInterface.CalibEnableRawDataStreams(1)
-'	CI_CoreInterface.CalibEnableRawDataStreams(2)
-'
-'	CI_CoreInterface.CalibDisableRawDataStreams(1)
-'	CI_CoreInterface.CalibDisableRawDataStreams(2)
-
-	
+	CalibVidPlayer.Initialize("CalibVidPlayer")
+	CalibVidPlayer.Prepare(CalibVidPlayer.CreateFileSource(File.DirAssets, "calibrate_model_video.mp4"))
+	CalibrateSimpleExoPlayerView.Player = CalibVidPlayer
+	CalibVidPlayer.Position = 0
+	CalibVidPlayer.Volume = 0.0
 End Sub
 
 
 Private Sub B4XPage_Disappear
 	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+	
+	CalibVidPlayer.Pause
+	CalibVidPlayer.Release
 End Sub
 
+
+Sub b4xpage_MenuClick(Tag As String)
+	If (Not(MenuHelper.HandleClick(Tag))) Then
+		' unexpected menu item 
+	End If
+
+End Sub
 
 ' Call like this: 
 '    Wait For (ShowDisconnectMessage(1)) Complete (Result As Boolean)
@@ -67,6 +85,8 @@ Private Sub ShowDisconnectMessage(DeviceNumber As Int) As ResumableSub
 End Sub
 
 
+
+'''''''''''''''''''' Logging subroutines for this page '''''''''''''''''''''''''''''''''''''''''''''''''
 
 Private Sub LogBleCalibInfo(Msg As String) 'ignore
 	ImpLog.LogCatInfo(Msg, ImpLog.LOG_CAT_BLE_TESTING)
@@ -125,3 +145,22 @@ Public Sub Manager2_Disconnected
 End Sub
 
 
+''''''''''''''''''''''''''''''' UI handlers '''''''''''''''''''''''''''''''''
+
+Private Sub CalibrateStartLabel_Click
+'	CI_CoreInterface.CalibEnableRawDataStreams(1)
+'	CI_CoreInterface.CalibEnableRawDataStreams(2)
+	CalibVidPlayer.Position = 0.0
+	CalibVidPlayer.Play
+End Sub
+
+Private Sub CalibrateStopLabel_Click
+'	CI_CoreInterface.CalibDisableRawDataStreams(1)
+'	CI_CoreInterface.CalibDisableRawDataStreams(2)
+	CalibVidPlayer.Pause
+	CalibVidPlayer.Position = 0.0
+End Sub
+
+Private Sub CalibrateSaveLabel_Click
+	
+End Sub
