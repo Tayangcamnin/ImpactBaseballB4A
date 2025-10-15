@@ -19,6 +19,11 @@ Sub Class_Globals
 	Private CalibrateVideoPanel As Panel 'ignore
 	Private CalibrateSimpleExoPlayerView As SimpleExoPlayerView 'ignore
 	Private CalibVidPlayer As SimpleExoPlayer
+	
+	Private CalibrateCounterLabel As Label 'ignore
+
+	Private CalibTimer As Timer
+	Private Const CALIB_TIMER_INTERVAL_MS As Long = 1000   ' timer goes off every 1000ms (1 second)
 End Sub
 
 'You can add more parameters here.
@@ -41,7 +46,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
-	
+	CalibTimer.Initialize("CalibTimer", CALIB_TIMER_INTERVAL_MS)
 End Sub
 
 Private Sub B4XPage_Appear
@@ -52,6 +57,12 @@ Private Sub B4XPage_Appear
 	CalibrateSimpleExoPlayerView.Player = CalibVidPlayer
 	CalibVidPlayer.Position = 0
 	CalibVidPlayer.Volume = 0.0
+
+	UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
+	UiHelper.LabelButtonEnable(CalibrateStopLabel, False)
+	UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
+	
+	CalibrateCounterLabel.Text = "00:00"
 End Sub
 
 
@@ -60,6 +71,8 @@ Private Sub B4XPage_Disappear
 	
 	CalibVidPlayer.Pause
 	CalibVidPlayer.Release
+	CalibTimer.Enabled = False
+	
 End Sub
 
 
@@ -68,6 +81,15 @@ Sub b4xpage_MenuClick(Tag As String)
 		' unexpected menu item 
 	End If
 
+End Sub
+
+Private Sub CalibTimer_Tick
+	
+	Dim TimeLeftMs As Long = UpdateCounter
+	LogColor("Tick MS Left: " & TimeLeftMs, Colors.Blue)
+	If (TimeLeftMs <= 100) Then
+		DoStopCalib
+	End If
 End Sub
 
 ' Call like this: 
@@ -84,7 +106,23 @@ Private Sub ShowDisconnectMessage(DeviceNumber As Int) As ResumableSub
 	Return True
 End Sub
 
-
+' Update the counter label with the number of minutes and seconds left 
+' in the video.  
+' Return the nubmer of MS left in the video
+Private Sub UpdateCounter As Long
+	Dim TotalMs As Long = CalibVidPlayer.Duration
+	Dim CurrentMs As Long = CalibVidPlayer.Position
+	Dim TimeLeftMs As Long = TotalMs - CurrentMs
+	Dim TimeLeftSec As Long = Round(TimeLeftMs / 1000)
+	Dim TimeLeftMin As Long = TimeLeftSec / 60
+	TimeLeftSec = TimeLeftSec - (TimeLeftMin * 60)
+	
+	Dim CounterStr As String = NumberFormat(TimeLeftMin, 2, 0) & ":" & NumberFormat(TimeLeftSec, 2, 0)
+	
+	CalibrateCounterLabel.Text = CounterStr
+	
+	Return TimeLeftMs
+End Sub
 
 '''''''''''''''''''' Logging subroutines for this page '''''''''''''''''''''''''''''''''''''''''''''''''
 
@@ -146,21 +184,46 @@ End Sub
 
 
 ''''''''''''''''''''''''''''''' UI handlers '''''''''''''''''''''''''''''''''
-
-Private Sub CalibrateStartLabel_Click
+Private Sub DoStartCalib
 '	CI_CoreInterface.CalibEnableRawDataStreams(1)
 '	CI_CoreInterface.CalibEnableRawDataStreams(2)
 	CalibVidPlayer.Position = 0.0
 	CalibVidPlayer.Play
+	
+	UiHelper.LabelButtonEnable(CalibrateStartLabel, False)
+	UiHelper.LabelButtonEnable(CalibrateStopLabel, True)
+	UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
+	
+	CalibTimer.Enabled = True
+	UpdateCounter
 End Sub
 
-Private Sub CalibrateStopLabel_Click
+
+Private Sub CalibrateStartLabel_Click
+	DoStartCalib
+End Sub
+
+
+Private Sub DoStopCalib
 '	CI_CoreInterface.CalibDisableRawDataStreams(1)
 '	CI_CoreInterface.CalibDisableRawDataStreams(2)
 	CalibVidPlayer.Pause
 	CalibVidPlayer.Position = 0.0
+	
+	UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
+	UiHelper.LabelButtonEnable(CalibrateStopLabel, False)
+	UiHelper.LabelButtonEnable(CalibrateSaveLabel, True)
+	
+	CalibTimer.Enabled = False
+	UpdateCounter
 End Sub
 
+Private Sub CalibrateStopLabel_Click
+	DoStopCalib
+End Sub
+
+
 Private Sub CalibrateSaveLabel_Click
-	
+
+
 End Sub
