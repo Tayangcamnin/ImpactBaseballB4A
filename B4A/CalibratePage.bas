@@ -9,6 +9,7 @@ Sub Class_Globals
 	Private xui As XUI 'ignore
 	
 	Private MenuHelper As PageMenuHelper
+	Private Const MENU_VIEW_CAPTURED_CALIBRATION As String = "View Captured Calibration"
 
 	
 	' The lowest max value that we will consider to be a valid max calibration value
@@ -54,7 +55,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
-	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
+	Dim MENU_CALIB_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_CAPTURED_CALIBRATION, MenuHelper.MENU_ABOUT)
+	MenuHelper.SetItems(MENU_CALIB_PAGE_ARR)
 	
 	CalibTimer.Initialize("CalibTimer", CALIB_TIMER_INTERVAL_MS)
 End Sub
@@ -94,9 +97,14 @@ End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
 	If (Not(MenuHelper.HandleClick(Tag))) Then
-		' unexpected menu item 
+		If (Tag == MENU_VIEW_CAPTURED_CALIBRATION) Then
+			' user wants to see the currently captured calibration values.
+			Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+		Else
+			' unexpected menu item 
+			LogBleCalibError("CalibratePage - Unexpected menu item.")
+		End If
 	End If
-
 End Sub
 
 
