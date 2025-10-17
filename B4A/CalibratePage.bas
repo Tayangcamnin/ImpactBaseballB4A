@@ -63,11 +63,17 @@ Private Sub B4XPage_Appear
 	UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
 	
 	CalibrateCounterLabel.Text = "00:00"
+	
+	CI_CoreInterface.CalibRawTrackingEnableDataStreams(1)
+	CI_CoreInterface.CalibRawTrackingEnableDataStreams(2)
 End Sub
 
 
 Private Sub B4XPage_Disappear
 	ImpLog.LogPageDisappear(B4XPages.GetPageId(Me))
+	
+	CI_CoreInterface.CalibRawTrackingDisableDataStreams(1)
+	CI_CoreInterface.CalibRawTrackingDisableDataStreams(2)
 	
 	CalibVidPlayer.Pause
 	CalibVidPlayer.Release
@@ -185,8 +191,7 @@ End Sub
 
 ''''''''''''''''''''''''''''''' UI handlers '''''''''''''''''''''''''''''''''
 Private Sub DoStartCalib
-'	CI_CoreInterface.CalibEnableRawDataStreams(1)
-'	CI_CoreInterface.CalibEnableRawDataStreams(2)
+
 	CalibVidPlayer.Position = 0.0
 	CalibVidPlayer.Play
 	
@@ -195,6 +200,9 @@ Private Sub DoStartCalib
 	UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
 	
 	CalibTimer.Enabled = True
+	
+	CI_CoreInterface.CalibRawTrackingStart
+	
 	UpdateCounter
 End Sub
 
@@ -205,8 +213,7 @@ End Sub
 
 
 Private Sub DoStopCalib
-'	CI_CoreInterface.CalibDisableRawDataStreams(1)
-'	CI_CoreInterface.CalibDisableRawDataStreams(2)
+	CI_CoreInterface.CalibRawTrackingStop
 	CalibVidPlayer.Pause
 	CalibVidPlayer.Position = 0.0
 	
@@ -216,7 +223,18 @@ Private Sub DoStopCalib
 	
 	CalibTimer.Enabled = False
 	UpdateCounter
+	
+	Dim CalibDevMap As Map = CI_CoreInterface.CalibRawTrackingDeviceMap
+	
+	LogColor("-----------", Colors.Red)
+	Dim CalibAppMap As Map = CalibrationHelper.DeviceMapToAppMap(CalibDevMap)
+	For Each OneKey As String In CalibAppMap.Keys
+		Dim OneVal As CalibSensorData = CalibAppMap.Get(OneKey)
+		LogColor(OneKey & " -> (" & NumberFormat(OneVal.MinVal, 1, 2) & ", " & NumberFormat(OneVal.MaxVal, 1, 2) & ")", Colors.Red)
+	Next
+	
 End Sub
+
 
 Private Sub CalibrateStopLabel_Click
 	DoStopCalib

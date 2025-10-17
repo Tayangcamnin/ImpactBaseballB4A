@@ -137,13 +137,25 @@ Sub Process_Globals
 	Public battState1 As String
 	Public battState2 As String
 	Public hr1 As Int
+
+	Public Const MUSCLE_DATA_COUNT As Int= 16			  ' For reporting sake, both sensors report this many values
+
 	Public Const SENSOR_CALIB_COUNT As Int = 27 		  ' The total number of sensors calibration IDs 
 	Public Const SENSOR_CALIB_ID_TOP_FIRST As Int = 0	  ' the first sensor calibration ID for top garments
 	Public Const SENSOR_CALIB_ID_TOP_LAST As Int = 14	  ' The last sensor calibration ID for top garments
 	Public Const SENSOR_CALIB_ID_BOTTOM_FIRST As Int = 15 ' the first sensor calibration ID for bottom garments
 	Public Const SENSOR_CALIB_ID_BOTTOM_LAST As Int = 26  ' The last sensor calibration ID for Bottom garments
+'	Private RawMuscleData1((MUSCLE_DATA_COUNT-1)*2) As Float ' the rms (raw) data from dev 1 if raw data streams enabled
+'	Private RawMuscleData2((MUSCLE_DATA_COUNT-1)*2) As Float ' the rms (raw) data from dev 2 if raw data streams enabled
+'	Private RawMuscleDataMax1((MUSCLE_DATA_COUNT-1)*2) As Float ' the rms (raw) Max values from dev 1 if raw data streams enabled
+'	Private RawMuscleDataMax2((MUSCLE_DATA_COUNT-1)*2) As Float ' the rms (raw) Max values from dev 2 if raw data streams enabled
+	Private RawMuscleData1(SENSOR_CALIB_COUNT) As Float ' the rms (raw) data from dev 1 if raw data streams enabled
+	Private RawMuscleData2(SENSOR_CALIB_COUNT) As Float ' the rms (raw) data from dev 2 if raw data streams enabled
+	Private RawMuscleDataMax1(SENSOR_CALIB_COUNT) As Float ' the rms (raw) Max values from dev 1 if raw data streams enabled
+	Private RawMuscleDataMax2(SENSOR_CALIB_COUNT) As Float ' the rms (raw) Max values from dev 2 if raw data streams enabled
+
+	Private CalibTrackingOn As Boolean = False
 	
-	Public Const MUSCLE_DATA_COUNT As Int= 16			  ' For reporting sake, both sensors report this many values
 	Public muscleData1(MUSCLE_DATA_COUNT-1) As Int        ' Array of sensor values for device 1
 	Public muscleData2(MUSCLE_DATA_COUNT-1) As Int        ' Array of sensor values for device 2
 	Public rts1 As Int
@@ -206,6 +218,77 @@ End Sub
 ' Call once prior to using anything in this module
 Public Sub CoreInterfaceInit
 	DeviceInit
+End Sub
+
+' Initializes everything related to both devices.  This should be called once
+' prior to using anything device related in this modulee
+Private Sub DeviceInit
+	
+	' Clear the call back object it will need to be set after connected.
+	CallBackObj1 = Null
+	CallBackObj2 = Null
+	
+	' initialize and/or clear the device 1 calibration list.
+	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
+		Dev1SensorCalibMap.Initialize
+	End If
+	Dev1SensorCalibMap.Clear
+	
+	' initialize and/or clear the device 2 calibration list.
+	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
+		Dev2SensorCalibMap.Initialize
+	End If
+	Dev2SensorCalibMap.Clear
+	
+	hr1 = 0 'Initialize values for device data such as connection state, hr, br, and emg data
+	hr2 = 0
+	rts1 = 0
+	rts2 = 0
+	br1 = 0
+	br2 = 0
+	For i = 0 To muscleData1.Length - 1
+		muscleData1(i) = 0
+	Next
+	For i = 0 To muscleData2.Length -1
+		muscleData2(i) = 0
+	Next
+	
+	CalibClearRawMuscleData(1)
+	CalibClearRawMuscleData(2)
+	CalibTrackingOn = False
+	
+	devConnType1 = ""
+	devConnType2 = ""
+	bleScanList.initialize 	'Initialize the list used to store Cores found when pairing
+	manager1.Initialize("manager1") 'Initialize each core manager
+	manager2.Initialize("manager2")
+	IsRecordingSensorSampleData = False
+	StateChanged
+End Sub
+
+
+' Clear all the raw muscle data that is being stored.
+Private Sub CalibClearRawMuscleData(DevNum As Int) As Boolean
+	
+	If (DevNum == 1) Then
+		For Index = 0 To RawMuscleData1.Length - 1
+			RawMuscleData1(Index) = 0
+		Next
+		For Index = 0 To RawMuscleDataMax1.Length - 1
+			RawMuscleDataMax1(Index) = 0
+		Next
+	Else If (DevNum == 2) Then
+		For Index = 0 To RawMuscleData2.Length - 1
+			RawMuscleData2(Index) = 0
+		Next
+		For Index = 0 To RawMuscleDataMax2.Length - 1
+			RawMuscleDataMax2(Index) = 0
+		Next
+	Else 
+		Return False
+	End If
+	
+	Return True
 End Sub
 
 ' Get the battery level for device 1 as an integer percentage
@@ -368,47 +451,6 @@ End Sub
 ' Instead use the IsDev2Shirt or IsDev2Pants etc subs
 Public Sub GetDevConnType2 As String
 	Return devConnType2
-End Sub
-
-' Initializes everything related to both devices.  This should be called once
-' prior to using anything device related in this modulee
-Private Sub DeviceInit
-	
-	' Clear the call back object it will need to be set after connected.
-	CallBackObj1 = Null
-	CallBackObj2 = Null
-	
-	' initialize and/or clear the device 1 calibration list.
-	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
-		Dev1SensorCalibMap.Initialize
-	End If
-	Dev1SensorCalibMap.Clear
-	
-	' initialize and/or clear the device 2 calibration list.
-	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
-		Dev2SensorCalibMap.Initialize
-	End If
-	Dev2SensorCalibMap.Clear
-	
-	hr1 = 0 'Initialize values for device data such as connection state, hr, br, and emg data
-	hr2 = 0
-	rts1 = 0
-	rts2 = 0
-	br1 = 0
-	br2 = 0
-	For i = 0 To muscleData1.Length - 1
-		muscleData1(i) = 0
-	Next
-	For i = 0 To muscleData2.Length -1
-		muscleData2(i) = 0
-	Next
-	devConnType1 = ""
-	devConnType2 = ""
-	bleScanList.initialize 	'Initialize the list used to store Cores found when pairing
-	manager1.Initialize("manager1") 'Initialize each core manager
-	manager2.Initialize("manager2")
-	IsRecordingSensorSampleData = False
-	StateChanged
 End Sub
 
 
@@ -699,7 +741,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 							Dev2SensorCalibMap.Put(SensorCalibId, CalibData)
 						End If
 
-						If (CallBackObj1 <> Null) Then
+						If ((CallBackObj1 <> Null) And (devNum == 1)) Then
 							Dim FullData As CalibSensorFullData
 							FullData.Initialize
 							FullData.DevNum = devNum
@@ -708,6 +750,16 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 							FullData.MaxVal = maxF
 							CallSubDelayed2(CallBackObj1, "CalibDataReceived", FullData)
 						End If
+						If ((CallBackObj2 <> Null) And (devNum == 2)) Then
+							Dim FullData As CalibSensorFullData
+							FullData.Initialize
+							FullData.DevNum = devNum
+							FullData.CalibSensorId = SensorCalibId
+							FullData.MinVal = minF
+							FullData.MaxVal = maxF
+							CallSubDelayed2(CallBackObj2, "CalibDataReceived", FullData)
+						End If
+
 					End If
 				End If
 				' NPS Calibration, End of added commands
@@ -839,11 +891,11 @@ Private Sub dataProcess(inData() As Byte, devNum As Byte)
 '			LogBleInfo("Muscle Calib Lower")
 
 		Else If (rw == 17) Then
-			LogColor("rw = " & rw & " MuscleCalibUpper", Colors.RGB(190, 80, 80))
+			'LogColor("rw = " & rw & " MuscleCalibUpper", Colors.RGB(190, 80, 80))
 			CalibUpdateDevDataValues(devNum, inData)
 
 		Else If (rw == 18) Then
-			LogColor("rw = " & rw & " MuscleCalibLower", Colors.RGB(80, 80, 190))
+			'LogColor("rw = " & rw & " MuscleCalibLower", Colors.RGB(80, 80, 190))
 			CalibUpdateDevDataValues(devNum, inData)
 
 			
@@ -1854,8 +1906,8 @@ End Sub
 'Public Sub FeedEmg(devNum As Int, data() As Byte)
 Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 	Dim DebugColor As Int = Colors.RGB(50, 120, 50)
-	LogColor("=====", DebugColor)
-	LogColor("CalibUpdateDevDataValues Entry DevNum: " & DevNum, DebugColor)
+	'LogColor("=====", DebugColor)
+	'LogColor("CalibUpdateDevDataValues Entry DevNum: " & DevNum, DebugColor)
 
 	If (data == Null) Then
 		LogBleError("CI_CoreInterface - CalibUpdateDevDataValues data was null")
@@ -1879,10 +1931,10 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 	End If
 
 	If (IsTop) Then
-		LogColor("Data is for TOP: ", DebugColor)
+		'LogColor("Data is for TOP: ", DebugColor)
 	End If
 	If (IsBottom) Then
-		LogColor("Data is for BOTTOM: ", DebugColor)
+		'LogColor("Data is for BOTTOM: ", DebugColor)
 	End If
 
 	
@@ -1897,10 +1949,10 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 '	End If
 
 	Dim channelIdx As Int = Bit.And(data(1), 0x0F)
-	Dim maxChannels As Int = IIf(IsTop, 15, 15)
+	Dim maxChannels As Int = IIf(IsTop, 15, 12)
 	If ((channelIdx < 0) Or (channelIdx >= maxChannels)) Then
 		LogBleVerbose("CI_CoreInterface - CalibUpdateDevDataValues unexpected channel Index")
-		LogColor("Unexpected channel Index: " & channelIdx & " maxChannels: " & maxChannels, DebugColor)
+		'LogColor("Unexpected channel Index: " & channelIdx & " maxChannels: " & maxChannels, DebugColor)
 		Return
 	End If
 	
@@ -1929,17 +1981,111 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 		End If
 	End If
 	
-	LogColor("rms from data: " & rms, DebugColor)
+	'LogColor("rms from data: " & rms, DebugColor)
 	
 	If (rms <> rms) Then 
 		LogColor("For some reason (rms <> rms) setting to zero. rms was " & rms, DebugColor)
 		rms = 0
 	End If
-	LogColor("Dev: " & DevNum & " muscleId: " & muscleId, DebugColor)
-	LogColor("ChannelIdx: " & channelIdx & " maxChannels: " & maxChannels, DebugColor)
-	LogColor("Value: " & rms, DebugColor)
+	'LogColor("Dev: " & DevNum & " muscleId: " & muscleId, DebugColor)
+	'LogColor("ChannelIdx: " & channelIdx & " maxChannels: " & maxChannels, DebugColor)
+	'LogColor("Value: " & rms, DebugColor)
+	If (CalibTrackingOn) Then
+'		If(DevNum == 1 And rms > 10.0 And ((muscleId == 0) Or (muscleId == 1))) Then
+'			LogColor("muscleId: " & muscleId & " rms: " & rms, DebugColor)
+'		End If
+		Dim CalibSensorIndex As Int = muscleId - 1
+		If (DevNum == 1) Then
+			RawMuscleData1(CalibSensorIndex) = rms
+			If (rms > RawMuscleDataMax1(CalibSensorIndex)) Then
+				RawMuscleDataMax1(CalibSensorIndex) = rms
+			End If
+		Else IF (DevNum == 2) Then
+			RawMuscleData2(CalibSensorIndex) = rms
+			If (rms > RawMuscleDataMax2(CalibSensorIndex)) Then
+				RawMuscleDataMax2(CalibSensorIndex) = rms
+			End If
+		Else
+			LogBleError("CI_CoreInterface - CalibUpdateDevDataValues unexpected device number: " & DevNum)
+			Return
+		End If
+	End If
 	
 	'If IsActive(DevNum) Then FeedEmgValue(DevNum, muscleId, rms)
+End Sub
+
+
+' Create and return a device calibration map that includes both top and bottom calib sensor Ids.
+' Note this can only be called after CalibStartTracking and CalibStopTracking have been called
+Public Sub CalibRawTrackingDeviceMap As Map
+	LogColor("CalibRawTrackingDeviceMap -------- ", Colors.Blue)
+	Dim CalibDevMap As Map
+	CalibDevMap.Initialize
+	
+	Dim TopDevNum As Int = -1
+	Dim BotDevNum As Int = -1
+	
+	If (IsDev1Shirt) Then
+		LogColor("TopDevNum == 1 ", Colors.Blue)
+		TopDevNum = 1
+	Else If (IsDev1Pants) Then
+		LogColor("BotDevNum == 1 ", Colors.Blue)
+		BotDevNum = 1
+	End If
+	If (IsDev2Shirt) Then
+		LogColor("TopDevNum == 2 ", Colors.Blue)
+		TopDevNum = 2
+	Else If (IsDev2Pants) Then
+		BotDevNum = 2
+		LogColor("BotDevNum == 2 ", Colors.Blue)
+	End If
+	
+	LogColor("BotDevNum == " & BotDevNum & " TopDevNum == " & TopDevNum, Colors.Blue)
+	
+	If (TopDevNum <> -1) Then
+		' TopDevNum holds the device number for the core device in the shirt/top
+		Dim CalibSensorIndex As Int
+		For CalibSensorIndex = SENSOR_CALIB_ID_TOP_FIRST To SENSOR_CALIB_ID_TOP_LAST
+			Dim OneCalibData As CalibSensorData = CalibRawTrackingGetData(TopDevNum, CalibSensorIndex)
+			CalibDevMap.Put(CalibSensorIndex, OneCalibData)
+		Next
+	End If
+	
+	If (BotDevNum <> -1) Then
+		' BotDevNum holds the device number for the core device in the pants/bottom
+		Dim CalibSensorIndex As Int
+		For CalibSensorIndex = SENSOR_CALIB_ID_BOTTOM_FIRST To SENSOR_CALIB_ID_BOTTOM_LAST
+			Dim OneCalibData As CalibSensorData = CalibRawTrackingGetData(BotDevNum, CalibSensorIndex)
+			LogColor("Bot Sensor: " & CalibSensorIndex & " Max -> " & OneCalibData.MaxVal, Colors.Blue)
+			CalibDevMap.Put(CalibSensorIndex, OneCalibData)
+		Next
+	End If
+	
+	Return CalibDevMap
+End Sub
+
+
+' get the min/max calibration data for a device/calib sensor index
+' after running CalibStartTracking and CalibStopTracking.
+Private Sub CalibRawTrackingGetData(DevNum As Int, CalibSensorIndex As Int) As CalibSensorData
+	Dim RetCalibSensorData As CalibSensorData
+	RetCalibSensorData.Initialize
+	
+	RetCalibSensorData.MinVal = 0.0
+	RetCalibSensorData.MaxVal = CalibRawTrackingGetMaxVal(DevNum, CalibSensorIndex)
+	
+	Return RetCalibSensorData
+End Sub
+
+' get the max calibration data value for a device/calib sensor index
+' after running CalibStartTracking and CalibStopTracking.
+Private Sub CalibRawTrackingGetMaxVal(DevNum As Int, CalibSensorIndex As Int) As Float
+	If (DevNum == 1) Then
+		Return RawMuscleDataMax1(CalibSensorIndex)
+	Else If (DevNum == 2) Then
+		Return RawMuscleDataMax2(CalibSensorIndex)
+	End If
+	Return 0.0
 End Sub
 
 
@@ -2183,6 +2329,40 @@ Public Sub CalibGetSensorDataDev2(SensorId As Int) As CalibSensorData
 End Sub
 
 
+' Start collecting the raw emg values for both sensors needed to calibrate
+' Any existing data collected for the sensors will be discarded.
+' Note the raw data streams should already be enabled before calling this
+Public Sub CalibRawTrackingStart As Boolean
+	If(Not(IsDev1Connected) And Not(IsDev2Connected)) Then	
+		' No devices connected.	
+		Return False
+	End If
+	
+	CalibClearRawMuscleData(1)
+	CalibClearRawMuscleData(2)
+	
+	CalibTrackingOn = True
+	
+	Return True
+End Sub
+
+
+' Stop collecting raw emg values which we previously started
+' tracking with CalibStartRawTracking subroutine
+' Returns true if works or false if doesn't work.
+' note: this does not disable the raw data streams.
+Public Sub CalibRawTrackingStop As Boolean
+	If(Not(IsDev1Connected) And Not(IsDev2Connected)) Then	
+		' No devices connected.	
+		Return False
+	End If
+	
+
+	CalibTrackingOn = False
+	Return True
+End Sub
+
+
 
 ' Enable the raw emg streams for the device specified 
 ' Calling this subroutine will turn on the raw emg data 
@@ -2192,7 +2372,7 @@ End Sub
 ' Return True if worked or false if did not work.  If the 
 '        device isn't connected or isn't in top or bottom then 
 '        thiw will return false.
-Public Sub CalibEnableRawDataStreams(DevNum As Int) As Boolean
+Public Sub CalibRawTrackingEnableDataStreams(DevNum As Int) As Boolean
 	Dim selector As Byte = GarmentSelectorForDevice(DevNum)
 	If (selector == 0xFF) Then
 		' the device must not be in shirt or pants so we 
@@ -2215,7 +2395,9 @@ Public Sub CalibEnableRawDataStreams(DevNum As Int) As Boolean
 	Return True
 End Sub
 
-Public Sub CalibDisableRawDataStreams(devNum As Int) As Byte()
+
+
+Public Sub CalibRawTrackingDisableDataStreams(devNum As Int) As Byte()
 	Dim selector As Byte = GarmentSelectorForDevice(devNum)
 	If (selector == 0xFF) Then
 		Return Null

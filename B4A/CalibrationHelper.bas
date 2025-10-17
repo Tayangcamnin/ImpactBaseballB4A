@@ -261,6 +261,62 @@ Public Sub CreateBottomDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Bo
 End Sub
 
 
+' Converts a device calibration map to an app calibration map.
+Public Sub DeviceMapToAppMap(DevCalibMap As Map) As Map
+	Dim AppCalibMap As Map
+	AppCalibMap.Initialize
+	
+'	Dim TopCalibSensorId As Int
+'	For TopCalibSensorId = CI_CoreInterface.SENSOR_CALIB_ID_TOP_FIRST To CI_CoreInterface.SENSOR_CALIB_ID_TOP_LAST
+'		If (DevCalibMap.ContainsKey(TopCalibSensorId)) Then
+'			Dim OneCalibData As CalibSensorData = DevCalibMap.Get(TopCalibSensorId)
+'			Dim CopyOfCalibData As CalibSensorData
+'			CopyOfCalibData.Initialize
+'			CopyOfCalibData.MinVal = OneCalibData.MinVal
+'			CopyOfCalibData.MaxVal = OneCalibData.MaxVal
+'			
+'			Dim UnivMuscleId As Int = TopCalibSensorId
+'			
+'			Dim OneKey As String = SessionHelper.UniversalMuscleIdGetNameIdDefault(TopCalibSensorId)
+'			
+'			SessionHelper.UniversalMuscleGetIdForNameDefault
+'			
+'			AppCalibMap.Put(OneKey, CopyOfCalibData)
+'		End If
+'	Next
+	
+	Dim MuscleNameIdList As List = SessionHelper.CreateFullMuscleNameIdList
+	For Each MuscleNameId As String In MuscleNameIdList
+		Dim UnivMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameId)
+		If (UnivMuscleId <> SessionHelper.UNIVERSAL_MUSCLE_ID_INVALID) Then
+			Dim CalibSensorId As Int = -1
+			If (SessionHelper.UniversalMuscleIdIsTop(UnivMuscleId)) Then
+				' Top muscle ID is 0 to 15
+				Dim TopMuscleId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivMuscleId)
+				CalibSensorId = TopMuscleId + CI_CoreInterface.SENSOR_CALIB_ID_TOP_FIRST
+				
+			Else
+				' Bottom muscle ID 0 to 15
+				Dim BotMuscleId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivMuscleId)
+				CalibSensorId = BotMuscleId + CI_CoreInterface.SENSOR_CALIB_ID_BOTTOM_FIRST
+			End If
+			
+			If (DevCalibMap.ContainsKey(CalibSensorId)) Then
+				Dim OneCalibData As CalibSensorData = DevCalibMap.Get(CalibSensorId)
+				Dim CopyOfCalibData As CalibSensorData
+				CopyOfCalibData.Initialize
+				CopyOfCalibData.MinVal = OneCalibData.MinVal
+				CopyOfCalibData.MaxVal = OneCalibData.MaxVal
+
+				AppCalibMap.Put(MuscleNameId, CopyOfCalibData)
+			End If
+		End If
+	Next
+	
+	Return AppCalibMap
+End Sub
+
+
 ' Read an App Calibration Map from file that was written with 
 ' the WriteAppCalibMap subroutine.
 ' Returns the map read if worked or Null if did not work
