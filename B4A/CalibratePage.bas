@@ -10,6 +10,10 @@ Sub Class_Globals
 	
 	Private MenuHelper As PageMenuHelper
 
+	
+	' The lowest max value that we will consider to be a valid max calibration value
+	Private Const CALIB_LOWEST_MAX_OK As Float = 2.0
+
 	Private CalibrateInstructionLabel As Label 'ignore
 	Private CalibrateStartLabel As Label 'ignore
 	Private CalibrateStopLabel As Label 'ignore
@@ -24,6 +28,10 @@ Sub Class_Globals
 
 	Private CalibTimer As Timer
 	Private Const CALIB_TIMER_INTERVAL_MS As Long = 1000   ' timer goes off every 1000ms (1 second)
+	
+	' this is an application Calibration map (muscle name Ids to CalibSensorData) captured by 
+	' tapping start and then stop. Prior to tapping start and subsequently stop it will be empty
+	Private CapturedAppCalibMap As Map
 End Sub
 
 'You can add more parameters here.
@@ -41,6 +49,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Set the page background color
 	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
 	B4XPages.SetTitle(Me, PageConsts.CALIBRATE_PAGE_TITLE)
+	
+	CapturedAppCalibMap.Initialize
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -89,6 +99,10 @@ Sub b4xpage_MenuClick(Tag As String)
 
 End Sub
 
+
+' Timer that is enabled when recording the calibration data via the start
+' button and is disabled when the stop button is tapped.  The primary function 
+' is to give an indication to the user that calibration is happening.
 Private Sub CalibTimer_Tick
 	
 	Dim TimeLeftMs As Long = UpdateCounter
@@ -111,6 +125,46 @@ Private Sub ShowDisconnectMessage(DeviceNumber As Int) As ResumableSub
 	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
 	Return True
 End Sub
+
+' Call like this: 
+'    Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+' If Result is Always True there is nothing to cancel
+Private Sub ShowCurrentCalibMessage As ResumableSub
+	Dim MsgStr As String = CreateCalibMessage
+	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, "Calibration Values", "OK", "", "", Null)
+	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
+	Return True
+End Sub
+
+
+' Creates a string that can be displayed to user with all the calibration values from
+' the CapturedAppCalibMap
+Private Sub CreateCalibMessage As String
+	Dim Msg As StringBuilder
+	Msg.Initialize
+	Msg.Append("------ Calibration Values -------" & CRLF)
+	Dim TotalMuscleCount As Int = 0
+	Dim MaxOkMuscleCount As Int = 0
+	
+	For Each OneKey As String In CapturedAppCalibMap.Keys
+		Dim OneVal As CalibSensorData = CapturedAppCalibMap.Get(OneKey)
+		Dim OneKeyDisplay As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(OneKey)
+		Msg.Append(OneKeyDisplay & " -> (" & NumberFormat(OneVal.MinVal, 1, 2) & ", " & NumberFormat(OneVal.MaxVal, 1, 2) & ")" & CRLF)
+		TotalMuscleCount = TotalMuscleCount + 1
+		If (OneVal.MaxVal > CALIB_LOWEST_MAX_OK) Then
+			MaxOkMuscleCount = MaxOkMuscleCount + 1
+		End If
+		
+	Next
+	
+	Msg.Append("---------------------------------" & CRLF)
+
+	' give a summary line at the top of the message.
+	Msg.Insert(0, "Captured valid values for " & MaxOkMuscleCount & " out of " & TotalMuscleCount & " sensors."  & CRLF & CRLF)
+
+	Return Msg.ToString
+End Sub
+
 
 ' Update the counter label with the number of minutes and seconds left 
 ' in the video.  
@@ -156,21 +210,11 @@ End Sub
 Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	LogBleCalibVerbose("Calibrate Page, Manager1_DataAvailable for service ID: " & ServiceId)
 	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
-	
-	
-'	LogColor("DataFromManager1 Index 10: " & CI_CoreInterface.muscleData1(10), Colors.Red)
-'	LogColor("DataFromManager1 Index 7: " & CI_CoreInterface.muscleData1(7), Colors.Red)
-'	Log("-")
-	
-'	SaveMaxValues(CI_CoreInterface.muscleData1, Dev1MaxValues, "Device 1")
-'	SaveMinValues(CI_CoreInterface.muscleData1, Dev1MinValues, "Device 1")
 End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	LogBleCalibVerbose("Calibrate Page, Manager2_DataAvailable for service ID: " & ServiceId)
 	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
-	'SaveMaxValues(CI_CoreInterface.muscleData2, Dev2MaxValues, "Device 2")
-	'SaveMinValues(CI_CoreInterface.muscleData2, Dev2MinValues, "Device 2")
 End Sub
 
 Public Sub Manager1_Disconnected
@@ -189,55 +233,98 @@ Public Sub Manager2_Disconnected
 End Sub
 
 
-''''''''''''''''''''''''''''''' UI handlers '''''''''''''''''''''''''''''''''
-Private Sub DoStartCalib
 
+''''''''''''''''''''''''''''''' UI handlers '''''''''''''''''''''''''''''''''
+
+' Starts the calibration process including starting the video and updating the 
+' button statuses and starting to track the raw streams in CI_CoreInterface
+' Return True if worked or False if didn't work (devices not connected etc)
+Private Sub DoStartCalib As Boolean
+
+	Dim TrackingStarted As Boolean = CI_CoreInterface.CalibRawTrackingStart
+	If (Not(TrackingStarted)) Then
+		' no devices connected or otherwise couldn't start tracking
+		ImpLog.LogError("CalibratePage - DoStartCalib. Could not start calibration. Verify core devices are connected.")
+		ImpToast.ShowError(Root, "Could not start calibration. Verify core devices are connected.")
+		Return False
+	End If
+
+	' update the movie and start playing
 	CalibVidPlayer.Position = 0.0
 	CalibVidPlayer.Play
 	
+	' Update the buttons
 	UiHelper.LabelButtonEnable(CalibrateStartLabel, False)
 	UiHelper.LabelButtonEnable(CalibrateStopLabel, True)
 	UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
 	
+	' Enable the timer to provide user feedback
 	CalibTimer.Enabled = True
 	
-	CI_CoreInterface.CalibRawTrackingStart
-	
+	' Update the counter the first time rather than wait for it to fire.
 	UpdateCounter
+	
+	Return True
 End Sub
 
 
+' Handle the Start button click
 Private Sub CalibrateStartLabel_Click
 	DoStartCalib
 End Sub
 
 
+' Stops the calibration process including stopping the video and updating the 
+' button statuses and stopping the tracking of the raw streams in CI_CoreInterface
+' Return True if worked or False if didn't work (devices not connected etc)
+' Note that the class variable CapturedAppCalibMap will be set according to the 
+'      calibration values that were just recored upon return 
 Private Sub DoStopCalib
-	CI_CoreInterface.CalibRawTrackingStop
+	Dim TrackingStoppedOk As Boolean = CI_CoreInterface.CalibRawTrackingStop
+	If (Not(TrackingStoppedOk)) Then
+		' no devices connected or otherwise couldn't stop tracking
+		ImpLog.LogError("CalibratePage - DoStopCalib Encountered error, devices may have disonnected.")
+	End If
+
+	' Stop the timer, no need to update while calibration as stopped.
+	CalibTimer.Enabled = False
+	
+	' Stop the video and reset it back to the beginning.
 	CalibVidPlayer.Pause
 	CalibVidPlayer.Position = 0.0
 	
+	' Update buttons in the UI, the user can start again or save the current calibration.
 	UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
 	UiHelper.LabelButtonEnable(CalibrateStopLabel, False)
 	UiHelper.LabelButtonEnable(CalibrateSaveLabel, True)
 	
-	CalibTimer.Enabled = False
+	' Update the counter 
 	UpdateCounter
 	
+	
+	' Gather all the calibration values saved during calibration in a 
+	' Device calibration map
 	Dim CalibDevMap As Map = CI_CoreInterface.CalibRawTrackingDeviceMap
 	
-	LogColor("-----------", Colors.Red)
-	Dim CalibAppMap As Map = CalibrationHelper.DeviceMapToAppMap(CalibDevMap)
-	For Each OneKey As String In CalibAppMap.Keys
-		Dim OneVal As CalibSensorData = CalibAppMap.Get(OneKey)
-		LogColor(OneKey & " -> (" & NumberFormat(OneVal.MinVal, 1, 2) & ", " & NumberFormat(OneVal.MaxVal, 1, 2) & ")", Colors.Red)
+	' Convert the device calibration map to an App Calibration map.
+	CapturedAppCalibMap = CalibrationHelper.DeviceMapToAppMap(CalibDevMap)
+
+	' Log all the Calibration values just created.
+	LogBleCalibInfo("------ Calibration Values -------")
+	For Each OneKey As String In CapturedAppCalibMap.Keys
+		Dim OneVal As CalibSensorData = CapturedAppCalibMap.Get(OneKey)
+		LogBleCalibInfo(OneKey & " -> (" & NumberFormat(OneVal.MinVal, 1, 2) & ", " & NumberFormat(OneVal.MaxVal, 1, 2) & ")")
 	Next
+	LogBleCalibInfo("---------------------------------")
 	
 End Sub
 
 
+' Handle the stop button being tapped.
 Private Sub CalibrateStopLabel_Click
 	DoStopCalib
+	Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+	
 End Sub
 
 

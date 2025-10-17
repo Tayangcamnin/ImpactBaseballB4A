@@ -2018,7 +2018,6 @@ End Sub
 ' Create and return a device calibration map that includes both top and bottom calib sensor Ids.
 ' Note this can only be called after CalibStartTracking and CalibStopTracking have been called
 Public Sub CalibRawTrackingDeviceMap As Map
-	LogColor("CalibRawTrackingDeviceMap -------- ", Colors.Blue)
 	Dim CalibDevMap As Map
 	CalibDevMap.Initialize
 	
@@ -2026,21 +2025,15 @@ Public Sub CalibRawTrackingDeviceMap As Map
 	Dim BotDevNum As Int = -1
 	
 	If (IsDev1Shirt) Then
-		LogColor("TopDevNum == 1 ", Colors.Blue)
 		TopDevNum = 1
 	Else If (IsDev1Pants) Then
-		LogColor("BotDevNum == 1 ", Colors.Blue)
 		BotDevNum = 1
 	End If
 	If (IsDev2Shirt) Then
-		LogColor("TopDevNum == 2 ", Colors.Blue)
 		TopDevNum = 2
 	Else If (IsDev2Pants) Then
 		BotDevNum = 2
-		LogColor("BotDevNum == 2 ", Colors.Blue)
 	End If
-	
-	LogColor("BotDevNum == " & BotDevNum & " TopDevNum == " & TopDevNum, Colors.Blue)
 	
 	If (TopDevNum <> -1) Then
 		' TopDevNum holds the device number for the core device in the shirt/top
@@ -2056,7 +2049,6 @@ Public Sub CalibRawTrackingDeviceMap As Map
 		Dim CalibSensorIndex As Int
 		For CalibSensorIndex = SENSOR_CALIB_ID_BOTTOM_FIRST To SENSOR_CALIB_ID_BOTTOM_LAST
 			Dim OneCalibData As CalibSensorData = CalibRawTrackingGetData(BotDevNum, CalibSensorIndex)
-			LogColor("Bot Sensor: " & CalibSensorIndex & " Max -> " & OneCalibData.MaxVal, Colors.Blue)
 			CalibDevMap.Put(CalibSensorIndex, OneCalibData)
 		Next
 	End If
@@ -2332,6 +2324,7 @@ End Sub
 ' Start collecting the raw emg values for both sensors needed to calibrate
 ' Any existing data collected for the sensors will be discarded.
 ' Note the raw data streams should already be enabled before calling this
+' Returns True if worked or False if didn't work (no devices connected, etc.)
 Public Sub CalibRawTrackingStart As Boolean
 	If(Not(IsDev1Connected) And Not(IsDev2Connected)) Then	
 		' No devices connected.	
