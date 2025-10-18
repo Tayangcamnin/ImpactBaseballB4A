@@ -359,6 +359,17 @@ Private Sub CalibrateSaveLabel_Click
 		If (Utilities.AthleteCurrentSaveAppCalibMapToDb(CapturedAppCalibMap)) Then
 			' worked
 			ImpToast.ShowSuccess(Root, "Calibration saved.")
+			
+			Dim AppCalibMap As Map
+			AppCalibMap.Initialize
+			If (CalibrationHelper.SetupAppCalibMap(AppCalibMap)) Then
+				CalibrationHelper.SetCalibrationDev1(AppCalibMap)
+				CalibrationHelper.SetCalibrationDev2(AppCalibMap)
+			Else
+				ImpToast.ShowError(Root, "Could not update device, disconnect and reconnect devices.")				
+			End If
+			
+			
 			UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
 			UiHelper.LabelButtonEnable(CalibrateStopLabel, False)
 			UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)

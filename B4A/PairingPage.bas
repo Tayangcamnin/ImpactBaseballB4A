@@ -585,7 +585,7 @@ Private Sub B4XPage_Appear
 	CheckDevicesTimer.Enabled = True
 	
 	
-	SetupAppCalibMap
+	CalibrationHelper.SetupAppCalibMap(AppSensorCalibMap)
 	Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
@@ -612,61 +612,6 @@ Private Sub ShowCurrentCalibMessage As ResumableSub
 End Sub
 
 
-' sets up the AppSensorCalibMap instance variable by reading the default map and then 
-' reading the athlete app calib map and the overwriting any default values with athlete
-' specific values.  Finally any adjustements needed are applied.
-Private Sub SetupAppCalibMap
-	
-	' Get the current default app sensor calibration Map then make any adjustments
-	' and keep the result locally in AppSensorCalibMap.  After connection we will
-	' force these calibration values for each sensor.
-	Dim DefaultAppSensorCalibMap As Map = CalibrationHelper.CreateDefaultAppCalibMap
-	If (DefaultAppSensorCalibMap == Null) Then
-		ImpLog.LogError("Pairing Page - SetupAppCalibMap could not load default app calibration map")
-		Return 
-	End If
-
-	' Get the athletes app calibration map if there is one.  if there isn't one
-	' then this will be an empty map.
-	Dim AthleteAppSensorCalibMap As Map
-	AthleteAppSensorCalibMap.Initialize
-	If (Not(AppVars.SettingsGetCalibUseDefault)) Then
-		' forcing to use only default sensor values
-		AthleteAppSensorCalibMap = Utilities.AthleteCurrentGetAppCalibMapFromDb(True)
-	End If
-	
-	ImpLog.LogInfo("PairingPage - SetupAppCalibMap - Athlete Calib Map has " & AthleteAppSensorCalibMap.Size & " entries")
-	LogColor("Athlete Calib Map has " & AthleteAppSensorCalibMap.Size & " entries", Colors.Red)
-
-	
-	Dim MuscleNameIdList As List = SessionHelper.CreateFullMuscleNameIdList
-	For Each MusNameId As String In MuscleNameIdList
-		Dim DefaultCalibData As CalibSensorData
-		DefaultCalibData.Initialize
-		DefaultCalibData.MinVal = 0.0  ' will only be used if no value in default app calib map
-		DefaultCalibData.MaxVal = 0.0  ' will only be used if no value in default app calib map
-		If (DefaultAppSensorCalibMap.ContainsKey(MusNameId)) Then
-			DefaultCalibData = DefaultAppSensorCalibMap.Get(MusNameId)
-		End If
-		
-		AppSensorCalibMap.Put(MusNameId, DefaultCalibData)
-
-		If (AthleteAppSensorCalibMap.ContainsKey(MusNameId)) Then
-			' the athlete's app sensor calibration map has a value for this muscle
-			' so overwrite the default value that we wrote above
-			Dim AthCalibData As CalibSensorData = AthleteAppSensorCalibMap.Get(MusNameId)
-			If (AthCalibData.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK) Then
-				AppSensorCalibMap.Put(MusNameId, AthCalibData)
-			End If
-		End If
-	Next
-	
-	' we have all the values in the AppSensorCalibMap now we can make any adjustments 
-	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
-	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
-	CalibrationHelper.AdjustAppCalibMap(AppSensorCalibMap, MinMult, MaxMult)
-	
-End Sub
 
 ' Called whenever the page disappears
 Private Sub B4XPage_Disappear
@@ -858,7 +803,7 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
 		 
-		SetCalibrationDev1
+		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap)
 		
 	End If
 
@@ -878,54 +823,6 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	UpdateDev1Status
 End Sub
 
-
-' Attempt to set the calibration for device 1 if it is connected.
-' The AppSensorCalibMap instance var will be used so it should be set appropriately.
-Private Sub SetCalibrationDev1
-	
-	If (Not(CI_CoreInterface.IsDev1Connected)) Then
-		ImpLog.LogInfo("Pairing Page - SetCalibrationDev1 - device not connected")
-		Return
-	End If
-	
-	Dim DevCalibMap As Map = Null
-
-	If (CI_CoreInterface.IsDev1Pants) Then
-		DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
-	Else If (CI_CoreInterface.IsDev1Shirt) Then
-		DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
-	End If
-
-	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
-		' The device calibration map was set for pants or shirt above
-		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
-	End If
-	
-End Sub
-
-' Attempt to set the calibration for device 1 if it is connected.
-' The AppSensorCalibMap instance var will be used so it should be set appropriately.
-Private Sub SetCalibrationDev2
-	
-	If (Not(CI_CoreInterface.IsDev2Connected)) Then
-		ImpLog.LogInfo("Pairing Page - SetCalibrationDev1 - device not connected")
-		Return
-	End If
-	
-	Dim DevCalibMap As Map
-	DevCalibMap.Initialize
-	If (CI_CoreInterface.IsDev2Pants) Then
-		DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
-	Else If (CI_CoreInterface.IsDev2Shirt) Then
-		DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
-	End If
-	
-	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
-		' The device calibration map was set for pants or shirt above
-		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
-	End If
-	
-End Sub
 
 ' Get the image file name for the battery percentage full
 ' return empty string if can't get a file name for the passed
@@ -994,7 +891,7 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 			Dev2BatLevelB4XImageView.mBase.Visible = False
 		End If
 		
-		SetCalibrationDev2
+		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap)
 		
 	End If
 	UpdateDev2Status

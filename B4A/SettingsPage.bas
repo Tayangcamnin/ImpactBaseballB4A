@@ -290,12 +290,12 @@ Private Sub SettingsToPage
 	' default calibration Min Multipliers
 	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
 	SettingsCalibMinMultEditText.Text = MinMult
-	SettingsCalibMinMultEditText.Enabled = SettingsUseDefaultCalibB4XSwitch.Value
+	'SettingsCalibMinMultEditText.Enabled = SettingsUseDefaultCalibB4XSwitch.Value
 	
 	' default calibration Max Multiplier
 	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
 	SettingsCalibMaxMultEditText.Text = MaxMult
-	SettingsCalibMaxMultEditText.Enabled = SettingsUseDefaultCalibB4XSwitch.Value
+	'SettingsCalibMaxMultEditText.Enabled = SettingsUseDefaultCalibB4XSwitch.Value
 
 End Sub
 
@@ -728,6 +728,6 @@ Private Sub SettingsUseDefaultCalibB4XSwitch_ValueChanged (Value As Boolean)
 		Wait For (ShowWarning("Enabling default calibration will overwrite the current calibration in any core device that is connected while this setting is enabled.", "Warning")) Complete (Result As Boolean)
 	End If
 
-	SettingsCalibMinMultEditText.Enabled = Value
-	SettingsCalibMaxMultEditText.Enabled = Value
+	'SettingsCalibMinMultEditText.Enabled = Value
+	'SettingsCalibMaxMultEditText.Enabled = Value
 End Sub
