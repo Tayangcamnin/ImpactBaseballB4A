@@ -628,7 +628,13 @@ Private Sub SetupAppCalibMap
 
 	' Get the athletes app calibration map if there is one.  if there isn't one
 	' then this will be an empty map.
-	Dim AthleteAppSensorCalibMap As Map = Utilities.AthleteCurrentGetAppCalibMapFromDb(True)
+	Dim AthleteAppSensorCalibMap As Map
+	AthleteAppSensorCalibMap.Initialize
+	If (Not(AppVars.SettingsGetCalibUseDefault)) Then
+		' forcing to use only default sensor values
+		AthleteAppSensorCalibMap = Utilities.AthleteCurrentGetAppCalibMapFromDb(True)
+	End If
+	
 	ImpLog.LogInfo("PairingPage - SetupAppCalibMap - Athlete Calib Map has " & AthleteAppSensorCalibMap.Size & " entries")
 	LogColor("Athlete Calib Map has " & AthleteAppSensorCalibMap.Size & " entries", Colors.Red)
 
@@ -851,20 +857,9 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
-		Dim DevCalibMap As Map = Null
-
-		If (CI_CoreInterface.IsDev1Pants) Then
-			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
-		Else If (CI_CoreInterface.IsDev1Shirt) Then
-			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
-		End If
-
-		If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
-			' The device calibration map was set for pants or shirt above
-			If (AppVars.SettingsGetCalibUseDefault) Then
-				CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
-			End If
-		End If
+		 
+		SetCalibrationDev1
+		
 	End If
 
 '	Dim CalibSensorMap As Map = CI_CoreInterface.CalibGetAllSensorDataDev1.As(Map)
@@ -883,6 +878,54 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	UpdateDev1Status
 End Sub
 
+
+' Attempt to set the calibration for device 1 if it is connected.
+' The AppSensorCalibMap instance var will be used so it should be set appropriately.
+Private Sub SetCalibrationDev1
+	
+	If (Not(CI_CoreInterface.IsDev1Connected)) Then
+		ImpLog.LogInfo("Pairing Page - SetCalibrationDev1 - device not connected")
+		Return
+	End If
+	
+	Dim DevCalibMap As Map = Null
+
+	If (CI_CoreInterface.IsDev1Pants) Then
+		DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
+	Else If (CI_CoreInterface.IsDev1Shirt) Then
+		DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
+	End If
+
+	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
+		' The device calibration map was set for pants or shirt above
+		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
+	End If
+	
+End Sub
+
+' Attempt to set the calibration for device 1 if it is connected.
+' The AppSensorCalibMap instance var will be used so it should be set appropriately.
+Private Sub SetCalibrationDev2
+	
+	If (Not(CI_CoreInterface.IsDev2Connected)) Then
+		ImpLog.LogInfo("Pairing Page - SetCalibrationDev1 - device not connected")
+		Return
+	End If
+	
+	Dim DevCalibMap As Map
+	DevCalibMap.Initialize
+	If (CI_CoreInterface.IsDev2Pants) Then
+		DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
+	Else If (CI_CoreInterface.IsDev2Shirt) Then
+		DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
+	End If
+	
+	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
+		' The device calibration map was set for pants or shirt above
+		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
+	End If
+	
+End Sub
 
 ' Get the image file name for the battery percentage full
 ' return empty string if can't get a file name for the passed
@@ -951,17 +994,8 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 			Dev2BatLevelB4XImageView.mBase.Visible = False
 		End If
 		
-		Dim DevCalibMap As Map
-		DevCalibMap.Initialize
-		If (CI_CoreInterface.IsDev2Pants) Then
-			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
-		Else If (CI_CoreInterface.IsDev2Shirt) Then
-			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
-		End If
+		SetCalibrationDev2
 		
-		If (AppVars.SettingsGetCalibUseDefault) Then
-			CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
-		End If
 	End If
 	UpdateDev2Status
 	

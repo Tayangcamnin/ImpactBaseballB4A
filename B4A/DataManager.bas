@@ -788,14 +788,6 @@ Public Sub AthleteGetAppCalibMapForId(AthId As String, ReturnEmptyInsteadOfNull 
 	Dim AthAppCalibMapFileName As String = ATHLETE_APP_CALIB_MAP_FILE_NAME
 	Dim AthAppCalibMap As Map = CalibrationHelper.ReadAppCalibMap(AthDir, AthAppCalibMapFileName)
 	
-	If (AthAppCalibMap == Null) Then
-		LogColor("AthAppCalibMap was null", Colors.Red)
-	Else if (Not(AthAppCalibMap.IsInitialized)) Then
-		LogColor("AthAppCalibMap NOT Initialized", Colors.Red)
-	Else 
-		LogColor("AthAppCalibMap size is: " & AthAppCalibMap.Size, Colors.Red)
-	End If
-	
 	If ((AthAppCalibMap == Null) Or (Not(AthAppCalibMap.IsInitialized))) Then
 		'  Couldn't read the map
 		LogInfoDataMgr("DataManager - AthleteGetAppCalibMapForId - No athlete app calibration map found for: " & AthId)
