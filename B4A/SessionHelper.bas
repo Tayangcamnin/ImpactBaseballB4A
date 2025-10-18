@@ -1386,6 +1386,9 @@ Public Sub UniversalMuscleIdToTopMuscleId(UniversalMuscleId As Int) As Int
 End Sub
 
 
+' Gets the muscle name ID for passed universal muscle ID for the default 
+' mapping (hitting or pitching)
+' Returns the muscle Name ID if worked or empty string if didn't work.
 Public Sub UniversalMuscleIdGetNameIdDefault(UniversalMuscleId As Int) As String
 	If (UnivMuscleIdToMuscleNameIdDefaultMap.ContainsKey(UniversalMuscleId)) Then
 		UnivMuscleIdToMuscleNameIdDefaultMap.Get(UniversalMuscleId)

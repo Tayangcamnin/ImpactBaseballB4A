@@ -11,10 +11,6 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	Private Const MENU_VIEW_CAPTURED_CALIBRATION As String = "View Captured Calibration"
 
-	
-	' The lowest max value that we will consider to be a valid max calibration value
-	Private Const CALIB_LOWEST_MAX_OK As Float = 2.0
-
 	Private CalibrateInstructionLabel As Label 'ignore
 	Private CalibrateStartLabel As Label 'ignore
 	Private CalibrateStopLabel As Label 'ignore
@@ -138,40 +134,59 @@ End Sub
 '    Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
 ' If Result is Always True there is nothing to cancel
 Private Sub ShowCurrentCalibMessage As ResumableSub
-	Dim MsgStr As String = CreateCalibMessage
+	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(CapturedAppCalibMap, True, True)
 	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, "Calibration Values", "OK", "", "", Null)
 	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
 	Return True
 End Sub
 
 
-' Creates a string that can be displayed to user with all the calibration values from
-' the CapturedAppCalibMap
-Private Sub CreateCalibMessage As String
-	Dim Msg As StringBuilder
-	Msg.Initialize
-	Msg.Append("------ Calibration Values -------" & CRLF)
-	Dim TotalMuscleCount As Int = 0
-	Dim MaxOkMuscleCount As Int = 0
+' Verify that the user wants to save the calibration settings.
+' Call like this: 
+'    Wait For (ConfirmSaveCalibMessage) Complete (Result As Boolean)
+' Result will be True if the calibration data should be saved
+' It will be False if it should not be saved
+Private Sub ConfirmSaveCalibMessage As ResumableSub
+	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(CapturedAppCalibMap, False, False)
+	Dim ConfirmStr As String = "Tap OK below to save these calibration values." & CRLF & CRLF & MsgStr
+	Dim CalibMsgBox As Object = xui.Msgbox2Async(ConfirmStr, "Save Calibration", "OK", "Cancel", "", Null)
+	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
 	
-	For Each OneKey As String In CapturedAppCalibMap.Keys
-		Dim OneVal As CalibSensorData = CapturedAppCalibMap.Get(OneKey)
-		Dim OneKeyDisplay As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(OneKey)
-		Msg.Append(OneKeyDisplay & " -> (" & NumberFormat(OneVal.MinVal, 1, 2) & ", " & NumberFormat(OneVal.MaxVal, 1, 2) & ")" & CRLF)
-		TotalMuscleCount = TotalMuscleCount + 1
-		If (OneVal.MaxVal > CALIB_LOWEST_MAX_OK) Then
-			MaxOkMuscleCount = MaxOkMuscleCount + 1
-		End If
-		
-	Next
-	
-	Msg.Append("---------------------------------" & CRLF)
-
-	' give a summary line at the top of the message.
-	Msg.Insert(0, "Captured valid values for " & MaxOkMuscleCount & " out of " & TotalMuscleCount & " sensors."  & CRLF & CRLF)
-
-	Return Msg.ToString
+	Return (Result == xui.DialogResponse_Positive)
 End Sub
+
+
+'' Creates a string that can be displayed to user with all the calibration values from
+'' the CapturedAppCalibMap
+'Private Sub CreateCalibMessage(IncludeSummary As Boolean, IncludeTooLow As Boolean) As String
+'	Dim Msg As StringBuilder
+'	Msg.Initialize
+'	Msg.Append("------ Calibration Values -------" & CRLF)
+'	Dim TotalMuscleCount As Int = 0
+'	Dim MaxOkMuscleCount As Int = 0
+'	
+'	For Each OneKey As String In CapturedAppCalibMap.Keys
+'		Dim OneVal As CalibSensorData = CapturedAppCalibMap.Get(OneKey)
+'		Dim OneKeyDisplay As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(OneKey)
+'		If (IncludeTooLow Or OneVal.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK) Then
+'			Msg.Append(OneKeyDisplay & " -> (" & NumberFormat(OneVal.MinVal, 1, 2) & ", " & NumberFormat(OneVal.MaxVal, 1, 2) & ")" & CRLF)
+'		End If
+'		TotalMuscleCount = TotalMuscleCount + 1
+'		If (OneVal.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK) Then
+'			MaxOkMuscleCount = MaxOkMuscleCount + 1
+'		End If
+'		
+'	Next
+'	
+'	Msg.Append("---------------------------------" & CRLF)
+'
+'	If (IncludeSummary) Then
+'		' give a summary line at the top of the message.
+'		Msg.Insert(0, "Captured valid values for " & MaxOkMuscleCount & " out of " & TotalMuscleCount & " sensors."  & CRLF & CRLF)
+'	End If
+'
+'	Return Msg.ToString
+'End Sub
 
 
 ' Update the counter label with the number of minutes and seconds left 
@@ -337,7 +352,20 @@ End Sub
 
 
 Private Sub CalibrateSaveLabel_Click
-	UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
-	UiHelper.LabelButtonEnable(CalibrateStopLabel, False)
-	UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
+	Wait For (ConfirmSaveCalibMessage) Complete (Result As Boolean)
+
+	If (Result) Then
+		' User wants to save the calibration map
+		If (Utilities.AthleteCurrentSaveAppCalibMapToDb(CapturedAppCalibMap)) Then
+			' worked
+			ImpToast.ShowSuccess(Root, "Calibration saved.")
+			UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
+			UiHelper.LabelButtonEnable(CalibrateStopLabel, False)
+			UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
+		Else
+			' Error saving
+			ImpToast.ShowError(Root, "Error saving calibration")
+		End If
+	End If
+	
 End Sub

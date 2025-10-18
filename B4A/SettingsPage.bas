@@ -72,7 +72,7 @@ Sub Class_Globals
 	Private SettingsCalibMinMultEditText As EditText
 	Private SettingsCalibMaxMultEditText As EditText
 	Private SettingsUseDefaultCalibLabel As Label
-	Private SettingsUseDefaultCalibB4XSwitch As B4XSwitch
+	Private SettingsUseDefaultCalibB4XSwitch As B4XSwitch		'ignore
 End Sub
 
 'You can add more parameters here.

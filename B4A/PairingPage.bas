@@ -584,13 +584,9 @@ Private Sub B4XPage_Appear
 	TicksAtFirstTry = 0
 	CheckDevicesTimer.Enabled = True
 	
-	' Get the current default app sensor calibration Map then make any adjustments
-	' and keep the result locally in AppSensorCalibMap.  After connection we will 
-	' force these calibration values for each sensor.
-	AppSensorCalibMap = CalibrationHelper.CreateDefaultAppCalibMap
-	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
-	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
-	CalibrationHelper.AdjustAppCalibMap(AppSensorCalibMap, MinMult, MaxMult)
+	
+	SetupAppCalibMap
+	Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
 		AddToStatusContent("One or more devices not yet connected")
@@ -602,6 +598,68 @@ Private Sub B4XPage_Appear
 	End If
 	UpdateDev1Status
 	UpdateDev2Status
+End Sub
+
+
+' Call like this: 
+'    Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+' If Result is Always True there is nothing to cancel
+Private Sub ShowCurrentCalibMessage As ResumableSub
+	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppSensorCalibMap, True, True)
+	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, "Calibration Values", "OK", "", "", Null)
+	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
+	Return True
+End Sub
+
+
+' sets up the AppSensorCalibMap instance variable by reading the default map and then 
+' reading the athlete app calib map and the overwriting any default values with athlete
+' specific values.  Finally any adjustements needed are applied.
+Private Sub SetupAppCalibMap
+	
+	' Get the current default app sensor calibration Map then make any adjustments
+	' and keep the result locally in AppSensorCalibMap.  After connection we will
+	' force these calibration values for each sensor.
+	Dim DefaultAppSensorCalibMap As Map = CalibrationHelper.CreateDefaultAppCalibMap
+	If (DefaultAppSensorCalibMap == Null) Then
+		ImpLog.LogError("Pairing Page - SetupAppCalibMap could not load default app calibration map")
+		Return 
+	End If
+
+	' Get the athletes app calibration map if there is one.  if there isn't one
+	' then this will be an empty map.
+	Dim AthleteAppSensorCalibMap As Map = Utilities.AthleteCurrentGetAppCalibMapFromDb(True)
+	ImpLog.LogInfo("PairingPage - SetupAppCalibMap - Athlete Calib Map has " & AthleteAppSensorCalibMap.Size & " entries")
+	LogColor("Athlete Calib Map has " & AthleteAppSensorCalibMap.Size & " entries", Colors.Red)
+
+	
+	Dim MuscleNameIdList As List = SessionHelper.CreateFullMuscleNameIdList
+	For Each MusNameId As String In MuscleNameIdList
+		Dim DefaultCalibData As CalibSensorData
+		DefaultCalibData.Initialize
+		DefaultCalibData.MinVal = 0.0  ' will only be used if no value in default app calib map
+		DefaultCalibData.MaxVal = 0.0  ' will only be used if no value in default app calib map
+		If (DefaultAppSensorCalibMap.ContainsKey(MusNameId)) Then
+			DefaultCalibData = DefaultAppSensorCalibMap.Get(MusNameId)
+		End If
+		
+		AppSensorCalibMap.Put(MusNameId, DefaultCalibData)
+
+		If (AthleteAppSensorCalibMap.ContainsKey(MusNameId)) Then
+			' the athlete's app sensor calibration map has a value for this muscle
+			' so overwrite the default value that we wrote above
+			Dim AthCalibData As CalibSensorData = AthleteAppSensorCalibMap.Get(MusNameId)
+			If (AthCalibData.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK) Then
+				AppSensorCalibMap.Put(MusNameId, AthCalibData)
+			End If
+		End If
+	Next
+	
+	' we have all the values in the AppSensorCalibMap now we can make any adjustments 
+	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
+	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
+	CalibrationHelper.AdjustAppCalibMap(AppSensorCalibMap, MinMult, MaxMult)
+	
 End Sub
 
 ' Called whenever the page disappears
@@ -904,7 +962,6 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		If (AppVars.SettingsGetCalibUseDefault) Then
 			CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
 		End If
-		'CI_CoreInterface.CalibSetAllSensorData(2, 0.0, 0.0)
 	End If
 	UpdateDev2Status
 	
