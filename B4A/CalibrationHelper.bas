@@ -470,7 +470,10 @@ End Sub
 
 ' Attempt to set the calibration for device 1 if it is connected.
 ' AppSensorCalibMap Is an application calibration map that specifies the calib data
-Public Sub SetCalibrationDev1(AppSensorCalibMap As Map)
+' ReadBack specifies if after writing a value a read should be done which will 
+'          trigger an asynchronous callback to be called if it was set during 
+'          when CI_CoreInterface.ManagerX_Connected
+Public Sub SetCalibrationDev1(AppSensorCalibMap As Map, ReadBack As Boolean)
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
 		ImpLog.LogInfo("CalibrationHelper - SetCalibrationDev1 - device not connected")
@@ -487,14 +490,17 @@ Public Sub SetCalibrationDev1(AppSensorCalibMap As Map)
 
 	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
 		' The device calibration map was set for pants or shirt above
-		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
+		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap, ReadBack)
 	End If
 	
 End Sub
 
 ' Attempt to set the calibration for device 1 if it is connected.
 ' AppSensorCalibMap Is an application calibration map that specifies the calib data
-Public Sub SetCalibrationDev2(AppSensorCalibMap As Map)
+' ReadBack specifies if after writing a value a read should be done which will 
+'          trigger an asynchronous callback to be called if it was set during 
+'          when CI_CoreInterface.ManagerX_Connected
+Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean)
 	
 	If (Not(CI_CoreInterface.IsDev2Connected)) Then
 		ImpLog.LogInfo("CalibrationHelper - SetCalibrationDev2 - device not connected")
@@ -511,7 +517,7 @@ Public Sub SetCalibrationDev2(AppSensorCalibMap As Map)
 	
 	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
 		' The device calibration map was set for pants or shirt above
-		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
+		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap, ReadBack)
 	End If
 	
 End Sub

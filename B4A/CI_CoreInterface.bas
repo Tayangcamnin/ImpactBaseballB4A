@@ -197,12 +197,12 @@ Sub Process_Globals
 	' key is A CalibSensorID (Int), value is CalibSensorData (Custom Type)
 	' The sensor IDs will be between 0 and 26 inclusive.  The values
 	' of 0-14 for Shirt and 15-26 for pants
-	Private Dev1SensorCalibMap As Map
+	'Private Dev1SensorCalibMap As Map
 	
 	' key is A CalibSensorID (Int), value is CalibSensorData (Custom Type)
 	' The sensor IDs will be between 0 and 26 inclusive.  The values
 	' of 0-14 for Shirt and 15-26 for pants
-	Private Dev2SensorCalibMap As Map
+	'Private Dev2SensorCalibMap As Map
 	
 	' Call back objects for device 1 and device 2
 	Private CallBackObj1 As Object
@@ -229,16 +229,16 @@ Private Sub DeviceInit
 	CallBackObj2 = Null
 	
 	' initialize and/or clear the device 1 calibration list.
-	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
-		Dev1SensorCalibMap.Initialize
-	End If
-	Dev1SensorCalibMap.Clear
+'	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
+'		Dev1SensorCalibMap.Initialize
+'	End If
+'	Dev1SensorCalibMap.Clear
 	
 	' initialize and/or clear the device 2 calibration list.
-	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
-		Dev2SensorCalibMap.Initialize
-	End If
-	Dev2SensorCalibMap.Clear
+'	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
+'		Dev2SensorCalibMap.Initialize
+'	End If
+'	Dev2SensorCalibMap.Clear
 	
 	hr1 = 0 'Initialize values for device data such as connection state, hr, br, and emg data
 	hr2 = 0
@@ -735,10 +735,10 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						CalibData.MaxVal = maxF						
 						If (devNum == 1) Then
 							' save the dev 1 calibration data.
-							Dev1SensorCalibMap.Put(SensorCalibId, CalibData)
+							'Dev1SensorCalibMap.Put(SensorCalibId, CalibData)
 						Else
 							' save the dev 2 calibration data
-							Dev2SensorCalibMap.Put(SensorCalibId, CalibData)
+							'Dev2SensorCalibMap.Put(SensorCalibId, CalibData)
 						End If
 
 						If ((CallBackObj1 <> Null) And (devNum == 1)) Then
@@ -1169,10 +1169,10 @@ Private Sub ClearDevInfo1
 	btVer1 = ""
 
 	' initialize and/or clear the device 1 calibration list.
-	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
-		Dev1SensorCalibMap.Initialize
-	End If
-	Dev1SensorCalibMap.Clear
+'	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
+'		Dev1SensorCalibMap.Initialize
+'	End If
+'	Dev1SensorCalibMap.Clear
 	
 End Sub
 
@@ -1184,10 +1184,10 @@ Private Sub ClearDevInfo2
 	btVer2 = ""
 
 	' initialize and/or clear the device 2 calibration list.
-	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
-		Dev2SensorCalibMap.Initialize
-	End If
-	Dev2SensorCalibMap.Clear
+'	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
+'		Dev2SensorCalibMap.Initialize
+'	End If
+'	Dev2SensorCalibMap.Clear
 
 
 End Sub
@@ -1431,7 +1431,7 @@ Public Sub Manager1_Connected (services As List, CallBackObjDev1 As Object)
 	Next
 	
 	' NPS Calibration
-	CalibForceRefreshAllSensorDataDev1
+	'CalibForceRefreshAllSensorDataDev1
 	
 	StateChanged
 	
@@ -1451,7 +1451,7 @@ Public Sub Manager2_Connected (services As List, CallBackObjDev2 As Object)
 	Next
 	
 	' NPS Calibration
-	CalibForceRefreshAllSensorDataDev2
+	'CalibForceRefreshAllSensorDataDev2
 	
 	StateChanged
 End Sub
@@ -2102,7 +2102,12 @@ End Sub
 '     0 - (SENSOR_CALIB_COUNT-1)
 ' MinVal is the Minimum value for the calibration
 ' MaxVal is the Maximum value for the calibration
-Public Sub CalibSetSensorData(DevId As Int, SensorCalibId As Int, MinVal As Float, MaxVal As Float) As Boolean
+' ReadBack specifies if a read of the sensor should be performed after the write to 
+'          verify the value.  If true the read will be performed and then later if
+'          the callback was set during connection (CallBackObj1 or CallBackObj2) 
+'          it will be called asynchronously with the value that was read.  If the 
+'          callback was not setup then there is no reason to pass true here.
+Public Sub CalibSetSensorData(DevId As Int, SensorCalibId As Int, MinVal As Float, MaxVal As Float, ReadBack As Boolean) As Boolean
 	
 	If ((DevId <> 1) And (DevId <> 2)) Then
 		LogBleError("CalibSetSensorData - Invalid Device ID")
@@ -2119,45 +2124,51 @@ Public Sub CalibSetSensorData(DevId As Int, SensorCalibId As Int, MinVal As Floa
 	' Send the new calibration data for the sensor to the core device
 	SendCmdFrameForDevice(FrameByteArr, DevId)
 	
-	' query the core device for its calibration data so that the new calibration data is
-	' cached in our Dev1SensorCalibMap and Dev2SensorCalibMap
-	CalibForceRefreshForDeviceAndSensor(DevId, SensorCalibId)
-	
+	If (ReadBack) Then
+		' query the core device for its calibration data so that the new calibration data is
+		' cached in our Dev1SensorCalibMap and Dev2SensorCalibMap
+		CalibForceRefreshForDeviceAndSensor(DevId, SensorCalibId)
+	End If
+		
 	Return True
 	
 End Sub
 
 
 ' Calibrate all sensors for a single device.  Write the new calibration data to the 
-' core device and save the data in the internal caches Dev1SensorCalibMap and 
-' Dev2SensorCalibMap.
+' core device. 
 ' Note that any sensors that doen't appear as keys in CalibMap will remain unchanged.
-' DevId is the device to calibrate valide values are 1 or 2.
-' CalibMap is a Map with keys that are SensorIDs (0-15) and values that are 
+' DevId is the device to calibrate valid values are 1 or 2.
+' DeviceCalibMap is a Device Calibration Map with keys that are SensorIDs (0-26) and values that are 
 '    CalibSensorData instances.  For each sensor ID key in the map the min and
 '    max values will be red from the CalibSensorData instance and then written 
 '    to the calibration data on the core device.
-Public Sub CalibSetSelectSensorData(DevId As Int, CalibMap As Map) As Boolean
+' ReadBack specifies if a read of the sensors should be performed after the write to 
+'          verify the value.  If true the read will be performed and then asynchronously if
+'          the callback was set during connection (CallBackObj1 or CallBackObj2) 
+'          it will be called with the value that was read.  If the callback was not 
+'          setup then there is no reason to pass true here.
+Public Sub CalibSetSelectSensorData(DevId As Int, DeviceCalibMap As Map, ReadBack As Boolean) As Boolean
 
 	If ((DevId <> 1) And (DevId <> 2)) Then
 		LogBleError("CalibSetAllSensorData - Invalid Device ID")
 		Return False
 	End If
 	
-	If (CalibMap == Null) Then
+	If (DeviceCalibMap == Null) Then
 		LogBleError("CalibSetAllSensorData - Null CalibMap")
 		Return False
 	End If
-	If (Not(CalibMap.IsInitialized)) Then
+	If (Not(DeviceCalibMap.IsInitialized)) Then
 		LogBleError("CalibSetAllSensorData - Uninitialized CalibMap")
 		Return False
 	End If
 	
 	Dim RetVal As Boolean = True
 	Dim SubVal As Boolean
-	For Each OneKey As Int In CalibMap.Keys
-		Dim CalibData As CalibSensorData = CalibMap.Get(OneKey)
-		SubVal = CalibSetSensorData(DevId, OneKey, CalibData.MinVal, CalibData.MaxVal)
+	For Each OneKey As Int In DeviceCalibMap.Keys
+		Dim CalibData As CalibSensorData = DeviceCalibMap.Get(OneKey)
+		SubVal = CalibSetSensorData(DevId, OneKey, CalibData.MinVal, CalibData.MaxVal, ReadBack)
 		RetVal = RetVal And SubVal   
 	Next
 
@@ -2174,9 +2185,14 @@ End Sub
 '       valid values are 1 or 2
 ' SensorCalibId Is the sensor calibration ID for the device to clear 
 ' valid vals are 0-26.  0-14 are shirt sensors and 15-26 are pants sensors
+' ReadBack specifies if a read of the sensor should be performed after the write to 
+'          verify the value.  If true the read will be performed and then asynchronously if
+'          the callback was set during connection (CallBackObj1 or CallBackObj2) 
+'          it will be called with the value that was read.  If the callback was not 
+'          setup then there is no reason to pass true here.
 ' Return True if worked or false if did not.
-Public Sub CalibClearSensorData(DevId As Int, SensorCalibId As Int) As Boolean
-	Return CalibSetSensorData(DevId, SensorCalibId, 0.0, 0.0)
+Public Sub CalibClearSensorData(DevId As Int, SensorCalibId As Int, ReadBack As Boolean) As Boolean
+	Return CalibSetSensorData(DevId, SensorCalibId, 0.0, 0.0, ReadBack)
 End Sub
 
 
@@ -2185,18 +2201,23 @@ End Sub
 '       will be cleared (1 or 2).  Note that regardless of what garments
 '       the devices are in calibration data will be cleared for 
 '       every single sensor both top and bottom.
-' return true if worked or false if did not.
-Public Sub CalibClearAllSensorData(DevId As Int) As Boolean
+' ReadBack specifies if a read of the sensor should be performed after the write to 
+'          verify the value.  If true the read will be performed and then asynchronously if
+'          the callback was set during connection (CallBackObj1 or CallBackObj2) 
+'          it will be called with the value that was read.  If the callback was not 
+'          setup then there is no reason to pass true here.
+' Return True if worked or false if did not.
+Public Sub CalibClearAllSensorData(DevId As Int, ReadBack As Boolean) As Boolean
 	If ((DevId <> 1) And (DevId <> 2)) Then
 		LogBleError("CalibClearAllSensorData - Invalid Device ID")
 		Return False
 	End If
 
-	Dev1SensorCalibMap.Clear
+	'Dev1SensorCalibMap.Clear
 	Dim SubRetVal As Boolean
 	Dim RetVal As Boolean = True
 	For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1
-		SubRetVal = CalibClearSensorData(DevId, SensorCalibId)
+		SubRetVal = CalibClearSensorData(DevId, SensorCalibId, ReadBack)
 		RetVal = RetVal And SubRetVal
 	Next
 	Return RetVal
@@ -2210,18 +2231,23 @@ End Sub
 '       will be cleared.  (1 or 2) Note that regardless of what garments
 '       the devices are in calibration data will be cleared for 
 '       every single sensor both top and bottom.
+' ReadBack specifies if a read of the sensor should be performed after the write to 
+'          verify the value.  If true the read will be performed and then asynchronously if
+'          the callback was set during connection (CallBackObj1 or CallBackObj2) 
+'          it will be called with the value that was read.  If the callback was not 
+'          setup then there is no reason to pass true here.
 ' return true if worked or false if did not.
-Public Sub CalibSetAllSensorData(DevId As Int, CalibMin As Float, CalibMax As Float) As Boolean
+Public Sub CalibSetAllSensorData(DevId As Int, CalibMin As Float, CalibMax As Float, ReadBack As Boolean) As Boolean
 	If ((DevId <> 1) And (DevId <> 2)) Then
 		LogBleError("CalibSetAllSensorData - Invalid Device ID")
 		Return False
 	End If
 
-	Dev1SensorCalibMap.Clear
+	'Dev1SensorCalibMap.Clear
 	Dim SubRetVal As Boolean
 	Dim RetVal As Boolean = True
 	For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1 
-		SubRetVal = CalibSetSensorData(DevId, SensorCalibId, CalibMin, CalibMax)
+		SubRetVal = CalibSetSensorData(DevId, SensorCalibId, CalibMin, CalibMax, ReadBack)
 		RetVal = RetVal And SubRetVal
 	Next
 	Return RetVal
@@ -2236,17 +2262,17 @@ End Sub
 ' Returns the CalibSensorData if worked or Null if did not work or there 
 '         has been no value retrieved from the core for the sensor calib ID
 '         yet.
-Public Sub CalibGetSensorDataDev1(SensorCalibId As Int) As CalibSensorData
-	If (Not(IsDev1Connected)) Then
-		Return Null
-	End If
-	
-	Dim CalibData As CalibSensorData = Null
-	If (Dev1SensorCalibMap.ContainsKey(SensorCalibId)) Then
-		CalibData = Dev1SensorCalibMap.Get(SensorCalibId)
-	End If
-	Return CalibData
-End Sub
+'Public Sub CalibGetSensorDataDev1(SensorCalibId As Int) As CalibSensorData
+'	If (Not(IsDev1Connected)) Then
+'		Return Null
+'	End If
+'	
+'	Dim CalibData As CalibSensorData = Null
+'	If (Dev1SensorCalibMap.ContainsKey(SensorCalibId)) Then
+'		CalibData = Dev1SensorCalibMap.Get(SensorCalibId)
+'	End If
+'	Return CalibData
+'End Sub
 
 
 ' Gets the all sensor calibration data for a given device. This
@@ -2257,68 +2283,68 @@ End Sub
 ' Returns a map of the sensor IDs to CalibSensorData if worked or Null 
 '         if did not work or there has been no value retrieved from the 
 '		  core for the sensor calib ID yet.
-Public Sub CalibGetAllSensorDataDev1 As Map
-	If (Not(IsDev1Connected)) Then
-		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 called while not connected")
-		Return Null
-	End If
-	
-	If (Dev1SensorCalibMap == Null) Then
-		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap is NULL")
-		Return Null
-	End If
-
-	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
-		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap is not initialized")
-		Return Null
-	End If
-
-	Dim ExpectedNumberOfSensors As Int = SENSOR_CALIB_ID_TOP_LAST - SENSOR_CALIB_ID_TOP_FIRST + 1
-	If (IsDev1Pants) Then
-		ExpectedNumberOfSensors = SENSOR_CALIB_ID_BOTTOM_LAST - SENSOR_CALIB_ID_BOTTOM_FIRST + 1
-	End If
-	If (Dev1SensorCalibMap.Size <> ExpectedNumberOfSensors) Then
-		' the cached sensor map hasn't been filled up yet.
-		LogBleWarn("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap not fully populated.  Expected: " & ExpectedNumberOfSensors & " contains: " & Dev1SensorCalibMap.Size)
-		Return Null
-	End If
-	
-	
-	' at this point the Dev1SensorCalibMap is initialized and fully populated.
-	' we'll copy the map and return it
-	Dim RetSensorCalibMap As Map
-	RetSensorCalibMap.Initialize
-
-	For Each OneKey As Int In Dev1SensorCalibMap.Keys
-		Dim OneVal As CalibSensorData = Dev1SensorCalibMap.Get(OneKey).As(CalibSensorData)
-		
-		Dim CalibData As CalibSensorData
-		CalibData.Initialize
-		CalibData.MinVal = OneVal.MinVal
-		CalibData.MaxVal = OneVal.MaxVal
-		
-		RetSensorCalibMap.Put(OneKey, CalibData)
-	Next
-
-	Return RetSensorCalibMap	
-End Sub
+'Public Sub CalibGetAllSensorDataDev1 As Map
+'	If (Not(IsDev1Connected)) Then
+'		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 called while not connected")
+'		Return Null
+'	End If
+'	
+'	If (Dev1SensorCalibMap == Null) Then
+'		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap is NULL")
+'		Return Null
+'	End If
+'
+'	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
+'		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap is not initialized")
+'		Return Null
+'	End If
+'
+'	Dim ExpectedNumberOfSensors As Int = SENSOR_CALIB_ID_TOP_LAST - SENSOR_CALIB_ID_TOP_FIRST + 1
+'	If (IsDev1Pants) Then
+'		ExpectedNumberOfSensors = SENSOR_CALIB_ID_BOTTOM_LAST - SENSOR_CALIB_ID_BOTTOM_FIRST + 1
+'	End If
+'	If (Dev1SensorCalibMap.Size <> ExpectedNumberOfSensors) Then
+'		' the cached sensor map hasn't been filled up yet.
+'		LogBleWarn("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap not fully populated.  Expected: " & ExpectedNumberOfSensors & " contains: " & Dev1SensorCalibMap.Size)
+'		Return Null
+'	End If
+'	
+'	
+'	' at this point the Dev1SensorCalibMap is initialized and fully populated.
+'	' we'll copy the map and return it
+'	Dim RetSensorCalibMap As Map
+'	RetSensorCalibMap.Initialize
+'
+'	For Each OneKey As Int In Dev1SensorCalibMap.Keys
+'		Dim OneVal As CalibSensorData = Dev1SensorCalibMap.Get(OneKey).As(CalibSensorData)
+'		
+'		Dim CalibData As CalibSensorData
+'		CalibData.Initialize
+'		CalibData.MinVal = OneVal.MinVal
+'		CalibData.MaxVal = OneVal.MaxVal
+'		
+'		RetSensorCalibMap.Put(OneKey, CalibData)
+'	Next
+'
+'	Return RetSensorCalibMap	
+'End Sub
 
 
 ' For the user to call, Does not query the core, only returns cached values
 ' that were saved upon connect or upon last refresh of the cached data
 ' Note that this can only be called while the core device is connected
 ' Returns the CalibSensorData if worked or Null if did not.
-Public Sub CalibGetSensorDataDev2(SensorId As Int) As CalibSensorData
-	If (Not(IsDev2Connected)) Then
-		Return Null
-	End If
-	
-	Dim CalibData As CalibSensorData = Null
-	If (Dev2SensorCalibMap.ContainsKey(SensorId)) Then
-		CalibData = Dev2SensorCalibMap.Get(SensorId)
-	End If
-	Return CalibData
-End Sub
+'Public Sub CalibGetSensorDataDev2(SensorId As Int) As CalibSensorData
+'	If (Not(IsDev2Connected)) Then
+'		Return Null
+'	End If
+'	
+'	Dim CalibData As CalibSensorData = Null
+'	If (Dev2SensorCalibMap.ContainsKey(SensorId)) Then
+'		CalibData = Dev2SensorCalibMap.Get(SensorId)
+'	End If
+'	Return CalibData
+'End Sub
 
 
 ' Start collecting the raw emg values for both sensors needed to calibrate
@@ -2389,14 +2415,15 @@ Public Sub CalibRawTrackingEnableDataStreams(DevNum As Int) As Boolean
 End Sub
 
 
-
-Public Sub CalibRawTrackingDisableDataStreams(devNum As Int) As Byte()
-	Dim selector As Byte = GarmentSelectorForDevice(devNum)
+' Disable the raw data streams for a device
+' DevNum is the device number to disable raw streams on (1 or 2 are valid)
+Public Sub CalibRawTrackingDisableDataStreams(DevNum As Int) As Byte()
+	Dim selector As Byte = GarmentSelectorForDevice(DevNum)
 	If (selector == 0xFF) Then
 		Return Null
 	End If
 	
-	Return BuildStopRawEmgFrame(selector)
+	Return BuildStopRawEmgFrame
 End Sub
 
 
@@ -2434,16 +2461,16 @@ End Sub
 '	Return mask
 'End Sub
 
-Private Sub BuildStopRawEmgFrame(garmentSelector As Byte) As Byte()
+Private Sub BuildStopRawEmgFrame As Byte()
 	Dim payload() As Byte = Array As Byte(0x00, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00)
 	Return CmdDataWriteParam(BLE_CMD_UPLOAD_DATA, payload)
 End Sub
 
 ' Sends command to core device to query the calibration data for 
 ' the specified sensor ID.  The calibration data is not returned here
-' but is cached for calls and available for calls to CalibGetSensorDataDev2
-' or CalibGetSensorDataDev1 to get it. 
-' There could be some delay after calling this before the refresh is done.
+' but a callback will be called on the UI thread with the value read if 
+' the call back was set. 
+' There could be some delay after calling this before the callback is called
 ' DevId is the device for which the calibraiton data will be refreshed
 '       valid values are 1 or 2
 ' SensorCalibId is the sensor calibration ID on the device for which calib
@@ -2456,47 +2483,46 @@ Private Sub CalibForceRefreshForDeviceAndSensor(DevId As Int, SensorCalibId As I
 	If (FrameData <> Null) Then
 		' Note: this will cause cmdProcess to be called
 		' and the calibration data will be parsed out of there
-		' and then saved to
-		' Dev1SensorCalibList or Dev2SensorCalibDataList
+		' and then if set, the call back function will be called
 		SendCmdFrameForDevice(FrameData, DevId)
 	End If
 End Sub
 
 
-' Force a refresh of the cached calibration data by querying for data 
-' on all the sensors of core device 1
-Private Sub CalibForceRefreshAllSensorDataDev1
-	Dev1SensorCalibMap.Clear
-	Dim DevId As Int = 1
-	Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
-	Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
-	
-	If (IsDev1Pants) Then
-		FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
-		LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
-	End If
-	For SensorId = FirstCalibSensorId To LastCalibSensorId
-		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
-	Next
-End Sub
-
-' Force a refresh of the cached calibration data by querying for data 
-' on all the sensors on core device 2
-Private Sub CalibForceRefreshAllSensorDataDev2
-	Dev2SensorCalibMap.Clear
-	Dim DevId As Int = 2
-	Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
-	Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
-	
-	If (IsDev1Pants) Then
-		FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
-		LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
-	End If
-
-	For SensorId = FirstCalibSensorId To LastCalibSensorId
-		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
-	Next
-End Sub
+'' Force a refresh of the cached calibration data by querying for data 
+'' on all the sensors of core device 1
+'Private Sub CalibForceRefreshAllSensorDataDev1
+'	Dev1SensorCalibMap.Clear
+'	Dim DevId As Int = 1
+'	Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
+'	Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
+'	
+'	If (IsDev1Pants) Then
+'		FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
+'		LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
+'	End If
+'	For SensorId = FirstCalibSensorId To LastCalibSensorId
+'		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
+'	Next
+'End Sub
+'
+'' Force a refresh of the cached calibration data by querying for data 
+'' on all the sensors on core device 2
+'Private Sub CalibForceRefreshAllSensorDataDev2
+'	Dev2SensorCalibMap.Clear
+'	Dim DevId As Int = 2
+'	Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
+'	Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
+'	
+'	If (IsDev1Pants) Then
+'		FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
+'		LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
+'	End If
+'
+'	For SensorId = FirstCalibSensorId To LastCalibSensorId
+'		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
+'	Next
+'End Sub
 
 
 ' moved Subroutine from GroupCalibrationManager to here.

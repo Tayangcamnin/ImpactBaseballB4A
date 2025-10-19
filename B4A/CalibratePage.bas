@@ -363,8 +363,8 @@ Private Sub CalibrateSaveLabel_Click
 			Dim AppCalibMap As Map
 			AppCalibMap.Initialize
 			If (CalibrationHelper.SetupAppCalibMap(AppCalibMap)) Then
-				CalibrationHelper.SetCalibrationDev1(AppCalibMap)
-				CalibrationHelper.SetCalibrationDev2(AppCalibMap)
+				CalibrationHelper.SetCalibrationDev1(AppCalibMap, False)
+				CalibrationHelper.SetCalibrationDev2(AppCalibMap, False)
 			Else
 				ImpToast.ShowError(Root, "Could not update device, disconnect and reconnect devices.")				
 			End If

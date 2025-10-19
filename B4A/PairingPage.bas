@@ -9,6 +9,7 @@ Sub Class_Globals
 	Private xui As XUI 'ignore
 	Private PairingStartTestButton As Button 'ignore
 	Private MenuHelper As PageMenuHelper
+	Private MENU_VIEW_APP_CALIBRATION As String = "View Calibration Map"
 	
 	
 	Private PairingLayoutMainPanel As Panel 'ignore
@@ -175,7 +176,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingStartTestButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
 	
 	MenuHelper.Initialize(Me)
-	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MenuHelper.MENU_ABOUT)
+	MenuHelper.SetItems(MENU_PAIRING_PAGE_ARR)
 	
 	PairingPageStatusEditText.Color = Colors.White
 	CheckDevicesTimer.Initialize("CheckDevicesTimer", 1000)
@@ -586,7 +588,7 @@ Private Sub B4XPage_Appear
 	
 	
 	CalibrationHelper.SetupAppCalibMap(AppSensorCalibMap)
-	Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+	'Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
 		AddToStatusContent("One or more devices not yet connected")
@@ -628,7 +630,13 @@ End Sub
 
 ' handles the menu clicks
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (Not(MenuHelper.HandleClick(Tag))) Then
+		If (Tag == MENU_VIEW_APP_CALIBRATION) Then
+			Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+		Else
+			ImpLog.LogError("PairingPage - Unexpected menu item: " & Tag)
+		End If
+	End If
 End Sub
 
 
@@ -803,7 +811,7 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
 		 
-		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap)
+		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False)
 		
 	End If
 
@@ -891,7 +899,7 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 			Dev2BatLevelB4XImageView.mBase.Visible = False
 		End If
 		
-		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap)
+		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False)
 		
 	End If
 	UpdateDev2Status
