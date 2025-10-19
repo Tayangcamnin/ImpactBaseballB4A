@@ -219,6 +219,28 @@ Public Sub SetupRadioButton(radBut As B4XRadioButton)
 End Sub
 
 
+' Enable or Disable a label that is masquerading as a button
+' TheLabel is the label to affect
+' NewVal specifies to enable (True) or disable (False) the label/button
+Public Sub LabelButtonEnable(TheLabel As Label, NewVal As Boolean)
+	If (NewVal) Then
+		' Setting to Enabled
+		Dim LabelDraw As ColorDrawable
+		LabelDraw.Initialize2(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, 0, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		TheLabel.Background = LabelDraw
+		TheLabel.TextColor = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
+	Else
+		' Setting to disabled
+		Dim LabelDraw As ColorDrawable
+		LabelDraw.Initialize2(Colors.Transparent, AppConsts.DEFAULT_BUTTON_RADIUS, 2, AppConsts.DEFAULT_BUTTON_BG_ARGB)
+		TheLabel.Background = LabelDraw
+		TheLabel.TextColor = AppConsts.DEFAULT_BUTTON_DISABLED_TEXT_ARGB
+	End If
+	TheLabel.Enabled = NewVal
+End Sub
+
+
+
 ' Completely exits the app
 Public Sub ExitThisApp
 	ImpLog.LogInfo("UiHelper, Exiting the app")

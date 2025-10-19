@@ -42,6 +42,7 @@ Sub Class_Globals
 	' All Sessions will use this filename.
 	Dim Const SESSION_VIDEO_FILE_NAME As String = "SessionVideo.mp4"
 	
+	Dim Const ATHLETE_APP_CALIB_MAP_FILE_NAME As String = "AthAppCalibMap.txt"
 	
 	Private ExportDoneCallbackObj As Object = Null
 	Private ImportDoneCallbackObj As Object = Null
@@ -762,6 +763,73 @@ Private Sub AthleteGetFileNameForId(InAthId As String) As String
 	Return AthleteFileNamePrefix & RetStr & ATHLETE_FILENAME_POSTFIX
 End Sub	
 	
+
+' Get an athlete's app calibration map from datastore
+' AthId is the athlete ID for which the calibration will be created.
+' ReturnEmptyInsteadOfNull specifies if an empty map should be returned 
+'    if no calibration map exists for the athlete rather than a Null 
+' Note that when a null is returned it could be Null or an uninitialized Map
+'         so the caller should test appropriately
+Public Sub AthleteGetAppCalibMapForId(AthId As String, ReturnEmptyInsteadOfNull As Boolean) As Map
+	Dim RetAppCalibMap As Map
+	RetAppCalibMap.Initialize
+
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
+		'  bad athlete ID return null or empty map
+		LogErrorDataMgr("DataManager - AthleteGetAppCalibMapForId - Bad Athlete ID")
+		If (ReturnEmptyInsteadOfNull) Then
+			' caller wants an empty map rather than a Null.
+			Return RetAppCalibMap
+		End If
+		Return Null
+	End If
+	
+	Dim AthDir As String = AthleteGetDirFullPathForId(AthId)
+	Dim AthAppCalibMapFileName As String = ATHLETE_APP_CALIB_MAP_FILE_NAME
+	Dim AthAppCalibMap As Map = CalibrationHelper.ReadAppCalibMap(AthDir, AthAppCalibMapFileName)
+	
+	If ((AthAppCalibMap == Null) Or (Not(AthAppCalibMap.IsInitialized))) Then
+		'  Couldn't read the map
+		LogInfoDataMgr("DataManager - AthleteGetAppCalibMapForId - No athlete app calibration map found for: " & AthId)
+		If (ReturnEmptyInsteadOfNull) Then
+			' user wants empty map instead of null when can't read it
+			Return RetAppCalibMap
+		Else
+			' user is happy with a null
+			Return Null
+		End If
+	Else	
+		' Could read the map Athletes calib map
+		RetAppCalibMap = AthAppCalibMap
+	End If
+	
+	Return RetAppCalibMap
+	
+End Sub
+
+' Save an application calibration sensor map for an athlete.  Any Existing
+' app clibration map will be overwritten.  Note the Athlete must already exist
+' in the database for this to work.
+' AthId is the Athlete ID for which the map will be saved.
+' AppCalibMap is the new calibration map for the athlete to save
+' Returns True if worked or false if did not work.
+Public Sub AthleteSaveAppCalibMapForId(AthId As String, AppCalibMap As Map) As Boolean
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
+		'  bad athlete ID return false
+		LogErrorDataMgr("DataManager - AthleteSaveAppCalibMapForId - Bad Athlete ID")
+		Return False
+	End If
+	
+	Dim AthDir As String = AthleteGetDirFullPathForId(AthId)
+	Dim AthAppCalibMapFileName As String = ATHLETE_APP_CALIB_MAP_FILE_NAME
+	
+	Dim RetVal As Boolean 
+	RetVal = CalibrationHelper.WriteAppCalibMap(AthDir, AthAppCalibMapFileName, AppCalibMap)
+	Return RetVal
+	
+End Sub
+
+
 
 ' Creates new data object to the persistent storage using the Id in the object as its ID
 ' if this object already exists (based on ID in the object) then 

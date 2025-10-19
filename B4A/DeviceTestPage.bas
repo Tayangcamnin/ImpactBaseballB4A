@@ -36,6 +36,8 @@ Sub Class_Globals
 	' min value accepted to pass test for the muscle.
 	Private Const MUSCLE_TEST_MIN_PASS As Int = 2
 	
+	Private MENU_MANUAL_CALIB_START As String = "Calibrate"
+	
 End Sub
 
 'You can add more parameters here.
@@ -94,7 +96,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
-	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
+	Dim DevTestPageMenuItems() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_MANUAL_CALIB_START, MenuHelper.MENU_ABOUT)
+	MenuHelper.SetItems(DevTestPageMenuItems)
+
 	
 	UpdateAvatarTimer.Initialize("UpdateAvatarTimer", 1000)
 
@@ -134,8 +139,6 @@ Private Sub B4XPage_Appear
 	Dev2IsTop = CI_CoreInterface.IsDev2Shirt
 	Dev1IsBottom = CI_CoreInterface.IsDev1Pants
 	Dev2IsBottom = CI_CoreInterface.IsDev2Pants
-
-	
 
 	If (IsHittingSession) Then
 		SessionHelper.SetDefaultMapsToHitting
@@ -218,7 +221,13 @@ Private Sub UpdateAvatarTimer_Tick
 End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	
+	If (Not(MenuHelper.HandleClick(Tag))) Then
+		If (Tag == MENU_MANUAL_CALIB_START) Then
+			B4XPages.ShowPage(PageConsts.CALIBRATE_PAGE_ID)
+		End If
+	End If
+
 End Sub
 
 

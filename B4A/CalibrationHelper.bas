@@ -261,10 +261,67 @@ Public Sub CreateBottomDeviceCalibMap(AppCalibMap As Map, ForceCompleteMap As Bo
 End Sub
 
 
+' Converts a device calibration map to an app calibration map.
+Public Sub DeviceMapToAppMap(DevCalibMap As Map) As Map
+	Dim AppCalibMap As Map
+	AppCalibMap.Initialize
+	
+'	Dim TopCalibSensorId As Int
+'	For TopCalibSensorId = CI_CoreInterface.SENSOR_CALIB_ID_TOP_FIRST To CI_CoreInterface.SENSOR_CALIB_ID_TOP_LAST
+'		If (DevCalibMap.ContainsKey(TopCalibSensorId)) Then
+'			Dim OneCalibData As CalibSensorData = DevCalibMap.Get(TopCalibSensorId)
+'			Dim CopyOfCalibData As CalibSensorData
+'			CopyOfCalibData.Initialize
+'			CopyOfCalibData.MinVal = OneCalibData.MinVal
+'			CopyOfCalibData.MaxVal = OneCalibData.MaxVal
+'			
+'			Dim UnivMuscleId As Int = TopCalibSensorId
+'			
+'			Dim OneKey As String = SessionHelper.UniversalMuscleIdGetNameIdDefault(TopCalibSensorId)
+'			
+'			SessionHelper.UniversalMuscleGetIdForNameDefault
+'			
+'			AppCalibMap.Put(OneKey, CopyOfCalibData)
+'		End If
+'	Next
+	
+	Dim MuscleNameIdList As List = SessionHelper.CreateFullMuscleNameIdList
+	For Each MuscleNameId As String In MuscleNameIdList
+		Dim UnivMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameId)
+		If (UnivMuscleId <> SessionHelper.UNIVERSAL_MUSCLE_ID_INVALID) Then
+			Dim CalibSensorId As Int = -1
+			If (SessionHelper.UniversalMuscleIdIsTop(UnivMuscleId)) Then
+				' Top muscle ID is 0 to 15
+				Dim TopMuscleId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivMuscleId)
+				CalibSensorId = TopMuscleId + CI_CoreInterface.SENSOR_CALIB_ID_TOP_FIRST
+				
+			Else
+				' Bottom muscle ID 0 to 15
+				Dim BotMuscleId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivMuscleId)
+				CalibSensorId = BotMuscleId + CI_CoreInterface.SENSOR_CALIB_ID_BOTTOM_FIRST
+			End If
+			
+			If (DevCalibMap.ContainsKey(CalibSensorId)) Then
+				Dim OneCalibData As CalibSensorData = DevCalibMap.Get(CalibSensorId)
+				Dim CopyOfCalibData As CalibSensorData
+				CopyOfCalibData.Initialize
+				CopyOfCalibData.MinVal = OneCalibData.MinVal
+				CopyOfCalibData.MaxVal = OneCalibData.MaxVal
+
+				AppCalibMap.Put(MuscleNameId, CopyOfCalibData)
+			End If
+		End If
+	Next
+	
+	Return AppCalibMap
+End Sub
+
+
 ' Read an App Calibration Map from file that was written with 
 ' the WriteAppCalibMap subroutine.
-' Returns the map read if worked or Null if did not work
-Private Sub ReadAppCalibMap(Dir As String, FileName As String) As Map
+' Returns the map read if worked or Null if did not work.  
+' Note when Null is returned the caller should also test for an uninitialized object.
+Public Sub ReadAppCalibMap(Dir As String, FileName As String) As Map
 	If ((Dir == Null) Or (FileName == Null)) Then
 		ImpLog.LogError("CalibrationHelper - ReadAppCalibMap received null parameter")
 		Return Null
@@ -275,24 +332,23 @@ Private Sub ReadAppCalibMap(Dir As String, FileName As String) As Map
 		Return Null
 	End If
 	
-	Dim AppCalibLineList As List
-	AppCalibLineList = File.ReadList(Dir, FileName)
-	
-	CsvHelper.RemoveExtraLines(AppCalibLineList)
-	Dim AppCalibFileVer As Int = CsvHelper.GetFileVersionAndRemoveHeader(AppCalibLineList)
-	If (AppCalibFileVer == -1) Then
-		Return Null
-	End If
-	If (AppCalibFileVer <> 1) Then
-		ImpLog.LogError("CalibrationHelper - ReadAppCalibMap unexpected file version "& AppCalibFileVer)
-		Return Null
-	End If
-	
 	Dim AppCalibMap As Map
 	AppCalibMap.Initialize
+
 	Try
+		Dim AppCalibLineList As List
+		AppCalibLineList = File.ReadList(Dir, FileName)
+		CsvHelper.RemoveExtraLines(AppCalibLineList)
+		Dim AppCalibFileVer As Int = CsvHelper.GetFileVersionAndRemoveHeader(AppCalibLineList)
+		If (AppCalibFileVer == -1) Then
+			Return Null
+		End If
+		If (AppCalibFileVer <> 1) Then
+			ImpLog.LogError("CalibrationHelper - ReadAppCalibMap unexpected file version "& AppCalibFileVer)
+			Return Null
+		End If
+		
 		For Each OneLine As String In AppCalibLineList
-			
 			
 			Dim FieldArr() As String = CsvHelper.GetAllFieldsFromLine(OneLine, True, True)
 			If (FieldArr.Length <> 3) Then
@@ -318,13 +374,18 @@ Private Sub ReadAppCalibMap(Dir As String, FileName As String) As Map
 		Next
 	Catch
 		Log(LastException)
+		Return Null
 	End Try
 	
 	Return AppCalibMap
 End Sub
 
 
-' Write an app calibration map to file that can later be read via ReadAppCalibMap
+' Write an app calibration map to file that can later be read via ReadAppCalibMap.
+' If the file already exists it will be overwritten.
+' Dir is the directory into which the file will be created
+' FileName is the name of the file to write that will contain the app calibration map
+' AppCalibMap is the Application Calibration map to write 
 Public Sub WriteAppCalibMap(Dir As String, FileName As String, AppCalibMap As Map) As Boolean
 	
 	If ((AppCalibMap == Null) Or (Dir == Null) Or (FileName == Null)) Then
@@ -342,25 +403,182 @@ Public Sub WriteAppCalibMap(Dir As String, FileName As String, AppCalibMap As Ma
 		Return False
 	End If
 	
-	Dim AppCalibFileStrList As List
-	AppCalibFileStrList.Initialize
-	AppCalibFileStrList.Add("AppCalibrationMapFileVer=1")
-	AppCalibFileStrList.Add("'MuscleNameId', 'MinVal', 'MaxVal'")
+	Try
+		Dim AppCalibFileStrList As List
+		AppCalibFileStrList.Initialize
+		AppCalibFileStrList.Add("AppCalibrationMapFileVer=1")
+		AppCalibFileStrList.Add("'MuscleNameId', 'MinVal', 'MaxVal'")
 	
-	For Each OneKey In AppCalibMap.Keys
-		Dim OneLineStrBld As StringBuilder
-		OneLineStrBld.Initialize
-		Dim OneCalibSensorData As CalibSensorData
-		OneCalibSensorData = AppCalibMap.Get(OneKey).As(CalibSensorData)
-		CsvHelper.AddStringField(OneLineStrBld, OneKey)
-		CsvHelper.AddDoubleField(OneLineStrBld, OneCalibSensorData.MinVal)
-		CsvHelper.AddDoubleField(OneLineStrBld, OneCalibSensorData.MaxVal)
-		AppCalibFileStrList.Add(OneLineStrBld.ToString)
-	Next
+		For Each OneKey In AppCalibMap.Keys
+			Dim OneLineStrBld As StringBuilder
+			OneLineStrBld.Initialize
+			Dim OneCalibSensorData As CalibSensorData
+			OneCalibSensorData = AppCalibMap.Get(OneKey).As(CalibSensorData)
+			CsvHelper.AddStringField(OneLineStrBld, OneKey)
+			CsvHelper.AddDoubleField(OneLineStrBld, OneCalibSensorData.MinVal)
+			CsvHelper.AddDoubleField(OneLineStrBld, OneCalibSensorData.MaxVal)
+			AppCalibFileStrList.Add(OneLineStrBld.ToString)
+		Next
 	
-	File.WriteList(Dir, FileName, AppCalibFileStrList)
+		File.WriteList(Dir, FileName, AppCalibFileStrList)
+	Catch
+		Log(LastException)
+		ImpLog.LogError("CalibrationHelper - WriteAppCalibMap - Exception caught")
+		Return False
+	End Try
 
 	Return True
 End Sub
 
+
+' Creates a multi line string that can be displayed to user with all the calibration values from
+' the passed Application calibration sensor map
+' AppCalibMap is the application sensor calibration map to create string for
+' IncludeSummary specifies if a summary line should be at the top of the string
+' IncludeTooLow specifies if calibration data where the max is too low should be included
+' Returns the multi line string that can be displayed.  CRLF will be at the end of each line
+Public Sub CreateCalibDisplayMessage(AppCalibMap As Map, IncludeSummary As Boolean, IncludeTooLow As Boolean) As String
+	Dim Msg As StringBuilder
+	Msg.Initialize
+	Msg.Append("------ Calibration Values -------" & CRLF)
+	Dim TotalMuscleCount As Int = 0
+	Dim MaxOkMuscleCount As Int = 0
+	
+	For Each OneKey As String In AppCalibMap.Keys
+		Dim OneVal As CalibSensorData = AppCalibMap.Get(OneKey)
+		Dim OneKeyDisplay As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(OneKey)
+		If (IncludeTooLow Or OneVal.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK) Then
+			Msg.Append(OneKeyDisplay & " -> (" & NumberFormat(OneVal.MinVal, 1, 2) & ", " & NumberFormat(OneVal.MaxVal, 1, 2) & ")" & CRLF)
+		End If
+		TotalMuscleCount = TotalMuscleCount + 1
+		If (OneVal.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK) Then
+			MaxOkMuscleCount = MaxOkMuscleCount + 1
+		End If
+		
+	Next
+	
+	Msg.Append("---------------------------------" & CRLF)
+
+	If (IncludeSummary) Then
+		' give a summary line at the top of the message.
+		Msg.Insert(0, "Calibration values for " & MaxOkMuscleCount & " out of " & TotalMuscleCount & " sensors."  & CRLF & CRLF)
+	End If
+
+	Return Msg.ToString
+End Sub
+
+
+' Attempt to set the calibration for device 1 if it is connected.
+' AppSensorCalibMap Is an application calibration map that specifies the calib data
+' ReadBack specifies if after writing a value a read should be done which will 
+'          trigger an asynchronous callback to be called if it was set during 
+'          when CI_CoreInterface.ManagerX_Connected
+Public Sub SetCalibrationDev1(AppSensorCalibMap As Map, ReadBack As Boolean)
+	
+	If (Not(CI_CoreInterface.IsDev1Connected)) Then
+		ImpLog.LogInfo("CalibrationHelper - SetCalibrationDev1 - device not connected")
+		Return
+	End If
+	
+	Dim DevCalibMap As Map = Null
+
+	If (CI_CoreInterface.IsDev1Pants) Then
+		DevCalibMap = CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
+	Else If (CI_CoreInterface.IsDev1Shirt) Then
+		DevCalibMap = CreateTopDeviceCalibMap(AppSensorCalibMap, False)
+	End If
+
+	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
+		' The device calibration map was set for pants or shirt above
+		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap, ReadBack)
+	End If
+	
+End Sub
+
+' Attempt to set the calibration for device 1 if it is connected.
+' AppSensorCalibMap Is an application calibration map that specifies the calib data
+' ReadBack specifies if after writing a value a read should be done which will 
+'          trigger an asynchronous callback to be called if it was set during 
+'          when CI_CoreInterface.ManagerX_Connected
+Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean)
+	
+	If (Not(CI_CoreInterface.IsDev2Connected)) Then
+		ImpLog.LogInfo("CalibrationHelper - SetCalibrationDev2 - device not connected")
+		Return
+	End If
+	
+	Dim DevCalibMap As Map
+	DevCalibMap.Initialize
+	If (CI_CoreInterface.IsDev2Pants) Then
+		DevCalibMap = CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
+	Else If (CI_CoreInterface.IsDev2Shirt) Then
+		DevCalibMap = CreateTopDeviceCalibMap(AppSensorCalibMap, False)
+	End If
+	
+	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
+		' The device calibration map was set for pants or shirt above
+		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap, ReadBack)
+	End If
+	
+End Sub
+
+
+' Sets up an Application Sensor Calibration Map by reading the default map and then 
+' reading the athlete specific app calib map (if exists) and the overwriting any default 
+' values with athlete specific values.  Finally any adjustments needed are applied.
+' AppCalibMapToSet is the app calibration map that will be set. It must be initialized
+' prior to calling and will be cleared before returned.
+Public Sub SetupAppCalibMap(AppCalibMapToSet As Map) As Boolean
+	
+	AppCalibMapToSet.Clear
+	
+	' Get the current default app sensor calibration Map then make any adjustments
+	' and keep the result locally in AppSensorCalibMap.  After connection we will
+	' force these calibration values for each sensor.
+	Dim DefaultAppSensorCalibMap As Map = CreateDefaultAppCalibMap
+	If (DefaultAppSensorCalibMap == Null) Then
+		ImpLog.LogError("CalibrationHelper - SetupAppCalibMap could not load default app calibration map")
+		Return False
+	End If
+
+	' Get the athletes app calibration map if there is one.  if there isn't one
+	' then this will be an empty map.
+	Dim AthleteAppSensorCalibMap As Map
+	AthleteAppSensorCalibMap.Initialize
+	If (Not(AppVars.SettingsGetCalibUseDefault)) Then
+		' forcing to use only default sensor values
+		AthleteAppSensorCalibMap = Utilities.AthleteCurrentGetAppCalibMapFromDb(True)
+	End If
+	
+	ImpLog.LogInfo("PairingPage - SetupAppCalibMap - Athlete Calib Map has " & AthleteAppSensorCalibMap.Size & " entries")
+	
+	Dim MuscleNameIdList As List = SessionHelper.CreateFullMuscleNameIdList
+	For Each MusNameId As String In MuscleNameIdList
+		Dim DefaultCalibData As CalibSensorData
+		DefaultCalibData.Initialize
+		DefaultCalibData.MinVal = 0.0  ' will only be used if no value in default app calib map
+		DefaultCalibData.MaxVal = 0.0  ' will only be used if no value in default app calib map
+		If (DefaultAppSensorCalibMap.ContainsKey(MusNameId)) Then
+			DefaultCalibData = DefaultAppSensorCalibMap.Get(MusNameId)
+		End If
+		
+		AppCalibMapToSet.Put(MusNameId, DefaultCalibData)
+
+		If (AthleteAppSensorCalibMap.ContainsKey(MusNameId)) Then
+			' the athlete's app sensor calibration map has a value for this muscle
+			' so overwrite the default value that we wrote above
+			Dim AthCalibData As CalibSensorData = AthleteAppSensorCalibMap.Get(MusNameId)
+			If (AthCalibData.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK) Then
+				AppCalibMapToSet.Put(MusNameId, AthCalibData)
+			End If
+		End If
+	Next
+	
+	' we have all the values in the AppSensorCalibMap now we can make any adjustments
+	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
+	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
+	AdjustAppCalibMap(AppCalibMapToSet, MinMult, MaxMult)
+	
+	Return True
+End Sub
 

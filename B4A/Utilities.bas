@@ -202,6 +202,29 @@ Public Sub AthleteCurrentDeleteFromDb As Boolean
 	Return RetVal
 End Sub
 
+
+' Reads the current athlete's application calibration map if there is one
+' ReturnEmptyInsteadOfNull specifies if the subroutine should return an empty
+'    Map instead of Null if there was an error such as no map found or invalid format.
+' Returns an application calibration map as definied in CalibrationHelper
+'   if one exists.  Returns null if none exists
+Public Sub AthleteCurrentGetAppCalibMapFromDb(ReturnEmptyInsteadOfNull As Boolean) As Map
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	Dim RetCalibMap As Map = DataMgr.AthleteGetAppCalibMapForId(CurAthlete.GetAthleteId, ReturnEmptyInsteadOfNull)
+	Return RetCalibMap
+End Sub
+
+' Writes an application calibration map file to the data base for the 
+' current athlete.
+' AppCalibMap is an Application Calibration map, as defined in CalibrationHelper, that 
+'             will be saved to the DB
+' Returns True if works or false if does not work.
+Public Sub AthleteCurrentSaveAppCalibMapToDb(AppCalibMap As Map) As Boolean
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	Dim RetVal As Boolean = DataMgr.AthleteSaveAppCalibMapForId(CurAthlete.GetAthleteId, AppCalibMap)
+	Return RetVal
+End Sub
+
 ' get the current coach from persistent storage.  If there is not a persistent
 ' coach in the database then this method will clear out the CurCoach
 Private Sub CoachCurrentLoadFromDb() As Boolean

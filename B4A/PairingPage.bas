@@ -9,6 +9,7 @@ Sub Class_Globals
 	Private xui As XUI 'ignore
 	Private PairingStartTestButton As Button 'ignore
 	Private MenuHelper As PageMenuHelper
+	Private MENU_VIEW_APP_CALIBRATION As String = "View Calibration Map"
 	
 	
 	Private PairingLayoutMainPanel As Panel 'ignore
@@ -175,7 +176,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingStartTestButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
 	
 	MenuHelper.Initialize(Me)
-	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MenuHelper.MENU_ABOUT)
+	MenuHelper.SetItems(MENU_PAIRING_PAGE_ARR)
 	
 	PairingPageStatusEditText.Color = Colors.White
 	CheckDevicesTimer.Initialize("CheckDevicesTimer", 1000)
@@ -265,10 +267,17 @@ Private Sub StartStateConnectedDev1(ServicesList As List)
 	Dev1B4XImageView.Bitmap = CoreImageConnected
 	Dev1DisconnectLabelEnable(True)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
-		CI_CoreInterface.Manager1_Connected(ServicesList)
+		CI_CoreInterface.Manager1_Connected(ServicesList, Me)
 	End If
 End Sub
 
+
+' Called from CI_CoreInterface when calibration data is set or read
+Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)	
+	Dim MinStr As String = " Min: " & NumberFormat(FullCalibData.MinVal, 1, 2)
+	Dim MaxStr As String = " Max: " & NumberFormat(FullCalibData.MaxVal, 1, 2)
+	AddToStatusContent("Dev: " & FullCalibData.DevNum & " Sensor: " & FullCalibData.CalibSensorId & MinStr & MaxStr)
+End Sub
 
 ' Move to the connected to dev2 state.
 ' ServiceList should be the list received in Manager2_Connected if called from
@@ -279,7 +288,7 @@ Private Sub StartStateConnectedDev2(ServicesList As List)
 	Dev2B4XImageView.Bitmap = CoreImageConnected
 	Dev2DisconnectLabelEnable(True)
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
-		CI_CoreInterface.Manager2_Connected(ServicesList)
+		CI_CoreInterface.Manager2_Connected(ServicesList, Me)
 	End If
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
 		StartStateScanDev1
@@ -297,7 +306,7 @@ Private Sub StartStateConnectingDev1(DevId As String)
 	PairingDeviceCustomListView.Clear
 	ImpLog.LogInfo("Pairing Page connecting device 1 to ID: " & DevId)
 	Dev1B4XImageView.Bitmap = CoreImageConnecting
-	CI_CoreInterface.bleScanViewSelect(-1, DevId)
+	CI_CoreInterface.ConnectToFoundDevice(DevId)
 	Dev1Id = DevId
 	Dev1DisplayId = DevId
 
@@ -310,7 +319,7 @@ Private Sub StartStateConnectingDev2(DevId As String)
 	PairingDeviceCustomListView.Clear
 	ImpLog.LogInfo("Pairing Page connecting device 2 to ID: " & DevId)
 	Dev2B4XImageView.Bitmap = CoreImageConnecting
-	CI_CoreInterface.bleScanViewSelect(-1, DevId)
+	CI_CoreInterface.ConnectToFoundDevice(DevId)
 	Dev2Id = DevId
 	Dev2DisplayId = DevId
 End Sub
@@ -577,13 +586,9 @@ Private Sub B4XPage_Appear
 	TicksAtFirstTry = 0
 	CheckDevicesTimer.Enabled = True
 	
-	' Get the current default app sensor calibration Map then make any adjustments
-	' and keep the result locally in AppSensorCalibMap.  After connection we will 
-	' force these calibration values for each sensor.
-	AppSensorCalibMap = CalibrationHelper.CreateDefaultAppCalibMap
-	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
-	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
-	CalibrationHelper.AdjustAppCalibMap(AppSensorCalibMap, MinMult, MaxMult)
+	
+	CalibrationHelper.SetupAppCalibMap(AppSensorCalibMap)
+	'Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
 		AddToStatusContent("One or more devices not yet connected")
@@ -596,6 +601,19 @@ Private Sub B4XPage_Appear
 	UpdateDev1Status
 	UpdateDev2Status
 End Sub
+
+
+' Call like this: 
+'    Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+' If Result is Always True there is nothing to cancel
+Private Sub ShowCurrentCalibMessage As ResumableSub
+	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppSensorCalibMap, False, True)
+	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, "Calibration Values", "OK", "", "", Null)
+	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
+	Return True
+End Sub
+
+
 
 ' Called whenever the page disappears
 Private Sub B4XPage_Disappear
@@ -612,7 +630,13 @@ End Sub
 
 ' handles the menu clicks
 Sub b4xpage_MenuClick(Tag As String)
-	MenuHelper.HandleClick(Tag)
+	If (Not(MenuHelper.HandleClick(Tag))) Then
+		If (Tag == MENU_VIEW_APP_CALIBRATION) Then
+			Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+		Else
+			ImpLog.LogError("PairingPage - Unexpected menu item: " & Tag)
+		End If
+	End If
 End Sub
 
 
@@ -786,20 +810,24 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
-		Dim DevCalibMap As Map
-		'DevCalibMap.Initialize
-		If (CI_CoreInterface.IsDev1Pants) Then
-			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
-		Else If (CI_CoreInterface.IsDev1Shirt) Then
-			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
-		End If
-
-		If (AppVars.SettingsGetCalibUseDefault) Then
-			CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap)
-		End If
-
+		 
+		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False)
+		
 	End If
-	
+
+'	Dim CalibSensorMap As Map = CI_CoreInterface.CalibGetAllSensorDataDev1.As(Map)
+'	If (CalibSensorMap <> Null) Then
+'		If (CalibSensorMap.IsInitialized) Then
+'			AddToStatusContent("Sensor Calibration Map: ")
+'			For Each OneKey As Int In CalibSensorMap.Keys
+'				Dim OneCalibData As CalibSensorData = CalibSensorMap.Get(OneKey)
+'				Dim MinStr As String = " Min: " & NumberFormat(OneCalibData.MinVal, 1, 2)
+'				Dim MaxStr As String = " Max: " & NumberFormat(OneCalibData.MaxVal, 1, 2)
+'				AddToStatusContent("SensorID: " & OneKey & MinStr & MaxStr)
+'			Next
+'		End If
+'	End If
+
 	UpdateDev1Status
 End Sub
 
@@ -871,20 +899,8 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 			Dev2BatLevelB4XImageView.mBase.Visible = False
 		End If
 		
-		Dim DevCalibMap As Map
-		DevCalibMap.Initialize
-		If (CI_CoreInterface.IsDev2Pants) Then
-			DevCalibMap = CalibrationHelper.CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
-		Else If (CI_CoreInterface.IsDev2Shirt) Then
-			DevCalibMap = CalibrationHelper.CreateTopDeviceCalibMap(AppSensorCalibMap, False)
-		End If
+		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False)
 		
-		If (AppVars.SettingsGetCalibUseDefault) Then
-			CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap)
-		End If
-		'CI_CoreInterface.CalibSetAllSensorData(2, 0.0, 0.0)
-
-
 	End If
 	UpdateDev2Status
 	

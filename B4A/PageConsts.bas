@@ -89,6 +89,8 @@ Sub Process_Globals
 	Public LICENSE_LAYOUT_NAME As String = "LicenseLayout"   ' use for LoadLayout
 	Public LICENSE_PAGE_TITLE As String = "License"      	 ' use for SetTitle
 
-	
+	Public CALIBRATE_PAGE_ID As String = "CalibratePage"	   ' use for AddPage, ShowPage etc
+	Public CALIBRATE_LAYOUT_NAME As String = "CalibrateLayout" ' Use for LoadLayout
+	Public CALIBRATE_PAGE_TITLE As String = "Calibration"      ' use for SetTitle
 End Sub
 
