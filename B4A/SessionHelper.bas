@@ -1388,30 +1388,39 @@ End Sub
 
 ' Gets the muscle name ID for passed universal muscle ID for the default 
 ' mapping (hitting or pitching)
+' UniversalMuscleId is the universal muscle ID to find the muscle name Id for
 ' Returns the muscle Name ID if worked or empty string if didn't work.
 Public Sub UniversalMuscleIdGetNameIdDefault(UniversalMuscleId As Int) As String
 	If (UnivMuscleIdToMuscleNameIdDefaultMap.ContainsKey(UniversalMuscleId)) Then
-		UnivMuscleIdToMuscleNameIdDefaultMap.Get(UniversalMuscleId)
+		Return UnivMuscleIdToMuscleNameIdDefaultMap.Get(UniversalMuscleId)
 	Else
 		Return ""
 	End If
 End Sub
 
-' Get a list of key value pairs for hitting muscle id and name
-'Public Sub CreateHittingMuscleIdNamePairList As List
-'	Dim RetList As List
-'	RetList.Initialize
-'	
-'	For Each MuscleId As Int In MuscleIdToNameHittingMap.Keys
-'		Dim OnePair As MuscleIdNamePair
-'		OnePair.Initialize
-'		OnePair.MuscleId = MuscleId
-'		OnePair.MuscleName = MuscleIdToNameHittingMap.Get(MuscleId)
-'		RetList.Add(OnePair)
-'	Next
-'	
-'	Return RetList
-'End Sub
+
+' Gets the muscle name ID for passed universal muscle ID for the hitting mapping 
+' UniversalMuscleId is the universal muscle ID to find the muscle name Id for
+' Returns the muscle Name ID if worked or empty string if didn't work.
+Public Sub UniversalMuscleIdGetNameIdHitting(UniversalMuscleId As Int) As String 
+	If (UnivMuscleIdToMuscleNameIdHittingMap.ContainsKey(UniversalMuscleId)) Then
+		Return UnivMuscleIdToMuscleNameIdHittingMap.Get(UniversalMuscleId)
+	Else
+		Return ""
+	End If
+End Sub
+
+' Gets the muscle name ID for passed universal muscle ID for the pitching mapping 
+' UniversalMuscleId is the universal muscle ID to find the muscle name Id for
+' Returns the muscle Name ID if worked or empty string if didn't work.
+Public Sub UniversalMuscleIdGetNameIdPitching(UniversalMuscleId As Int) As String
+	If (UnivMuscleIdToMuscleNameIdPitchingMap.ContainsKey(UniversalMuscleId)) Then
+		Return UnivMuscleIdToMuscleNameIdPitchingMap.Get(UniversalMuscleId)
+	Else
+		Return ""
+	End If
+End Sub
+
 
 ' Translates the Top Sensor Id to a front avatar muscle Id if possible.
 ' if there is no corresponding front avatar muscle Id then FT_INVALID

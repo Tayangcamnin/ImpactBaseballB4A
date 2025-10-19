@@ -1652,7 +1652,7 @@ End Sub
 ' This may be time consuming.  Its main use is to create session brief
 ' files when the app is upgraded and the previous version of the 
 ' data manager did not utilize session brief files.
-Private Sub BuildSessionBriefFileForAthlete(Ath As Athlete) As Boolean
+Private Sub BuildSessionBriefFileForAthlete(Ath As Athlete) As Boolean 'ignore
 	Return BuildSessionBriefFileForAthleteId(Ath.GetAthleteId)
 End Sub
 

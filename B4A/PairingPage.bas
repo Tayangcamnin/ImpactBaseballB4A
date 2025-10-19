@@ -10,7 +10,7 @@ Sub Class_Globals
 	Private PairingStartTestButton As Button 'ignore
 	Private MenuHelper As PageMenuHelper
 	Private MENU_VIEW_APP_CALIBRATION As String = "View Calibration Map"
-	
+	Private MENU_READ_DEVICE_CALIBRATION As String = "Read Device Calibration"
 	
 	Private PairingLayoutMainPanel As Panel 'ignore
 	Private PairingPagePersistentInstructionsLabel As Label 'ignore
@@ -176,7 +176,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingStartTestButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
 	
 	MenuHelper.Initialize(Me)
-	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MenuHelper.MENU_ABOUT)
+	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MENU_READ_DEVICE_CALIBRATION, MenuHelper.MENU_ABOUT)
 	MenuHelper.SetItems(MENU_PAIRING_PAGE_ARR)
 	
 	PairingPageStatusEditText.Color = Colors.White
@@ -633,6 +633,10 @@ Sub b4xpage_MenuClick(Tag As String)
 	If (Not(MenuHelper.HandleClick(Tag))) Then
 		If (Tag == MENU_VIEW_APP_CALIBRATION) Then
 			Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+		Else If (Tag == MENU_READ_DEVICE_CALIBRATION) Then
+			PairingPageStatusEditText.Visible = True
+			CI_CoreInterface.CalibReadAllSensorDataDev1Async
+			CI_CoreInterface.CalibReadAllSensorDataDev2Async
 		Else
 			ImpLog.LogError("PairingPage - Unexpected menu item: " & Tag)
 		End If

@@ -187,7 +187,7 @@ End Sub
 ' Find and return the average muscle level for a muscle name
 ' MuscleName is the name of the muscle for which a level will be found
 ' Returns a muscle level from AppConsts.MUSCLE_LEVEL_XXX
-Private Sub MuscleAvgMaxLevel(MuscleName As String) As Int
+Private Sub MuscleAvgMaxLevel(MuscleName As String) As Int 'ignore
 	Dim UniversalMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleName)
 	Dim AvgMuscleMax As Int = -1
 	AvgMuscleMax = SessionHelper.UniversalMuscleIdValue(UniversalMuscleId, AvgOfMaxTop, AvgOfMaxBottom)
