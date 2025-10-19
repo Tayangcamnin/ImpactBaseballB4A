@@ -8,7 +8,7 @@ Sub Class_Globals
 	Private AthId As String
 	Private Ath As Athlete
 	Private CompletedInit As Boolean = False
-	Private CompletedAnalysis As Boolean = False
+	'Private CompletedAnalysis As Boolean = False
 	
 	Public DATA_ID_IMPACT_SCORE As Int = 1
 	Private ImpactScore As Double = 0.0
@@ -80,11 +80,11 @@ Public Sub AnalyzeNowAsync As Boolean
 '		Return False
 '	End If
 	
-	CompletedAnalysis = False
+	'CompletedAnalysis = False
 	ClearAnalyzedResults
 	AnalyzeSessionsAsync
 	AnalyzeAthletesAsync
-	CompletedAnalysis = True
+	'CompletedAnalysis = True
 	
 '	AnalyzingLock.Unlock
 	Return True

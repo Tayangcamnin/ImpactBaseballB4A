@@ -266,25 +266,6 @@ Public Sub DeviceMapToAppMap(DevCalibMap As Map) As Map
 	Dim AppCalibMap As Map
 	AppCalibMap.Initialize
 	
-'	Dim TopCalibSensorId As Int
-'	For TopCalibSensorId = CI_CoreInterface.SENSOR_CALIB_ID_TOP_FIRST To CI_CoreInterface.SENSOR_CALIB_ID_TOP_LAST
-'		If (DevCalibMap.ContainsKey(TopCalibSensorId)) Then
-'			Dim OneCalibData As CalibSensorData = DevCalibMap.Get(TopCalibSensorId)
-'			Dim CopyOfCalibData As CalibSensorData
-'			CopyOfCalibData.Initialize
-'			CopyOfCalibData.MinVal = OneCalibData.MinVal
-'			CopyOfCalibData.MaxVal = OneCalibData.MaxVal
-'			
-'			Dim UnivMuscleId As Int = TopCalibSensorId
-'			
-'			Dim OneKey As String = SessionHelper.UniversalMuscleIdGetNameIdDefault(TopCalibSensorId)
-'			
-'			SessionHelper.UniversalMuscleGetIdForNameDefault
-'			
-'			AppCalibMap.Put(OneKey, CopyOfCalibData)
-'		End If
-'	Next
-	
 	Dim MuscleNameIdList As List = SessionHelper.CreateFullMuscleNameIdList
 	For Each MuscleNameId As String In MuscleNameIdList
 		Dim UnivMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameId)

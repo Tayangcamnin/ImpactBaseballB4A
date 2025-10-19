@@ -2127,7 +2127,7 @@ Public Sub CalibSetSensorData(DevId As Int, SensorCalibId As Int, MinVal As Floa
 	If (ReadBack) Then
 		' query the core device for its calibration data so that the new calibration data is
 		' cached in our Dev1SensorCalibMap and Dev2SensorCalibMap
-		CalibForceRefreshForDeviceAndSensor(DevId, SensorCalibId)
+		CalibReadForDeviceAndSensor(DevId, SensorCalibId)
 	End If
 		
 	Return True
@@ -2213,16 +2213,50 @@ Public Sub CalibClearAllSensorData(DevId As Int, ReadBack As Boolean) As Boolean
 		Return False
 	End If
 
-	'Dev1SensorCalibMap.Clear
-	Dim SubRetVal As Boolean
-	Dim RetVal As Boolean = True
-	For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1
-		SubRetVal = CalibClearSensorData(DevId, SensorCalibId, ReadBack)
-		RetVal = RetVal And SubRetVal
-	Next
+	Try 
+		Dim SubRetVal As Boolean
+		Dim RetVal As Boolean = True
+		For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1
+			SubRetVal = CalibClearSensorData(DevId, SensorCalibId, ReadBack)
+			RetVal = RetVal And SubRetVal
+		Next
+
+	Catch
+		Log(LastException)
+		LogBleWarn("CI_CoreInterface - CalibClearSensorData - caught exception: " & LastException.Message)
+		Return False
+	End Try
+
 	Return RetVal
 End Sub
 
+' Same as the CalibClearAllSensorData subroutine except the cpu is given up 
+' between calls so that the UI doesn't hang.
+' ReadBack if true then after writing the data it will be read back
+'          and the values read will be available in ObjCallBackX
+Public Sub CalibClearAllSensorDataAsync(DevId As Int, ReadBack As Boolean) As ResumableSub
+	If ((DevId <> 1) And (DevId <> 2)) Then
+		LogBleError("CalibClearAllSensorData - Invalid Device ID")
+		Return False
+	End If
+
+	Try 
+		Dim SubRetVal As Boolean
+		Dim RetVal As Boolean = True
+		For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1
+			SubRetVal = CalibClearSensorData(DevId, SensorCalibId, ReadBack)
+			RetVal = RetVal And SubRetVal
+			Sleep(0)
+		Next
+
+	Catch
+		Log(LastException)
+		LogBleWarn("CI_CoreInterface - CalibClearSensorData - caught exception: " & LastException.Message)
+		Return False
+	End Try
+
+	Return RetVal
+End Sub
 
 ' Set all sensor calibration data for specified device to specified
 ' min and max values.  This will result in the cached sensor calibration 
@@ -2475,7 +2509,7 @@ End Sub
 '       valid values are 1 or 2
 ' SensorCalibId is the sensor calibration ID on the device for which calib
 '               data will be refreshed.  Valid values are 0 - (SENSOR_CALIB_COUNT-1)
-Private Sub CalibForceRefreshForDeviceAndSensor(DevId As Int, SensorCalibId As Int)
+Private Sub CalibReadForDeviceAndSensor(DevId As Int, SensorCalibId As Int)
 	Dim RetData As CalibSensorData
 	RetData.Initialize
 	
@@ -2489,40 +2523,117 @@ Private Sub CalibForceRefreshForDeviceAndSensor(DevId As Int, SensorCalibId As I
 End Sub
 
 
-'' Force a refresh of the cached calibration data by querying for data 
-'' on all the sensors of core device 1
-'Private Sub CalibForceRefreshAllSensorDataDev1
-'	Dev1SensorCalibMap.Clear
-'	Dim DevId As Int = 1
-'	Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
-'	Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
-'	
-'	If (IsDev1Pants) Then
-'		FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
-'		LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
-'	End If
-'	For SensorId = FirstCalibSensorId To LastCalibSensorId
-'		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
-'	Next
-'End Sub
-'
-'' Force a refresh of the cached calibration data by querying for data 
-'' on all the sensors on core device 2
-'Private Sub CalibForceRefreshAllSensorDataDev2
-'	Dev2SensorCalibMap.Clear
-'	Dim DevId As Int = 2
-'	Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
-'	Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
-'	
-'	If (IsDev1Pants) Then
-'		FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
-'		LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
-'	End If
-'
-'	For SensorId = FirstCalibSensorId To LastCalibSensorId
-'		CalibForceRefreshForDeviceAndSensor(DevId, SensorId)
-'	Next
-'End Sub
+' Read all sensor calibration data for device 1.  The data read will be passed 
+' back asynchronously via the CallBackObj1 mechanism when it is available.
+' If CallBackObj1 wasn't set during Manager1_Connected then the sensor data
+' will be read from the core device but the values will not be available.
+' Returns true if sent the read command for all sensor IDs, returns false
+' if couldn't send all read commands (device not connected maybe)
+Public Sub CalibReadAllSensorDataDev1 As Boolean
+	Try
+		Dim DevId As Int = 1
+		Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
+		Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
+		
+		If (IsDev1Pants) Then
+			FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
+			LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
+		End If
+		For SensorId = FirstCalibSensorId To LastCalibSensorId
+			CalibReadForDeviceAndSensor(DevId, SensorId)
+		Next
+	Catch
+		Log(LastException)
+		LogBleError("CI-CoreInterface - CalibReadAllSensorDataDev1 - Exception caught: " & LastException.Message)
+		Return False
+	End Try
+
+	Return True
+End Sub
+
+
+' Same as CalibReadAllSensorDataDev1 but is resumable sub and 
+' will give up the processor between each sensor read command
+' so that the UI won't be held up
+Public Sub CalibReadAllSensorDataDev1Async As ResumableSub
+	Try
+		Dim DevId As Int = 1
+		Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
+		Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
+		
+		If (IsDev1Pants) Then
+			FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
+			LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
+		End If
+		For SensorId = FirstCalibSensorId To LastCalibSensorId
+			CalibReadForDeviceAndSensor(DevId, SensorId)
+			Sleep(0)
+		Next
+	Catch
+		Log(LastException)
+		LogBleError("CI-CoreInterface - CalibReadAllSensorDataDev1Async - Exception caught: " & LastException.Message)
+		Return False
+	End Try
+
+	Return True
+End Sub
+
+
+
+
+' Read all sensor calibration data for device 2.  The data read will be passed 
+' back asynchronously via the CallBackObj2 mechanism when it is available.
+' If CallBackObj2 wasn't set during Manager2_Connected then the sensor data
+' will be read from the core device but the values will not be available.
+Public Sub CalibReadAllSensorDataDev2 As Boolean
+	Try
+		Dim DevId As Int = 2
+		Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
+		Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
+		
+		If (IsDev2Pants) Then
+			FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
+			LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
+		End If
+
+		For SensorId = FirstCalibSensorId To LastCalibSensorId
+			CalibReadForDeviceAndSensor(DevId, SensorId)
+		Next
+	Catch
+		Log(LastException)
+		LogBleError("CI-CoreInterface - CalibReadAllSensorDataDev2 - Exception caught: " & LastException.Message)
+		Return False
+	End Try
+	Return True
+End Sub
+
+
+' Same as CalibReadAllSensorDataDev2 but is resumable sub and 
+' will give up the processor between each sensor read command
+' so that the UI won't be held up
+Public Sub CalibReadAllSensorDataDev2Async As ResumableSub
+	Try
+		Dim DevId As Int = 2
+		Dim FirstCalibSensorId As Int = SENSOR_CALIB_ID_TOP_FIRST
+		Dim LastCalibSensorId As Int = SENSOR_CALIB_ID_TOP_LAST
+		
+		If (IsDev2Pants) Then
+			FirstCalibSensorId = SENSOR_CALIB_ID_BOTTOM_FIRST
+			LastCalibSensorId = SENSOR_CALIB_ID_BOTTOM_LAST
+		End If
+
+		For SensorId = FirstCalibSensorId To LastCalibSensorId
+			CalibReadForDeviceAndSensor(DevId, SensorId)
+			Sleep(0)
+		Next
+	Catch
+		Log(LastException)
+		LogBleError("CI-CoreInterface - CalibReadAllSensorDataDev2Async - Exception caught: " & LastException.Message)
+		Return False
+	End Try
+	Return True
+End Sub
+
 
 
 ' moved Subroutine from GroupCalibrationManager to here.

@@ -214,6 +214,7 @@ Public Sub AthleteCurrentGetAppCalibMapFromDb(ReturnEmptyInsteadOfNull As Boolea
 	Return RetCalibMap
 End Sub
 
+
 ' Writes an application calibration map file to the data base for the 
 ' current athlete.
 ' AppCalibMap is an Application Calibration map, as defined in CalibrationHelper, that 
@@ -224,6 +225,17 @@ Public Sub AthleteCurrentSaveAppCalibMapToDb(AppCalibMap As Map) As Boolean
 	Dim RetVal As Boolean = DataMgr.AthleteSaveAppCalibMapForId(CurAthlete.GetAthleteId, AppCalibMap)
 	Return RetVal
 End Sub
+
+
+' deletes the application calibration map file from the database for the 
+' current athlete.
+' Returns True if works or false if does not work.
+Public Sub AthleteCurrentDeleteAppCalibMapFromDb As Boolean
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	Dim RetVal As Boolean = DataMgr.AthleteDeleteAppCalibMapForId(CurAthlete.GetAthleteId)
+	Return RetVal
+End Sub
+
 
 ' get the current coach from persistent storage.  If there is not a persistent
 ' coach in the database then this method will clear out the CurCoach
