@@ -634,9 +634,17 @@ Sub b4xpage_MenuClick(Tag As String)
 		If (Tag == MENU_VIEW_APP_CALIBRATION) Then
 			Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
 		Else If (Tag == MENU_READ_DEVICE_CALIBRATION) Then
-			PairingPageStatusEditText.Visible = True
-			CI_CoreInterface.CalibReadAllSensorDataDev1Async
-			CI_CoreInterface.CalibReadAllSensorDataDev2Async
+			If ((Not(CI_CoreInterface.IsDev1Connected)) And (Not(CI_CoreInterface.IsDev2Connected))) Then
+				' neither device is connected, alert the user.
+				ImpToast.ShowWarning(Root, "No devices connected.")
+			Else
+				' at least one device connected, show the status box in case its hidden and 
+				' then query each device. The callback function CalibDataReceived get the calibration
+				' data and display in the status box.
+				PairingPageStatusEditText.Visible = True
+				CI_CoreInterface.CalibReadAllSensorDataDev1Async
+				CI_CoreInterface.CalibReadAllSensorDataDev2Async
+			End If
 		Else
 			ImpLog.LogError("PairingPage - Unexpected menu item: " & Tag)
 		End If
@@ -815,6 +823,7 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
 		 
+		AddToStatusContent("Writing calibration device 1")
 		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False)
 		
 	End If
@@ -903,6 +912,7 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 			Dev2BatLevelB4XImageView.mBase.Visible = False
 		End If
 		
+		AddToStatusContent("Writing calibration device 2")
 		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False)
 		
 	End If

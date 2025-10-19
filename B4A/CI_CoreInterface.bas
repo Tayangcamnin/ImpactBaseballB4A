@@ -2602,8 +2602,6 @@ End Sub
 
 
 
-
-
 ' moved Subroutine from GroupCalibrationManager to here.
 ' Build list of frames to apply stats (avgMin/avgMax) for a set of muscles
 ' Convert a stats map (as returned by ComputeStats) into CMD frames to send to the device.
