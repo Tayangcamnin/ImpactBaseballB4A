@@ -607,7 +607,7 @@ End Sub
 '    Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
 ' If Result is Always True there is nothing to cancel
 Private Sub ShowCurrentCalibMessage As ResumableSub
-	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppSensorCalibMap, True, True)
+	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppSensorCalibMap, False, True)
 	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, "Calibration Values", "OK", "", "", Null)
 	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
 	Return True

@@ -135,7 +135,7 @@ End Sub
 ' If Result is Always True there is nothing to cancel
 Private Sub ShowCurrentCalibMessage As ResumableSub
 	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(CapturedAppCalibMap, True, True)
-	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, "Calibration Values", "OK", "", "", Null)
+	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, "Captured Calibration Values", "OK", "", "", Null)
 	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
 	Return True
 End Sub
@@ -148,7 +148,7 @@ End Sub
 ' It will be False if it should not be saved
 Private Sub ConfirmSaveCalibMessage As ResumableSub
 	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(CapturedAppCalibMap, False, False)
-	Dim ConfirmStr As String = "Tap OK below to save these calibration values." & CRLF & CRLF & MsgStr
+	Dim ConfirmStr As String = "Tap OK below to save these calibration values.  Any existing calibration will be overwritten." & CRLF & CRLF & MsgStr
 	Dim CalibMsgBox As Object = xui.Msgbox2Async(ConfirmStr, "Save Calibration", "OK", "Cancel", "", Null)
 	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
 	
@@ -358,6 +358,10 @@ Private Sub CalibrateSaveLabel_Click
 		' User wants to save the calibration map
 		If (Utilities.AthleteCurrentSaveAppCalibMapToDb(CapturedAppCalibMap)) Then
 			' worked
+			UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
+			UiHelper.LabelButtonEnable(CalibrateStopLabel, False)
+			UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
+
 			ImpToast.ShowSuccess(Root, "Calibration saved.")
 			
 			Dim AppCalibMap As Map
@@ -366,13 +370,10 @@ Private Sub CalibrateSaveLabel_Click
 				CalibrationHelper.SetCalibrationDev1(AppCalibMap, False)
 				CalibrationHelper.SetCalibrationDev2(AppCalibMap, False)
 			Else
-				ImpToast.ShowError(Root, "Could not update device, disconnect and reconnect devices.")				
+				ImpToast.ShowError(Root, "Saved, but could not update core devices, disconnect and reconnect devices.")				
 			End If
 			
 			
-			UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
-			UiHelper.LabelButtonEnable(CalibrateStopLabel, False)
-			UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
 		Else
 			' Error saving
 			ImpToast.ShowError(Root, "Error saving calibration")

@@ -2169,7 +2169,7 @@ Public Sub CalibSetSelectSensorData(DevId As Int, DeviceCalibMap As Map, ReadBac
 	For Each OneKey As Int In DeviceCalibMap.Keys
 		Dim CalibData As CalibSensorData = DeviceCalibMap.Get(OneKey)
 		SubVal = CalibSetSensorData(DevId, OneKey, CalibData.MinVal, CalibData.MaxVal, ReadBack)
-		RetVal = RetVal And SubVal   
+		RetVal = RetVal And SubVal
 	Next
 
 	Return RetVal

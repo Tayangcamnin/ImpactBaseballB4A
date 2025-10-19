@@ -523,10 +523,11 @@ Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean)
 End Sub
 
 
-' sets up the AppSensorCalibMap instance variable by reading the default map and then 
-' reading the athlete app calib map and the overwriting any default values with athlete
-' specific values.  Finally any adjustements needed are applied.
-' AppCalibMapToSet is the app calibration map that will be set. It must be initialized prior to calling
+' Sets up an Application Sensor Calibration Map by reading the default map and then 
+' reading the athlete specific app calib map (if exists) and the overwriting any default 
+' values with athlete specific values.  Finally any adjustments needed are applied.
+' AppCalibMapToSet is the app calibration map that will be set. It must be initialized
+' prior to calling and will be cleared before returned.
 Public Sub SetupAppCalibMap(AppCalibMapToSet As Map) As Boolean
 	
 	AppCalibMapToSet.Clear
