@@ -830,6 +830,32 @@ Public Sub AthleteSaveAppCalibMapForId(AthId As String, AppCalibMap As Map) As B
 End Sub
 
 
+Public Sub AthleteDeleteAppCalibMapForId(AthId As String) As Boolean
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
+		'  bad athlete ID return false
+		LogErrorDataMgr("DataManager - AthleteDeleteAppCalibMapForId - Bad Athlete ID")
+		Return False
+	End If
+
+	Dim AthDir As String = AthleteGetDirFullPathForId(AthId)
+	Dim AthAppCalibMapFileName As String = ATHLETE_APP_CALIB_MAP_FILE_NAME
+
+	If (File.Exists(AthDir, AthAppCalibMapFileName)) Then
+		File.Delete(AthDir, AthAppCalibMapFileName)
+	Else
+		' No file exists with this name in this directory
+		LogInfoDataMgr("DataManager - AthleteDeleteAppCalibMapForId - No athlete app calibration map file exists")
+	End If
+
+	If (File.Exists(AthDir, AthAppCalibMapFileName)) Then
+		' for some reason the file still exists??
+		LogErrorDataMgr("DataManager - AthleteDeleteAppCalibMapForId - Could not delete athlete app calibration map file")
+		Return False
+	End If
+
+	Return True	
+End Sub
+
 
 ' Creates new data object to the persistent storage using the Id in the object as its ID
 ' if this object already exists (based on ID in the object) then 

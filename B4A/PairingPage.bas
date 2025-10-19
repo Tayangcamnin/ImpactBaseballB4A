@@ -11,6 +11,10 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	Private MENU_VIEW_APP_CALIBRATION As String = "View Calibration Map"
 	Private MENU_READ_DEVICE_CALIBRATION As String = "Read Device Calibration"
+	Private MENU_CLEAR_DEVICE_All_CALIBRATION As String = "Clear All Device Calibration"
+	Private MENU_CLEAR_DEVICE_1_CALIBRATION As String = "Clear Device 1 Calibration"
+	Private MENU_CLEAR_DEVICE_2_CALIBRATION As String = "Clear Device 2 Calibration"
+	Private MENU_APPLY_APP_CALIBRATION As String = "Apply Calibration Map"
 	
 	Private PairingLayoutMainPanel As Panel 'ignore
 	Private PairingPagePersistentInstructionsLabel As Label 'ignore
@@ -176,7 +180,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingStartTestButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
 	
 	MenuHelper.Initialize(Me)
-	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MENU_READ_DEVICE_CALIBRATION, MenuHelper.MENU_ABOUT)
+	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MENU_APPLY_APP_CALIBRATION, _
+															MENU_READ_DEVICE_CALIBRATION, MENU_CLEAR_DEVICE_All_CALIBRATION, MenuHelper.MENU_ABOUT)
 	MenuHelper.SetItems(MENU_PAIRING_PAGE_ARR)
 	
 	PairingPageStatusEditText.Color = Colors.White
@@ -645,6 +650,25 @@ Sub b4xpage_MenuClick(Tag As String)
 				CI_CoreInterface.CalibReadAllSensorDataDev1Async
 				CI_CoreInterface.CalibReadAllSensorDataDev2Async
 			End If
+
+		Else If (Tag == MENU_CLEAR_DEVICE_All_CALIBRATION) Then
+			PairingPageStatusEditText.Visible = True
+			CI_CoreInterface.CalibClearAllSensorDataAsync(1, True)
+			CI_CoreInterface.CalibClearAllSensorDataAsync(2, True)
+
+		Else If (Tag == MENU_CLEAR_DEVICE_1_CALIBRATION) Then
+			PairingPageStatusEditText.Visible = True
+			CI_CoreInterface.CalibClearAllSensorDataAsync(1, True)
+
+		Else If (Tag == MENU_CLEAR_DEVICE_2_CALIBRATION) Then
+			PairingPageStatusEditText.Visible = True
+			CI_CoreInterface.CalibClearAllSensorDataAsync(2, True)
+
+		Else If (Tag == MENU_APPLY_APP_CALIBRATION) Then
+			CalibrationHelper.SetupAppCalibMap(AppSensorCalibMap)
+			CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False)
+			CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False)
+
 		Else
 			ImpLog.LogError("PairingPage - Unexpected menu item: " & Tag)
 		End If

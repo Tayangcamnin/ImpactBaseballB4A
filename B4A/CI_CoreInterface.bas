@@ -2213,16 +2213,50 @@ Public Sub CalibClearAllSensorData(DevId As Int, ReadBack As Boolean) As Boolean
 		Return False
 	End If
 
-	'Dev1SensorCalibMap.Clear
-	Dim SubRetVal As Boolean
-	Dim RetVal As Boolean = True
-	For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1
-		SubRetVal = CalibClearSensorData(DevId, SensorCalibId, ReadBack)
-		RetVal = RetVal And SubRetVal
-	Next
+	Try 
+		Dim SubRetVal As Boolean
+		Dim RetVal As Boolean = True
+		For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1
+			SubRetVal = CalibClearSensorData(DevId, SensorCalibId, ReadBack)
+			RetVal = RetVal And SubRetVal
+		Next
+
+	Catch
+		Log(LastException)
+		LogBleWarn("CI_CoreInterface - CalibClearSensorData - caught exception: " & LastException.Message)
+		Return False
+	End Try
+
 	Return RetVal
 End Sub
 
+' Same as the CalibClearAllSensorData subroutine except the cpu is given up 
+' between calls so that the UI doesn't hang.
+' ReadBack if true then after writing the data it will be read back
+'          and the values read will be available in ObjCallBackX
+Public Sub CalibClearAllSensorDataAsync(DevId As Int, ReadBack As Boolean) As ResumableSub
+	If ((DevId <> 1) And (DevId <> 2)) Then
+		LogBleError("CalibClearAllSensorData - Invalid Device ID")
+		Return False
+	End If
+
+	Try 
+		Dim SubRetVal As Boolean
+		Dim RetVal As Boolean = True
+		For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1
+			SubRetVal = CalibClearSensorData(DevId, SensorCalibId, ReadBack)
+			RetVal = RetVal And SubRetVal
+			Sleep(0)
+		Next
+
+	Catch
+		Log(LastException)
+		LogBleWarn("CI_CoreInterface - CalibClearSensorData - caught exception: " & LastException.Message)
+		Return False
+	End Try
+
+	Return RetVal
+End Sub
 
 ' Set all sensor calibration data for specified device to specified
 ' min and max values.  This will result in the cached sensor calibration 

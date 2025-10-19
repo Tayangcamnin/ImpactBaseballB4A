@@ -9,7 +9,9 @@ Sub Class_Globals
 	Private xui As XUI 'ignore
 	
 	Private MenuHelper As PageMenuHelper
-	Private Const MENU_VIEW_CAPTURED_CALIBRATION As String = "View Captured Calibration"
+	Private Const MENU_VIEW_CAPTURED_CALIBRATION As String = "View Captured Calibration Data"
+	Private Const MENU_DELETE_ATHLETE_CALIBRATION As String = "Clear Athlete Calibration Data"
+	Private Const MENU_VIEW_ATHLETE_CALIBRATION As String = "View Athlete Calibration Data"
 
 	Private CalibrateInstructionLabel As Label 'ignore
 	Private CalibrateStartLabel As Label 'ignore
@@ -52,7 +54,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	
-	Dim MENU_CALIB_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_CAPTURED_CALIBRATION, MenuHelper.MENU_ABOUT)
+	Dim MENU_CALIB_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_CAPTURED_CALIBRATION, _
+	                                                      MENU_VIEW_ATHLETE_CALIBRATION, MENU_DELETE_ATHLETE_CALIBRATION, MenuHelper.MENU_ABOUT)
 	MenuHelper.SetItems(MENU_CALIB_PAGE_ARR)
 	
 	CalibTimer.Initialize("CalibTimer", CALIB_TIMER_INTERVAL_MS)
@@ -96,6 +99,17 @@ Sub b4xpage_MenuClick(Tag As String)
 		If (Tag == MENU_VIEW_CAPTURED_CALIBRATION) Then
 			' user wants to see the currently captured calibration values.
 			Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
+			
+		Else If (Tag == MENU_DELETE_ATHLETE_CALIBRATION) Then
+			If (Utilities.AthleteCurrentDeleteAppCalibMapFromDb) Then
+				ImpToast.ShowSuccess(Root, "Athlete's calibration data deleted")
+			Else
+				ImpToast.ShowError(Root, "Could not delete Athlete's calibration data")
+			End If
+		Else If (Tag == MENU_VIEW_ATHLETE_CALIBRATION) Then
+			Dim AppCalibMap As Map = Utilities.AthleteCurrentGetAppCalibMapFromDb(True)
+			Wait For (ShowAppCalibMessage("Athlete Current Calibration Data", AppCalibMap)) Complete (Result As Boolean)
+		
 		Else
 			' unexpected menu item 
 			LogBleCalibError("CalibratePage - Unexpected menu item.")
@@ -136,6 +150,16 @@ End Sub
 Private Sub ShowCurrentCalibMessage As ResumableSub
 	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(CapturedAppCalibMap, True, True)
 	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, "Captured Calibration Values", "OK", "", "", Null)
+	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
+	Return True
+End Sub
+
+' Call like this: 
+'    Wait For (ShowAppCalibMessage(AppCalibMap)) Complete (Result As Boolean)
+' If Result is Always True there is nothing to cancel
+Private Sub ShowAppCalibMessage(TitleStr As String, AppCalibMap As Map) As ResumableSub
+	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppCalibMap, False, True)
+	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, TitleStr, "OK", "", "", Null)
 	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
 	Return True
 End Sub
