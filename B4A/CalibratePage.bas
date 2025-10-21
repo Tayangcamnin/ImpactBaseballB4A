@@ -388,16 +388,9 @@ Private Sub CalibrateSaveLabel_Click
 
 			ImpToast.ShowSuccess(Root, "Calibration saved.")
 			
-			Dim AppCalibMap As Map
-			AppCalibMap.Initialize
-			If (CalibrationHelper.SetupAppCalibMap(AppCalibMap)) Then
-				CalibrationHelper.SetCalibrationDev1(AppCalibMap, False)
-				CalibrationHelper.SetCalibrationDev2(AppCalibMap, False)
-			Else
-				ImpToast.ShowError(Root, "Saved, but could not update core devices, disconnect and reconnect devices.")				
+			If (Not(CalibrationHelper.AthleteCurrentCalib)) Then
+				ImpToast.ShowError(Root, "Could not update core devices.")
 			End If
-			
-			
 		Else
 			' Error saving
 			ImpToast.ShowError(Root, "Error saving calibration")

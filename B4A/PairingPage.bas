@@ -15,6 +15,7 @@ Sub Class_Globals
 	Private MENU_CLEAR_DEVICE_1_CALIBRATION As String = "Clear Device 1 Calibration"
 	Private MENU_CLEAR_DEVICE_2_CALIBRATION As String = "Clear Device 2 Calibration"
 	Private MENU_APPLY_APP_CALIBRATION As String = "Apply Calibration Map"
+	Private MENU_READ_DEVICE_FLAGS As String = "Read Device Flag Values"
 	
 	Private PairingLayoutMainPanel As Panel 'ignore
 	Private PairingPagePersistentInstructionsLabel As Label 'ignore
@@ -181,7 +182,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	MenuHelper.Initialize(Me)
 	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MENU_APPLY_APP_CALIBRATION, _
-															MENU_READ_DEVICE_CALIBRATION, MENU_CLEAR_DEVICE_All_CALIBRATION, MenuHelper.MENU_ABOUT)
+															MENU_READ_DEVICE_CALIBRATION, MENU_CLEAR_DEVICE_All_CALIBRATION, _
+															MENU_READ_DEVICE_FLAGS, MenuHelper.MENU_ABOUT)
 	MenuHelper.SetItems(MENU_PAIRING_PAGE_ARR)
 	
 	PairingPageStatusEditText.Color = Colors.White
@@ -282,6 +284,11 @@ Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)
 	Dim MinStr As String = " Min: " & NumberFormat(FullCalibData.MinVal, 1, 2)
 	Dim MaxStr As String = " Max: " & NumberFormat(FullCalibData.MaxVal, 1, 2)
 	AddToStatusContent("Dev: " & FullCalibData.DevNum & " Sensor: " & FullCalibData.CalibSensorId & MinStr & MaxStr)
+End Sub
+
+' Called from CI_CoreInterface when the flag value for a device is read.
+Public Sub CalibFlagValueReceived(DevNum As Int, FlagVal As Int)
+	AddToStatusContent("Dev: " & DevNum & " Device Flag Read: " & FlagVal)
 End Sub
 
 ' Move to the connected to dev2 state.
@@ -666,9 +673,16 @@ Sub b4xpage_MenuClick(Tag As String)
 
 		Else If (Tag == MENU_APPLY_APP_CALIBRATION) Then
 			CalibrationHelper.SetupAppCalibMap(AppSensorCalibMap)
-			CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False)
-			CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False)
+			If (Not(CalibrationHelper.AthleteCurrentCalib)) Then
+				ImpToast.ShowError(Root, "Could not update core devices.")
+			End If
 
+		Else If (Tag == MENU_READ_DEVICE_FLAGS) Then
+			PairingPageStatusEditText.Visible = True
+			CI_CoreInterface.CalibReadDeviceFlag(1)
+			CI_CoreInterface.CalibReadDeviceFlag(2)
+			
+			
 		Else
 			ImpLog.LogError("PairingPage - Unexpected menu item: " & Tag)
 		End If
@@ -848,7 +862,7 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		End If
 		 
 		AddToStatusContent("Writing calibration device 1")
-		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False)
+		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False, True)
 		
 	End If
 
@@ -937,7 +951,7 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		End If
 		
 		AddToStatusContent("Writing calibration device 2")
-		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False)
+		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False, True)
 		
 	End If
 	UpdateDev2Status

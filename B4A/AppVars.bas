@@ -90,6 +90,8 @@ Sub Process_Globals
 	Private Const KEY_CALIB_MAX_MULTIPLIER As String = "CalibMaxMult"
 	
 	Private Const KEY_CALIB_USE_DEFAULT As String = "CalibUseDefault"
+	
+	Private Const KEY_CALIB_DEV_FLAG_VAL As String = "CalibDevFlag"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -297,6 +299,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_CALIB_MAX_MULTIPLIER, AppConsts.CALIB_MAX_MULT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_USE_DEFAULT, AppConsts.CALIB_USE_DEFAULT_DEFAULT)
 	
+	SettingsDefaultMap.Put(KEY_CALIB_DEV_FLAG_VAL, AppConsts.CALIB_DEV_FLAG_VAL_DEFAULT)
+	
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -494,6 +498,20 @@ End Sub
 Public Sub SettingsSetMaxSessionsPerAthlete(NewVal As Int)
 	SettingsSetInt(KEY_SESSIONS_MAX_PER_ATHLETE, NewVal)
 End Sub
+
+
+
+' Gets and returns the current calibration device flag value to write
+Public Sub SettingsGetCalibrationDevFlag As Int
+	Return SettingsGetInt(KEY_CALIB_DEV_FLAG_VAL)
+End Sub
+
+' Sets the max sessions per athlete setting.  It will be persisted in settings file
+Public Sub SettingsSetCalibrationDevFlag(NewVal As Int)
+	SettingsSetInt(KEY_CALIB_DEV_FLAG_VAL, NewVal)
+End Sub
+
+
 
 ''''
 
