@@ -275,6 +275,7 @@ Private Sub StartStateConnectedDev1(ServicesList As List)
 	Dev1DisconnectLabelEnable(True)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager1_Connected(ServicesList, Me)
+		CI_CoreInterface.CalibReadDeviceFlag(1)
 	End If
 End Sub
 
@@ -301,6 +302,7 @@ Private Sub StartStateConnectedDev2(ServicesList As List)
 	Dev2DisconnectLabelEnable(True)
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager2_Connected(ServicesList, Me)
+		CI_CoreInterface.CalibReadDeviceFlag(2)
 	End If
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
 		StartStateScanDev1
@@ -815,7 +817,6 @@ End Sub
 
 Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
-	
 	Dev1HwVer = CI_CoreInterface.GetHwVerDev1
 	Dev1FwVer = CI_CoreInterface.GetFwVerDev1
 	Dev1BtVer = CI_CoreInterface.GetBtVerDev1
@@ -902,7 +903,6 @@ End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
-
 	Dev2HwVer = CI_CoreInterface.GetHwVerDev2
 	Dev2FwVer = CI_CoreInterface.GetFwVerDev2
 	Dev2BtVer = CI_CoreInterface.GetBtVerDev2
