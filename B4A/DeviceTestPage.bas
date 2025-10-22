@@ -177,6 +177,18 @@ Private Sub B4XPage_Appear
 	
 	UpdateAvatarTimer.Enabled = True
 	
+	Dim CalibPrompt As Boolean = AppVars.SettingsGetPromptIfNoAthleteCalib
+	If (CalibPrompt) Then
+		Dim AhtleteAppCalibMap As Map = Utilities.AthleteCurrentGetAppCalibMapFromDb(False)
+		If (AhtleteAppCalibMap == Null Or (Not(AhtleteAppCalibMap.IsInitialized))) Then
+			' prompt to calibrate
+			Wait For (ShowCalibratePrompt) Complete (Result As Boolean)
+			If (Result) Then
+				B4XPages.ShowPage(PageConsts.CALIBRATE_PAGE_ID)
+			End If
+		End If
+	End If
+	
 End Sub
 
 Private Sub B4XPage_Disappear
@@ -357,6 +369,30 @@ Private Sub ShowDisconnectMessage(DeviceNumber As Int) As ResumableSub
 	Return True
 
 End Sub
+
+' Call like this: 
+'    Wait For (ShowCalibratePrompt) Complete (Result As Boolean)
+' If Result is True then user wants to calibrate
+' If Result is False then user does not want to calibrate
+Private Sub ShowCalibratePrompt As ResumableSub
+	Dim PromptMsgBox As Object = xui.Msgbox2Async("Athlete has not calibrated yet, calibrate now? " & CRLF & _
+	                                              "The default calibration will be used until the athlete calibrates.", _
+												  "No Athlete Calibration", "Yes", "No, don't ask this", "No",  Null)
+	Wait For (PromptMsgBox) Msgbox_Result(Result As Int)
+	If (Result == xui.DialogResponse_Positive) Then
+		Return True
+	Else if (Result == xui.DialogResponse_Cancel) Then
+		' no and don't ask again
+		AppVars.SettingsSetPromptIfNoAthleteCalib(False)
+		Return False
+	Else if (Result == xui.DialogResponse_Negative) Then
+		Return False
+	End If
+	
+	Return True
+End Sub
+
+
 
 ''''''''''''''''''''' Subroutines for BLE comm with core device below here ''''''''''''''''''''''''''''''
 

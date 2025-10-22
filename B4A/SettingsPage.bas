@@ -71,8 +71,10 @@ Sub Class_Globals
 	Private SettingsCalibMaxMultLabel As Label
 	Private SettingsCalibMinMultEditText As EditText
 	Private SettingsCalibMaxMultEditText As EditText
-	Private SettingsUseDefaultCalibLabel As Label
-	Private SettingsUseDefaultCalibB4XSwitch As B4XSwitch		'ignore
+	'Private SettingsUseDefaultCalibLabel As Label
+	'Private SettingsUseDefaultCalibB4XSwitch As B4XSwitch		'ignore
+	Private SettingsPromptIfNoAthCalibLabel As Label
+	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch
 End Sub
 
 'You can add more parameters here.
@@ -195,11 +197,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	
 	' Calibration stuff
-	SettingsUseDefaultCalibLabel.Top = SettingsSensorConfigDescriptionLabel.Top + SettingsSensorConfigDescriptionLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
-	SettingsUseDefaultCalibB4XSwitch.mBase.Top = SettingsUseDefaultCalibLabel.Top
-	UiHelper.HorizCenterTwoInParent(SettingsUseDefaultCalibLabel, SettingsUseDefaultCalibB4XSwitch.mBase)
+	SettingsPromptIfNoAthCalibLabel.Top = SettingsSensorConfigDescriptionLabel.Top + SettingsSensorConfigDescriptionLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	SettingsPromptIfNoAthCalibB4XSwitch.mBase.Top = SettingsPromptIfNoAthCalibLabel.Top
+	UiHelper.HorizCenterTwoInParent(SettingsPromptIfNoAthCalibLabel, SettingsPromptIfNoAthCalibB4XSwitch.mBase)
 	
-	SettingsCalibMinMultLabel.Top = SettingsUseDefaultCalibLabel.Top + SettingsUseDefaultCalibLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	SettingsCalibMinMultLabel.Top = SettingsPromptIfNoAthCalibLabel.Top + SettingsPromptIfNoAthCalibLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	SettingsCalibMinMultEditText.Top = SettingsCalibMinMultLabel.Top
 	UiHelper.HorizCenterTwoInParent(SettingsCalibMinMultLabel, SettingsCalibMinMultEditText)
 
@@ -285,7 +287,7 @@ Private Sub SettingsToPage
 	SetSensorConfigLongDescription(SensorConfigVer)
 	
 	' use default calibration
-	SettingsUseDefaultCalibB4XSwitch.Value = AppVars.SettingsGetCalibUseDefault
+	SettingsPromptIfNoAthCalibB4XSwitch.Value = AppVars.SettingsGetPromptIfNoAthleteCalib
 
 	' default calibration Min Multipliers
 	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
@@ -349,8 +351,8 @@ Private Sub PageToSettings
 
 	AppVars.SettingsSetViewSessionShowScoreScale(SettingsShowScoreScaleB4XSwitch.Value)
 
-	' use default calibration
-	AppVars.SettingsSetCalibUseDefault(SettingsUseDefaultCalibB4XSwitch.Value)
+	' prompt if not athlete calibration
+	AppVars.SettingsSetPromptIfNoAthleteCalib(SettingsPromptIfNoAthCalibB4XSwitch.Value)
 
 	Dim MinMult As Double = SettingsCalibMinMultEditText.Text
 	AppVars.SettingsSetCalibMinMultiplier(MinMult)

@@ -281,7 +281,7 @@ Sub Process_Globals
 	Public Const CALIB_MAX_MULT_DEFAULT As Double = 1.0
 	Public Const CALIB_USE_DEFAULT_DEFAULT As Boolean = False
 	Public Const CALIB_DEV_FLAG_VAL_DEFAULT As Int = 65
-
+	Public Const PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT As Boolean = True
 
 	' Lowest calibration value that will be used 
 	Public Const CALIB_LOWEST_MAX_OK As Float = 2.0

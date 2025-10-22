@@ -92,6 +92,8 @@ Sub Process_Globals
 	Private Const KEY_CALIB_USE_DEFAULT As String = "CalibUseDefault"
 	
 	Private Const KEY_CALIB_DEV_FLAG_VAL As String = "CalibDevFlag"
+	
+	Private Const KEY_PROMPT_IF_NO_ATHLETE_CALIB As String = "PromptIfNoAthleteCalibration"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -167,7 +169,7 @@ Private Sub CheckAndUpdateInstalledVersion
 			
 		' Force EULA to be accepted with each build/release
 		SettingsMap.Put(KEY_EULA_ACCEPTED, False)
-		
+			
 		' Now set the new value for the installed version so that next time the app is executed
 		' we won't set these to their default values
 		SettingsSetInstalledDisplayStringVer(AppConsts.APP_VER_DISPLAY_STR)
@@ -298,8 +300,11 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_CALIB_MIN_MULTIPLIER, AppConsts.CALIB_MIN_MULT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_MAX_MULTIPLIER, AppConsts.CALIB_MAX_MULT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_USE_DEFAULT, AppConsts.CALIB_USE_DEFAULT_DEFAULT)
-	
+
 	SettingsDefaultMap.Put(KEY_CALIB_DEV_FLAG_VAL, AppConsts.CALIB_DEV_FLAG_VAL_DEFAULT)
+
+	SettingsDefaultMap.Put(KEY_PROMPT_IF_NO_ATHLETE_CALIB, AppConsts.PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT)
+
 	
 End Sub
 
@@ -451,6 +456,19 @@ End Sub
 
 ''''
 
+' Gets and returns the setting that specifies if we should
+' prompt to calibrate when athlete hasn't calibrated yet
+Public Sub SettingsGetPromptIfNoAthleteCalib As Boolean
+	Return SettingsGetBoolean(KEY_PROMPT_IF_NO_ATHLETE_CALIB)
+End Sub
+
+' Sets the setting that specifies if we should
+' prompt to calibrate when athlete hasn't calibrated yet
+Public Sub SettingsSetPromptIfNoAthleteCalib(NewVal As Boolean)
+	SettingsSetBoolean(KEY_PROMPT_IF_NO_ATHLETE_CALIB, NewVal)
+End Sub
+
+''''
 
 
 ' Gets and returns the current log level setting
