@@ -128,6 +128,9 @@ Public Sub InitAppVars
 	End If
 	CheckAndUpdateInstalledVersion
 	
+	' NPS DEBUGGING
+	SettingsMap.Put(KEY_CALIB_DEV_FLAG_VAL, AppConsts.CALIB_DEV_FLAG_VAL_DEFAULT)
+	
 	SettingsLog
 End Sub
 
@@ -169,7 +172,11 @@ Private Sub CheckAndUpdateInstalledVersion
 			
 		' Force EULA to be accepted with each build/release
 		SettingsMap.Put(KEY_EULA_ACCEPTED, False)
-			
+		
+		' set the calibration device flag to use for this version
+		SettingsMap.Put(KEY_CALIB_DEV_FLAG_VAL, AppConsts.CALIB_DEV_FLAG_VAL_DEFAULT)
+
+		
 		' Now set the new value for the installed version so that next time the app is executed
 		' we won't set these to their default values
 		SettingsSetInstalledDisplayStringVer(AppConsts.APP_VER_DISPLAY_STR)

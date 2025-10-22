@@ -105,22 +105,22 @@ Public Sub CreateSingleMuscleAppCalibMap(MuscleNameIdToTurnOn As String) As Map
 	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_CALF
 	
 	Dim MuscleNameIdToTest As String = MuscleNameIdToTurnOn
-	Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameIdToTest)
-	Dim UnivMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameIdToTest)
-	Dim SensorId As Int = -1
-	If (SessionHelper.UniversalMuscleIdIsTop(UnivMuscleId)) Then
-		SensorId = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivMuscleId)
-	Else
-		SensorId = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivMuscleId)
-	End If
+	'Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameIdToTest)
+'	Dim UnivMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameIdToTest)
+'	Dim SensorId As Int = -1
+'	If (SessionHelper.UniversalMuscleIdIsTop(UnivMuscleId)) Then
+'		SensorId = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivMuscleId)
+'	Else
+'		SensorId = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivMuscleId)
+'	End If
 	
-	Log("------------")
-	LogColor("Turning on only this muscle:", Colors.Red)
-	LogColor("  MuscleNameId: " & MuscleNameIdToTest, Colors.Red)
-	LogColor("  MuscleDisplayName: " & MuscleDisplayName, Colors.Red)
-	LogColor("  UniversalMuscleId: " & UnivMuscleId, Colors.Red)
-	LogColor("  SensorId: " & SensorId, Colors.Red)
-	Log("------------")
+'	Log("------------")
+'	LogColor("Turning on only this muscle:", Colors.Red)
+'	LogColor("  MuscleNameId: " & MuscleNameIdToTest, Colors.Red)
+'	LogColor("  MuscleDisplayName: " & MuscleDisplayName, Colors.Red)
+'	LogColor("  UniversalMuscleId: " & UnivMuscleId, Colors.Red)
+'	LogColor("  SensorId: " & SensorId, Colors.Red)
+'	Log("------------")
 	
 	
 	If (AppCalibMap.ContainsKey(MuscleNameIdToTest)) Then
@@ -131,7 +131,7 @@ Public Sub CreateSingleMuscleAppCalibMap(MuscleNameIdToTurnOn As String) As Map
 		OneCalibData.MaxVal = 800.0
 		AppCalibMap.Put(MuscleNameIdToTest, OneCalibData)
 	Else
-		LogColor("CalibrationHelper.CreateDefaultAppCalibMap MuscleNameIdToTest not found", Colors.Red)
+		ImpLog.LogError("CalibrationHelper.CreateDefaultAppCalibMap MuscleNameIdToTest not found")
 	End If
 
 	Return AppCalibMap	 
@@ -517,6 +517,8 @@ Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean, Set
 	
 	If (RetVal And SetFlag) Then
 		Dim FlagVal As Int = AppVars.SettingsGetCalibrationDevFlag
+		'LogColor("Dev 2 Flag Val to write: " & FlagVal, Colors.Red)
+
 		CI_CoreInterface.CalibWriteDeviceFlag(2, FlagVal)
 	End If
 	

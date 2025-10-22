@@ -708,7 +708,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 					
 				'''''''''''''''''''''''''''''''''''''''''''''''''''''
 				' NPS Calibration, added these commands
-				Else If cmd = COREDATA_FLAG_SHIRT Or cmd = COREDATA_FLAG_PANTS Then
+				Else If (cmd == COREDATA_FLAG_SHIRT) Or (cmd == COREDATA_FLAG_PANTS) Then
 					' Garment calibration flag: 4-byte payload (little-endian int, typically 0 or 1)
 					Log("Calibration flag resp (cmd=" & cmd & "): " & bc.HexFromBytes(inData))
 					Dim flagVal As Int = -1
@@ -718,6 +718,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						Dim b2 As Int = Bit.And(0xFF, inData(6))
 						Dim b3 As Int = Bit.And(0xFF, inData(7))
 						flagVal = Bit.Or(Bit.Or(Bit.Or(b0, Bit.ShiftLeft(b1, 8)), Bit.ShiftLeft(b2, 16)), Bit.ShiftLeft(b3, 24))
+						
 					Else If payloadLen >= 1 Then
 						flagVal = Bit.And(0xFF, inData(4))
 					End If
@@ -2668,20 +2669,59 @@ End Sub
 ' DevNum is the device number to set the flag it must be 1 or 2
 '        and this device must be connected for the subroutine to work
 ' FlagVal is the value to write to the device as the flag value.
+'Public Sub OrigCalibWriteDeviceFlag(DevNum As Int, FlagVal As Int) As Boolean
+'	Try
+'		If (Not(IsDevConnected(DevNum))) Then
+'			Return False
+'		End If
+'		Dim IsTop As Boolean = IsDevShirt(DevNum)
+'		LogColor("CalibWriteDeviceFlag - DevNum: " & DevNum & " IsTop: " & IsTop, Colors.Red)
+'		
+'		
+'		Dim FrameToWrite() As Byte = OrigBuildWriteCalibrationFlagFrame(IsTop, FlagVal)
+'		If (FrameToWrite == Null) Then
+'			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag Null Frame")
+'			Return False
+'		End If
+'		If (DevNum == 1) Then
+'			manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, FrameToWrite)
+'		Else If (DevNum == 2) Then
+'			manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, FrameToWrite)
+'		Else
+'			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag Invalid device number: " & DevNum)
+'			Return False
+'		End If
+'
+'	Catch
+'		Log(LastException)
+'		LogBleError("CI_CoreInterface - CalibWriteDeviceFlag exception caught: " & LastException.Message)
+'		Return False
+'	End Try
+'	Return True
+'End Sub
+
 Public Sub CalibWriteDeviceFlag(DevNum As Int, FlagVal As Int) As Boolean
 	Try
 		If (Not(IsDevConnected(DevNum))) Then
 			Return False
 		End If
-		Dim IsTop As Boolean = IsDevShirt(DevNum)
-		Dim FrameToWrite() As Byte = BuildWriteCalibrationFlagFrame(IsTop, FlagVal)
+'		If ((Slot <> 1) And (Slot <> 2)) Then
+'			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag Bad Slot")
+'			Return False
+'		End If
+		
+		'Dim IsTop As Boolean = IsDevShirt(DevNum)
+		'LogColor("CalibWriteDeviceFlag - DevNum: " & DevNum & " IsTop: " & IsTop, Colors.Red)
+		Dim SlotNum As Int = 1
+		
+		Dim FrameToWrite() As Byte = BuildWriteCalibrationFlagFrame(SlotNum, FlagVal)
 		If (FrameToWrite == Null) Then
 			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag Null Frame")
 			Return False
 		End If
-		If DevNum = 1 Then
+		If (DevNum == 1) Then
 			manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, FrameToWrite)
-		Else If DevNum = 2 Then
+		Else If (DevNum == 2) Then
 			manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, FrameToWrite)
 		Else
 			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag Invalid device number: " & DevNum)
@@ -2696,6 +2736,8 @@ Public Sub CalibWriteDeviceFlag(DevNum As Int, FlagVal As Int) As Boolean
 	Return True
 End Sub
 
+
+
 ' Each core device has 4 byte flag value that can be written and read.
 ' The device and its firmware doesn't seem to do anything with this value
 ' so we are assuming it can be used by the app for app specific purposes.
@@ -2706,20 +2748,52 @@ End Sub
 '        and this device must be connected for the subroutine to work
 ' Returns True if the read command was issued without a problem or
 '         False if there was a problem issuing the read command to the core
+'Public Sub OrigCalibReadDeviceFlag(DevNum As Int) As Boolean
+'	Try
+'		If (Not(IsDevConnected(DevNum))) Then
+'			Return False
+'		End If
+'		Dim IsTop As Boolean = IsDevShirt(DevNum)
+'		LogColor("CalibReadDeviceFlag - DevNum: " & DevNum & " IsTop: " & IsTop, Colors.Red)
+'		
+'		' Optionally read back to confirm
+'		Dim ReadFrame() As Byte = OrigBuildReadCalibrationFlagFrame(IsTop)
+'		If ReadFrame <> Null Then
+'			If (DevNum == 1) Then
+'				manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, ReadFrame)
+'			Else If (DevNum == 2) Then
+'				manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, ReadFrame)
+'			Else 
+'				LogBleError("CI_CoreInterface - CalibReadDeviceFlag Invalid device number: " & DevNum)
+'				Return False
+'			End If
+'		End If
+'
+'	Catch
+'		Log(LastException)
+'		LogBleError("CI_CoreInterface - CalibReadDeviceFlag exception caught: " & LastException.Message)
+'		Return False
+'	End Try
+'	
+'	Return True
+'End Sub
 Public Sub CalibReadDeviceFlag(DevNum As Int) As Boolean
 	Try
 		If (Not(IsDevConnected(DevNum))) Then
 			Return False
 		End If
-		Dim IsTop As Boolean = IsDevShirt(DevNum)
+		Dim SlotNum As Int = 1
 		
 		' Optionally read back to confirm
-		Dim ReadFrame() As Byte = BuildReadCalibrationFlagFrame(IsTop)
+		Dim ReadFrame() As Byte = BuildReadCalibrationFlagFrame(SlotNum)
 		If ReadFrame <> Null Then
-			If DevNum = 1 Then
+			If (DevNum == 1) Then
 				manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, ReadFrame)
-			Else
+			Else If (DevNum == 2) Then
 				manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, ReadFrame)
+			Else 
+				LogBleError("CI_CoreInterface - CalibReadDeviceFlag Invalid device number: " & DevNum)
+				Return False
 			End If
 		End If
 
@@ -2731,7 +2805,6 @@ Public Sub CalibReadDeviceFlag(DevNum As Int) As Boolean
 	
 	Return True
 End Sub
-
 
 ' moved Subroutine from GroupCalibrationManager to here.
 ' Build list of frames to apply stats (avgMin/avgMax) for a set of muscles
@@ -2768,14 +2841,27 @@ End Sub
 
 ' Builds the Read calibration flag Frame command For Shirt Or Pants
 ' Returns the Byte array that contains the Frame
-Private Sub BuildReadCalibrationFlagFrame(isShirt As Boolean) As Byte()
+'Private Sub OrigBuildReadCalibrationFlagFrame(isShirt As Boolean) As Byte()
+'	Dim cmd As Short
+'	If isShirt Then
+'		cmd = COREDATA_FLAG_SHIRT
+'	Else
+'		cmd = COREDATA_FLAG_PANTS
+'	End If
+'	Return CmdDataRead(cmd, 4)
+'End Sub
+
+Private Sub BuildReadCalibrationFlagFrame(SlotNum As Int) As Byte()
 	Dim cmd As Short
-	If isShirt Then
+	If (SlotNum == 1) Then
 		cmd = COREDATA_FLAG_SHIRT
-	Else
+	Else If (SlotNum == 2) Then
 		cmd = COREDATA_FLAG_PANTS
+	Else
+		LogBleError("CI_CoreInterface - BuildReadCalibrationFlagFrame")
+		Return Null
 	End If
-	Return CmdDataRead(cmd, 4)
+	Return CmdDataRead(cmd, 4) '1)
 End Sub
 
 ' Returns a 4-byte little-endian representation of a Float
@@ -2901,17 +2987,32 @@ End Sub
 ' Build a CMD write to set the garment calibration flag value (4-byte LE int)
 ' ForTop specifies if the command is for the top/shirt.  True indicates shirt, False 
 '        indicates bottom/pants
-Private Sub BuildWriteCalibrationFlagFrame(ForTop As Boolean, Value As Int) As Byte()
-	Dim cmd As Short
-	If ForTop Then
-		cmd = COREDATA_FLAG_SHIRT ' 78
-	Else
-		cmd = COREDATA_FLAG_PANTS ' 79
-	End If
-	Dim payload() As Byte = IntToLEBytes(Value)
-	Return CmdDataWriteParam(cmd, payload)
-End Sub
+'Private Sub OrigBuildWriteCalibrationFlagFrame(ForTop As Boolean, Value As Int) As Byte()
+'	Dim cmd As Short
+'	If ForTop Then
+'		cmd = COREDATA_FLAG_SHIRT ' 78
+'	Else
+'		cmd = COREDATA_FLAG_PANTS ' 79
+'	End If
+'	Dim payload() As Byte = IntToLEBytes(Value)
+'	Return CmdDataWriteParam(cmd, payload)
+'End Sub
 
+Private Sub BuildWriteCalibrationFlagFrame(SlotNum As Int, Value As Int) As Byte()
+	Dim cmd As Short
+	If (SlotNum == 1) Then
+		cmd = COREDATA_FLAG_SHIRT ' 78
+	Else If (SlotNum == 2) Then
+		cmd = COREDATA_FLAG_PANTS ' 79
+	Else 
+		LogBleError("CI_CoreInterface - BuildWriteCalibrationFlagFrame - Invalid Slot Number")
+		Return Null
+	End If
+	Dim PayloadInt() As Byte = IntToLEBytes(Value)
+	'Dim PayloadByte(1) As Byte
+	'PayloadByte(0) = PayloadInt(0)
+	Return CmdDataWriteParam(cmd, PayloadInt) 'PayloadByte)
+End Sub
 
 
 
