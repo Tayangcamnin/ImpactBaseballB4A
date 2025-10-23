@@ -105,22 +105,22 @@ Public Sub CreateSingleMuscleAppCalibMap(MuscleNameIdToTurnOn As String) As Map
 	'Dim MuscleNameIdToTest As String = SessionHelper.MUSCLE_NAME_ID_RT_CALF
 	
 	Dim MuscleNameIdToTest As String = MuscleNameIdToTurnOn
-	Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameIdToTest)
-	Dim UnivMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameIdToTest)
-	Dim SensorId As Int = -1
-	If (SessionHelper.UniversalMuscleIdIsTop(UnivMuscleId)) Then
-		SensorId = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivMuscleId)
-	Else
-		SensorId = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivMuscleId)
-	End If
+	'Dim MuscleDisplayName As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(MuscleNameIdToTest)
+'	Dim UnivMuscleId As Int = SessionHelper.UniversalMuscleGetIdForNameDefault(MuscleNameIdToTest)
+'	Dim SensorId As Int = -1
+'	If (SessionHelper.UniversalMuscleIdIsTop(UnivMuscleId)) Then
+'		SensorId = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivMuscleId)
+'	Else
+'		SensorId = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivMuscleId)
+'	End If
 	
-	Log("------------")
-	LogColor("Turning on only this muscle:", Colors.Red)
-	LogColor("  MuscleNameId: " & MuscleNameIdToTest, Colors.Red)
-	LogColor("  MuscleDisplayName: " & MuscleDisplayName, Colors.Red)
-	LogColor("  UniversalMuscleId: " & UnivMuscleId, Colors.Red)
-	LogColor("  SensorId: " & SensorId, Colors.Red)
-	Log("------------")
+'	Log("------------")
+'	LogColor("Turning on only this muscle:", Colors.Red)
+'	LogColor("  MuscleNameId: " & MuscleNameIdToTest, Colors.Red)
+'	LogColor("  MuscleDisplayName: " & MuscleDisplayName, Colors.Red)
+'	LogColor("  UniversalMuscleId: " & UnivMuscleId, Colors.Red)
+'	LogColor("  SensorId: " & SensorId, Colors.Red)
+'	Log("------------")
 	
 	
 	If (AppCalibMap.ContainsKey(MuscleNameIdToTest)) Then
@@ -131,7 +131,7 @@ Public Sub CreateSingleMuscleAppCalibMap(MuscleNameIdToTurnOn As String) As Map
 		OneCalibData.MaxVal = 800.0
 		AppCalibMap.Put(MuscleNameIdToTest, OneCalibData)
 	Else
-		LogColor("CalibrationHelper.CreateDefaultAppCalibMap MuscleNameIdToTest not found", Colors.Red)
+		ImpLog.LogError("CalibrationHelper.CreateDefaultAppCalibMap MuscleNameIdToTest not found")
 	End If
 
 	Return AppCalibMap	 
@@ -454,11 +454,13 @@ End Sub
 ' ReadBack specifies if after writing a value a read should be done which will 
 '          trigger an asynchronous callback to be called if it was set during 
 '          when CI_CoreInterface.ManagerX_Connected
-Public Sub SetCalibrationDev1(AppSensorCalibMap As Map, ReadBack As Boolean)
+' SetFlag specifies if the device flag should be set after successfully calibrating device.
+'         the value set will be from appvars
+Public Sub SetCalibrationDev1(AppSensorCalibMap As Map, ReadBack As Boolean, SetFlag As Boolean) As Boolean
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
 		ImpLog.LogInfo("CalibrationHelper - SetCalibrationDev1 - device not connected")
-		Return
+		Return False
 	End If
 	
 	Dim DevCalibMap As Map = Null
@@ -469,10 +471,20 @@ Public Sub SetCalibrationDev1(AppSensorCalibMap As Map, ReadBack As Boolean)
 		DevCalibMap = CreateTopDeviceCalibMap(AppSensorCalibMap, False)
 	End If
 
+	Dim RetVal As Boolean = False
 	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
 		' The device calibration map was set for pants or shirt above
-		CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap, ReadBack)
+		RetVal = CI_CoreInterface.CalibSetSelectSensorData(1, DevCalibMap, ReadBack)
 	End If
+	
+	If (RetVal And SetFlag) Then
+		'Dim FlagVal As Int = AppVars.SettingsGetCalibrationDevFlag
+		CI_CoreInterface.CalibWriteDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT, AppConsts.APP_MAJOR_VERSION_NUM)
+		CI_CoreInterface.CalibWriteDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT, AppConsts.APP_MINOR_VERSION_NUM)
+	End If
+
+	
+	Return RetVal
 	
 End Sub
 
@@ -481,11 +493,13 @@ End Sub
 ' ReadBack specifies if after writing a value a read should be done which will 
 '          trigger an asynchronous callback to be called if it was set during 
 '          when CI_CoreInterface.ManagerX_Connected
-Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean)
+' SetFlag specifies if the device flag should be set after successfully calibrating device.
+'         the value set will be from appvars
+Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean, SetFlag As Boolean) As Boolean
 	
 	If (Not(CI_CoreInterface.IsDev2Connected)) Then
 		ImpLog.LogInfo("CalibrationHelper - SetCalibrationDev2 - device not connected")
-		Return
+		Return False
 	End If
 	
 	Dim DevCalibMap As Map
@@ -495,18 +509,27 @@ Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean)
 	Else If (CI_CoreInterface.IsDev2Shirt) Then
 		DevCalibMap = CreateTopDeviceCalibMap(AppSensorCalibMap, False)
 	End If
-	
+
+	Dim RetVal As Boolean = False
 	If (DevCalibMap <> Null And DevCalibMap.IsInitialized) Then
 		' The device calibration map was set for pants or shirt above
-		CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap, ReadBack)
+		RetVal = CI_CoreInterface.CalibSetSelectSensorData(2, DevCalibMap, ReadBack)
 	End If
 	
+	If (RetVal And SetFlag) Then
+		'Dim FlagVal As Int = AppVars.SettingsGetCalibrationDevFlag
+		'LogColor("Dev 2 Flag Val to write: " & FlagVal, Colors.Red)
+		CI_CoreInterface.CalibWriteDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT, AppConsts.APP_MAJOR_VERSION_NUM)
+		CI_CoreInterface.CalibWriteDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT, AppConsts.APP_MINOR_VERSION_NUM)
+	End If
+	
+	Return RetVal
 End Sub
 
 
 ' Sets up an Application Sensor Calibration Map by reading the default map and then 
-' reading the athlete specific app calib map (if exists) and the overwriting any default 
-' values with athlete specific values.  Finally any adjustments needed are applied.
+' reading the current athlete specific app calib map (if exists) and the overwriting 
+' any default values with athlete specific values.  Finally any adjustments needed are applied.
 ' AppCalibMapToSet is the app calibration map that will be set. It must be initialized
 ' prior to calling and will be cleared before returned.
 Public Sub SetupAppCalibMap(AppCalibMapToSet As Map) As Boolean
@@ -562,4 +585,27 @@ Public Sub SetupAppCalibMap(AppCalibMapToSet As Map) As Boolean
 	
 	Return True
 End Sub
+
+
+' Calibrate both devices for the current athlete
+' both devices must be connected.
+Public Sub AthleteCurrentCalib As Boolean
+	Dim SuccessDev1 As Boolean = False
+	Dim SuccessDev2 As Boolean = False
+	
+	Dim AppCalibMap As Map
+	AppCalibMap.Initialize
+	
+	If (SetupAppCalibMap(AppCalibMap)) Then
+		SuccessDev1 = SetCalibrationDev1(AppCalibMap, False, True)
+		SuccessDev2 = SetCalibrationDev2(AppCalibMap, False, True)
+	Else
+		' ImpToast.ShowError(Null, "Saved, but could not update core devices, disconnect and reconnect devices.")
+		ImpLog.LogError("CalibrationHelper - AthleteCurrentCalib - could not setup calibration map")
+	End If
+	
+	Return (SuccessDev1 And SuccessDev2)
+End Sub
+
+
 

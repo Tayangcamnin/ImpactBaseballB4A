@@ -90,6 +90,10 @@ Sub Process_Globals
 	Private Const KEY_CALIB_MAX_MULTIPLIER As String = "CalibMaxMult"
 	
 	Private Const KEY_CALIB_USE_DEFAULT As String = "CalibUseDefault"
+	
+	'Private Const KEY_CALIB_DEV_FLAG_VAL As String = "CalibDevFlag"
+	
+	Private Const KEY_PROMPT_IF_NO_ATHLETE_CALIB As String = "PromptIfNoAthleteCalibration"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -165,6 +169,10 @@ Private Sub CheckAndUpdateInstalledVersion
 			
 		' Force EULA to be accepted with each build/release
 		SettingsMap.Put(KEY_EULA_ACCEPTED, False)
+		
+		' set the calibration device flag to use for this version
+		'SettingsMap.Put(KEY_CALIB_DEV_FLAG_VAL, AppConsts.CALIB_DEV_FLAG_VAL_DEFAULT)
+
 		
 		' Now set the new value for the installed version so that next time the app is executed
 		' we won't set these to their default values
@@ -296,6 +304,11 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_CALIB_MIN_MULTIPLIER, AppConsts.CALIB_MIN_MULT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_MAX_MULTIPLIER, AppConsts.CALIB_MAX_MULT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_USE_DEFAULT, AppConsts.CALIB_USE_DEFAULT_DEFAULT)
+
+	'SettingsDefaultMap.Put(KEY_CALIB_DEV_FLAG_VAL, AppConsts.CALIB_DEV_FLAG_VAL_DEFAULT)
+
+	SettingsDefaultMap.Put(KEY_PROMPT_IF_NO_ATHLETE_CALIB, AppConsts.PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT)
+
 	
 End Sub
 
@@ -447,6 +460,19 @@ End Sub
 
 ''''
 
+' Gets and returns the setting that specifies if we should
+' prompt to calibrate when athlete hasn't calibrated yet
+Public Sub SettingsGetPromptIfNoAthleteCalib As Boolean
+	Return SettingsGetBoolean(KEY_PROMPT_IF_NO_ATHLETE_CALIB)
+End Sub
+
+' Sets the setting that specifies if we should
+' prompt to calibrate when athlete hasn't calibrated yet
+Public Sub SettingsSetPromptIfNoAthleteCalib(NewVal As Boolean)
+	SettingsSetBoolean(KEY_PROMPT_IF_NO_ATHLETE_CALIB, NewVal)
+End Sub
+
+''''
 
 
 ' Gets and returns the current log level setting
@@ -494,6 +520,20 @@ End Sub
 Public Sub SettingsSetMaxSessionsPerAthlete(NewVal As Int)
 	SettingsSetInt(KEY_SESSIONS_MAX_PER_ATHLETE, NewVal)
 End Sub
+
+
+
+' Gets and returns the current calibration device flag value to write
+'Public Sub SettingsGetCalibrationDevFlag As Int
+'	Return SettingsGetInt(KEY_CALIB_DEV_FLAG_VAL)
+'End Sub
+'
+'' Sets the max sessions per athlete setting.  It will be persisted in settings file
+'Public Sub SettingsSetCalibrationDevFlag(NewVal As Int)
+'	SettingsSetInt(KEY_CALIB_DEV_FLAG_VAL, NewVal)
+'End Sub
+
+
 
 ''''
 

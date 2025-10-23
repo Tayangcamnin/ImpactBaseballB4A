@@ -53,6 +53,10 @@ Sub Class_Globals
 	Private ATHLETE_EDIT_MENU_REINDEX_SESSIONS As String = "Reindex Sessions"
 	Public ImportSessionContentChooser As ContentChooser
 
+	Private AthleteEditViewCalibLabel As Label
+	Private AthleteEditClearCalibLabel As Label
+	
+	Private AthCalibMap As Map
 End Sub
 
 'You can add more parameters here.
@@ -236,6 +240,17 @@ Private Sub AthleteToPage(Src As Athlete)
 	EditAthletePitchingB4XRadioButton.Checked = Src.IsMotionPitching
 	EditAthleteHittingB4XRadioButton.Checked = Src.IsMotionHitting
 
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	AthCalibMap = DataMgr.AthleteGetAppCalibMapForId(Src.GetAthleteId, False)
+	If ((AthCalibMap == Null) Or (Not(AthCalibMap.IsInitialized))) Then
+		' No Calibration map for athlete
+		UiHelper.LabelButtonEnable(AthleteEditClearCalibLabel, False)
+		UiHelper.LabelButtonEnable(AthleteEditViewCalibLabel, False)
+	Else
+		' is a calibration map
+		UiHelper.LabelButtonEnable(AthleteEditClearCalibLabel, True)
+		UiHelper.LabelButtonEnable(AthleteEditViewCalibLabel, True)
+	End If
 	SetupAthleteImage
 End Sub
 
@@ -538,4 +553,31 @@ End Sub
 
 Private Sub EditAthleteHittingB4XRadioButton_Checked
 	SetupAthleteHittingImage
+End Sub
+
+Private Sub AthleteEditViewCalibLabel_Click
+	'Dim DispMsg As String = CalibrationHelper.CreateCalibDisplayMessage(AthCalibMap, True, True)
+	Wait For (ShowAppCalibMap("Athelete Calibration Map", AthCalibMap)) Complete (Result As Boolean)
+End Sub
+
+Private Sub AthleteEditClearCalibLabel_Click
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	If (DataMgr.AthleteDeleteAppCalibMapForId(AthleteToEdit.GetAthleteId)) Then
+		UiHelper.LabelButtonEnable(AthleteEditClearCalibLabel, False)
+		UiHelper.LabelButtonEnable(AthleteEditViewCalibLabel, False)
+		AthCalibMap = Null
+	End If
+
+	
+End Sub
+
+
+' Call like this: 
+'    Wait For (ShowAppCalibMap(Title, AppCalibMap)) Complete (Result As Boolean)
+' If Result is Always True there is nothing to cancel
+Public Sub ShowAppCalibMap(TitleStr As String, AppCalibMap As Map) As ResumableSub
+	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppCalibMap, False, True)
+	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, TitleStr, "OK", "", "", Null)
+	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
+	Return True
 End Sub

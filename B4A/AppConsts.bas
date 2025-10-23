@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "367"
+	Public Const APP_BUILD_NUMBER As String = "369"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -219,6 +219,8 @@ Sub Process_Globals
 
 	Public Const BATTERY_LEVEL_WARN_DEFAULT As Int = 20						' default battery level for which a warning is shown if level is below this percentage
 	
+	
+	
 	Public Const SCOREVIS_PACK_SUBDIR As String = "scorevis_pack"
 	Public Const SCOREVIS_PACK_ZIP_FILE_NAME As String = "scorevis_pack.zip"
 	
@@ -278,8 +280,16 @@ Sub Process_Globals
 	Public Const CALIB_MIN_MULT_DEFAULT As Double = 1.0
 	Public Const CALIB_MAX_MULT_DEFAULT As Double = 1.0
 	Public Const CALIB_USE_DEFAULT_DEFAULT As Boolean = False
+	'Public Const CALIB_DEV_FLAG_VAL_DEFAULT As Int = (APP_MAJOR_VERSION_NUM * 10000) + (APP_MINOR_VERSION_NUM * 100) + APP_PATCH_VERSION_NUM
+	
+	Public Const PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT As Boolean = True
 
 	' Lowest calibration value that will be used 
 	Public Const CALIB_LOWEST_MAX_OK As Float = 2.0
+	
+	' The slot to use when reading/writing the device flag
+	' it can only be 1 or 2
+	Public Const CALIB_DEV_FLAG_MAJOR_VER_SLOT As Int = 1
+	Public Const CALIB_DEV_FLAG_MINOR_VER_SLOT As Int = 2
 
 End Sub

@@ -15,6 +15,7 @@ Sub Class_Globals
 	Private MENU_CLEAR_DEVICE_1_CALIBRATION As String = "Clear Device 1 Calibration"
 	Private MENU_CLEAR_DEVICE_2_CALIBRATION As String = "Clear Device 2 Calibration"
 	Private MENU_APPLY_APP_CALIBRATION As String = "Apply Calibration Map"
+	Private MENU_READ_DEVICE_FLAGS As String = "Read Device Flag Values"
 	
 	Private PairingLayoutMainPanel As Panel 'ignore
 	Private PairingPagePersistentInstructionsLabel As Label 'ignore
@@ -181,7 +182,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	MenuHelper.Initialize(Me)
 	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MENU_APPLY_APP_CALIBRATION, _
-															MENU_READ_DEVICE_CALIBRATION, MENU_CLEAR_DEVICE_All_CALIBRATION, MenuHelper.MENU_ABOUT)
+															MENU_READ_DEVICE_CALIBRATION, MENU_CLEAR_DEVICE_All_CALIBRATION, _
+															MENU_READ_DEVICE_FLAGS, MenuHelper.MENU_ABOUT)
 	MenuHelper.SetItems(MENU_PAIRING_PAGE_ARR)
 	
 	PairingPageStatusEditText.Color = Colors.White
@@ -273,6 +275,8 @@ Private Sub StartStateConnectedDev1(ServicesList As List)
 	Dev1DisconnectLabelEnable(True)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager1_Connected(ServicesList, Me)
+		CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
+		CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
 	End If
 End Sub
 
@@ -282,6 +286,19 @@ Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)
 	Dim MinStr As String = " Min: " & NumberFormat(FullCalibData.MinVal, 1, 2)
 	Dim MaxStr As String = " Max: " & NumberFormat(FullCalibData.MaxVal, 1, 2)
 	AddToStatusContent("Dev: " & FullCalibData.DevNum & " Sensor: " & FullCalibData.CalibSensorId & MinStr & MaxStr)
+End Sub
+
+' Called from CI_CoreInterface when the flag value for a device is read.
+Public Sub CalibFlagValueReceived(Data As CalibFlagData)
+	Dim SlotStr As String 
+	If (Data.SlotNum == AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT) Then
+		SlotStr = "Major Ver: " & Data.FlagVal
+	Else if (Data.SlotNum == AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT) Then
+		SlotStr = "Minor Ver: " & Data.FlagVal
+	Else 
+		SlotStr = "Slot: " & Data.SlotNum & "Val: " & Data.FlagVal
+	End If
+	AddToStatusContent("Last Calib Dev: " & Data.DevNum & " by " & SlotStr)
 End Sub
 
 ' Move to the connected to dev2 state.
@@ -294,6 +311,8 @@ Private Sub StartStateConnectedDev2(ServicesList As List)
 	Dev2DisconnectLabelEnable(True)
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager2_Connected(ServicesList, Me)
+		CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
+		CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
 	End If
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
 		StartStateScanDev1
@@ -666,9 +685,18 @@ Sub b4xpage_MenuClick(Tag As String)
 
 		Else If (Tag == MENU_APPLY_APP_CALIBRATION) Then
 			CalibrationHelper.SetupAppCalibMap(AppSensorCalibMap)
-			CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False)
-			CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False)
+			If (Not(CalibrationHelper.AthleteCurrentCalib)) Then
+				ImpToast.ShowError(Root, "Could not update core devices.")
+			End If
 
+		Else If (Tag == MENU_READ_DEVICE_FLAGS) Then
+			PairingPageStatusEditText.Visible = True
+			CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
+			CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
+
+			CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
+			CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
+			
 		Else
 			ImpLog.LogError("PairingPage - Unexpected menu item: " & Tag)
 		End If
@@ -801,7 +829,6 @@ End Sub
 
 Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
-	
 	Dev1HwVer = CI_CoreInterface.GetHwVerDev1
 	Dev1FwVer = CI_CoreInterface.GetFwVerDev1
 	Dev1BtVer = CI_CoreInterface.GetBtVerDev1
@@ -848,7 +875,7 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		End If
 		 
 		AddToStatusContent("Writing calibration device 1")
-		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False)
+		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False, True)
 		
 	End If
 
@@ -888,7 +915,6 @@ End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 	CI_CoreInterface.Manager2_DataAvailable(ServiceId, Characteristics)
-
 	Dev2HwVer = CI_CoreInterface.GetHwVerDev2
 	Dev2FwVer = CI_CoreInterface.GetFwVerDev2
 	Dev2BtVer = CI_CoreInterface.GetBtVerDev2
@@ -937,7 +963,7 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		End If
 		
 		AddToStatusContent("Writing calibration device 2")
-		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False)
+		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False, True)
 		
 	End If
 	UpdateDev2Status
