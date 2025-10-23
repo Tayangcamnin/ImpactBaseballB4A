@@ -380,6 +380,8 @@ Private Sub CalibrateSaveLabel_Click
 
 	If (Result) Then
 		' User wants to save the calibration map
+		ImpToast.Show(Root, "Saving Athlete Calibration.")
+		Sleep(1000)
 		If (Utilities.AthleteCurrentSaveAppCalibMapToDb(CapturedAppCalibMap)) Then
 			' worked
 			UiHelper.LabelButtonEnable(CalibrateStartLabel, True)
@@ -387,7 +389,7 @@ Private Sub CalibrateSaveLabel_Click
 			UiHelper.LabelButtonEnable(CalibrateSaveLabel, False)
 
 			ImpToast.ShowSuccess(Root, "Calibration saved.")
-			
+			Sleep(0)
 			If (Not(CalibrationHelper.AthleteCurrentCalib)) Then
 				ImpToast.ShowError(Root, "Could not update core devices.")
 			End If

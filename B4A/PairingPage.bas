@@ -290,7 +290,15 @@ End Sub
 
 ' Called from CI_CoreInterface when the flag value for a device is read.
 Public Sub CalibFlagValueReceived(Data As CalibFlagData)
-	AddToStatusContent("Dev: " & Data.DevNum & " Slot: " & Data.SlotNum & " Flag Val: " & Data.FlagVal)
+	Dim SlotStr As String 
+	If (Data.SlotNum == AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT) Then
+		SlotStr = "Major Ver: " & Data.FlagVal
+	Else if (Data.SlotNum == AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT) Then
+		SlotStr = "Minor Ver: " & Data.FlagVal
+	Else 
+		SlotStr = "Slot: " & Data.SlotNum & "Val: " & Data.FlagVal
+	End If
+	AddToStatusContent("Last Calib Dev: " & Data.DevNum & " by " & SlotStr)
 End Sub
 
 ' Move to the connected to dev2 state.
