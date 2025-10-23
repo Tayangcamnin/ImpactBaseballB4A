@@ -280,12 +280,16 @@ Sub Process_Globals
 	Public Const CALIB_MIN_MULT_DEFAULT As Double = 1.0
 	Public Const CALIB_MAX_MULT_DEFAULT As Double = 1.0
 	Public Const CALIB_USE_DEFAULT_DEFAULT As Boolean = False
-	Public Const CALIB_DEV_FLAG_VAL_DEFAULT As Int = (APP_MAJOR_VERSION_NUM * 10000) + (APP_MINOR_VERSION_NUM * 100) + APP_PATCH_VERSION_NUM
+	'Public Const CALIB_DEV_FLAG_VAL_DEFAULT As Int = (APP_MAJOR_VERSION_NUM * 10000) + (APP_MINOR_VERSION_NUM * 100) + APP_PATCH_VERSION_NUM
 	
 	Public Const PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT As Boolean = True
 
 	' Lowest calibration value that will be used 
 	Public Const CALIB_LOWEST_MAX_OK As Float = 2.0
-
+	
+	' The slot to use when reading/writing the device flag
+	' it can only be 1 or 2
+	Public Const CALIB_DEV_FLAG_MAJOR_VER_SLOT As Int = 1
+	Public Const CALIB_DEV_FLAG_MINOR_VER_SLOT As Int = 2
 
 End Sub

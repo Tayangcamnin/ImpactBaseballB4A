@@ -275,7 +275,8 @@ Private Sub StartStateConnectedDev1(ServicesList As List)
 	Dev1DisconnectLabelEnable(True)
     If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager1_Connected(ServicesList, Me)
-		CI_CoreInterface.CalibReadDeviceFlag(1)
+		CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
+		CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
 	End If
 End Sub
 
@@ -288,8 +289,8 @@ Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)
 End Sub
 
 ' Called from CI_CoreInterface when the flag value for a device is read.
-Public Sub CalibFlagValueReceived(DevNum As Int, FlagVal As Int)
-	AddToStatusContent("Dev: " & DevNum & " Device Flag Read: " & FlagVal)
+Public Sub CalibFlagValueReceived(Data As CalibFlagData)
+	AddToStatusContent("Dev: " & Data.DevNum & " Slot: " & Data.SlotNum & " Flag Val: " & Data.FlagVal)
 End Sub
 
 ' Move to the connected to dev2 state.
@@ -302,7 +303,8 @@ Private Sub StartStateConnectedDev2(ServicesList As List)
 	Dev2DisconnectLabelEnable(True)
 	If ((Not(ServicesList == Null)) And (ServicesList.IsInitialized)) Then
 		CI_CoreInterface.Manager2_Connected(ServicesList, Me)
-		CI_CoreInterface.CalibReadDeviceFlag(2)
+		CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
+		CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
 	End If
 	If (Not(CI_CoreInterface.IsDev1Connected)) Then
 		StartStateScanDev1
@@ -681,9 +683,11 @@ Sub b4xpage_MenuClick(Tag As String)
 
 		Else If (Tag == MENU_READ_DEVICE_FLAGS) Then
 			PairingPageStatusEditText.Visible = True
-			CI_CoreInterface.CalibReadDeviceFlag(1)
-			CI_CoreInterface.CalibReadDeviceFlag(2)
-			
+			CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
+			CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
+
+			CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
+			CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
 			
 		Else
 			ImpLog.LogError("PairingPage - Unexpected menu item: " & Tag)

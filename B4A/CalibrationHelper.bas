@@ -478,8 +478,9 @@ Public Sub SetCalibrationDev1(AppSensorCalibMap As Map, ReadBack As Boolean, Set
 	End If
 	
 	If (RetVal And SetFlag) Then
-		Dim FlagVal As Int = AppVars.SettingsGetCalibrationDevFlag
-		CI_CoreInterface.CalibWriteDeviceFlag(1, FlagVal)
+		'Dim FlagVal As Int = AppVars.SettingsGetCalibrationDevFlag
+		CI_CoreInterface.CalibWriteDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT, AppConsts.APP_MAJOR_VERSION_NUM)
+		CI_CoreInterface.CalibWriteDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT, AppConsts.APP_MINOR_VERSION_NUM)
 	End If
 
 	
@@ -516,10 +517,10 @@ Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean, Set
 	End If
 	
 	If (RetVal And SetFlag) Then
-		Dim FlagVal As Int = AppVars.SettingsGetCalibrationDevFlag
+		'Dim FlagVal As Int = AppVars.SettingsGetCalibrationDevFlag
 		'LogColor("Dev 2 Flag Val to write: " & FlagVal, Colors.Red)
-
-		CI_CoreInterface.CalibWriteDeviceFlag(2, FlagVal)
+		CI_CoreInterface.CalibWriteDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT, AppConsts.APP_MAJOR_VERSION_NUM)
+		CI_CoreInterface.CalibWriteDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT, AppConsts.APP_MINOR_VERSION_NUM)
 	End If
 	
 	Return RetVal

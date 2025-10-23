@@ -191,6 +191,7 @@ Sub Process_Globals
 	
 	Type CalibSensorData(MinVal As Float, MaxVal As Float)
 	Type CalibSensorFullData(DevNum As Int, CalibSensorId As Int, MinVal As Float, MaxVal As Float)
+	Type CalibFlagData(DevNum As Int, SlotNum As Int, FlagVal As Int)
 	
 	' Lists of sensor calibration data for each device
 	
@@ -729,11 +730,21 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 '							Log("Pants calibration flag: " & flagVal)
 '						End If
 						If ((devNum == 1) And (CallBackObj1 <> Null)) Then
-							CallSubDelayed3(CallBackObj1, "CalibFlagValueReceived", devNum, flagVal)
+							Dim Data As CalibFlagData
+							Data.Initialize
+							Data.FlagVal = flagVal
+							Data.DevNum = devNum
+							Data.SlotNum = IIf(cmd == COREDATA_FLAG_SHIRT, 1, 2)
+							CallSubDelayed2(CallBackObj1, "CalibFlagValueReceived", Data)
 							
 						Else If ((devNum == 2) And (CallBackObj2 <> Null)) Then
-							CallSubDelayed3(CallBackObj2, "CalibFlagValueReceived", devNum, flagVal)
-							
+							Dim Data As CalibFlagData
+							Data.Initialize
+							Data.FlagVal = flagVal
+							Data.DevNum = devNum
+							Data.SlotNum = IIf(cmd == COREDATA_FLAG_SHIRT, 1, 2)
+							CallSubDelayed2(CallBackObj2, "CalibFlagValueReceived", Data)
+
 						End If
 					End If
 				Else If cmd >= 80 And cmd < 80 + (SENSOR_CALIB_COUNT * 8) And (((cmd - 80) Mod 8) = 0) Then
@@ -1443,7 +1454,7 @@ End Sub
 '    will be called on the UI thread via CallSubDelayed:
 
 '    Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)
-'    Public Sub CalibFlagValueReceived(DevNum As Int, FlagVal As Int)
+'    Public Sub CalibFlagValueReceived(Data As CalibFlagData)
 Public Sub Manager1_Connected (services As List, CallBackObjDev1 As Object)
 	connected1 = True
 	
@@ -2700,19 +2711,19 @@ End Sub
 '	Return True
 'End Sub
 
-Public Sub CalibWriteDeviceFlag(DevNum As Int, FlagVal As Int) As Boolean
+Public Sub CalibWriteDeviceFlag(DevNum As Int, SlotNum As Int, FlagVal As Int) As Boolean
 	Try
 		If (Not(IsDevConnected(DevNum))) Then
 			Return False
 		End If
-'		If ((Slot <> 1) And (Slot <> 2)) Then
-'			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag Bad Slot")
-'			Return False
-'		End If
-		
-		'Dim IsTop As Boolean = IsDevShirt(DevNum)
-		'LogColor("CalibWriteDeviceFlag - DevNum: " & DevNum & " IsTop: " & IsTop, Colors.Red)
-		Dim SlotNum As Int = 1
+		If ((SlotNum <> 1) And (SlotNum <> 2)) Then
+			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag Bad Slot")
+			Return False
+		End If
+		If ((FlagVal < 0) Or (FlagVal > 255)) Then
+			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag FlagVal out of range")
+			Return False
+		End If
 		
 		Dim FrameToWrite() As Byte = BuildWriteCalibrationFlagFrame(SlotNum, FlagVal)
 		If (FrameToWrite == Null) Then
@@ -2777,12 +2788,18 @@ End Sub
 '	
 '	Return True
 'End Sub
-Public Sub CalibReadDeviceFlag(DevNum As Int) As Boolean
+Public Sub CalibReadDeviceFlag(DevNum As Int, SlotNum As Int) As Boolean
 	Try
 		If (Not(IsDevConnected(DevNum))) Then
+			LogBleWarn("CI_CoreInterface - CalibReadDeviceFlag - device not connected")
 			Return False
 		End If
-		Dim SlotNum As Int = 1
+		If ((SlotNum) <> 1 And (SlotNum <> 2)) Then
+			LogBleError("CI_CoreInterface - CalibReadDeviceFlag - Invalid Slot Number")
+			Return False
+		End If
+		
+		'Dim SlotNum As Int = AppConsts.CALIB_DEV_FLAG_SLOT
 		
 		' Optionally read back to confirm
 		Dim ReadFrame() As Byte = BuildReadCalibrationFlagFrame(SlotNum)
@@ -2861,7 +2878,7 @@ Private Sub BuildReadCalibrationFlagFrame(SlotNum As Int) As Byte()
 		LogBleError("CI_CoreInterface - BuildReadCalibrationFlagFrame")
 		Return Null
 	End If
-	Return CmdDataRead(cmd, 4) '1)
+	Return CmdDataRead(cmd, 1)
 End Sub
 
 ' Returns a 4-byte little-endian representation of a Float
@@ -3009,9 +3026,9 @@ Private Sub BuildWriteCalibrationFlagFrame(SlotNum As Int, Value As Int) As Byte
 		Return Null
 	End If
 	Dim PayloadInt() As Byte = IntToLEBytes(Value)
-	'Dim PayloadByte(1) As Byte
-	'PayloadByte(0) = PayloadInt(0)
-	Return CmdDataWriteParam(cmd, PayloadInt) 'PayloadByte)
+	Dim PayloadByte(1) As Byte
+	PayloadByte(0) = PayloadInt(0)
+	Return CmdDataWriteParam(cmd, PayloadByte)
 End Sub
 
 
