@@ -381,7 +381,7 @@ Private Sub CalibrateSaveLabel_Click
 	If (Result) Then
 		' User wants to save the calibration map
 		ImpToast.Show(Root, "Saving Athlete Calibration.")
-		Sleep(1000)
+		Sleep(1000) ' only to make sure the toast above can be read.
 		If (Utilities.AthleteCurrentSaveAppCalibMapToDb(CapturedAppCalibMap)) Then
 			' worked
 			UiHelper.LabelButtonEnable(CalibrateStartLabel, True)

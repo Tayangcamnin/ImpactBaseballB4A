@@ -74,7 +74,7 @@ Sub Class_Globals
 	'Private SettingsUseDefaultCalibLabel As Label
 	'Private SettingsUseDefaultCalibB4XSwitch As B4XSwitch		'ignore
 	Private SettingsPromptIfNoAthCalibLabel As Label
-	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch
+	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch	'ignore
 End Sub
 
 'You can add more parameters here.

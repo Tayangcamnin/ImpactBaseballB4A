@@ -606,3 +606,6 @@ Public Sub AthleteCurrentCalib As Boolean
 	
 	Return (SuccessDev1 And SuccessDev2)
 End Sub
+
+
+
