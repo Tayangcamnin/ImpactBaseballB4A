@@ -23,8 +23,10 @@ Sub Class_Globals
 	Private LicKeyImpactIdLabel As Label 'ignore
 	Private LicKeyRestoreLabel As Label 'ignore
 	Private LicKeySaveLabel As Label 'ignore
-	Private OrigLicKey As ImpKey
+	Private LicKeyTierLabel As Label 'ignore
 	
+	Private OrigLicKey As ImpKey
+
 End Sub
 
 'You can add more parameters here.
@@ -113,6 +115,7 @@ Private Sub UpdateLicKeyStatusUi
 		LicKeyStatusLabel.Text = "No valid license key present"
 	Else
 		LicKeyStatusLabel.Text = CurLicKey.TimeToExpirationForHumans
+		LicKeyTierLabel.Text = "Tier: " & AppVars.SettingsGetProductTier
 	End If
 End Sub
 
@@ -163,16 +166,58 @@ Private Sub LicKeyEnterLabel_Click
 		ImpLog.LogError("LicensePage, key not valid: " & EnteredLicKeyStr)
 		ImpToast.ShowError(Root, "Invalid License Key, please try again")
 	Else
-		' we have a new license key, so save it.
-		AppVars.SettingsSetLicenseKey(LicKey)
-		ImpToast.ShowSuccess(Root, "License Key updated!")
+		' we have a new valid license key check the number of athletes and sessions
+		' if they are within the boundries of this lic key then save it.
+		Dim NotOkMsg As String = ""
+		Dim KeyIsOk As Boolean = True
+		Dim LicMaxAth As Int = AppVars.ProdMaxAthletesForProdId(LicKey.GetProductId) 
+		Dim LicSessPerAth As Int = AppVars.ProdMaxSessPerAthleteForProdId(LicKey.GetProductId)
+		Dim DataMgr As DataManager = DataFactory.GetDataManager
+		Dim AthIdList As List 
+		AthIdList.Initialize
+		DataMgr.AthleteGetAllIds(AthIdList)
+		If (AthIdList.Size > LicMaxAth) Then
+			' too many athletes for this license key
+			NotOkMsg = "The license key entered allows for " & LicMaxAth & " athlete/s. To use this key, delete athletes so that the total number is less than or equal to " & LicMaxAth & ", and try again."
+			KeyIsOk = False
+		End If
 		
+		If (KeyIsOk) Then
+			For Each AthId As String In AthIdList
+				Dim SessBriefList As List
+				SessBriefList.Initialize
+				DataMgr.SessionBriefGetForAthleteIdAndSensorConfig(AthId, AppVars.SettingsGetSensorConfigVer, SessBriefList)
+				If (SessBriefList.Size > LicSessPerAth) Then
+					' too many sessions for this license key
+					KeyIsOk = False
+					NotOkMsg = "The license key entered allows for " & LicSessPerAth & " sessions per athlete.  To use this key make sure no athletes have more than that many sessions and try again."
+					Exit
+				End If
+			Next		
+		End If
+		
+		If (KeyIsOk) Then
+			AppVars.SettingsSetLicenseKey(LicKey)
+			ImpToast.ShowSuccess(Root, "License Key updated!")
+		Else
+			' key not ok, display a message
+			Wait For (ShowCurrentLicKeyNotOkMsg(NotOkMsg)) Complete (Result As Boolean)
+		End If
+				
 		UpdateLicKeyStatusUi
 	End If
-
-	
 End Sub
 
+' Call like this: 
+'    Wait For (ShowCurrentLicKeyNotOkMsg(Msg)) Complete (Result As Boolean)
+' If Result is Always True there is nothing to cancel
+Private Sub ShowCurrentLicKeyNotOkMsg(Msg As String) As ResumableSub
+	Dim IssueMsgbox As Object = xui.Msgbox2Async(Msg, "Resolve License Key Issue", "OK", "", "", Null)
+	Wait For (IssueMsgbox) Msgbox_Result(Result As Int)
+	Return True
+End Sub
+
+' impact Id was long clicked, copy it to clipboard
 Private Sub LicKeyImpactIdLabel_LongClick
 	Dim Clippy As BClipboard
 	Dim ImpId As String = ImpKeyConUtil.GetLocalImpactId

@@ -39,8 +39,8 @@ Sub Process_Globals
 	Private Const KEY_LOG_LEVEL As String = "LogLevel"
 	Private Const KEY_LOG_ENABLED As String = "LogEnabled"
 	Private Const KEY_LOG_TO_FILE As String = "LogToFile"
-	Private Const KEY_SESSIONS_MAX_PER_ATHLETE As String = "MaxSessionsPerAthlete"
-	Private Const KEY_ATHLETES_MAX As String = "MaxAthletes"
+	Private Const KEY_SESSIONS_MAX_PER_ATHLETE As String = "MaxSessionsPerAthlete"   ' Deprecated, now in license Key
+	Private Const KEY_ATHLETES_MAX As String = "MaxAthletes"						 ' Deprecated, now in license Key
 	Private Const KEY_SESSION_MAX_SECS As String = "MaxSessionSeconds"
 	Private Const KEY_CUR_ATHLETE_ID As String = "CurrentAthleteId"
 	Private Const KEY_SESSION_EXPORT_INCLUDE_VIDEO As String = "SessionExportIncludeVideo"
@@ -151,9 +151,16 @@ Private Sub CheckAndUpdateInstalledVersion
 		SettingsMap.Put(KEY_FRONTAVATAR_PACK_INSTALLED, AppConsts.FRONTAVATAR_PACK_INSTALLED_DEFAULT)
 		SettingsMap.Put(KEY_BACKAVATAR_PACK_INSTALLED, AppConsts.BACKAVATAR_PACK_INSTALLED_DEFAULT)
 	
-		' In case we increase the default max sessions per athlete then the old
-		' setting should be removed and subsequently the new default will be used.
-		SettingsMap.Put(KEY_SESSIONS_MAX_PER_ATHLETE, AppConsts.SESSIONS_MAX_PER_ATHLETE_DEFAULT)
+		' max sessions per athlete are now determined by product ID, remove the setting in settings map if it exists
+		If (SettingsMap.ContainsKey(KEY_SESSIONS_MAX_PER_ATHLETE)) Then
+			SettingsMap.Remove(KEY_SESSIONS_MAX_PER_ATHLETE)
+		End If
+		
+		' max athletes are now determined by product ID, remove the setting in settings map if it exists
+		If (SettingsMap.ContainsKey(KEY_ATHLETES_MAX)) Then
+			SettingsMap.Remove(KEY_ATHLETES_MAX)
+		End If
+
 	
 		' if there is a setting for sensor config version and is beyond the last valid one then
 		' set it to the default value
@@ -257,8 +264,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_LOG_LEVEL, ImpLog.LOG_LEVEL_ERROR)
 	SettingsDefaultMap.Put(KEY_LOG_ENABLED, AppConsts.LOG_ENABLED_DEFAULT)
 	SettingsDefaultMap.Put(KEY_LOG_TO_FILE, AppConsts.LOG_TO_FILE_DEFAULT)
-	SettingsDefaultMap.Put(KEY_SESSIONS_MAX_PER_ATHLETE, AppConsts.SESSIONS_MAX_PER_ATHLETE_DEFAULT)
-	SettingsDefaultMap.Put(KEY_ATHLETES_MAX, AppConsts.ATHLETES_MAX_DEFAULT)
+	'SettingsDefaultMap.Put(KEY_SESSIONS_MAX_PER_ATHLETE, AppConsts.SESSIONS_MAX_PER_ATHLETE_DEFAULT)
+	'SettingsDefaultMap.Put(KEY_ATHLETES_MAX, AppConsts.ATHLETES_MAX_DEFAULT)
 	SettingsDefaultMap.Put(KEY_SESSION_MAX_SECS, AppConsts.SESSION_MAX_SECS_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CUR_ATHLETE_ID, AppConsts.ATHLETE_INVALID_ID)
 	SettingsDefaultMap.Put(KEY_SESSION_EXPORT_INCLUDE_VIDEO, AppConsts.SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT)
@@ -499,27 +506,73 @@ End Sub
 
 ''''
 
-' Sets the max number of athletes for the app.  It will be persisted in settings file
-Public Sub SettingsSetMaxAthletes(NewVal As Int)
-	SettingsSetInt(KEY_ATHLETES_MAX, NewVal)
-End Sub
+'' Sets the max number of athletes for the app.  It will be persisted in settings file
+'Public Sub SettingsSetMaxAthletes(NewVal As Int)
+'	SettingsSetInt(KEY_ATHLETES_MAX, NewVal)
+'End Sub
 
 ' Gets and returns the current max sessions per athlete setting
 Public Sub SettingsGetMaxAthletes As Int
-	Return SettingsGetInt(KEY_ATHLETES_MAX)
+	'Return SettingsGetInt(KEY_ATHLETES_MAX)
+	Try
+		Dim LicKey As ImpKey = SettingsGetLicenseKey
+		Dim ProdId As Int = LicKey.GetProductId
+		Dim RetVal As Int = ProdMaxAthletesForProdId(ProdId)
+		Return RetVal
+	Catch
+		ImpLog.LogError("Could not get product ID for athletes")
+		Log(LastException)
+		Return AppConsts.PROD_ATHLETE_MAX_ARR(AppConsts.PRODUCT_ID_BASEBALL_SILVER)
+	End Try
 End Sub
 
 ''''
 
 ' Gets and returns the current max sessions per athlete setting
 Public Sub SettingsGetMaxSessionsPerAthlete As Int
-	Return SettingsGetInt(KEY_SESSIONS_MAX_PER_ATHLETE)
+	'Return SettingsGetInt(KEY_SESSIONS_MAX_PER_ATHLETE)
+	Try
+		Dim LicKey As ImpKey = SettingsGetLicenseKey
+		Dim ProdId As Int = LicKey.GetProductId
+		Dim RetVal As Int = ProdMaxSessPerAthleteForProdId(ProdId)
+		Return RetVal
+	Catch
+		ImpLog.LogError("Could not get product ID for sessions")
+		Log(LastException)
+		Return AppConsts.PROD_SESS_PER_ATHLETE_ARR(AppConsts.PRODUCT_ID_BASEBALL_SILVER)
+	End Try
 End Sub
 
-' Sets the max sessions per athlete setting.  It will be persisted in settings file
-Public Sub SettingsSetMaxSessionsPerAthlete(NewVal As Int)
-	SettingsSetInt(KEY_SESSIONS_MAX_PER_ATHLETE, NewVal)
+' Gets and returns the current product tier string
+Public Sub SettingsGetProductTier As String
+	Try
+		Dim LicKey As ImpKey = SettingsGetLicenseKey
+		Dim ProdId As Int = LicKey.GetProductId
+		Dim RetStr As String = ProdTierNameForProdId(ProdId)
+		Return RetStr
+	Catch
+		ImpLog.LogError("Could not get product ID for sessions")
+		Log(LastException)
+		Return AppConsts.PROD_TIER_NAME_ARR(AppConsts.PRODUCT_ID_BASEBALL_SILVER)
+	End Try
 End Sub
+
+Public Sub ProdTierNameForProdId(ProdId As Int) As String
+	Return AppConsts.PROD_TIER_NAME_ARR(ProdId)
+End Sub
+
+Public Sub ProdMaxAthletesForProdId(ProdId As Int) As String
+	Return AppConsts.PROD_ATHLETE_MAX_ARR(ProdId)
+End Sub
+
+Public Sub ProdMaxSessPerAthleteForProdId(ProdId As Int) As String
+	Return AppConsts.PROD_SESS_PER_ATHLETE_ARR(ProdId)
+End Sub
+
+'' Sets the max sessions per athlete setting.  It will be persisted in settings file
+'Public Sub SettingsSetMaxSessionsPerAthlete(NewVal As Int)
+'	SettingsSetInt(KEY_SESSIONS_MAX_PER_ATHLETE, NewVal)
+'End Sub
 
 
 

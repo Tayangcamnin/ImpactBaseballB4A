@@ -155,7 +155,7 @@ Private Sub ShowCurrentCalibMessage As ResumableSub
 End Sub
 
 ' Call like this: 
-'    Wait For (ShowAppCalibMessage(AppCalibMap)) Complete (Result As Boolean)
+'    Wait For (ShowAppCalibMessage(TitleStr, AppCalibMap)) Complete (Result As Boolean)
 ' If Result is Always True there is nothing to cancel
 Private Sub ShowAppCalibMessage(TitleStr As String, AppCalibMap As Map) As ResumableSub
 	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppCalibMap, False, True)
