@@ -517,7 +517,7 @@ Public Sub SettingsGetMaxAthletes As Int
 	Try
 		Dim LicKey As ImpKey = SettingsGetLicenseKey
 		Dim ProdId As Int = LicKey.GetProductId
-		Dim RetVal As Int = AppConsts.PROD_ATHLETE_MAX_ARR(ProdId)
+		Dim RetVal As Int = ProdMaxAthletesForProdId(ProdId)
 		Return RetVal
 	Catch
 		ImpLog.LogError("Could not get product ID for athletes")
@@ -534,7 +534,7 @@ Public Sub SettingsGetMaxSessionsPerAthlete As Int
 	Try
 		Dim LicKey As ImpKey = SettingsGetLicenseKey
 		Dim ProdId As Int = LicKey.GetProductId
-		Dim RetVal As Int = AppConsts.PROD_SESS_PER_ATHLETE_ARR(ProdId)
+		Dim RetVal As Int = ProdMaxSessPerAthleteForProdId(ProdId)
 		Return RetVal
 	Catch
 		ImpLog.LogError("Could not get product ID for sessions")
@@ -548,7 +548,7 @@ Public Sub SettingsGetProductTier As String
 	Try
 		Dim LicKey As ImpKey = SettingsGetLicenseKey
 		Dim ProdId As Int = LicKey.GetProductId
-		Dim RetStr As String = AppConsts.PROD_TIER_NAME_ARR(ProdId)
+		Dim RetStr As String = ProdTierNameForProdId(ProdId)
 		Return RetStr
 	Catch
 		ImpLog.LogError("Could not get product ID for sessions")
@@ -557,7 +557,17 @@ Public Sub SettingsGetProductTier As String
 	End Try
 End Sub
 
+Public Sub ProdTierNameForProdId(ProdId As Int) As String
+	Return AppConsts.PROD_TIER_NAME_ARR(ProdId)
+End Sub
 
+Public Sub ProdMaxAthletesForProdId(ProdId As Int) As String
+	Return AppConsts.PROD_ATHLETE_MAX_ARR(ProdId)
+End Sub
+
+Public Sub ProdMaxSessPerAthleteForProdId(ProdId As Int) As String
+	Return AppConsts.PROD_SESS_PER_ATHLETE_ARR(ProdId)
+End Sub
 
 '' Sets the max sessions per athlete setting.  It will be persisted in settings file
 'Public Sub SettingsSetMaxSessionsPerAthlete(NewVal As Int)
