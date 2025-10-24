@@ -23,8 +23,10 @@ Sub Class_Globals
 	Private LicKeyImpactIdLabel As Label 'ignore
 	Private LicKeyRestoreLabel As Label 'ignore
 	Private LicKeySaveLabel As Label 'ignore
-	Private OrigLicKey As ImpKey
+	Private LicKeyTierLabel As Label 'ignore
 	
+	Private OrigLicKey As ImpKey
+
 End Sub
 
 'You can add more parameters here.
@@ -113,6 +115,7 @@ Private Sub UpdateLicKeyStatusUi
 		LicKeyStatusLabel.Text = "No valid license key present"
 	Else
 		LicKeyStatusLabel.Text = CurLicKey.TimeToExpirationForHumans
+		LicKeyTierLabel.Text = "Tier: " & AppVars.SettingsGetProductTier
 	End If
 End Sub
 

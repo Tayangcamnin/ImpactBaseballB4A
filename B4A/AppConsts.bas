@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "369"
+	Public Const APP_BUILD_NUMBER As String = "370"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -175,8 +175,9 @@ Sub Process_Globals
 	'Public Const APP_EXPIRATION_DATE_STRING As String = "12/31/2025"
 	
 	' Some default values for AppVars
-	Public Const SESSIONS_MAX_PER_ATHLETE_DEFAULT As Int = 300				' Default Max number sessions for an athlete
-	Public Const ATHLETES_MAX_DEFAULT As Int = 20							' Default Max number of athletes
+	'Public Const SESSIONS_MAX_PER_ATHLETE_DEFAULT As Int = 300				' Default Max number sessions for an athlete
+	'Public Const ATHLETES_MAX_DEFAULT As Int = 20							' Default Max number of athletes
+	
 	Public Const SESSION_MAX_SECS_DEFAULT As Int = 20						' Default Max number of seconds for a session
 	Public Const SESSION_EXPORT_INCLUDE_VIDEO_DEFAULT As Boolean = False	' Default setting for exporting video files with sessions
 	'Public Const SESSION_EXPORT_AS_ZIP_DEFAULT As Boolean = True			' Default setting for exporting as zip or separate files
@@ -291,5 +292,17 @@ Sub Process_Globals
 	' it can only be 1 or 2
 	Public Const CALIB_DEV_FLAG_MAJOR_VER_SLOT As Int = 1
 	Public Const CALIB_DEV_FLAG_MINOR_VER_SLOT As Int = 2
+
+	' Product IDs the product ID is encoded in the license key
+	Public Const PRODUCT_ID_FIRST As Int = 0
+	Public Const PRODUCT_ID_BASEBALL_SILVER As Int = 0
+	Public Const PRODUCT_ID_BASEBALL_GOLD As Int = 1
+	Public Const PRODUCT_ID_BASEBALL_DIAMOND As Int = 2
+	Public Const PRODUCT_ID_LAST As Int = 2
+
+	' values that go with the product IDs
+	Public PROD_ATHLETE_MAX_ARR() As Int = Array As Int(1, 10, 20)
+	Public PROD_SESS_PER_ATHLETE_ARR()  As Int = Array As Int(300, 500, 800)
+	Public PROD_TIER_NAME_ARR() As String = Array As String("Silver", "Gold", "Diamond")
 
 End Sub
