@@ -193,22 +193,9 @@ Sub Process_Globals
 	Type CalibSensorFullData(DevNum As Int, CalibSensorId As Int, MinVal As Float, MaxVal As Float)
 	Type CalibFlagData(DevNum As Int, SlotNum As Int, FlagVal As Int)
 	
-	' Lists of sensor calibration data for each device
-	
-	' key is A CalibSensorID (Int), value is CalibSensorData (Custom Type)
-	' The sensor IDs will be between 0 and 26 inclusive.  The values
-	' of 0-14 for Shirt and 15-26 for pants
-	'Private Dev1SensorCalibMap As Map
-	
-	' key is A CalibSensorID (Int), value is CalibSensorData (Custom Type)
-	' The sensor IDs will be between 0 and 26 inclusive.  The values
-	' of 0-14 for Shirt and 15-26 for pants
-	'Private Dev2SensorCalibMap As Map
-	
 	' Call back objects for device 1 and device 2
 	Private CallBackObj1 As Object
 	Private CallBackObj2 As Object
-
 	
 	' NPS Calibration end of additions
 	'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -228,18 +215,6 @@ Private Sub DeviceInit
 	' Clear the call back object it will need to be set after connected.
 	CallBackObj1 = Null
 	CallBackObj2 = Null
-	
-	' initialize and/or clear the device 1 calibration list.
-'	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
-'		Dev1SensorCalibMap.Initialize
-'	End If
-'	Dev1SensorCalibMap.Clear
-	
-	' initialize and/or clear the device 2 calibration list.
-'	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
-'		Dev2SensorCalibMap.Initialize
-'	End If
-'	Dev2SensorCalibMap.Clear
 	
 	hr1 = 0 'Initialize values for device data such as connection state, hr, br, and emg data
 	hr2 = 0
@@ -774,14 +749,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						Dim CalibData As CalibSensorData
 						CalibData.Initialize
 						CalibData.MinVal = minF
-						CalibData.MaxVal = maxF						
-						If (devNum == 1) Then
-							' save the dev 1 calibration data.
-							'Dev1SensorCalibMap.Put(SensorCalibId, CalibData)
-						Else
-							' save the dev 2 calibration data
-							'Dev2SensorCalibMap.Put(SensorCalibId, CalibData)
-						End If
+						CalibData.MaxVal = maxF
 
 						If ((CallBackObj1 <> Null) And (devNum == 1)) Then
 							Dim FullData As CalibSensorFullData
@@ -1203,13 +1171,6 @@ Private Sub ClearDevInfo1
 	hwVer1 = ""
 	fwVer1 = ""
 	btVer1 = ""
-
-	' initialize and/or clear the device 1 calibration list.
-'	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
-'		Dev1SensorCalibMap.Initialize
-'	End If
-'	Dev1SensorCalibMap.Clear
-	
 End Sub
 
 Private Sub ClearDevInfo2
@@ -1218,14 +1179,6 @@ Private Sub ClearDevInfo2
 	hwVer2 = ""
 	fwVer2 = ""
 	btVer2 = ""
-
-	' initialize and/or clear the device 2 calibration list.
-'	If (Not(Dev2SensorCalibMap.IsInitialized)) Then
-'		Dev2SensorCalibMap.Initialize
-'	End If
-'	Dev2SensorCalibMap.Clear
-
-
 End Sub
 
 Public Sub Manager1_StateChanged (State As Int)
@@ -1940,12 +1893,13 @@ End Sub
 ''''' NPS: Calibration changes
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
-' Parse out the floating point raw calibration values from the data arra
-'Public Sub FeedEmg(devNum As Int, data() As Byte)
+' Parse out the floating point raw device calibration values from the data array
+' this function is similar to the FeedEmg(devNum As Int, data() As Byte)
+' function in the validation app.  This should only be called after 
+' it has already been determined that rw is 17 or 18 in this line:
+'     rw As Int = Bit.And(0xFF, data(0))
 Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
-	Dim DebugColor As Int = Colors.RGB(50, 120, 50)
-	'LogColor("=====", DebugColor)
-	'LogColor("CalibUpdateDevDataValues Entry DevNum: " & DevNum, DebugColor)
+	LogBleVerbose("CalibUpdateDevDataValues Entry DevNum: " & DevNum)
 
 	If (data == Null) Then
 		LogBleError("CI_CoreInterface - CalibUpdateDevDataValues data was null")
@@ -1957,40 +1911,18 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 		LogBleError("CI_CoreInterface - CalibUpdateDevDataValues unexpected data length")
 		Return
 	End If
-	
-'	Dim rw As Int = Bit.And(0xFF, data(0))
-'	If rw <> 17 And rw <> 18 Then Return
-	
+
 	Dim IsTop As Boolean = IsDevShirt(DevNum)
 	Dim IsBottom As Boolean = IsDevPants(DevNum)
 	If ( (Not(IsTop)) And (Not(IsBottom)) ) Then
-		LogBleVerbose("CI_CoreInterface - CalibUpdateDevDataValues device not in top or bottom garment")
+		LogBleWarn("CI_CoreInterface - CalibUpdateDevDataValues device not in top or bottom garment.")
 		Return
 	End If
-
-	If (IsTop) Then
-		'LogColor("Data is for TOP: ", DebugColor)
-	End If
-	If (IsBottom) Then
-		'LogColor("Data is for BOTTOM: ", DebugColor)
-	End If
-
-	
-'	If sessions.ContainsKey(DevNum) = False Then Return
-	
-'	Dim garment As String = B4XPages.MainPage.GarmentForDevice(devNum)
-'	Dim IsUpper As Boolean = (rw = 17)
-'	If garment = "Shirt" Then
-'		IsUpper = True
-'	Else If garment = "Pants" Then
-'		IsUpper = False
-'	End If
 
 	Dim channelIdx As Int = Bit.And(data(1), 0x0F)
 	Dim maxChannels As Int = IIf(IsTop, 15, 12)
 	If ((channelIdx < 0) Or (channelIdx >= maxChannels)) Then
 		LogBleVerbose("CI_CoreInterface - CalibUpdateDevDataValues unexpected channel Index")
-		'LogColor("Unexpected channel Index: " & channelIdx & " maxChannels: " & maxChannels, DebugColor)
 		Return
 	End If
 	
@@ -2019,28 +1951,36 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 		End If
 	End If
 	
-	'LogColor("rms from data: " & rms, DebugColor)
-	
 	If (rms <> rms) Then 
-		LogColor("For some reason (rms <> rms) setting to zero. rms was " & rms, DebugColor)
+		LogColor("For some reason (rms <> rms) setting to zero. rms was " & rms, Colors.Red)
 		rms = 0
 	End If
-	'LogColor("Dev: " & DevNum & " muscleId: " & muscleId, DebugColor)
-	'LogColor("ChannelIdx: " & channelIdx & " maxChannels: " & maxChannels, DebugColor)
-	'LogColor("Value: " & rms, DebugColor)
+
 	If (CalibTrackingOn) Then
-'		If(DevNum == 1 And rms > 10.0 And ((muscleId == 0) Or (muscleId == 1))) Then
-'			LogColor("muscleId: " & muscleId & " rms: " & rms, DebugColor)
-'		End If
 		Dim CalibSensorIndex As Int = muscleId - 1
 		If (DevNum == 1) Then
+			' Device 1 sensor
+			
+			' Save this value as the current value for the sensor
+			' in the RawMuscleData1 array
 			RawMuscleData1(CalibSensorIndex) = rms
+			
 			If (rms > RawMuscleDataMax1(CalibSensorIndex)) Then
+				' This value is larger than the previous max for this sensor
+				' so save it in the RawMuscleDataMax1 array
 				RawMuscleDataMax1(CalibSensorIndex) = rms
 			End If
-		Else IF (DevNum == 2) Then
+			
+		Else If (DevNum == 2) Then
+			' Device 2 sensor
+			
+			' Save this value as the current value for the sensor
+			' in the RawMuscleData2 array
 			RawMuscleData2(CalibSensorIndex) = rms
+			
 			If (rms > RawMuscleDataMax2(CalibSensorIndex)) Then
+				' this current value is greater than previsou max value
+				' for this sensor so save it in the RawMuscleDataMax2 array
 				RawMuscleDataMax2(CalibSensorIndex) = rms
 			End If
 		Else
@@ -2048,13 +1988,14 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 			Return
 		End If
 	End If
-	
-	'If IsActive(DevNum) Then FeedEmgValue(DevNum, muscleId, rms)
 End Sub
 
 
 ' Create and return a device calibration map that includes both top and bottom calib sensor Ids.
 ' Note this can only be called after CalibStartTracking and CalibStopTracking have been called
+' If either of the core devices have disocnnected then no values for the disconnected devices 
+' will be in the map.  the devices need to be connected to determin which device was
+' in the top and which in bottom
 Public Sub CalibRawTrackingDeviceMap As Map
 	Dim CalibDevMap As Map
 	CalibDevMap.Initialize
@@ -2119,10 +2060,16 @@ Private Sub CalibRawTrackingGetMaxVal(DevNum As Int, CalibSensorIndex As Int) As
 End Sub
 
 
+' Convert four bytes in a byte array that came from the core to a float 
+' value that represents an rms (root mean squared?) raw data value used 
+' in calibration  
 Private Sub SlotRms(data() As Byte, startIdx As Int) As Float
 	Return RmsFromBytes(data(startIdx), data(startIdx + 1), data(startIdx + 2), data(startIdx + 3))
 End Sub
 
+' Convert four bytes that came from the core device to a float 
+' value that represents an rms (root mean squared?) raw data value used 
+' in calibration  
 Private Sub RmsFromBytes(b0 As Byte, b1 As Byte, b2 As Byte, b3 As Byte) As Float
 	Dim bits As Int = Bit.And(0xFF, b0)
 	bits = Bit.Or(bits, Bit.ShiftLeft(Bit.And(0xFF, b1), 8))
@@ -2163,8 +2110,8 @@ Public Sub CalibSetSensorData(DevId As Int, SensorCalibId As Int, MinVal As Floa
 	SendCmdFrameForDevice(FrameByteArr, DevId)
 	
 	If (ReadBack) Then
-		' query the core device for its calibration data so that the new calibration data is
-		' cached in our Dev1SensorCalibMap and Dev2SensorCalibMap
+		' read the value back which will cause a call back on the CallBackObjX object 
+		' to be called with the sensor calibration data.
 		CalibReadForDeviceAndSensor(DevId, SensorCalibId)
 	End If
 		
@@ -2315,7 +2262,6 @@ Public Sub CalibSetAllSensorData(DevId As Int, CalibMin As Float, CalibMax As Fl
 		Return False
 	End If
 
-	'Dev1SensorCalibMap.Clear
 	Dim SubRetVal As Boolean
 	Dim RetVal As Boolean = True
 	For SensorCalibId = 0 To SENSOR_CALIB_COUNT - 1 
@@ -2324,99 +2270,6 @@ Public Sub CalibSetAllSensorData(DevId As Int, CalibMin As Float, CalibMax As Fl
 	Next
 	Return RetVal
 End Sub
-
-
-' Gets the sensor data for a given device and sensor calibration ID. This
-' Subroutine does not query the core, it only returns cached values
-' that were saved upon connect or upon last refresh of the cached data.
-' Note that this can only be called after the core device is has been
-' connected.
-' Returns the CalibSensorData if worked or Null if did not work or there 
-'         has been no value retrieved from the core for the sensor calib ID
-'         yet.
-'Public Sub CalibGetSensorDataDev1(SensorCalibId As Int) As CalibSensorData
-'	If (Not(IsDev1Connected)) Then
-'		Return Null
-'	End If
-'	
-'	Dim CalibData As CalibSensorData = Null
-'	If (Dev1SensorCalibMap.ContainsKey(SensorCalibId)) Then
-'		CalibData = Dev1SensorCalibMap.Get(SensorCalibId)
-'	End If
-'	Return CalibData
-'End Sub
-
-
-' Gets the all sensor calibration data for a given device. This
-' Subroutine does not query the core, it only returns cached values
-' that were saved upon connect or upon last refresh of the cached data.
-' Note that this can only be called after the core device is has been
-' connected.
-' Returns a map of the sensor IDs to CalibSensorData if worked or Null 
-'         if did not work or there has been no value retrieved from the 
-'		  core for the sensor calib ID yet.
-'Public Sub CalibGetAllSensorDataDev1 As Map
-'	If (Not(IsDev1Connected)) Then
-'		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 called while not connected")
-'		Return Null
-'	End If
-'	
-'	If (Dev1SensorCalibMap == Null) Then
-'		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap is NULL")
-'		Return Null
-'	End If
-'
-'	If (Not(Dev1SensorCalibMap.IsInitialized)) Then
-'		LogBleError("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap is not initialized")
-'		Return Null
-'	End If
-'
-'	Dim ExpectedNumberOfSensors As Int = SENSOR_CALIB_ID_TOP_LAST - SENSOR_CALIB_ID_TOP_FIRST + 1
-'	If (IsDev1Pants) Then
-'		ExpectedNumberOfSensors = SENSOR_CALIB_ID_BOTTOM_LAST - SENSOR_CALIB_ID_BOTTOM_FIRST + 1
-'	End If
-'	If (Dev1SensorCalibMap.Size <> ExpectedNumberOfSensors) Then
-'		' the cached sensor map hasn't been filled up yet.
-'		LogBleWarn("CI_CoreInterface - CalibGetAllSensorDataDev1 Dev1SensorCalibMap not fully populated.  Expected: " & ExpectedNumberOfSensors & " contains: " & Dev1SensorCalibMap.Size)
-'		Return Null
-'	End If
-'	
-'	
-'	' at this point the Dev1SensorCalibMap is initialized and fully populated.
-'	' we'll copy the map and return it
-'	Dim RetSensorCalibMap As Map
-'	RetSensorCalibMap.Initialize
-'
-'	For Each OneKey As Int In Dev1SensorCalibMap.Keys
-'		Dim OneVal As CalibSensorData = Dev1SensorCalibMap.Get(OneKey).As(CalibSensorData)
-'		
-'		Dim CalibData As CalibSensorData
-'		CalibData.Initialize
-'		CalibData.MinVal = OneVal.MinVal
-'		CalibData.MaxVal = OneVal.MaxVal
-'		
-'		RetSensorCalibMap.Put(OneKey, CalibData)
-'	Next
-'
-'	Return RetSensorCalibMap	
-'End Sub
-
-
-' For the user to call, Does not query the core, only returns cached values
-' that were saved upon connect or upon last refresh of the cached data
-' Note that this can only be called while the core device is connected
-' Returns the CalibSensorData if worked or Null if did not.
-'Public Sub CalibGetSensorDataDev2(SensorId As Int) As CalibSensorData
-'	If (Not(IsDev2Connected)) Then
-'		Return Null
-'	End If
-'	
-'	Dim CalibData As CalibSensorData = Null
-'	If (Dev2SensorCalibMap.ContainsKey(SensorId)) Then
-'		CalibData = Dev2SensorCalibMap.Get(SensorId)
-'	End If
-'	Return CalibData
-'End Sub
 
 
 ' Start collecting the raw emg values for both sensors needed to calibrate
@@ -2523,15 +2376,6 @@ Private Sub BuildStartRawEmgFrame As Byte()
 	Return CmdDataWriteParam(BLE_CMD_UPLOAD_DATA, payload)
 End Sub
 
-' Returns the value to drop in payload byte 2 when you send BLE_CMD_UPLOAD_DATA.
-'Private Sub BuildEmgMask(enableNormalized As Boolean, enableRms As Boolean, enableFiltered As Boolean, enableRaw As Boolean) As Byte
-'	Dim mask As Int = 0
-'	If enableNormalized Then mask = Bit.Or(mask, 0x01)   ' normalized percentage
-'	If enableRms Then mask = Bit.Or(mask, 0x02)          ' RMS
-'	If enableFiltered Then mask = Bit.Or(mask, 0x04)     ' filtered stream
-'	If enableRaw Then mask = Bit.Or(mask, 0x08)          ' raw EMG
-'	Return mask
-'End Sub
 
 Private Sub BuildStopRawEmgFrame As Byte()
 	Dim payload() As Byte = Array As Byte(0x00, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00)
@@ -2673,44 +2517,15 @@ Public Sub CalibReadAllSensorDataDev2Async As ResumableSub
 End Sub
 
 
-' Each core device has 4 byte flag value that can be written and read.
-' The device and its firmware doesn't seem to do anything with this value
+' Each core device has two slots, each being a 1 byte flag value that can be written 
+' or read.  The device firmware doesn't seem to do anything with this value
 ' so we are assuming it can be used by the app for app specific purposes.
-' This subroutine writes a new flag value to the core device
+' This subroutine writes a new flag value to the core device in the specified slot
 ' DevNum is the device number to set the flag it must be 1 or 2
 '        and this device must be connected for the subroutine to work
-' FlagVal is the value to write to the device as the flag value.
-'Public Sub OrigCalibWriteDeviceFlag(DevNum As Int, FlagVal As Int) As Boolean
-'	Try
-'		If (Not(IsDevConnected(DevNum))) Then
-'			Return False
-'		End If
-'		Dim IsTop As Boolean = IsDevShirt(DevNum)
-'		LogColor("CalibWriteDeviceFlag - DevNum: " & DevNum & " IsTop: " & IsTop, Colors.Red)
-'		
-'		
-'		Dim FrameToWrite() As Byte = OrigBuildWriteCalibrationFlagFrame(IsTop, FlagVal)
-'		If (FrameToWrite == Null) Then
-'			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag Null Frame")
-'			Return False
-'		End If
-'		If (DevNum == 1) Then
-'			manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, FrameToWrite)
-'		Else If (DevNum == 2) Then
-'			manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, FrameToWrite)
-'		Else
-'			LogBleError("CI_CoreInterface - CalibWriteDeviceFlag Invalid device number: " & DevNum)
-'			Return False
-'		End If
-'
-'	Catch
-'		Log(LastException)
-'		LogBleError("CI_CoreInterface - CalibWriteDeviceFlag exception caught: " & LastException.Message)
-'		Return False
-'	End Try
-'	Return True
-'End Sub
-
+' SlotNum specifies which slot number (valid values are 1 or 2 only)
+' FlagVal is the value to write to the device as the flag value.  This value must be 
+'         between 0 and 255 inclusive
 Public Sub CalibWriteDeviceFlag(DevNum As Int, SlotNum As Int, FlagVal As Int) As Boolean
 	Try
 		If (Not(IsDevConnected(DevNum))) Then
@@ -2749,45 +2564,17 @@ End Sub
 
 
 
-' Each core device has 4 byte flag value that can be written and read.
-' The device and its firmware doesn't seem to do anything with this value
+' Each core device has two slots, each being a 1 byte flag value that can be written 
+' or read.  The device firmware doesn't seem to do anything with this value
 ' so we are assuming it can be used by the app for app specific purposes.
-' This subroutine reads the current flag value from the core device
+' This subroutine reads the current flag value from the core device at specified slot
 ' the value read isn't available here but will be avialable via a 
 ' callback subroutine on the CallBackObjX object set during connection.
 ' DevNum is the device number read flag from, it must be 1 or 2
 '        and this device must be connected for the subroutine to work
+' SlotNum specifies which slot number (valid values are 1 or 2 only) to read
 ' Returns True if the read command was issued without a problem or
 '         False if there was a problem issuing the read command to the core
-'Public Sub OrigCalibReadDeviceFlag(DevNum As Int) As Boolean
-'	Try
-'		If (Not(IsDevConnected(DevNum))) Then
-'			Return False
-'		End If
-'		Dim IsTop As Boolean = IsDevShirt(DevNum)
-'		LogColor("CalibReadDeviceFlag - DevNum: " & DevNum & " IsTop: " & IsTop, Colors.Red)
-'		
-'		' Optionally read back to confirm
-'		Dim ReadFrame() As Byte = OrigBuildReadCalibrationFlagFrame(IsTop)
-'		If ReadFrame <> Null Then
-'			If (DevNum == 1) Then
-'				manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, ReadFrame)
-'			Else If (DevNum == 2) Then
-'				manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, ReadFrame)
-'			Else 
-'				LogBleError("CI_CoreInterface - CalibReadDeviceFlag Invalid device number: " & DevNum)
-'				Return False
-'			End If
-'		End If
-'
-'	Catch
-'		Log(LastException)
-'		LogBleError("CI_CoreInterface - CalibReadDeviceFlag exception caught: " & LastException.Message)
-'		Return False
-'	End Try
-'	
-'	Return True
-'End Sub
 Public Sub CalibReadDeviceFlag(DevNum As Int, SlotNum As Int) As Boolean
 	Try
 		If (Not(IsDevConnected(DevNum))) Then
@@ -2798,8 +2585,6 @@ Public Sub CalibReadDeviceFlag(DevNum As Int, SlotNum As Int) As Boolean
 			LogBleError("CI_CoreInterface - CalibReadDeviceFlag - Invalid Slot Number")
 			Return False
 		End If
-		
-		'Dim SlotNum As Int = AppConsts.CALIB_DEV_FLAG_SLOT
 		
 		' Optionally read back to confirm
 		Dim ReadFrame() As Byte = BuildReadCalibrationFlagFrame(SlotNum)
@@ -2823,19 +2608,6 @@ Public Sub CalibReadDeviceFlag(DevNum As Int, SlotNum As Int) As Boolean
 	Return True
 End Sub
 
-' moved Subroutine from GroupCalibrationManager to here.
-' Build list of frames to apply stats (avgMin/avgMax) for a set of muscles
-' Convert a stats map (as returned by ComputeStats) into CMD frames to send to the device.
-'Private Sub BuildFramesFromStats(stats As Map) As List
-'	Dim lst As List : lst.Initialize
-'	For Each mid As Int In stats.Keys
-'		Dim ms As MuscleStat = stats.Get(mid)
-'		Dim f() As Byte = BuildCalibrateMuscleFrame(mid, ms.avgMin, ms.avgMax)
-'		If f <> Null Then lst.Add(f)
-'	Next
-'	Return lst
-'End Sub
-
 
 ' Send a single CMD frame to the specified device
 Private Sub SendCmdFrameForDevice(frame() As Byte, devNum As Int)
@@ -2848,25 +2620,9 @@ Private Sub SendCmdFrameForDevice(frame() As Byte, devNum As Int)
 End Sub
 
 
-
-
-''' subroutines from data-val calibration CoreImpact Module
-
 ' ------------------------------------------------------------------------------
 '  Calibration helpers and frames
 ' ------------------------------------------------------------------------------
-
-' Builds the Read calibration flag Frame command For Shirt Or Pants
-' Returns the Byte array that contains the Frame
-'Private Sub OrigBuildReadCalibrationFlagFrame(isShirt As Boolean) As Byte()
-'	Dim cmd As Short
-'	If isShirt Then
-'		cmd = COREDATA_FLAG_SHIRT
-'	Else
-'		cmd = COREDATA_FLAG_PANTS
-'	End If
-'	Return CmdDataRead(cmd, 4)
-'End Sub
 
 Private Sub BuildReadCalibrationFlagFrame(SlotNum As Int) As Byte()
 	Dim cmd As Short
@@ -2912,14 +2668,6 @@ Private Sub IntToLEBytes(Value As Int) As Byte()
 	Return LittleEndianArr
 End Sub
 
-' Map an APP Muscle No. (1..27) to the command ID used for min/max
-'Private Sub MuscleCmdId(muscleId As Int) As Short
-'	If muscleId < 1 Or muscleId > 27 Then
-'		Log("MuscleCmdId: invalid muscleId " & muscleId)
-'		Return -1
-'	End If
-'	Return 80 + (muscleId - 1) * 8
-'End Sub
 
 ' Map a sensor calibration ID (0-26) to the command ID used for setting calib min/max
 ' Return the command ID if worked or -1 if didn't work (invalid param)
@@ -2939,7 +2687,6 @@ End Sub
 ' MinValue is the min calibration value to set
 ' MaxValue is the max calibtation value to set.
 Private Sub BuildCalibrateMuscleFrame(SensorCalibId As Int, minValue As Float, maxValue As Float) As Byte()
-	'Dim cmd As Short = MuscleCmdId(muscleId)
 	Dim cmd As Short = SensorCalibIdToCmdId(SensorCalibId)
 
 	If cmd = -1 Then Return Null
@@ -2981,39 +2728,7 @@ private Sub LogPacket(label As String, data() As Byte)
 	Log($"${label}: [${sb.ToString}]"$)
 End Sub
 
-'' Build a CMD write (A0 ...) with zeroed thresholds for a muscle (8 bytes of zeros)
-'Private Sub BuildClearMuscleCalibrationFrame(muscleId As Int) As Byte()
-'	Dim cmd As Short = MuscleCmdId(muscleId)
-'	If cmd = -1 Then Return Null
-'	Dim payload(8) As Byte ' all zeros
-'	Return CmdDataWriteParam(cmd, payload)
-'End Sub
 
-'' Build a list of frames to clear all muscles (1..27)
-'Private Sub BuildClearAllMuscleCalibrationFrames() As List
-'	Dim lst As List
-'	lst.Initialize
-'	For i = 1 To 27
-'		Dim f() As Byte = BuildClearMuscleCalibrationFrame(i)
-'		If f <> Null Then lst.Add(f)
-'	Next
-'	Return lst
-'End Sub
-'
-
-' Build a CMD write to set the garment calibration flag value (4-byte LE int)
-' ForTop specifies if the command is for the top/shirt.  True indicates shirt, False 
-'        indicates bottom/pants
-'Private Sub OrigBuildWriteCalibrationFlagFrame(ForTop As Boolean, Value As Int) As Byte()
-'	Dim cmd As Short
-'	If ForTop Then
-'		cmd = COREDATA_FLAG_SHIRT ' 78
-'	Else
-'		cmd = COREDATA_FLAG_PANTS ' 79
-'	End If
-'	Dim payload() As Byte = IntToLEBytes(Value)
-'	Return CmdDataWriteParam(cmd, payload)
-'End Sub
 
 Private Sub BuildWriteCalibrationFlagFrame(SlotNum As Int, Value As Int) As Byte()
 	Dim cmd As Short
@@ -3031,27 +2746,4 @@ Private Sub BuildWriteCalibrationFlagFrame(SlotNum As Int, Value As Int) As Byte
 	Return CmdDataWriteParam(cmd, PayloadByte)
 End Sub
 
-
-
-'' Query the device to get all the sensor calibration data for device 1.
-'' After this is called the calibration data will be 
-'' availble in Dev1SensorCalibMap
-'Private Sub GetAllCalibDataFromDev1
-'	Dev1SensorCalibMap.Clear
-'	Dim DevId As Int = 1
-'	For SensorId = 1 To 16
-'		CalibGetDataFromDeviceForSensor(DevId, SensorId)
-'	Next
-'End Sub
-'
-'' Query the device to get all the sensor calibration data for device 2.
-'' After this is called the calibration data will be 
-'' availble in Dev2SensorCalibMap
-'Private Sub GetAllCalibDataFromDev2
-'	Dev2SensorCalibMap.Clear
-'	Dim DevId As Int = 2
-'	For SensorId = 1 To 16
-'		CalibGetDataFromDeviceForSensor(DevId, SensorId)
-'	Next
-'End Sub
 
