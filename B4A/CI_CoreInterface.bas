@@ -1630,6 +1630,7 @@ Private Sub SetNotifyFlags(devNum As Int)
 	End Try	
 End Sub
 
+' Enables streams to run and sets the mode to normalized (0-100)
 Public Sub EnableDataStreams(devNum As Int)
 	Try	
 		Dim param(1) As Byte
