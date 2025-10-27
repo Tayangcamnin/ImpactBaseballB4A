@@ -16,6 +16,12 @@ Sub Class_Globals
 	Private MENU_CLEAR_DEVICE_2_CALIBRATION As String = "Clear Device 2 Calibration"
 	Private MENU_APPLY_APP_CALIBRATION As String = "Apply Calibration Map"
 	Private MENU_READ_DEVICE_FLAGS As String = "Read Device Flag Values"
+	Private MENU_READ_DEVICE_UPLOAD_MODE As String = "Read Device Upload Mode"
+	Private MENU_ENABLE_STREAMS As String = "Enable Streams"
+	Private MENU_DISABLE_STREAMS As String = "Disable Streams"
+	Private MENU_ENABLE_RAW_STREAMS As String = "Enable Raw Streams"
+	Private MENU_DISABLE_RAW_STREAMS As String = "Disable Raw Streams"
+
 	
 	Private PairingLayoutMainPanel As Panel 'ignore
 	Private PairingPagePersistentInstructionsLabel As Label 'ignore
@@ -181,10 +187,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PairingStartTestButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
 	
 	MenuHelper.Initialize(Me)
-	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MENU_APPLY_APP_CALIBRATION, _
-															MENU_READ_DEVICE_CALIBRATION, MENU_CLEAR_DEVICE_All_CALIBRATION, _
-															MENU_READ_DEVICE_FLAGS, MenuHelper.MENU_ABOUT)
-	MenuHelper.SetItems(MENU_PAIRING_PAGE_ARR)
+'	Dim MENU_PAIRING_PAGE_ARR() As String = Array As String(MenuHelper.MENU_BAR_HOME, MENU_VIEW_APP_CALIBRATION, MENU_APPLY_APP_CALIBRATION, _
+'															MENU_READ_DEVICE_CALIBRATION, MENU_CLEAR_DEVICE_All_CALIBRATION, _
+'															MENU_READ_DEVICE_FLAGS, MENU_READ_DEVICE_UPLOAD_MODE, MenuHelper.MENU_ABOUT)
+	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
 	PairingPageStatusEditText.Color = Colors.White
 	CheckDevicesTimer.Initialize("CheckDevicesTimer", 1000)
@@ -286,6 +292,26 @@ Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)
 	Dim MinStr As String = " Min: " & NumberFormat(FullCalibData.MinVal, 1, 2)
 	Dim MaxStr As String = " Max: " & NumberFormat(FullCalibData.MaxVal, 1, 2)
 	AddToStatusContent("Dev: " & FullCalibData.DevNum & " Sensor: " & FullCalibData.CalibSensorId & MinStr & MaxStr)
+End Sub
+
+' Called from CI_CoreInterface when query for device data upload mode
+' is done via CI_CoreInterface.ReadUploadDataMode subroutine
+Public Sub UploadModeReceived(DevNum As Int, UploadMode As Int)
+	Dim StatStr As String = "Device " & DevNum & " upload mode is "
+	If (UploadMode == CI_CoreInterface.DEVICE_UPLOAD_MODE_NORMALIZED) Then
+		StatStr = StatStr & "Normalized"
+		
+	Else If (UploadMode == CI_CoreInterface.DEVICE_UPLOAD_MODE_RAW) Then
+		StatStr = StatStr & "Raw"
+		
+	Else If (UploadMode == CI_CoreInterface.DEVICE_UPLOAD_MODE_NONE) Then
+		StatStr = StatStr & "None"
+
+	Else
+		StatStr = StatStr & UploadMode
+		LogBlePairError("PairingPage - UploadModeReceived - Unexpected upload Mode Received: " & UploadMode)
+	End If
+	AddToStatusContent(StatStr)
 End Sub
 
 ' Called from CI_CoreInterface when the flag value for a device is read.
@@ -604,7 +630,23 @@ Private Sub B4XPage_Appear
 		SessionHelper.SetDefaultMapsToPitching
 	End If
 
-
+	Dim MenuItemList As List
+	MenuItemList.Initialize
+	MenuItemList.Add(MenuHelper.MENU_BAR_HOME)
+	If (AppVars.SettingsGetDevMode) Then
+		MenuItemList.Add(MENU_VIEW_APP_CALIBRATION)
+		MenuItemList.Add(MENU_APPLY_APP_CALIBRATION)
+		MenuItemList.Add(MENU_READ_DEVICE_CALIBRATION)
+		MenuItemList.Add(MENU_CLEAR_DEVICE_All_CALIBRATION)
+		MenuItemList.Add(MENU_ENABLE_STREAMS)
+		MenuItemList.Add(MENU_DISABLE_STREAMS)
+		MenuItemList.Add(MENU_ENABLE_RAW_STREAMS)
+		MenuItemList.Add(MENU_DISABLE_RAW_STREAMS)
+		MenuItemList.Add(MENU_READ_DEVICE_FLAGS)
+		MenuItemList.Add(MENU_READ_DEVICE_UPLOAD_MODE)
+	End If
+	MenuItemList.Add(MenuHelper.MENU_ABOUT)
+	MenuHelper.ChangeItemsFromList(Root, MenuItemList)
 
 	NoDeviceCount = 0
 	TicksAtFirstTry = 0
@@ -697,6 +739,27 @@ Sub b4xpage_MenuClick(Tag As String)
 			CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
 			CI_CoreInterface.CalibReadDeviceFlag(2, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
 			
+		Else If (Tag == MENU_READ_DEVICE_UPLOAD_MODE) Then
+			PairingPageStatusEditText.Visible = True
+			CI_CoreInterface.ReadUploadDataMode(1)
+			CI_CoreInterface.ReadUploadDataMode(2)
+		
+		Else If (Tag == MENU_ENABLE_STREAMS) Then 
+			CI_CoreInterface.EnableDataStreams(1)
+			CI_CoreInterface.EnableDataStreams(2)
+			
+		Else If (Tag == MENU_DISABLE_STREAMS) Then
+			CI_CoreInterface.DisableDataStreams(1)
+			CI_CoreInterface.DisableDataStreams(2)
+
+		Else If (Tag == MENU_ENABLE_RAW_STREAMS) Then
+			CI_CoreInterface.CalibRawTrackingEnableDataStreams(1)
+			CI_CoreInterface.CalibRawTrackingEnableDataStreams(2)
+
+		Else If (Tag == MENU_DISABLE_RAW_STREAMS) Then
+			CI_CoreInterface.CalibRawTrackingDisableDataStreams(1)
+			CI_CoreInterface.CalibRawTrackingDisableDataStreams(2)
+
 		Else
 			ImpLog.LogError("PairingPage - Unexpected menu item: " & Tag)
 		End If

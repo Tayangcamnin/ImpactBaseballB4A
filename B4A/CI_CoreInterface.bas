@@ -86,8 +86,9 @@ Sub Process_Globals
 	Dim Const BLE_CMD_CORE_SN As Short 		= 68			'ignore
 	
 	Dim Const COREDATA_FLAG_SHIRT As Short 	= 78			'ignore
+	Dim Const COREDATA_SLOT_1 As Short      = COREDATA_FLAG_SHIRT
 	Dim Const COREDATA_FLAG_PANTS As Short 	= 79			'ignore
-	
+	Dim Const COREDATA_SLOT_2 As Short      = COREDATA_FLAG_PANTS
 	
 	Dim xui As XUI
 	Public coreState As String
@@ -145,10 +146,6 @@ Sub Process_Globals
 	Public Const SENSOR_CALIB_ID_TOP_LAST As Int = 14	  ' The last sensor calibration ID for top garments
 	Public Const SENSOR_CALIB_ID_BOTTOM_FIRST As Int = 15 ' the first sensor calibration ID for bottom garments
 	Public Const SENSOR_CALIB_ID_BOTTOM_LAST As Int = 26  ' The last sensor calibration ID for Bottom garments
-'	Private RawMuscleData1((MUSCLE_DATA_COUNT-1)*2) As Float ' the rms (raw) data from dev 1 if raw data streams enabled
-'	Private RawMuscleData2((MUSCLE_DATA_COUNT-1)*2) As Float ' the rms (raw) data from dev 2 if raw data streams enabled
-'	Private RawMuscleDataMax1((MUSCLE_DATA_COUNT-1)*2) As Float ' the rms (raw) Max values from dev 1 if raw data streams enabled
-'	Private RawMuscleDataMax2((MUSCLE_DATA_COUNT-1)*2) As Float ' the rms (raw) Max values from dev 2 if raw data streams enabled
 	Private RawMuscleData1(SENSOR_CALIB_COUNT) As Float ' the rms (raw) data from dev 1 if raw data streams enabled
 	Private RawMuscleData2(SENSOR_CALIB_COUNT) As Float ' the rms (raw) data from dev 2 if raw data streams enabled
 	Private RawMuscleDataMax1(SENSOR_CALIB_COUNT) As Float ' the rms (raw) Max values from dev 1 if raw data streams enabled
@@ -177,7 +174,7 @@ Sub Process_Globals
 	Public devData2 As String
 	
 	' Sensor sample list pointers that are only valid after calling
-	' StartRecordingSensorSampleData
+	' the subroutine: StartRecordingSensorSampleData
 	Private Device1SensorSampleDataList As List = Null
 	Private Device2SensorSampleDataList As List = Null
 	Private IsRecordingSensorSampleData As Boolean = False
@@ -188,6 +185,10 @@ Sub Process_Globals
 	
 	'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	' NPS Calibration additions
+	
+	Public DEVICE_UPLOAD_MODE_NONE As Int = 0
+	Public DEVICE_UPLOAD_MODE_NORMALIZED As Int = 1
+	Public DEVICE_UPLOAD_MODE_RAW As Int = 2
 	
 	Type CalibSensorData(MinVal As Float, MaxVal As Float)
 	Type CalibSensorFullData(DevNum As Int, CalibSensorId As Int, MinVal As Float, MaxVal As Float)
@@ -569,12 +570,6 @@ Private Sub StmData(Cmd As Short, val As Byte, mode As Byte) As Byte()
 	Return out
 End Sub
 
-'Private Sub btData() As Byte()
-'	Dim out(3) As Byte
-'	Dim bc As ByteConverter
-'	out = bc.StringToBytes("FWS", "UTF8")
-'	Return out
-'End Sub
 
 Private Sub stmProcess(inData() As Byte, devNum As Byte)
 	'Dim cmd As Short = 0
@@ -684,7 +679,47 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 					
 				'''''''''''''''''''''''''''''''''''''''''''''''''''''
 				' NPS Calibration, added these commands
-				Else If (cmd == COREDATA_FLAG_SHIRT) Or (cmd == COREDATA_FLAG_PANTS) Then
+				Else If cmd = BLE_CMD_UPLOAD_DATA Then
+					' Command with response from reading the current upload data mode (raw/normalized)
+					Dim startFlag As Int = -1
+					Dim mask As Int = 0
+					If payloadLen > 0 Then startFlag = Bit.And(0xFF, inData(4))
+					If payloadLen > 1 Then mask = Bit.And(0xFF, inData(5))
+					Dim sb As StringBuilder : sb.Initialize
+					sb.Append("UploadData dev=").Append(devNum).Append(": len=").Append(payloadLen).Append(", bytes=[")
+					For i = 0 To payloadLen - 1
+						If i > 0 Then sb.Append(" ")
+						sb.Append(NumberFormat(Bit.And(0xFF, inData(4 + i)), 0, 0))
+					Next
+					sb.Append("]")
+					If startFlag <> -1 Then sb.Append(", start=").Append(startFlag)
+					sb.Append(", mask=0x").Append(Bit.ToHexString(mask))
+					Dim IsNormalizedMode As Boolean = Bit.And(mask, 0x01) <> 0
+					Dim IsRawMode As Boolean = Bit.And(mask, 0x02) <> 0
+					sb.Append(", IsNormalizedMode = ").Append(IsNormalizedMode)
+					sb.Append(", raw = ").Append(IsRawMode)
+					Dim msg As String = sb.ToString
+					LogBleInfo("CI_CoreInterface - " & msg)
+					'LogColor(msg, Colors.Blue)
+					'CallSubDelayed3(B4XPages.MainPage, "OnUploadDataConfigResponse", devNum, msg)
+					Dim UploadMode As Int = DEVICE_UPLOAD_MODE_NONE
+					If (IsNormalizedMode) Then
+						UploadMode = DEVICE_UPLOAD_MODE_NORMALIZED
+					Else If (IsRawMode) Then
+						UploadMode = DEVICE_UPLOAD_MODE_RAW
+					End If
+					If ((CallBackObj1 <> Null) And (devNum == 1)) Then
+						CallSubDelayed3(CallBackObj1, "UploadModeReceived", devNum, UploadMode)
+					Else If ((CallBackObj2 <> Null) And (devNum == 2)) Then
+						CallSubDelayed3(CallBackObj1, "UploadModeReceived", devNum, UploadMode)
+					Else
+						' no callback setup
+						LogBleWarn("No callback object set for BLE_CMD_UPLOAD_DATA")
+					End If
+				
+				
+				'Else If (cmd == COREDATA_FLAG_SHIRT) Or (cmd == COREDATA_FLAG_PANTS) Then
+				Else If (cmd == COREDATA_SLOT_1) Or (cmd == COREDATA_SLOT_2) Then
 					' Garment calibration flag: 4-byte payload (little-endian int, typically 0 or 1)
 					Log("Calibration flag resp (cmd=" & cmd & "): " & bc.HexFromBytes(inData))
 					Dim flagVal As Int = -1
@@ -699,17 +734,14 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						flagVal = Bit.And(0xFF, inData(4))
 					End If
 					If flagVal <> -1 Then
-'						If cmd = COREDATA_FLAG_SHIRT Then
-'							Log("Shirt calibration flag: " & flagVal)
-'						Else
-'							Log("Pants calibration flag: " & flagVal)
-'						End If
+						Dim Slot As Int = IIf(cmd == COREDATA_SLOT_1, 1, 2)
+						LogBleInfo("Calibration flag read, devNum = " & devNum & " SlotNum: " & Slot & " Value: " & flagVal)
 						If ((devNum == 1) And (CallBackObj1 <> Null)) Then
 							Dim Data As CalibFlagData
 							Data.Initialize
 							Data.FlagVal = flagVal
 							Data.DevNum = devNum
-							Data.SlotNum = IIf(cmd == COREDATA_FLAG_SHIRT, 1, 2)
+							Data.SlotNum = Slot
 							CallSubDelayed2(CallBackObj1, "CalibFlagValueReceived", Data)
 							
 						Else If ((devNum == 2) And (CallBackObj2 <> Null)) Then
@@ -717,7 +749,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 							Data.Initialize
 							Data.FlagVal = flagVal
 							Data.DevNum = devNum
-							Data.SlotNum = IIf(cmd == COREDATA_FLAG_SHIRT, 1, 2)
+							Data.SlotNum = Slot
 							CallSubDelayed2(CallBackObj2, "CalibFlagValueReceived", Data)
 
 						End If
@@ -1149,7 +1181,6 @@ Public Sub StopAllScanning(AlsoDisconnect As Boolean)
 		manager1.Disconnect
 		manager2.Disconnect
 	End If
-'	StartScan
 End Sub
 
 Public Sub StartScanning
@@ -1405,9 +1436,9 @@ End Sub
 ' CallBackObjDev1 is an object that will be called back during the lifetime of the 
 '    connection.  It must have the following subroutines defined on it which
 '    will be called on the UI thread via CallSubDelayed:
-
 '    Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)
 '    Public Sub CalibFlagValueReceived(Data As CalibFlagData)
+'    Public Sub UploadModeReceived(DevNum As Int, UploadMode As Int)
 Public Sub Manager1_Connected (services As List, CallBackObjDev1 As Object)
 	connected1 = True
 	
@@ -1421,11 +1452,7 @@ Public Sub Manager1_Connected (services As List, CallBackObjDev1 As Object)
 		manager1.ReadData(s)
 	Next
 	
-	' NPS Calibration
-	'CalibForceRefreshAllSensorDataDev1
-	
 	StateChanged
-	
 End Sub
 
 Public Sub Manager2_Connected (services As List, CallBackObjDev2 As Object)
@@ -1440,28 +1467,10 @@ Public Sub Manager2_Connected (services As List, CallBackObjDev2 As Object)
 		LogBleVerbose(s)
 		manager2.ReadData(s)
 	Next
-	
-	' NPS Calibration
-	'CalibForceRefreshAllSensorDataDev2
-	
+
 	StateChanged
 End Sub
 
-'Private Sub bleScanViewSelect(Position As Int, Value As Object)
-'	ResetState
-'	devComStatus = "Connecting..."
-'	If ActiveDevIdx = 1 Then
-'		manager1.StopScan()
-'		manager1.Connect2(Value, False)
-'		txtMacAddr1 = Value.As(String)
-'		LogBleInfo("connected to:" & txtMacAddr1)
-'	Else If ActiveDevIdx = 2 Then
-'		manager2.StopScan()
-'		manager2.Connect2(Value, False)
-'		txtMacAddr2 = Value.As(String)
-'		LogBleInfo("connected to:" & txtMacAddr2)
-'	End If
-'End Sub
 
 ' Connect to a core device that was found during the scan.
 ' Note that the device (1 or 2) being connected to is the one
@@ -1656,6 +1665,7 @@ Public Sub EnableDataStreams(devNum As Int)
 		LogBleError("CI_CoreInterface, EnableDataStreams Exception caught: " & LastException.Message)
 	End Try
 End Sub
+
 
 public Sub DisableDataStreams(devNum As Int)
 	Try	
@@ -1936,11 +1946,13 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 		Dim slot1 As Float = SlotRms(data, 11)
 		Dim total As Float = 0
 		Dim cnt As Int = 0
-		If slot0 = slot0 Then
+		If (slot0 == slot0) Then
+			' this is only inside the conditional above to prevent NaN values for slot0 to be included
 			total = total + slot0
 			cnt = cnt + 1
 		End If
-		If slot1 = slot1 Then
+		If (slot1 == slot1) Then
+			' this is only inside the conditional above to prevent NaN values for slot1 to be included
 			total = total + slot1
 			cnt = cnt + 1
 		End If
@@ -1951,7 +1963,9 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 		End If
 	End If
 	
+	
 	If (rms <> rms) Then 
+		' Note, the only time this condition would be true is if rms was NaN for some reason
 		LogColor("For some reason (rms <> rms) setting to zero. rms was " & rms, Colors.Red)
 		rms = 0
 	End If
@@ -2037,7 +2051,7 @@ End Sub
 
 
 ' get the min/max calibration data for a device/calib sensor index
-' after running CalibStartTracking and CalibStopTracking.
+' after running CalibRawTrackingStart and CalibRawTrackingStop.
 Private Sub CalibRawTrackingGetData(DevNum As Int, CalibSensorIndex As Int) As CalibSensorData
 	Dim RetCalibSensorData As CalibSensorData
 	RetCalibSensorData.Initialize
@@ -2049,7 +2063,7 @@ Private Sub CalibRawTrackingGetData(DevNum As Int, CalibSensorIndex As Int) As C
 End Sub
 
 ' get the max calibration data value for a device/calib sensor index
-' after running CalibStartTracking and CalibStopTracking.
+' after running CalibRawTrackingStart and CalibRawTrackingStop.
 Private Sub CalibRawTrackingGetMaxVal(DevNum As Int, CalibSensorIndex As Int) As Float
 	If (DevNum == 1) Then
 		Return RawMuscleDataMax1(CalibSensorIndex)
@@ -2342,13 +2356,28 @@ End Sub
 
 ' Disable the raw data streams for a device
 ' DevNum is the device number to disable raw streams on (1 or 2 are valid)
-Public Sub CalibRawTrackingDisableDataStreams(DevNum As Int) As Byte()
+Public Sub CalibRawTrackingDisableDataStreams(DevNum As Int) As Boolean
 	Dim selector As Byte = GarmentSelectorForDevice(DevNum)
 	If (selector == 0xFF) Then
-		Return Null
+		LogBleWarn("CI_CoreInterface - CalibRawTrackingDisableDataStreams - Could not get device selector")
+		Return False
 	End If
 	
-	Return BuildStopRawEmgFrame
+	Dim StopFrame() As Byte = BuildStopRawEmgFrame
+	If ((StopFrame == Null) Or (StopFrame.Length == 0)) Then
+		LogBleWarn("CI_CoreInterface - CalibRawTrackingDisableDataStreams - Could build stop raw emg frame")
+		Return False
+	End If
+
+	If ((DevNum == 1) And (IsDev1Connected)) Then
+		LogBleInfo("CI_CoreInterface - CalibRawTrackingDisableDataStreams - disabling raw streams for dev 1")
+		manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, StopFrame)
+	Else If ((DevNum == 2) And (IsDev2Connected)) Then
+		LogBleInfo("CI_CoreInterface - CalibRawTrackingDisableDataStreams - disabling raw streams for dev 2")
+		manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, StopFrame)
+	End If
+
+	Return True	
 End Sub
 
 
@@ -2624,14 +2653,57 @@ End Sub
 '  Calibration helpers and frames
 ' ------------------------------------------------------------------------------
 
+' Queries the device for its upload mode normalized(0-100) or raw(for calibration)
+' the result will be available via callback on CallBackObjX
+' DevNum is the device number to query
+' Returns True if issued command or false if an error occured
+Public Sub ReadUploadDataMode(DevNum As Int) As Boolean
+	Try
+		Dim Frame() As Byte = BuildReadUploadDataFrame
+		If ((Frame == Null) Or (Frame.Length == 0)) Then
+			LogBleError("CI_CoreInterface - ReadUploadDataMode could not build frame")
+			Return False
+		End If
+		If DevNum = 1 Then
+			manager1.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, Frame)
+		Else If DevNum = 2 Then
+			manager2.WriteData(CMD_SERVICE_UUID, CMD_WRITE_CHAR_UUID, Frame)
+		Else
+			' invalid device number
+			LogBleError("CI_CoreInterface - ReadUploadDataMode invalid device number: " & DevNum)
+			Return False
+		End If
+  
+	Catch
+		LogBleError("CI_CoreInterface - ReadUploadDataMode error" & LastException.Message)
+		Return False
+	End Try
+	
+	Return True
+End Sub
+
+
+
+' Build frame that returns a response that includes what the upload data configuration
+' is, raw for calibration mode or normalized for 0 - 100 precent mode.
+Private Sub BuildReadUploadDataFrame() As Byte()
+	' Try to read back the current upload-data configuration (mask + params).
+	' The write payload is 7 bytes so we request the same length when reading.
+	Return CmdDataRead(BLE_CMD_UPLOAD_DATA, 7)
+End Sub
+
+' Build a read calibration flag frame byte array for specified slot number
+' SlotNum is the slot number of the calibration data flag to read
+'         valid values are 1 and 2 only
+' Return the byte array with the calibration read flag frame or Null
 Private Sub BuildReadCalibrationFlagFrame(SlotNum As Int) As Byte()
 	Dim cmd As Short
 	If (SlotNum == 1) Then
-		cmd = COREDATA_FLAG_SHIRT
+		cmd = COREDATA_SLOT_1 'COREDATA_FLAG_SHIRT
 	Else If (SlotNum == 2) Then
-		cmd = COREDATA_FLAG_PANTS
+		cmd = COREDATA_SLOT_2 'COREDATA_FLAG_PANTS
 	Else
-		LogBleError("CI_CoreInterface - BuildReadCalibrationFlagFrame")
+		LogBleError("CI_CoreInterface - BuildReadCalibrationFlagFrame, bad slot number " & SlotNum)
 		Return Null
 	End If
 	Return CmdDataRead(cmd, 1)
@@ -2672,7 +2744,6 @@ End Sub
 ' Map a sensor calibration ID (0-26) to the command ID used for setting calib min/max
 ' Return the command ID if worked or -1 if didn't work (invalid param)
 Private Sub SensorCalibIdToCmdId(SensorCalibId As Int) As Short
-	' NPS Calibration DEBUGGING
 	If SensorCalibId < 0 Or SensorCalibId >= SENSOR_CALIB_COUNT Then 
 		Log("SensorCalibIdToCmdId: invalid muscleId " & SensorCalibId)
 		Return -1
@@ -2729,13 +2800,17 @@ private Sub LogPacket(label As String, data() As Byte)
 End Sub
 
 
-
+' Build the frame to write a the calibration flag to a device for a slot
+' SlotNum is the slot number for which to write valid slots are only 1 or 2.
+' Value is the value to write.  Only the lower 8 bits of the int will 
+'       be written to the slot so valid values are 0 - 255 inclusive.
+' Returns the byte array with the frame or Null if error.
 Private Sub BuildWriteCalibrationFlagFrame(SlotNum As Int, Value As Int) As Byte()
 	Dim cmd As Short
 	If (SlotNum == 1) Then
-		cmd = COREDATA_FLAG_SHIRT ' 78
+		cmd = COREDATA_SLOT_1 'COREDATA_FLAG_SHIRT ' 78
 	Else If (SlotNum == 2) Then
-		cmd = COREDATA_FLAG_PANTS ' 79
+		cmd = COREDATA_SLOT_2 'COREDATA_FLAG_PANTS ' 79
 	Else 
 		LogBleError("CI_CoreInterface - BuildWriteCalibrationFlagFrame - Invalid Slot Number")
 		Return Null
