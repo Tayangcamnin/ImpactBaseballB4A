@@ -2464,9 +2464,41 @@ Public Sub CalibReadAllSensorDataDev1 As Boolean
 End Sub
 
 
+' Queries for both top and bottom sensor calibration data for 
+' device 1 regardless of if the device is in top or bottom
+' Will give up the processor between each sensor read command
+' so that the UI won't be held up.  Only the top or bottom 
+' calibration values will be queried depending on which the 
+' device is in.
+Public Sub CalibReadTopAndBotSensorDataDev1Async As ResumableSub
+	Try
+		Dim DevId As Int = 1
+
+		For SensorId = SENSOR_CALIB_ID_TOP_FIRST To SENSOR_CALIB_ID_TOP_LAST
+			CalibReadForDeviceAndSensor(DevId, SensorId)
+			Sleep(0)
+		Next
+
+		For SensorId = SENSOR_CALIB_ID_BOTTOM_FIRST To SENSOR_CALIB_ID_BOTTOM_LAST
+			CalibReadForDeviceAndSensor(DevId, SensorId)
+			Sleep(0)
+		Next
+
+	Catch
+		Log(LastException)
+		LogBleError("CI-CoreInterface - CalibReadTopAndBotSensorDataDev1Async - Exception caught: " & LastException.Message)
+		Return False
+	End Try
+
+	Return True
+End Sub
+
+
 ' Same as CalibReadAllSensorDataDev1 but is resumable sub and 
 ' will give up the processor between each sensor read command
-' so that the UI won't be held up
+' so that the UI won't be held up.  Only the top or bottom 
+' calibration values will be queried depending on which the 
+' device is in.
 Public Sub CalibReadAllSensorDataDev1Async As ResumableSub
 	Try
 		Dim DevId As Int = 1
@@ -2489,8 +2521,6 @@ Public Sub CalibReadAllSensorDataDev1Async As ResumableSub
 
 	Return True
 End Sub
-
-
 
 
 ' Read all sensor calibration data for device 2.  The data read will be passed 
@@ -2543,6 +2573,36 @@ Public Sub CalibReadAllSensorDataDev2Async As ResumableSub
 		LogBleError("CI-CoreInterface - CalibReadAllSensorDataDev2Async - Exception caught: " & LastException.Message)
 		Return False
 	End Try
+	Return True
+End Sub
+
+
+' Queries for both top and bottom sensor calibration data for 
+' device 2 regardless of if the device is in top or bottom
+' Will give up the processor between each sensor read command
+' so that the UI won't be held up.  Only the top or bottom 
+' calibration values will be queried depending on which the 
+' device is in.
+Public Sub CalibReadTopAndBotSensorDataDev2Async As ResumableSub
+	Try
+		Dim DevId As Int = 2
+
+		For SensorId = SENSOR_CALIB_ID_TOP_FIRST To SENSOR_CALIB_ID_TOP_LAST
+			CalibReadForDeviceAndSensor(DevId, SensorId)
+			Sleep(0)
+		Next
+
+		For SensorId = SENSOR_CALIB_ID_BOTTOM_FIRST To SENSOR_CALIB_ID_BOTTOM_LAST
+			CalibReadForDeviceAndSensor(DevId, SensorId)
+			Sleep(0)
+		Next
+
+	Catch
+		Log(LastException)
+		LogBleError("CI-CoreInterface - CalibReadTopAndBotSensorDataDev2Async - Exception caught: " & LastException.Message)
+		Return False
+	End Try
+
 	Return True
 End Sub
 

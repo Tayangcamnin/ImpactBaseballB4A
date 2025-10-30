@@ -126,6 +126,7 @@ Private Sub CalibTimer_Tick
 	Dim TimeLeftMs As Long = UpdateCounter
 	'LogColor("Tick MS Left: " & TimeLeftMs, Colors.Blue)
 	If (TimeLeftMs <= 100) Then
+		'NPS debugging comment to let calibration go until stop button.
 		DoStopCalib
 	End If
 End Sub
