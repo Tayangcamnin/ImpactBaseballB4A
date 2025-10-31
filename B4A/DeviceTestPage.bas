@@ -162,16 +162,6 @@ Private Sub B4XPage_Appear
 	If (Dev2IsTop) Then ImpLog.LogInfo("Device Test Page, Dev 2 is in Top")
 	If (Dev2IsBottom) Then ImpLog.LogInfo("Device Test Page, Dev 2 is in Bottom")
 
-' NPS Calibration debugging
-'	Dim DevId As Int = 1
-'	Dim SensorId As Int = 6
-'	CI_CoreInterface.GetCalibrationData(DevId, SensorId)
-'	CI_CoreInterface.CalibrateSensor(DevId, SensorId, 1.0, 1300.0)
-'	CI_CoreInterface.GetCalibrationData(DevId, SensorId)
-
-'	'CI_CoreInterface.ForceRefreshAllSensorCalibrationDataDev1
-'	'CI_CoreInterface.ForceRefreshAllSensorCalibrationDataDev2
-
 	CI_CoreInterface.EnableDataStreams(1)
 	CI_CoreInterface.EnableDataStreams(2)
 	

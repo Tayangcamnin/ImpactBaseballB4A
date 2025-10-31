@@ -126,10 +126,33 @@ Private Sub CalibTimer_Tick
 	Dim TimeLeftMs As Long = UpdateCounter
 	'LogColor("Tick MS Left: " & TimeLeftMs, Colors.Blue)
 	If (TimeLeftMs <= 100) Then
-		'NPS debugging comment to let calibration go until stop button.
-		DoStopCalib
+		' Less than 1/10th of a second left, video is basically over
+		CalibTimer.Enabled = False
+		Wait For (AskContinueCalibration) Complete (Result As Boolean)
+        If (Result) Then
+			CalibVidPlayer.Position = 0
+			CalibTimer.Enabled = True
+		Else
+			DoStopCalib
+		End If
 	End If
 End Sub
+
+
+' Call like this: 
+'    Wait For (AskContinueCalibration) Complete (Result As Boolean)
+' If Result is True then user user wants to continue to loop calibration
+' If Result is False then user wants to end calibration
+Private Sub AskContinueCalibration As ResumableSub
+	Dim ConfirmMsgBox As Object = xui.Msgbox2Async("Tap CONTINUE continue calibrating or tap DONE if you are done calibrating." &  CRLF & _
+	                                               "If you continue you can tap Stop at any time. " & CRLF & _
+												   "If you are done, you will still need To save.", _
+												   "Continue Calibrating?", "CONTINUE", "", "DONE", Null)
+	Wait For (ConfirmMsgBox) Msgbox_Result(Result As Int)
+	
+	Return (Result == xui.DialogResponse_Positive)
+End Sub
+
 
 ' Call like this: 
 '    Wait For (ShowDisconnectMessage(1)) Complete (Result As Boolean)

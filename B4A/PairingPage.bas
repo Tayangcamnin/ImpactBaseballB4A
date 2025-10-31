@@ -952,10 +952,13 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
-		 
-		' NPS debugging comment these lines to calibrate as normal
-		AddToStatusContent("Writing calibration device 1")
-		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False, True)
+
+		If (AppVars.SettingsGetCalibrateAfterPair) Then
+			AddToStatusContent("Writing calibration device 1")
+			CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False, True)
+		Else
+			ImpToast.ShowWarning(Root, "Not sending calibration data to device 1")
+		End If
 		
 	End If
 
@@ -1041,10 +1044,14 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else
 			Dev2BatLevelB4XImageView.mBase.Visible = False
 		End If
+				
+		If (AppVars.SettingsGetCalibrateAfterPair) Then
+			AddToStatusContent("Writing calibration device 2")
+			CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False, True)
+		Else
+			ImpToast.ShowWarning(Root, "Not sending calibration data to device 2")
+		End If
 		
-		' NPS debugging comment these two lines to calibrate as normal
-		AddToStatusContent("Writing calibration device 2")
-		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False, True)
 		
 	End If
 	UpdateDev2Status
