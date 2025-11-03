@@ -11,6 +11,7 @@ Sub Class_Globals
 	Private MenuHelper As PageMenuHelper
 	Private MENU_VIEW_APP_CALIBRATION As String = "View Calibration Map"
 	Private MENU_READ_DEVICE_CALIBRATION As String = "Read Device Calibration"
+	Private MENU_READ_DEVICE_TOP_AND_BOT_CALIBRATION As String = "Read Top And Bottom Dev Calib"
 	Private MENU_CLEAR_DEVICE_All_CALIBRATION As String = "Clear All Device Calibration"
 	Private MENU_CLEAR_DEVICE_1_CALIBRATION As String = "Clear Device 1 Calibration"
 	Private MENU_CLEAR_DEVICE_2_CALIBRATION As String = "Clear Device 2 Calibration"
@@ -637,6 +638,7 @@ Private Sub B4XPage_Appear
 		MenuItemList.Add(MENU_VIEW_APP_CALIBRATION)
 		MenuItemList.Add(MENU_APPLY_APP_CALIBRATION)
 		MenuItemList.Add(MENU_READ_DEVICE_CALIBRATION)
+		MenuItemList.Add(MENU_READ_DEVICE_TOP_AND_BOT_CALIBRATION)
 		MenuItemList.Add(MENU_CLEAR_DEVICE_All_CALIBRATION)
 		MenuItemList.Add(MENU_ENABLE_STREAMS)
 		MenuItemList.Add(MENU_DISABLE_STREAMS)
@@ -711,6 +713,20 @@ Sub b4xpage_MenuClick(Tag As String)
 				CI_CoreInterface.CalibReadAllSensorDataDev1Async
 				CI_CoreInterface.CalibReadAllSensorDataDev2Async
 			End If
+
+		Else If (Tag == MENU_READ_DEVICE_TOP_AND_BOT_CALIBRATION) Then
+			If ((Not(CI_CoreInterface.IsDev1Connected)) And (Not(CI_CoreInterface.IsDev2Connected))) Then
+				' neither device is connected, alert the user.
+				ImpToast.ShowWarning(Root, "No devices connected.")
+			Else
+				' at least one device connected, show the status box in case its hidden and
+				' then query each device. The callback function CalibDataReceived get the calibration
+				' data and display in the status box.
+				PairingPageStatusEditText.Visible = True
+				CI_CoreInterface.CalibReadTopAndBotSensorDataDev1Async
+				CI_CoreInterface.CalibReadTopAndBotSensorDataDev2Async
+			End If
+			
 
 		Else If (Tag == MENU_CLEAR_DEVICE_All_CALIBRATION) Then
 			PairingPageStatusEditText.Visible = True
@@ -936,9 +952,13 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else
 			Dev1BatLevelB4XImageView.mBase.Visible = False
 		End If
-		 
-		AddToStatusContent("Writing calibration device 1")
-		CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False, True)
+
+		If (AppVars.SettingsGetCalibrateAfterPair) Then
+			AddToStatusContent("Writing calibration device 1")
+			CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False, True)
+		Else
+			ImpToast.ShowWarning(Root, "Not sending calibration data to device 1")
+		End If
 		
 	End If
 
@@ -1024,9 +1044,14 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 		Else
 			Dev2BatLevelB4XImageView.mBase.Visible = False
 		End If
+				
+		If (AppVars.SettingsGetCalibrateAfterPair) Then
+			AddToStatusContent("Writing calibration device 2")
+			CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False, True)
+		Else
+			ImpToast.ShowWarning(Root, "Not sending calibration data to device 2")
+		End If
 		
-		AddToStatusContent("Writing calibration device 2")
-		CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False, True)
 		
 	End If
 	UpdateDev2Status
