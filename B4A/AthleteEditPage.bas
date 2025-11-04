@@ -34,6 +34,10 @@ Sub Class_Globals
 	' Names can be alpha numeric and have spaces
 	Private NAME_REG_EX As String = "^[\w\s]*$"
 	
+	Private	SHOW_CALIB_DONE As Int = 1
+	Private	SHOW_CALIB_EDIT As Int = 2
+	
+	
 	Private AthleteEditLefthandedB4XRadioButton As B4XRadioButton 'ignore
 	Private AthleteEditRighthandedB4XRadioButton As B4XRadioButton 'ignore
 	Private EditAthletePitchingB4XRadioButton As B4XRadioButton 'ignore
@@ -556,8 +560,17 @@ Private Sub EditAthleteHittingB4XRadioButton_Checked
 End Sub
 
 Private Sub AthleteEditViewCalibLabel_Click
-	'Dim DispMsg As String = CalibrationHelper.CreateCalibDisplayMessage(AthCalibMap, True, True)
-	Wait For (ShowAppCalibMap("Athelete Calibration Map", AthCalibMap)) Complete (Result As Boolean)
+	
+	' Use this if don't want to give user option to edit the map
+	'Wait For (ShowAppCalibMap("Athelete Calibration Map", AthCalibMap)) Complete (Result As Boolean)
+	
+	Wait For (ShowAppCalibMapAndAskEdit("Athelete Calibration Map", AthCalibMap)) Complete (Result As Int)
+	If (Result == SHOW_CALIB_EDIT) Then
+		Dim CalibEdit As CalibrationEditPage = B4XPages.GetPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+		CalibEdit.SetAppCalibMapToEdit(AthCalibMap, False, AthleteToEdit.GetAthleteId)
+		B4XPages.ShowPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+	End If
+	
 End Sub
 
 Private Sub AthleteEditClearCalibLabel_Click
@@ -568,16 +581,33 @@ Private Sub AthleteEditClearCalibLabel_Click
 		AthCalibMap = Null
 	End If
 
-	
 End Sub
 
 
 ' Call like this: 
 '    Wait For (ShowAppCalibMap(Title, AppCalibMap)) Complete (Result As Boolean)
-' If Result is Always True there is nothing to cancel
+' Result is Always True there is nothing to cancel
 Public Sub ShowAppCalibMap(TitleStr As String, AppCalibMap As Map) As ResumableSub
 	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppCalibMap, False, True)
 	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, TitleStr, "OK", "", "", Null)
 	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
 	Return True
+End Sub
+
+
+' Call like this: 
+'    Wait For (ShowAppCalibMapAndAskEdit(Title, AppCalibMap)) Complete (Result As Int)
+' Result will be SHOW_CALIB_DONE if the user is done viewing calibration
+' Result will be SHOW_CALIB_EDIT if user wants to edit the calibration..
+Public Sub ShowAppCalibMapAndAskEdit(TitleStr As String, AppCalibMap As Map) As ResumableSub
+	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppCalibMap, False, True)
+	MsgStr = MsgStr & CRLF & CRLF & "Tap Edit to modify the calibration."
+	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, TitleStr, "Done", "", "Edit", Null)
+	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
+
+	If (Result == xui.DialogResponse_Negative) Then
+		Return SHOW_CALIB_EDIT
+	End If
+
+	Return SHOW_CALIB_DONE
 End Sub

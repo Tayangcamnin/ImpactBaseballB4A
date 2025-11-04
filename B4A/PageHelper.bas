@@ -22,6 +22,7 @@ Sub Class_Globals
 	Private LogPage As LoginPage
 	Private LicPage As LicensePage
 	Private CalibPage As CalibratePage
+	Private CalibEditPage As CalibrationEditPage
 	
 End Sub
 
@@ -96,5 +97,8 @@ Public Sub PreparePages
 	CalibPage.Initialize
 	B4XPages.AddPage(PageConsts.CALIBRATE_PAGE_ID, CalibPage)
 
+	' prepare the Calibrate page
+	CalibEditPage.Initialize
+	B4XPages.AddPage(PageConsts.CALIBRATION_EDIT_PAGE_ID, CalibEditPage)
 	
 End Sub
