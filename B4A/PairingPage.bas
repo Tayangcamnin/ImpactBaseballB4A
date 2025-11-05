@@ -955,7 +955,10 @@ Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 
 		If (AppVars.SettingsGetCalibrateAfterPair) Then
 			AddToStatusContent("Writing calibration device 1")
-			CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False, True)
+			Dim RetValDev1 As Boolean = CalibrationHelper.SetCalibrationDev1(AppSensorCalibMap, False, True)
+			If (Not(RetValDev1)) Then
+				ImpToast.ShowWarning(Root, "Device 1 not calibrated. Verify it's in garment")
+			End If
 		Else
 			ImpToast.ShowWarning(Root, "Not sending calibration data to device 1")
 		End If
@@ -1047,7 +1050,11 @@ Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)
 				
 		If (AppVars.SettingsGetCalibrateAfterPair) Then
 			AddToStatusContent("Writing calibration device 2")
-			CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False, True)
+			Dim RetValDev2 As Boolean = CalibrationHelper.SetCalibrationDev2(AppSensorCalibMap, False, True)
+			If (Not(RetValDev2)) Then
+				ImpToast.ShowWarning(Root, "Device 2 not calibrated. Verify it's in garment")
+			End If
+
 		Else
 			ImpToast.ShowWarning(Root, "Not sending calibration data to device 2")
 		End If

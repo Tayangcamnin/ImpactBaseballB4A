@@ -1,6 +1,6 @@
 AppCalibrationMapFileVer=1
 'MuscleNameId','MinVal','MaxVal'
-'Left Ab',1,800
+'Left Ab',1,799
 'Left Delt',1,1891
 'Left Forearm',1,613
 'Left Oblique',1,1719
@@ -8,7 +8,7 @@ AppCalibrationMapFileVer=1
 'Left Trap',1,1633
 'Left Bicept',1,1818
 'Left Tricept',1,1929
-'Right Ab',1,800
+'Right Ab',1,799
 'Right Delt',1,1719
 'Right Forearm',1,1719
 'Right Oblique',1,1267
@@ -19,10 +19,10 @@ AppCalibrationMapFileVer=1
 'Left Back Thigh',1,8
 'Left Front Thigh',1,13
 'Left Glute',1,8
-'Left Tib',1,800
-'Left Calf',1,800
+'Left Tib',1,799
+'Left Calf',1,799
 'Right Back Thigh',1,12
 'Right Front Thigh',1,20
 'Right Glute',1,11
-'Right Tib',1,800
-'Right Calf',1,800
+'Right Tib',1,799
+'Right Calf',1,799

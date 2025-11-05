@@ -428,7 +428,7 @@ Public Sub CreateCalibDisplayMessage(AppCalibMap As Map, IncludeSummary As Boole
 	For Each OneKey As String In AppCalibMap.Keys
 		Dim OneVal As CalibSensorData = AppCalibMap.Get(OneKey)
 		Dim OneKeyDisplay As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(OneKey)
-		If (IncludeTooLow Or OneVal.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK) Then
+		If (IncludeTooLow Or (OneVal.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK)) Then
 			Msg.Append(OneKeyDisplay & " -> (" & NumberFormat(OneVal.MinVal, 1, 2) & ", " & NumberFormat(OneVal.MaxVal, 1, 2) & ")" & CRLF)
 		End If
 		TotalMuscleCount = TotalMuscleCount + 1
@@ -502,8 +502,8 @@ Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean, Set
 		Return False
 	End If
 	
-	Dim DevCalibMap As Map
-	DevCalibMap.Initialize
+	Dim DevCalibMap As Map = Null
+	
 	If (CI_CoreInterface.IsDev2Pants) Then
 		DevCalibMap = CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
 	Else If (CI_CoreInterface.IsDev2Shirt) Then
