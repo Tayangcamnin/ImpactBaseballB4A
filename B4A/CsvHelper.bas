@@ -48,7 +48,7 @@ End Sub
 ' strBuild is a StringBuilder that contains a CSV line.  If it hasn't been
 ' initialized it will be in here.
 ' DoubleToAdd is the new Double field to add to the CSV line (StrBuild)
-Public Sub AddDoubleField(StrBuild As StringBuilder, DoubleToAdd As Long)
+Public Sub AddDoubleField(StrBuild As StringBuilder, DoubleToAdd As Double)
 	If (Not(StrBuild.IsInitialized)) Then
 		StrBuild.Initialize
 	End If

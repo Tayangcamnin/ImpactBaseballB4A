@@ -502,8 +502,8 @@ Public Sub SetCalibrationDev2(AppSensorCalibMap As Map, ReadBack As Boolean, Set
 		Return False
 	End If
 	
-	Dim DevCalibMap As Map
-	DevCalibMap.Initialize
+	Dim DevCalibMap As Map = Null
+	
 	If (CI_CoreInterface.IsDev2Pants) Then
 		DevCalibMap = CreateBottomDeviceCalibMap(AppSensorCalibMap, False)
 	Else If (CI_CoreInterface.IsDev2Shirt) Then

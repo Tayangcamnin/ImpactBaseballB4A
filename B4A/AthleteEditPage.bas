@@ -560,15 +560,11 @@ Private Sub EditAthleteHittingB4XRadioButton_Checked
 End Sub
 
 Private Sub AthleteEditViewCalibLabel_Click
-	
-	' Use this if don't want to give user option to edit the map
-	'Wait For (ShowAppCalibMap("Athelete Calibration Map", AthCalibMap)) Complete (Result As Boolean)
-	
-	Wait For (ShowAppCalibMapAndAskEdit("Athelete Calibration Map", AthCalibMap)) Complete (Result As Int)
-	If (Result == SHOW_CALIB_EDIT) Then
-		Dim CalibEdit As CalibrationEditPage = B4XPages.GetPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
-		CalibEdit.SetAppCalibMapToEdit(AthCalibMap, False, AthleteToEdit.GetAthleteId)
-		B4XPages.ShowPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+
+	If (AppVars.SettingsGetDevMode) Then
+		ViewCalibWithEdit
+	Else
+		ViewCalibNoEdit
 	End If
 	
 End Sub
@@ -585,10 +581,10 @@ End Sub
 
 
 ' Call like this: 
-'    Wait For (ShowAppCalibMap(Title, AppCalibMap)) Complete (Result As Boolean)
+'    Wait For (ShowAppCalibMapNoEdit(Title, AppCalibMap)) Complete (Result As Boolean)
 ' Result is Always True there is nothing to cancel
-Public Sub ShowAppCalibMap(TitleStr As String, AppCalibMap As Map) As ResumableSub
-	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppCalibMap, False, True)
+Public Sub ShowAppCalibMapNoEdit(TitleStr As String, AppCalibMapToUse As Map) As ResumableSub
+	Dim MsgStr As String = CalibrationHelper.CreateCalibDisplayMessage(AppCalibMapToUse, False, True)
 	Dim CalibMsgBox As Object = xui.Msgbox2Async(MsgStr, TitleStr, "OK", "", "", Null)
 	Wait For (CalibMsgBox) Msgbox_Result(Result As Int)
 	Return True
@@ -611,3 +607,25 @@ Public Sub ShowAppCalibMapAndAskEdit(TitleStr As String, AppCalibMap As Map) As 
 
 	Return SHOW_CALIB_DONE
 End Sub
+
+
+' Show the calibration map in a message box with option to edit the map.
+' if edit is selected then the calibration edit page will be shown
+Private Sub ViewCalibWithEdit
+	' Give option to edit calibration in dev mode
+	Wait For (ShowAppCalibMapAndAskEdit("Athelete Calibration Map", AthCalibMap)) Complete (Result As Int)
+	If (Result == SHOW_CALIB_EDIT) Then
+		Dim CalibEdit As CalibrationEditPage = B4XPages.GetPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+		CalibEdit.SetAppCalibMapToEdit(AthCalibMap, False, AthleteToEdit.GetAthleteId)
+		B4XPages.ShowPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+	End If
+End Sub
+
+
+' Show the calibration map in a message box. No option to edit the map will be available.
+Private Sub ViewCalibNoEdit
+	' Not in dev mode so don't want to give user option to edit the map
+	Wait For (ShowAppCalibMapNoEdit("Athelete Calibration Map", AthCalibMap)) Complete (Result As Boolean)
+	
+End Sub
+

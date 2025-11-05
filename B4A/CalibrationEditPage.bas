@@ -130,17 +130,54 @@ Public Sub GetAppCalibMapEdited As Map
 End Sub
 
 
+' updates the calib map to edit with the values from the page
+Private Sub PageToCalibMap
+	Dim ListIndex As Int
+	
+	For ListIndex = 0 To CalibEditClv.Size-1
+		Dim OnePanel As Panel = CalibEditClv.GetPanel(ListIndex)
+		Dim OneMuscleNameId As String = CalibEditClv.GetValue(ListIndex).As(String)
+		Dim NewCalibSensorData As CalibSensorData
+		NewCalibSensorData.Initialize
+		For Each OneChildView As View In OnePanel.GetAllViewsRecursive
+			If (OneChildView.Tag == "MinEdit") Then
+				' This view is the min edit box for the item
+				Dim MinEditBox As EditText = OneChildView
+				NewCalibSensorData.MinVal = MinEditBox.Text
+			Else If (OneChildView.Tag == "MaxEdit") Then
+				' This view is the min edit box for the item
+				Dim MaxEditBox As EditText = OneChildView
+				NewCalibSensorData.MaxVal = MaxEditBox.Text
+			End If
+		Next
+		AppCalibMapToEdit.Put(OneMuscleNameId, NewCalibSensorData)
+	Next
+End Sub
+
 ' Save label button clicked.
 Private Sub CalibEditSaveLabel_Click
 	
-	' Save the athlete calibration here.
-	Dim SaveRetVal As Boolean = DataFactory.GetDataManager.AthleteSaveAppCalibMapForId(AthIdForSave, AppCalibMapToEdit)
-	If (Not(SaveRetVal)) Then
-		ImpLog.LogError("CalibrationEditPage - Could not save athlete calibration Map.  AthId: " & AthIdForSave)
-		ImpToast.ShowError(Me, "Could not save calibration")
+	' Get the values from the page to the AppCalibMapToEdit.  This
+	' effectively "saves" the entered calibration data into the Map
+	PageToCalibMap
+	
+	' If we have an athlete ID to save to then we will also save the 
+	' AppCalibMapToEdit to the athlete calibration here.
+	Dim SaveRetVal As Boolean = True
+	If (AthIdForSave <> AppConsts.ATHLETE_INVALID_ID) Then
+		SaveRetVal = DataFactory.GetDataManager.AthleteSaveAppCalibMapForId(AthIdForSave, AppCalibMapToEdit)
+		If (Not(SaveRetVal)) Then
+			ImpLog.LogError("CalibrationEditPage - Could not save to athlete calibration Map.  AthId: " & AthIdForSave)
+			ImpToast.ShowError(Me, "Could not save calibration")
+		End If
 	End If
-	' Close page and go back from whence we came
-	B4XPages.ClosePage(Me)
+	
+	If (SaveRetVal) Then
+		' The save worked above so now we can
+		' close page and go back from whence we came
+		B4XPages.ClosePage(Me)
+		ImpToast.ShowSuccess(Null, "Calibration Saved.")
+	End If
 End Sub
 
 

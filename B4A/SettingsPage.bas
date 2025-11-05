@@ -75,6 +75,8 @@ Sub Class_Globals
 	'Private SettingsUseDefaultCalibB4XSwitch As B4XSwitch		'ignore
 	Private SettingsPromptIfNoAthCalibLabel As Label
 	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch	'ignore
+	Private SettingsCalibAfterPairLabel As Label 'ignore
+	Private SettingsCalibAfterPairB4XSwitch As B4XSwitch 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -209,7 +211,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsCalibMaxMultEditText.Top = SettingsCalibMaxMultLabel.Top
 	UiHelper.HorizCenterTwoInParent(SettingsCalibMaxMultLabel, SettingsCalibMaxMultEditText)
 
-	
+	SettingsCalibAfterPairLabel.Top = SettingsCalibMaxMultLabel.Top + SettingsCalibMaxMultLabel.Height + (3*AppConsts.DEFAULT_CONTROL_SPACING)
+	SettingsCalibAfterPairB4XSwitch.mBase.Top = SettingsCalibAfterPairLabel.Top
+	UiHelper.HorizCenterTwoInParent(SettingsCalibAfterPairLabel, SettingsCalibAfterPairB4XSwitch.mBase)
+
 	
 	' Populate log level combo box
 	Dim LogLevelsList As List
@@ -286,7 +291,7 @@ Private Sub SettingsToPage
 	SettingsSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(SensorConfigVer)
 	SetSensorConfigLongDescription(SensorConfigVer)
 	
-	' use default calibration
+	' prompt after pairing if current athlete doesn't have a saved a calibration
 	SettingsPromptIfNoAthCalibB4XSwitch.Value = AppVars.SettingsGetPromptIfNoAthleteCalib
 
 	' default calibration Min Multipliers
@@ -298,6 +303,9 @@ Private Sub SettingsToPage
 	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
 	SettingsCalibMaxMultEditText.Text = MaxMult
 	'SettingsCalibMaxMultEditText.Enabled = SettingsUseDefaultCalibB4XSwitch.Value
+
+	' Do we send calibration data to the core devices immediately after pairing
+	SettingsCalibAfterPairB4XSwitch.Value = AppVars.SettingsGetCalibrateAfterPair
 
 End Sub
 
@@ -360,6 +368,8 @@ Private Sub PageToSettings
 	Dim MaxMult As Double = SettingsCalibMaxMultEditText.Text
 	AppVars.SettingsSetCalibMaxMultiplier(MaxMult)
 
+	' send calibration data to core immediately after pairing
+	AppVars.SettingsSetCalibratAfterPair(SettingsCalibAfterPairB4XSwitch.Value)
 
 End Sub
 
