@@ -2049,8 +2049,6 @@ Private Sub CalibHandleSample(RawMuscleDataX() As Float, RawMuscleDataMaxX() As 
 		' This value is larger than the previous max for this sensor
 		' so save it in the RawMuscleDataMaxX array
 		RawMuscleDataMaxX(CalibSensorIndex) = CurSampleToUse
-		LogColor("Sensor index: " & CalibSensorIndex & " Cur Max " & RawMuscleDataMaxX(CalibSensorIndex), Colors.Red)
-
 	End If
 
 End Sub
