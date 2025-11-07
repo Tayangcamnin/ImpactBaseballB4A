@@ -29,7 +29,9 @@ Sub Class_Globals
 	Private Const CALIB_TIMER_INTERVAL_MS As Long = 1000   ' timer goes off every 1000ms (1 second)
 	
 	' this is an application Calibration map (muscle name Ids to CalibSensorData) captured by 
-	' tapping start and then stop. Prior to tapping start and subsequently stop it will be empty
+	' tapping start and then stop. Prior to tapping start and subsequently stop it will be empty.
+	' the values in this map should not be adjusted with multipliers it should contain the 
+	' values captured during calibration
 	Private CapturedAppCalibMap As Map
 End Sub
 

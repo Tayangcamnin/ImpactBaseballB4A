@@ -22,12 +22,81 @@ Sub Process_Globals
 	'These global variables will be declared once when the application starts.
 	'These variables can be accessed from all modules.
 
+	' map muscle name Id strings to a CalibSensorData type instances that have a multiplier for
+	' min and max values which should be applied to a calibration map prior to 
+	' sending the calibration to the core devices
+	Private CalibMultMap As Map
+
 End Sub
 
 
+' Must be called once and only once before using any of the subroutines in this module
 Public Sub InitCalibrationHelper
+	CalibMultMap.Initialize
+	CalibPopulateMultiplierMap(CalibMultMap)
+	
 	
 End Sub
+
+' populate the multiplier
+' MultMap is the Map to populate.  Its keys will be muscle name Id strings
+'         and its values will be CalibSensorData type instances.
+'         it must be initialized priror to calling and it will be cleared
+'         of any existing key/values prior to populating it
+Private Sub CalibPopulateMultiplierMap(MultMap As Map) As Boolean
+	If ((MultMap == Null) Or (Not(MultMap.IsInitialized))) Then
+		ImpLog.LogError("CalibrationHelper Multiplier Map not initialized.")
+		Return False
+	End If
+
+
+	' Top Left
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_AB, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_DELT, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_FOREARM, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_OBLIQUE, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_PEC, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_TRAP, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_BICEPT, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_TRAP, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_TRICEPT, CreateCalibSensorData(1, 1))
+
+	' Top Right
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_AB, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_DELT, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_FOREARM, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_OBLIQUE, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_PEC, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TRAP, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_BICEPT, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TRAP, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TRICEPT, CreateCalibSensorData(1, 1))
+
+	' Bottom Left
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_BACK_THIGH, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_FRONT_THIGH, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_GLUTE, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_TIB, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_LF_CALF, CreateCalibSensorData(1, 1))
+
+	' Bottom Right
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_BACK_THIGH, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_FRONT_THIGH, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_GLUTE, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_TIB, CreateCalibSensorData(1, 1))
+	MultMap.Put(SessionHelper.MUSCLE_NAME_ID_RT_CALF, CreateCalibSensorData(1, 1))
+
+	Return True
+End Sub
+
+Private Sub CreateCalibSensorData(MinVal As Float, MaxVal As Float) As CalibSensorData
+	Dim SensorData As CalibSensorData
+	SensorData.Initialize
+	SensorData.MinVal = MinVal
+	SensorData.MaxVal = MaxVal
+	Return SensorData
+End Sub
+
 
 ' Create an app calibration map for all muscles that contain the same min and max
 ' values for every muscle sensor.
@@ -138,14 +207,24 @@ Public Sub CreateSingleMuscleAppCalibMap(MuscleNameIdToTurnOn As String) As Map
 End Sub
 
 
-Public Sub AdjustAppCalibMap(AppCalibMap As Map, MinMultiplier As Double, MaxMultiplier As Double)
-	
+' Adjust an application calibration map by multiplying each min and max by the 
+' multiplier for that muscle.
+' AppCalibMap is the map that will be adjusted.
+' UseMinMultiplier specifies if the min values should be adjusted
+' UseMaxMultiplier specifies if the max values should be adjusted
+Public Sub AdjustAppCalibMap(AppCalibMap As Map, UseMinMultiplier As Boolean, UseMaxMultiplier As Boolean)
 	For Each OneMuscleNameId As String In AppCalibMap.Keys
 		Dim OneCalibData As CalibSensorData = AppCalibMap.Get(OneMuscleNameId).As(CalibSensorData)
-		OneCalibData.MinVal	= OneCalibData.MinVal * MinMultiplier
-		OneCalibData.MaxVal = OneCalibData.MaxVal * MaxMultiplier
+		If (UseMinMultiplier Or UseMaxMultiplier) Then
+			Dim MultiplierData As CalibSensorData = GetMultiplierForMuscleNameId(OneMuscleNameId)
+			If (UseMinMultiplier) Then
+				OneCalibData.MinVal	= OneCalibData.MinVal * MultiplierData.MinVal
+			End If
+			If (UseMaxMultiplier) Then
+				OneCalibData.MaxVal = OneCalibData.MaxVal * MultiplierData.MaxVal
+			End If
+		End If
 	Next
-
 End Sub
 
 ' Creates a device calibration map from the app calibration map using the current
@@ -579,15 +658,15 @@ Public Sub SetupAppCalibMap(AppCalibMapToSet As Map) As Boolean
 	Next
 	
 	' we have all the values in the AppSensorCalibMap now we can make any adjustments
-	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
-	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
-	AdjustAppCalibMap(AppCalibMapToSet, MinMult, MaxMult)
+	AdjustAppCalibMap(AppCalibMapToSet, True, True)
 	
 	Return True
 End Sub
 
 
-' Calibrate both devices for the current athlete
+' Calibrate both devices for the current athlete.  The Athlete's calibration map
+' will be read if it exists, any missing calibration data will get the default
+' values and then multiplier adjustements will be made per muscle
 ' both devices must be connected.
 Public Sub AthleteCurrentCalib As Boolean
 	Dim SuccessDev1 As Boolean = False
@@ -605,6 +684,27 @@ Public Sub AthleteCurrentCalib As Boolean
 	End If
 	
 	Return (SuccessDev1 And SuccessDev2)
+End Sub
+
+
+' Get the min and max multipliers for a particular muscle ID
+
+Public Sub GetMultiplierForMuscleNameId(MuscleNameId As String) As CalibSensorData
+	Dim RetVal As CalibSensorData
+	RetVal.Initialize
+	
+	If ((MuscleNameId == Null) Or (MuscleNameId.Length < 1) Or Not(CalibMultMap.ContainsKey(MuscleNameId))) Then
+		ImpLog.LogError("CalibrationHelper - no multiplier found for : " & MuscleNameId)
+		RetVal.MinVal = 1.0
+		RetVal.MaxVal = 1.0
+	Else
+		Dim Multiplier As CalibSensorData = CalibMultMap.Get(MuscleNameId)
+		RetVal.MinVal = Multiplier.MinVal
+		RetVal.MaxVal = Multiplier.MaxVal
+	End If
+
+	ImpLog.LogInfo("Calibration Multiplier for " & MuscleNameId & " Min: " &  RetVal.MinVal & " Max: " &  RetVal.MaxVal)
+	Return RetVal
 End Sub
 
 
