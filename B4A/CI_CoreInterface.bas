@@ -140,18 +140,6 @@ Sub Process_Globals
 	Public hr1 As Int
 
 	Public Const MUSCLE_DATA_COUNT As Int= 16			  ' For reporting sake, both sensors report this many values
-
-	Public Const SENSOR_CALIB_COUNT As Int = 27 		  ' The total number of sensors calibration IDs 
-	Public Const SENSOR_CALIB_ID_TOP_FIRST As Int = 0	  ' the first sensor calibration ID for top garments
-	Public Const SENSOR_CALIB_ID_TOP_LAST As Int = 14	  ' The last sensor calibration ID for top garments
-	Public Const SENSOR_CALIB_ID_BOTTOM_FIRST As Int = 15 ' the first sensor calibration ID for bottom garments
-	Public Const SENSOR_CALIB_ID_BOTTOM_LAST As Int = 26  ' The last sensor calibration ID for Bottom garments
-	Private RawMuscleData1(SENSOR_CALIB_COUNT) As Float ' the rms (raw) data from dev 1 if raw data streams enabled
-	Private RawMuscleData2(SENSOR_CALIB_COUNT) As Float ' the rms (raw) data from dev 2 if raw data streams enabled
-	Private RawMuscleDataMax1(SENSOR_CALIB_COUNT) As Float ' the rms (raw) Max values from dev 1 if raw data streams enabled
-	Private RawMuscleDataMax2(SENSOR_CALIB_COUNT) As Float ' the rms (raw) Max values from dev 2 if raw data streams enabled
-
-	Private CalibTrackingOn As Boolean = False
 	
 	Public muscleData1(MUSCLE_DATA_COUNT-1) As Int        ' Array of sensor values for device 1
 	Public muscleData2(MUSCLE_DATA_COUNT-1) As Int        ' Array of sensor values for device 2
@@ -185,6 +173,32 @@ Sub Process_Globals
 	
 	'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	' NPS Calibration additions
+	
+	Public Const SENSOR_CALIB_COUNT As Int = 27 		  ' The total number of sensors calibration IDs
+	Public Const SENSOR_CALIB_ID_TOP_FIRST As Int = 0	  ' the first sensor calibration ID for top garments
+	Public Const SENSOR_CALIB_ID_TOP_LAST As Int = 14	  ' The last sensor calibration ID for top garments
+	Public Const SENSOR_CALIB_ID_BOTTOM_FIRST As Int = 15 ' the first sensor calibration ID for bottom garments
+	Public Const SENSOR_CALIB_ID_BOTTOM_LAST As Int = 26  ' The last sensor calibration ID for Bottom garments
+	
+	' Always use moving average. you can set the number of samples to be 1 to effectively not use a moving average.
+	' This is how many samples to consider when doing the calibration moving average.
+	Private Const CALIB_MOVING_AVG_NUM_SAMPLES As Int = 5	
+	
+	
+	Private RawMuscleDataListArr1(SENSOR_CALIB_COUNT) As List ' an array of lists for each sensor of dev 1 holding the last
+															  ' CALIB_MOVING_AVG_NUM_SAMPLES samples for the sensor
+
+	Private RawMuscleDataListArr2(SENSOR_CALIB_COUNT) As List ' an array of lists for each sensor of dev 2 holding the last
+	                                                          ' CALIB_MOVING_AVG_NUM_SAMPLES samples for the sensor
+
+															  
+	Private RawMuscleData1(SENSOR_CALIB_COUNT) As Float ' the rms (raw) data from dev 1 if raw data streams enabled
+	Private RawMuscleData2(SENSOR_CALIB_COUNT) As Float ' the rms (raw) data from dev 2 if raw data streams enabled
+	
+	Private RawMuscleDataMax1(SENSOR_CALIB_COUNT) As Float ' the rms (raw) Max values from dev 1 if raw data streams enabled
+	Private RawMuscleDataMax2(SENSOR_CALIB_COUNT) As Float ' the rms (raw) Max values from dev 2 if raw data streams enabled
+
+	Private CalibTrackingOn As Boolean = False
 	
 	Public DEVICE_UPLOAD_MODE_NONE As Int = 0
 	Public DEVICE_UPLOAD_MODE_NORMALIZED As Int = 1
@@ -254,6 +268,12 @@ Private Sub CalibClearRawMuscleData(DevNum As Int) As Boolean
 		For Index = 0 To RawMuscleDataMax1.Length - 1
 			RawMuscleDataMax1(Index) = 0
 		Next
+		For Index = 0 To RawMuscleDataListArr1.Length - 1
+			If (Not(RawMuscleDataListArr1(Index).IsInitialized)) Then
+				RawMuscleDataListArr1(Index).Initialize
+			End If
+			RawMuscleDataListArr1(Index).Clear
+		Next
 	Else If (DevNum == 2) Then
 		For Index = 0 To RawMuscleData2.Length - 1
 			RawMuscleData2(Index) = 0
@@ -261,7 +281,13 @@ Private Sub CalibClearRawMuscleData(DevNum As Int) As Boolean
 		For Index = 0 To RawMuscleDataMax2.Length - 1
 			RawMuscleDataMax2(Index) = 0
 		Next
-	Else 
+		For Index = 0 To RawMuscleDataListArr2.Length - 1
+			If (Not(RawMuscleDataListArr2(Index).IsInitialized)) Then
+				RawMuscleDataListArr2(Index).Initialize
+			End If
+			RawMuscleDataListArr2(Index).Clear
+		Next
+	Else
 		Return False
 	End If
 	
@@ -1971,40 +1997,105 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 		rms = 0
 	End If
 
+	' Here rms has the raw value for the sensor so we can process it accordingly
+
 	If (CalibTrackingOn) Then
+		' we are tracking calibration
 		Dim CalibSensorIndex As Int = muscleId - 1
 		If (DevNum == 1) Then
 			' Device 1 sensor
-			
-			' Save this value as the current value for the sensor
-			' in the RawMuscleData1 array
-			RawMuscleData1(CalibSensorIndex) = rms
-			
-			If (rms > RawMuscleDataMax1(CalibSensorIndex)) Then
-				' This value is larger than the previous max for this sensor
-				' so save it in the RawMuscleDataMax1 array
-				RawMuscleDataMax1(CalibSensorIndex) = rms
-			End If
-			
+			CalibHandleSample(RawMuscleData1, RawMuscleDataMax1, RawMuscleDataListArr1, CalibSensorIndex, rms)
 		Else If (DevNum == 2) Then
 			' Device 2 sensor
-			
-			' Save this value as the current value for the sensor
-			' in the RawMuscleData2 array
-			RawMuscleData2(CalibSensorIndex) = rms
-			
-			If (rms > RawMuscleDataMax2(CalibSensorIndex)) Then
-				' this current value is greater than previsou max value
-				' for this sensor so save it in the RawMuscleDataMax2 array
-				RawMuscleDataMax2(CalibSensorIndex) = rms
-			End If
+			CalibHandleSample(RawMuscleData2, RawMuscleDataMax2, RawMuscleDataListArr2, CalibSensorIndex, rms)
 		Else
 			LogBleError("CI_CoreInterface - CalibUpdateDevDataValues unexpected device number: " & DevNum)
-			Return
 		End If
 	End If
 End Sub
 
+
+' handle a single sample while calibration tracking is on.
+' RawMuscleDataX should be one of RawMuscleData1 or RawMuscleData2
+'                       It will be modified according to the new sample (rms)
+' RawMuscleDataMaxX should be one of RawMuscleDataMax1 or RawMuscleDataMax2
+'                       It will be modified according to the new sample (rms)
+' RawMuscleDataListArrX should be one of RawMuscleDataListArr1 or RawMuscleDataListArrX
+'                       It will be modified according to the new sample (rms)
+' CalibSensorIndex is the zero based index of the sensor the sample is from (0 to 26) and
+'                  it will be used as the index into the arrays passed.
+' rms is the sample value for the sensor, a Float
+Private Sub CalibHandleSample(RawMuscleDataX() As Float, RawMuscleDataMaxX() As Float, RawMuscleDataListArrX() As List, CalibSensorIndex As Int, rms As Float)
+	
+	' Save this value as the current value for the sensor
+	' in the RawMuscleData1 array
+	RawMuscleDataX(CalibSensorIndex) = rms
+	
+	' Current sample will either be the actual rms value or a moving avg of it
+	Dim CurSampleToUse As Float = 0.0
+	
+	If (RawMuscleDataListArrX(CalibSensorIndex).Size >= CALIB_MOVING_AVG_NUM_SAMPLES) Then
+		RawMuscleDataListArrX(CalibSensorIndex).RemoveAt(0)
+	End If
+	RawMuscleDataListArrX(CalibSensorIndex).Add(rms)
+
+	If (RawMuscleDataListArrX(CalibSensorIndex).Size == CALIB_MOVING_AVG_NUM_SAMPLES) Then
+		' get moving average here and that will be the current sample to use
+		'CurSampleToUse = GetAvgFloat(RawMuscleDataListArrX(CalibSensorIndex))
+		CurSampleToUse = GetSqrtMeanOfSquares(RawMuscleDataListArrX(CalibSensorIndex))
+	End If
+	
+	If (CurSampleToUse > RawMuscleDataMaxX(CalibSensorIndex)) Then
+		' This value is larger than the previous max for this sensor
+		' so save it in the RawMuscleDataMaxX array
+		RawMuscleDataMaxX(CalibSensorIndex) = CurSampleToUse
+	End If
+
+End Sub
+
+
+' Get an average value for a list of floats
+' ValList is a list of floats for which an average value will be returned.
+' if the list is empty then 0 is returned
+'Private Sub GetAvgFloat(ValList As List) As Float 
+'	If (ValList.Size == 0.0) Then
+'		Return 0.0
+'	End If
+'	
+'	Dim Sum As Float = 0.0
+'	For Each OneVal As Float In ValList
+'		Sum = Sum + OneVal
+'	Next
+'	Dim RetVal As Float
+'	RetVal = Sum / ValList.Size
+'	Return RetVal
+'End Sub
+
+
+' Get the sqrt of the mean of squares of the values in the list
+' ValList is a list of Floats to find the sqrt of mean of squares
+' returns the square root of the mean of the squares for a list 
+'         of floats
+Private Sub GetSqrtMeanOfSquares(ValList As List) As Float
+	If ValList.size == 0 Then 
+		Return 0.0
+	End If
+	
+	Dim SumSquares As Float = 0.0
+
+	For Each OneVal As Float In ValList
+		SumSquares = SumSquares + (OneVal * OneVal)
+	Next
+
+	Dim RetVal As Float = Power((SumSquares / ValList.size), 0.5)
+
+	If (RetVal < 0.0) Or (RetVal <> RetVal) Then 
+		' In case RetVal was somehow NaN or negative
+		RetVal = 0.0
+	End If
+	
+	Return RetVal
+End Sub
 
 ' Create and return a device calibration map that includes both top and bottom calib sensor Ids.
 ' Note this can only be called after CalibStartTracking and CalibStopTracking have been called
