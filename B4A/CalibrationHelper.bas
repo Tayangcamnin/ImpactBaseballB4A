@@ -138,7 +138,7 @@ End Sub
 ' usable calibration.  
 ' Returns the default app calibration map if worked or Null if didn't
 Public Sub CreateDefaultAppCalibMap As Map
-	Dim AppCalibMap As Map = ReadAppCalibMap(File.DirAssets, "app_calibration_default.txt")
+	Dim AppCalibMap As Map = ReadAppCalibMap(File.DirAssets, AppConsts.CALIB_DEFAULT_FILE_NAME)
 	Return AppCalibMap
 End Sub
 
@@ -509,7 +509,7 @@ Public Sub CreateCalibDisplayMessage(AppCalibMap As Map, IncludeSummary As Boole
 		Dim OneVal As CalibSensorData = AppCalibMap.Get(OneKey)
 		Dim OneKeyDisplay As String = SessionHelper.MapMuscleNameIdToMuscleDisplayName(OneKey)
 		If (IncludeTooLow Or (OneVal.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK)) Then
-			Msg.Append(OneKeyDisplay & " -> (" & NumberFormat(OneVal.MinVal, 1, 2) & ", " & NumberFormat(OneVal.MaxVal, 1, 2) & ")" & CRLF)
+			Msg.Append(OneKeyDisplay & " -> (" & NumberFormat2(OneVal.MinVal, 1, 2, 1, False) & ", " & NumberFormat2(OneVal.MaxVal, 1, 2, 1, False) & ")" & CRLF)
 		End If
 		TotalMuscleCount = TotalMuscleCount + 1
 		If (OneVal.MaxVal >= AppConsts.CALIB_LOWEST_MAX_OK) Then
