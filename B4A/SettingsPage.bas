@@ -67,10 +67,6 @@ Sub Class_Globals
 	Private SettingsSensorConfigB4XPlusMinus As B4XPlusMinus	'ignore
 	Private SettingsSensorConfigVerLabel As Label 				'ignore
 	Private SettingsSensorConfigDescriptionLabel As Label		'ignore
-	Private SettingsCalibMinMultLabel As Label
-	Private SettingsCalibMaxMultLabel As Label
-	Private SettingsCalibMinMultEditText As EditText
-	Private SettingsCalibMaxMultEditText As EditText
 	'Private SettingsUseDefaultCalibLabel As Label
 	'Private SettingsUseDefaultCalibB4XSwitch As B4XSwitch		'ignore
 	Private SettingsPromptIfNoAthCalibLabel As Label
@@ -203,15 +199,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsPromptIfNoAthCalibB4XSwitch.mBase.Top = SettingsPromptIfNoAthCalibLabel.Top
 	UiHelper.HorizCenterTwoInParent(SettingsPromptIfNoAthCalibLabel, SettingsPromptIfNoAthCalibB4XSwitch.mBase)
 	
-	SettingsCalibMinMultLabel.Top = SettingsPromptIfNoAthCalibLabel.Top + SettingsPromptIfNoAthCalibLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
-	SettingsCalibMinMultEditText.Top = SettingsCalibMinMultLabel.Top
-	UiHelper.HorizCenterTwoInParent(SettingsCalibMinMultLabel, SettingsCalibMinMultEditText)
-
-	SettingsCalibMaxMultLabel.Top = SettingsCalibMinMultLabel.Top + SettingsCalibMinMultLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
-	SettingsCalibMaxMultEditText.Top = SettingsCalibMaxMultLabel.Top
-	UiHelper.HorizCenterTwoInParent(SettingsCalibMaxMultLabel, SettingsCalibMaxMultEditText)
-
-	SettingsCalibAfterPairLabel.Top = SettingsCalibMaxMultLabel.Top + SettingsCalibMaxMultLabel.Height + (3*AppConsts.DEFAULT_CONTROL_SPACING)
+	SettingsCalibAfterPairLabel.Top = SettingsPromptIfNoAthCalibLabel.Top + SettingsPromptIfNoAthCalibLabel.Height + (3*AppConsts.DEFAULT_CONTROL_SPACING)
 	SettingsCalibAfterPairB4XSwitch.mBase.Top = SettingsCalibAfterPairLabel.Top
 	UiHelper.HorizCenterTwoInParent(SettingsCalibAfterPairLabel, SettingsCalibAfterPairB4XSwitch.mBase)
 
@@ -294,16 +282,6 @@ Private Sub SettingsToPage
 	' prompt after pairing if current athlete doesn't have a saved a calibration
 	SettingsPromptIfNoAthCalibB4XSwitch.Value = AppVars.SettingsGetPromptIfNoAthleteCalib
 
-	' default calibration Min Multipliers
-	Dim MinMult As Double = AppVars.SettingsGetCalibMinMultiplier
-	SettingsCalibMinMultEditText.Text = MinMult
-	'SettingsCalibMinMultEditText.Enabled = SettingsUseDefaultCalibB4XSwitch.Value
-	
-	' default calibration Max Multiplier
-	Dim MaxMult As Double = AppVars.SettingsGetCalibMaxMultiplier
-	SettingsCalibMaxMultEditText.Text = MaxMult
-	'SettingsCalibMaxMultEditText.Enabled = SettingsUseDefaultCalibB4XSwitch.Value
-
 	' Do we send calibration data to the core devices immediately after pairing
 	SettingsCalibAfterPairB4XSwitch.Value = AppVars.SettingsGetCalibrateAfterPair
 
@@ -361,12 +339,6 @@ Private Sub PageToSettings
 
 	' prompt if not athlete calibration
 	AppVars.SettingsSetPromptIfNoAthleteCalib(SettingsPromptIfNoAthCalibB4XSwitch.Value)
-
-	Dim MinMult As Double = SettingsCalibMinMultEditText.Text
-	AppVars.SettingsSetCalibMinMultiplier(MinMult)
-
-	Dim MaxMult As Double = SettingsCalibMaxMultEditText.Text
-	AppVars.SettingsSetCalibMaxMultiplier(MaxMult)
 
 	' send calibration data to core immediately after pairing
 	AppVars.SettingsSetCalibratAfterPair(SettingsCalibAfterPairB4XSwitch.Value)
@@ -694,52 +666,9 @@ Private Sub SettingsSensorConfigB4XPlusMinus_ValueChanged (Value As Object)
 	PageHasChanged = True
 End Sub
 
-Private Sub SettingsCalibMinMultEditText_TextChanged (Old As String, New As String)
-	If (New.Length == 0) Then
-		Return
-	End If
-	
-	Try
-		Dim NewToUse As String = New
-		If (NewToUse.EndsWith(".")) Then
-			NewToUse = NewToUse.SubString2(0, NewToUse.Length-1)
-		End If
-		Dim TempDouble As Double = New
-		ImpLog.LogVerbose("MinMult updated to: " & TempDouble)
-	Catch
-		Log(LastException)
-		SettingsCalibMinMultEditText.Text = Old
-		SettingsCalibMinMultEditText.SetSelection(Old.Length, 0)
-	End Try
-	
-End Sub
-
-Private Sub SettingsCalibMaxMultEditText_TextChanged (Old As String, New As String)
-	If (New.Length == 0) Then
-		Return
-	End If
-	
-	Try
-		Dim NewToUse As String = New
-		If (NewToUse.EndsWith(".")) Then
-			NewToUse = NewToUse.SubString2(0, NewToUse.Length-1)
-		End If
-		Dim TempDouble As Double = New
-		ImpLog.LogVerbose("MaxMult updated to: " & TempDouble)
-
-	Catch
-		Log(LastException)
-		SettingsCalibMaxMultEditText.Text = Old
-		SettingsCalibMaxMultEditText.SetSelection(Old.Length, 0)
-	End Try
-
-End Sub
 
 Private Sub SettingsUseDefaultCalibB4XSwitch_ValueChanged (Value As Boolean)
 	If (Value) Then
 		Wait For (ShowWarning("Enabling default calibration will overwrite the current calibration in any core device that is connected while this setting is enabled.", "Warning")) Complete (Result As Boolean)
 	End If
-
-	'SettingsCalibMinMultEditText.Enabled = Value
-	'SettingsCalibMaxMultEditText.Enabled = Value
 End Sub

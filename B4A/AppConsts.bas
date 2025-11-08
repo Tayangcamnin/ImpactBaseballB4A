@@ -230,6 +230,10 @@ Sub Process_Globals
 	Public Const SCORE_SCALE_VARIANT_FIRST As Int = 0
 	Public Const SCORE_SCALE_VARIANT_LAST As Int = 5
 	
+	' Name of the file that contains multipliers for each muscle.
+	' Its a CSV file per CsvHelper module it has a version and optional comments.
+	Public Const CALIB_MULTIPLIERS_FILE_NAME As String = "app_calibration_multipliers.txt"
+	
 	' Score visualization stuff
 	' To add a new variant do the following
 	' Add a const to this list and adjust the SCOREVIS_VARIANT_LAST
@@ -278,8 +282,6 @@ Sub Process_Globals
 	Public Const SCORE_VIEW_SESS_SCALE_VARIANT_DEFAULT As Int = 4			' the default scale variant on view session page. must be between SCORE_SCALE_VARIANT_FIRST and SCORE_SCALE_VARIANT_LAST
 	Public Const INTRO_MUTE_DEFAULT As Boolean = False
 
-	Public Const CALIB_MIN_MULT_DEFAULT As Double = 1.0
-	Public Const CALIB_MAX_MULT_DEFAULT As Double = 1.0
 	Public Const CALIB_USE_DEFAULT_DEFAULT As Boolean = False
 	Public Const CALIB_AFTER_PAIR_DEFAULT As Boolean = True
 	

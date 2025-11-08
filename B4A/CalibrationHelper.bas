@@ -33,7 +33,7 @@ End Sub
 ' Must be called once and only once before using any of the subroutines in this module
 Public Sub InitCalibrationHelper
 	CalibMultMap.Initialize
-	CalibMultMap = ReadAppCalibMap(File.DirAssets, "app_calibration_multipliers-notthere.txt")
+	CalibMultMap = ReadAppCalibMap(File.DirAssets, AppConsts.CALIB_MULTIPLIERS_FILE_NAME)
 
 	If (CalibMultMap == Null Or Not((CalibMultMap.IsInitialized))) Then
 		ImpLog.LogError("CalibrationHelper - Could not read the app calibration multipliers file, using hardcoded values")

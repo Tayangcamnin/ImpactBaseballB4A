@@ -86,13 +86,8 @@ Sub Process_Globals
 
 	Private Const KEY_INTRO_MUTE As String = "IntroMute"
 	
-	Private Const KEY_CALIB_MIN_MULTIPLIER As String = "CalibMinMult"
-	Private Const KEY_CALIB_MAX_MULTIPLIER As String = "CalibMaxMult"
-	
 	Private Const KEY_CALIB_USE_DEFAULT As String = "CalibUseDefault"
-	
 	Private Const KEY_CALIB_AFTER_PAIR As String = "CalibAfterPair"
-	
 	Private Const KEY_PROMPT_IF_NO_ATHLETE_CALIB As String = "PromptIfNoAthleteCalibration"
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -306,12 +301,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_INSTALLED_DISPLAY_STR_VER, "v0.0.0-dev b0")
 	SettingsDefaultMap.Put(KEY_INTRO_MUTE, AppConsts.INTRO_MUTE_DEFAULT)
 	
-	SettingsDefaultMap.Put(KEY_CALIB_MIN_MULTIPLIER, AppConsts.CALIB_MIN_MULT_DEFAULT)
-	SettingsDefaultMap.Put(KEY_CALIB_MAX_MULTIPLIER, AppConsts.CALIB_MAX_MULT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_USE_DEFAULT, AppConsts.CALIB_USE_DEFAULT_DEFAULT)
-
 	SettingsDefaultMap.Put(KEY_CALIB_AFTER_PAIR, AppConsts.CALIB_AFTER_PAIR_DEFAULT)
-
 	SettingsDefaultMap.Put(KEY_PROMPT_IF_NO_ATHLETE_CALIB, AppConsts.PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT)
 
 	
@@ -844,25 +835,6 @@ Public Sub SettingsSetEnhancedSamplesMovingAvgSecs(NewVal As Double)
 	SettingsSetDouble(KEY_ENHANCED_SAMPLES_MOVING_AVG_SECS, NewVal)
 End Sub
 
-' Gets and returns the calibration min value multiplier adjustment
-Public Sub SettingsGetCalibMinMultiplier As Double
-	Return SettingsGetDouble(KEY_CALIB_MIN_MULTIPLIER)
-End Sub
-
-' Sets the calibration min value multiplier adjustment
-Public Sub SettingsSetCalibMinMultiplier(NewVal As Double)
-	SettingsSetDouble(KEY_CALIB_MIN_MULTIPLIER, NewVal)
-End Sub
-
-' Gets and returns the calibration min value multiplier adjustment
-Public Sub SettingsGetCalibMaxMultiplier As Double
-	Return SettingsGetDouble(KEY_CALIB_MAX_MULTIPLIER)
-End Sub
-
-' Sets the calibration min value multiplier adjustment
-Public Sub SettingsSetCalibMaxMultiplier(NewVal As Double)
-	SettingsSetDouble(KEY_CALIB_MAX_MULTIPLIER, NewVal)
-End Sub
 
 ' Gets and returns the current setting that specifies auto calibration is on.
 Public Sub SettingsGetCalibUseDefault As Boolean
