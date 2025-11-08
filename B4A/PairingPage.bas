@@ -656,7 +656,6 @@ Private Sub B4XPage_Appear
 	
 	
 	CalibrationHelper.SetupAppCalibMap(AppSensorCalibMap)
-	'Wait For (ShowCurrentCalibMessage) Complete (Result As Boolean)
 	
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
 		AddToStatusContent("One or more devices not yet connected")
