@@ -81,6 +81,7 @@ Sub Process_Globals
 	Private Const KEY_SCOREVIS_PACK_INSTALLED As String = "ScoreVisPackInstalled"
 	Private Const KEY_FRONTAVATAR_PACK_INSTALLED As String = "FrontAvatarPackInstalled"
 	Private Const KEY_BACKAVATAR_PACK_INSTALLED As String = "BackAvatarPackInstalled"
+	Private Const KEY_CALIB_DIR_INSTALLED As String = "CalibDirInstalled"
 	
 	Private Const KEY_INSTALLED_DISPLAY_STR_VER As String = "InstalledDisplayStrVer"
 
@@ -145,6 +146,7 @@ Private Sub CheckAndUpdateInstalledVersion
 		SettingsMap.Put(KEY_SCOREVIS_PACK_INSTALLED, AppConsts.SCOREVIS_PACK_INSTALLED_DEFAULT)
 		SettingsMap.Put(KEY_FRONTAVATAR_PACK_INSTALLED, AppConsts.FRONTAVATAR_PACK_INSTALLED_DEFAULT)
 		SettingsMap.Put(KEY_BACKAVATAR_PACK_INSTALLED, AppConsts.BACKAVATAR_PACK_INSTALLED_DEFAULT)
+		SettingsMap.Put(KEY_CALIB_DIR_INSTALLED, AppConsts.CALIB_DIR_INSTALLED_DEFAULT)
 	
 		' max sessions per athlete are now determined by product ID, remove the setting in settings map if it exists
 		If (SettingsMap.ContainsKey(KEY_SESSIONS_MAX_PER_ATHLETE)) Then
@@ -297,6 +299,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_SCOREVIS_PACK_INSTALLED, AppConsts.SCOREVIS_PACK_INSTALLED_DEFAULT)
 	SettingsDefaultMap.Put(KEY_FRONTAVATAR_PACK_INSTALLED, AppConsts.FRONTAVATAR_PACK_INSTALLED_DEFAULT)
 	SettingsDefaultMap.Put(KEY_BACKAVATAR_PACK_INSTALLED, AppConsts.BACKAVATAR_PACK_INSTALLED_DEFAULT)
+	SettingsDefaultMap.Put(KEY_CALIB_DIR_INSTALLED, AppConsts.CALIB_DIR_INSTALLED_DEFAULT)
 	
 	SettingsDefaultMap.Put(KEY_INSTALLED_DISPLAY_STR_VER, "v0.0.0-dev b0")
 	SettingsDefaultMap.Put(KEY_INTRO_MUTE, AppConsts.INTRO_MUTE_DEFAULT)
@@ -1002,6 +1005,17 @@ End Sub
 
 ''''
 
+' Gets and returns the status of calibration dir installed
+Public Sub SettingsGetCalibDirInstalled As Boolean
+	Return SettingsGetBoolean(KEY_CALIB_DIR_INSTALLED)
+End Sub
+
+' Sets the status of calibration dir installed
+Public Sub SettingsSetCalibDirInstalled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_CALIB_DIR_INSTALLED, NewVal)
+End Sub
+
+''''
 
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''
@@ -1053,7 +1067,7 @@ End Sub
 
 ' Set a boolean setting with a settings key and new value
 Private Sub SettingsSetBoolean(SettingKey As String, NewVal As Boolean)
-	ImpLog.LogInfo("AppVars, setting Boolean" & SettingKey & " to " & NewVal)
+	ImpLog.LogInfo("AppVars, setting Boolean " & SettingKey & " to " & NewVal)
 	SettingsMap.Put(SettingKey, NewVal)
 End Sub
 

@@ -249,22 +249,129 @@ Public Sub PopulateSubDir(SrcZipFileName As String, DestSubDir As String, Alread
 		' not populated yet
 		ImpLog.LogInfo("PopulateSubDir - the subdir is not already populated - do it now")
 		RetVal = PopulateSubDirWithOverwrite(SrcZipFileName, DestSubDir)
-		'If (RetVal) Then AppVars.SettingsSetExerPackInstalled(True)
 	Else
 		' is populated, it may have been from a different apk file though, in which case we need to
 		' overwrite / repopulate with this apk's exer pack
 		ImpLog.LogInfo("PopulateSubDir - the sub dir is already populated, see if we need to overwrite")
-		'Dim HasBeenPopulatedFromThisApk As Boolean = AppVars.SettingsGetExerPackInstalled
 		If (Not(AlreadyInstalled)) Then
 			' hasn't been populated from this version of the app.
 			ImpLog.LogInfo("PopulateSubDir - overwriting subdir from previous installation of the app")
 			RetVal = PopulateSubDirWithOverwrite(SrcZipFileName, DestSubDir)
-			'If (RetVal) Then AppVars.SettingsSetExerPackInstalled(True)
 		Else
 			' has already been populated from this version of the apk
-			ImpLog.LogInfo("TrainingHelper - the sub dir has already been populated from this installation.")
+			ImpLog.LogInfo("PopulateSubDir - the sub dir has already been populated from this installation.")
 		End If
 	End If
 
 	Return RetVal
+End Sub
+
+
+
+
+' Populate a subdirectory with files from the File.DirAssets directory
+' DestSubDirName is the name of a subdirectory to populate under the File.DirInternal directory
+' FileNameList is a list of strings, each one is the name of a file in the File.DirAssets that 
+'              will be copied to the File.DirInternal/DestSubDirName directory
+' AlreadyInstalled specifies if the directory has already been installed for this version of the app.  
+'                  If this is false and the DestSubDirName already esists, then it will be overwritten
+' Returns True If success or false if failed.
+Public Sub PopulateDirWithAssets(DestSubDirName As String, FileNameList As List, AlreadyInstalled As Boolean) As Boolean
+	ImpLog.LogInfo("PopulateDirWithAssets - SubDir: " & DestSubDirName & " AlreadyInstalled: " & AlreadyInstalled)
+	Dim RetVal As Boolean = True
+	Dim AlreadyPopulated As Boolean = File.Exists(File.DirInternal, DestSubDirName)
+
+	If (Not(AlreadyPopulated)) Then
+		' not populated yet, so create dir and copy files there from Assets dir
+		ImpLog.LogInfo("PopulateDirWithAssets - the subdir is not already populated - do it now")
+		RetVal = PopulateDirWithAssetsOverwrite(DestSubDirName, FileNameList)
+	Else
+		' is populated, it may have been from a different apk file though, in which case we need to
+		' overwrite / repopulate with this apk's files
+		ImpLog.LogInfo("PopulateDirWithAssets - the sub dir is already populated, see if we need to overwrite")
+		If (Not(AlreadyInstalled)) Then
+			' hasn't been populated from this version of the app.
+			ImpLog.LogInfo("PopulateDirWithAssets - overwriting subdir from previous installation of the app")
+			RetVal = PopulateDirWithAssetsOverwrite(DestSubDirName, FileNameList)
+		Else
+			' has already been populated from this version of the apk, nothing to do but return true
+			ImpLog.LogInfo("PopulateDirWithAssets - the sub dir has already been populated from this installation.")
+		End If
+	End If
+
+	Return RetVal
+End Sub
+
+
+
+' Populate a subdirectory under File.DirInternal with files from assets directory.
+' If the directory exists then it will be overwritten
+' DestSubDirName is the name of a sub directory to be populated under the 
+'                File.DirInternal directory.
+' FileNameList is a list of filenames that must exist in the File.DirAssets directory 
+'              which will be copied to the destination sub directory
+' Returns True if worked or False if failed.  
+'         Possible failures are: 
+'           Couldn't delete existing directory
+'           There was an existing file with the name of the destination directory
+'           could not create the destination directory
+Private Sub PopulateDirWithAssetsOverwrite(DestSubDirName As String, FileNameList As List) As Boolean
+	If (File.Exists(File.DirInternal, DestSubDirName)) Then
+		' There is an existing file or directory where the assets should go
+		If (File.IsDirectory(File.DirInternal, DestSubDirName)) Then
+			' it is a directory, now delete it.
+			ImpLog.LogInfo("PopulateDirWithAssetsOverwrite found existing subdirectory. Will delete it")
+			If (Not(DeleteDir(File.Combine(File.DirInternal, DestSubDirName)))) Then
+				ImpLog.LogError("PopulateDirWithAssetsOverwrite - could not delete existing directory.")
+				Return False
+			End If
+			ImpLog.LogInfo("PopulateDirWithAssetsOverwrite existing subdirectory was deleted.")
+		Else
+			' Should have been a directory not a file,
+			ImpLog.LogError("PopulateDirWithAssetsOverwrite - Expected directory but was not.")
+			Return False
+		End If
+	End If
+	
+	
+	' At this point we expect the DestSubDirName to NOT exist
+	
+	' try to create an empty sub directory
+	File.MakeDir(File.DirInternal, DestSubDirName)
+	
+	' now check if succeeded.
+	If (Not(File.Exists(File.DirInternal, DestSubDirName))) Then
+		ImpLog.LogError("PopulateDirWithAssetsOverwrite - Could not create destination subdirectory")
+		Return False
+	End If
+	
+	' there is a file or a directory there, make sure its a directory.
+	If (Not(File.IsDirectory(File.DirInternal, DestSubDirName))) Then
+		ImpLog.LogError("PopulateDirWithAssetsOverwrite - Did not create destination subdirectory")
+		Return False
+	End If
+	
+	ImpLog.LogInfo("PopulateDirWithAssetsOverwrite - new (empty) subdirectory was created.")
+	' At this point there is an empty directory created, now just need to copy the assets to it
+	
+	Dim NumFiles As Int = 0
+	Try
+		For Each OneFileName As String In FileNameList
+			File.Copy(File.DirAssets, OneFileName, File.Combine(File.DirInternal, DestSubDirName), OneFileName)
+			If (Not(File.Exists(File.Combine(File.DirInternal, DestSubDirName), OneFileName))) Then
+				ImpLog.LogError("PopulateDirWithAssetsOverwrite - Could not copy asset file " & OneFileName & " to " & DestSubDirName)
+				Exit
+			End If
+			NumFiles = NumFiles + 1
+		Next
+	Catch
+		ImpLog.LogError("PopulateDirWithAssetsOverwrite could not populate sub directory: " & LastException.Message)
+	End Try
+
+
+	ImpLog.LogInfo("PopulateDirWithAssetsOverwrite - destination subdirectory with " & NumFiles & " files done")
+	
+	Dim RetVal As Boolean = (NumFiles == FileNameList.Size)
+	Return RetVal
+	
 End Sub

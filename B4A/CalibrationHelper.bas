@@ -27,13 +27,26 @@ Sub Process_Globals
 	' sending the calibration to the core devices
 	Private CalibMultMap As Map
 
+	' Directory for multipliers file and for the default values file
+	' These files are copied from File.DirAssets to this directory 
+	' so that they can be modified at runtime in developer mode.
+	Private CALIB_DIR_NAME As String = "calibration_info"
 End Sub
 
 
 ' Must be called once and only once before using any of the subroutines in this module
 Public Sub InitCalibrationHelper
+	
+	Dim CalibFileNameList As List
+	CalibFileNameList.Initialize2(Array As String(AppConsts.CALIB_MULTIPLIERS_FILE_NAME, AppConsts.CALIB_DEFAULT_FILE_NAME))
+	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetCalibDirInstalled
+	Dim PopulatedOk As Boolean = FileHelper.PopulateDirWithAssets(CALIB_DIR_NAME, CalibFileNameList, AlreadyInstalled)
+	If (PopulatedOk) Then
+		AppVars.SettingsSetCalibDirInstalled(True)
+	End If
+	
 	CalibMultMap.Initialize
-	CalibMultMap = ReadAppCalibMap(File.DirAssets, AppConsts.CALIB_MULTIPLIERS_FILE_NAME)
+	CalibMultMap = ReadAppCalibMap(GetCalibDirPath, AppConsts.CALIB_MULTIPLIERS_FILE_NAME)
 
 	If (CalibMultMap == Null Or Not((CalibMultMap.IsInitialized))) Then
 		ImpLog.LogError("CalibrationHelper - Could not read the app calibration multipliers file, using hardcoded values")
@@ -46,6 +59,10 @@ Public Sub InitCalibrationHelper
 	End If
 	
 	
+End Sub
+
+Private Sub GetCalibDirPath As String
+	Return File.Combine(File.DirInternal, CALIB_DIR_NAME)
 End Sub
 
 ' populate the multiplier map passed in with hardcoded values.
@@ -138,7 +155,7 @@ End Sub
 ' usable calibration.  
 ' Returns the default app calibration map if worked or Null if didn't
 Public Sub CreateDefaultAppCalibMap As Map
-	Dim AppCalibMap As Map = ReadAppCalibMap(File.DirAssets, AppConsts.CALIB_DEFAULT_FILE_NAME)
+	Dim AppCalibMap As Map = ReadAppCalibMap(GetCalibDirPath, AppConsts.CALIB_DEFAULT_FILE_NAME)
 	Return AppCalibMap
 End Sub
 

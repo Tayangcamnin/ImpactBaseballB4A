@@ -202,6 +202,7 @@ Sub Process_Globals
 	Public Const SCOREVIS_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const FRONTAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const BACKAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const CALIB_DIR_INSTALLED_DEFAULT As Boolean = False
 	
 	Public Const SENSOR_CONFIG_VERSION_DEFAULT As Int = 1					' default sensor config version.
 	
