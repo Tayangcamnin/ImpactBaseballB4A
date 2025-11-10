@@ -286,7 +286,7 @@ End Sub
 Private Sub PopulateExerPackSubDir As Boolean
 	Dim RetVal As Boolean = True
 	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetExerPackInstalled
-	RetVal = FileHelper.PopulateSubDir(EXER_PACK_ZIP_FILENAME, EXER_PACK_DEST_SUB_DIR, AlreadyInstalled)
+	RetVal = FileHelper.PopulateDirWithZip(EXER_PACK_ZIP_FILENAME, EXER_PACK_DEST_SUB_DIR, AlreadyInstalled)
 
 	If (RetVal) Then
 		AppVars.SettingsSetExerPackInstalled(True)

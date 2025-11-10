@@ -40,7 +40,7 @@ Public Sub InitCalibrationHelper
 	Dim CalibFileNameList As List
 	CalibFileNameList.Initialize2(Array As String(AppConsts.CALIB_MULTIPLIERS_FILE_NAME, AppConsts.CALIB_DEFAULT_FILE_NAME))
 	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetCalibDirInstalled
-	Dim PopulatedOk As Boolean = FileHelper.PopulateDirWithAssets(CALIB_DIR_NAME, CalibFileNameList, AlreadyInstalled)
+	Dim PopulatedOk As Boolean = FileHelper.PopulateDirWithAssets(CalibFileNameList, CALIB_DIR_NAME, AlreadyInstalled)
 	If (PopulatedOk) Then
 		AppVars.SettingsSetCalibDirInstalled(True)
 	End If

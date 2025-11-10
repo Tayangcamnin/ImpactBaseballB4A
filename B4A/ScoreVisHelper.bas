@@ -33,7 +33,7 @@ End Sub
 Private Sub PopulateScoreVisSubDir As Boolean
 	Dim RetVal As Boolean = True
 	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetScoreVisPackInstalled
-	RetVal = FileHelper.PopulateSubDir(AppConsts.SCOREVIS_PACK_ZIP_FILE_NAME, AppConsts.SCOREVIS_PACK_SUBDIR, AlreadyInstalled)
+	RetVal = FileHelper.PopulateDirWithZip(AppConsts.SCOREVIS_PACK_ZIP_FILE_NAME, AppConsts.SCOREVIS_PACK_SUBDIR, AlreadyInstalled)
 
 	If (RetVal) Then
 		AppVars.SettingsSetScoreVisPackInstalled(True)

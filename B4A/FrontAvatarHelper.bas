@@ -54,7 +54,7 @@ End Sub
 Private Sub PopulateFrontAvatarPackSubDir As Boolean
 	Dim RetVal As Boolean = True
 	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetFrontAvatarPackInstalled
-	RetVal = FileHelper.PopulateSubDir(FRONTAVATAR_PACK_ZIP_FILE_NAME, FRONTAVATAR_PACK_SUBDIR, AlreadyInstalled)
+	RetVal = FileHelper.PopulateDirWithZip(FRONTAVATAR_PACK_ZIP_FILE_NAME, FRONTAVATAR_PACK_SUBDIR, AlreadyInstalled)
 
 	If (RetVal) Then
 		AppVars.SettingsSetFrontAvatarPackInstalled(True)
