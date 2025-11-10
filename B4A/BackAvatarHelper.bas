@@ -54,7 +54,7 @@ End Sub
 Private Sub PopulateBackAvatarPackSubDir As Boolean
 	Dim RetVal As Boolean = True
 	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetBackAvatarPackInstalled
-	RetVal = FileHelper.PopulateSubDir(BACKAVATAR_PACK_ZIP_FILE_NAME, BACKAVATAR_PACK_SUBDIR, AlreadyInstalled)
+	RetVal = FileHelper.PopulateDirWithZip(BACKAVATAR_PACK_ZIP_FILE_NAME, BACKAVATAR_PACK_SUBDIR, AlreadyInstalled)
 
 	If (RetVal) Then
 		AppVars.SettingsSetBackAvatarPackInstalled(True)

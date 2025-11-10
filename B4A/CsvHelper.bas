@@ -58,7 +58,7 @@ Public Sub AddDoubleField(StrBuild As StringBuilder, DoubleToAdd As Double)
 		StrBuild.Append(CSV_SEP)
 	End If
 	
-	StrBuild.Append(DoubleToAdd)
+	StrBuild.Append(NumberFormat2(DoubleToAdd, 1, 4, 1, False))
 End Sub
 
 ' Adds an int field to a string builder.
