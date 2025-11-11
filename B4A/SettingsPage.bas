@@ -425,6 +425,9 @@ Sub B4XPage_Appear
 	MenuItemList.Add(MenuHelper.MENU_ABOUT)
 	MenuHelper.ChangeItemsFromList(Root, MenuItemList)
 	
+	SettingsDevModeSettingsButton.Visible = AppVars.SettingsGetDevMode
+
+	
 	' Start by saving the current visual variant
 	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
 	ScoreUi.SetScore(50, False)

@@ -7,10 +7,12 @@ Version=13.4
 Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
-	Private DevSetSaveButton As Button 'ignore
+
 	Private DevSetScrollView As B4XView 'ignore
 	Private DevSetBigPanel As Panel 'ignore
-	
+	Private DevSetSaveLabel As Label 'ignore
+	Private DevSetEditCalibDefaultLabel As Label 'ignore
+	Private DevSetEditCalibMultLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -33,21 +35,31 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Dim TempScrollView As ScrollView = DevSetScrollView
 	DevSetBigPanel.RemoveView
 	TempScrollView.Panel.AddView(DevSetBigPanel, 0, 0, DevSetScrollView.Width-(AppConsts.DEFAULT_CONTROL_SPACING), DevSetBigPanel.Height)
-	DevSetScrollView.Height = 100%y
 	DevSetScrollView.ScrollViewContentHeight = DevSetBigPanel.Height
 
-	
-	' setup save button
-	Dim SaveButDraw As ColorDrawable
-	SaveButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
-	DevSetSaveButton.Background = SaveButDraw
-	'UiHelper.HorizCenterAndSetWidthInParent(DevSetSaveButton, 100%x * .70)
+	' setup save label button
+'	Dim SaveButDraw As ColorDrawable
+'	SaveButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+'	DevSetSaveLabel.Background = SaveButDraw
 
+	UiHelper.LabelButtonEnable(DevSetSaveLabel, True)
+	UiHelper.LabelButtonEnable(DevSetEditCalibDefaultLabel, True)
+	UiHelper.LabelButtonEnable(DevSetEditCalibMultLabel, True)
+	
 	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
-Private Sub DevSetSaveButton_Click
+
+Private Sub DevSetSaveLabel_Click
 	B4XPages.ClosePage(Me)
+End Sub
+
+Private Sub DevSetEditCalibMultLabel_Click
+	
+End Sub
+
+Private Sub DevSetEditCalibDefaultLabel_Click
+	
 End Sub
