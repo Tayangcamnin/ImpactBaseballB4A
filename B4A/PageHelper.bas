@@ -23,6 +23,7 @@ Sub Class_Globals
 	Private LicPage As LicensePage
 	Private CalibPage As CalibratePage
 	Private CalibEditPage As CalibrationEditPage
+	Private DevModeSetPage As DevModeSettingsPage
 	
 End Sub
 
@@ -100,5 +101,8 @@ Public Sub PreparePages
 	' prepare the Calibrate page
 	CalibEditPage.Initialize
 	B4XPages.AddPage(PageConsts.CALIBRATION_EDIT_PAGE_ID, CalibEditPage)
+	
+	DevModeSetPage.Initialize
+	B4XPages.AddPage(PageConsts.DEV_MODE_SETTINGS_PAGE_ID, DevModeSetPage)
 	
 End Sub

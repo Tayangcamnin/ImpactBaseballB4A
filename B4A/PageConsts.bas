@@ -99,5 +99,9 @@ Sub Process_Globals
 	Public CALIBRATION_EDIT_LAYOUT_NAME As String = "CalibrationEditLayout" 	' Use for LoadLayout
 	Public CALIBRATION_EDIT_PAGE_TITLE As String = "Edit Calibration"      	' use for SetTitle
 
+	'Developer Mode Settings Page Globals
+	Public DEV_MODE_SETTINGS_PAGE_ID As String = "DevModeSettingsPage"         ' use for AddPage, ShowPage etc
+	Public DEV_MODE_SETTINGS_LAYOUT_NAME As String = "DevModeSettingsLayout"   ' use for LoadLayout
+	Public DEV_MODE_SETTINGS_PAGE_TITLE As String = "Developer Settings"       ' use for SetTitle
 End Sub
 
