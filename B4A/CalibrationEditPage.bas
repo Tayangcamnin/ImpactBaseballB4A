@@ -14,7 +14,8 @@ Sub Class_Globals
 	' CalibrationHelper module
 	Private AppCalibMapToEdit As Map
 	Private AthIdForSave As String = AppConsts.ATHLETE_INVALID_ID
-	
+	Private CallBackObj As Object = Null
+	Private CallBackRef As Object = Null
 	
 	Private CalibEditSaveLabel As Label 	'ignore
 	Private CalibEditClv As CustomListView	'ignore
@@ -45,6 +46,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
+	
+	CallBackObj = Null
+	CallBackRef = Null
 
 End Sub
 
@@ -87,6 +91,7 @@ End Sub
 '             edited map saved to.  Pass a valid athlete ID or AppConsts.ATHLETE_INVALID_ID
 '             if don't want to save to an athlete
 Public Sub SetAppCalibMapToEdit(AppCalibMap As Map, CopyCalib As Boolean, SaveToAthId As String)
+	CallBackObj = Null
 	AthIdForSave = SaveToAthId
 	If (AthIdForSave.Length < 1) Then
 		AthIdForSave = AppConsts.ATHLETE_INVALID_ID
@@ -114,13 +119,18 @@ Public Sub SetAppCalibMapToEdit(AppCalibMap As Map, CopyCalib As Boolean, SaveTo
 				AppCalibMapToEdit.Put(OneMuscleNameId, OneVal)
 			End If
 		Else
-			Dim EmptyVal As CalibSensorData
-			EmptyVal.Initialize
-			EmptyVal.MinVal = 0.0
-			EmptyVal.MaxVal = 0.0
+			Dim EmptyVal As CalibSensorData = CalibrationHelper.CreateCalibSensorData(0.0, 0.0)
 			AppCalibMapToEdit.Put(OneMuscleNameId, EmptyVal)
 		End If
 	Next
+End Sub
+
+
+Public Sub SetAppCalibMapToEditWithCallback(AppCalibMap As Map, CopyCalib As Boolean, _
+	                                        ObjToCallBack As Object, RefObj As Object) 
+	SetAppCalibMapToEdit(AppCalibMap, CopyCalib, AppConsts.ATHLETE_INVALID_ID)
+	CallBackRef = RefObj
+	CallBackObj = ObjToCallBack
 End Sub
 
 ' Returns a copy of the application calibration map
@@ -171,7 +181,9 @@ Private Sub CalibEditSaveLabel_Click
 			ImpToast.ShowError(Me, "Could not save calibration")
 		End If
 	End If
-	
+	If (CallBackObj <> Null) Then
+		DoCallBack
+	End If
 	If (SaveRetVal) Then
 		' The save worked above so now we can
 		' close page and go back from whence we came
@@ -180,6 +192,10 @@ Private Sub CalibEditSaveLabel_Click
 	End If
 End Sub
 
+
+Private Sub DoCallBack
+	CallSubDelayed2(CallBackObj, "CalibEditSave", CallBackRef)
+End Sub
 
 Sub b4xpage_MenuClick(Tag As String)
 	If (Not(MenuHelper.HandleClick(Tag))) Then

@@ -123,7 +123,7 @@ End Sub
 ' MinVal is the min value to initialize the CalibSensorData created
 ' MaxVal is the max value to initialize the CalibSensorData created
 ' Return the newly created CalibSensorData instance.
-Private Sub CreateCalibSensorData(MinVal As Float, MaxVal As Float) As CalibSensorData
+Public Sub CreateCalibSensorData(MinVal As Float, MaxVal As Float) As CalibSensorData
 	Dim SensorData As CalibSensorData
 	SensorData.Initialize
 	SensorData.MinVal = MinVal
@@ -157,6 +157,21 @@ End Sub
 Public Sub CreateDefaultAppCalibMap As Map
 	Dim AppCalibMap As Map = ReadAppCalibMap(GetCalibDirPath, AppConsts.CALIB_DEFAULT_FILE_NAME)
 	Return AppCalibMap
+End Sub
+
+Public Sub SaveDefaultAppCalibMap(NewDefaultAppCalibMap As Map) As Boolean
+	Dim RetVal As Boolean = WriteAppCalibMap(GetCalibDirPath, AppConsts.CALIB_DEFAULT_FILE_NAME, NewDefaultAppCalibMap)
+	Return RetVal
+End Sub
+
+Public Sub CreateMultAppCalibMap As Map
+	Dim AppCalibMap As Map = ReadAppCalibMap(GetCalibDirPath, AppConsts.CALIB_MULTIPLIERS_FILE_NAME)
+	Return AppCalibMap
+End Sub
+
+Public Sub SaveMultAppCalibMap(NewMultAppCalibMap As Map) As Boolean
+	Dim RetVal As Boolean = WriteAppCalibMap(GetCalibDirPath, AppConsts.CALIB_MULTIPLIERS_FILE_NAME, NewMultAppCalibMap)
+	Return RetVal
 End Sub
 
 
