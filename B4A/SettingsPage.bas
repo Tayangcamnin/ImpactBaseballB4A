@@ -73,6 +73,7 @@ Sub Class_Globals
 	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch	'ignore
 	Private SettingsCalibAfterPairLabel As Label 'ignore
 	Private SettingsCalibAfterPairB4XSwitch As B4XSwitch 'ignore
+	Private SettingsDevModeSettingsButton As Button ' ignore
 End Sub
 
 'You can add more parameters here.
@@ -111,6 +112,13 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SaveButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	SettingsSaveButton.Background = SaveButDraw
 	UiHelper.HorizCenterAndSetWidthInParent(SettingsSaveButton, 100%x * .70)
+
+	' setup dev mode settings button
+	Dim DevModeSetButDraw As ColorDrawable
+	DevModeSetButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	SettingsDevModeSettingsButton.Background = DevModeSetButDraw
+	UiHelper.HorizCenterAndSetWidthInParent(SettingsDevModeSettingsButton, 100%x * .70)
+
 
 	'setup core impact settings panel
 	SettingsCoreImpactPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
@@ -417,6 +425,9 @@ Sub B4XPage_Appear
 	MenuItemList.Add(MenuHelper.MENU_ABOUT)
 	MenuHelper.ChangeItemsFromList(Root, MenuItemList)
 	
+	SettingsDevModeSettingsButton.Visible = AppVars.SettingsGetDevMode
+
+	
 	' Start by saving the current visual variant
 	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
 	ScoreUi.SetScore(50, False)
@@ -671,4 +682,10 @@ Private Sub SettingsUseDefaultCalibB4XSwitch_ValueChanged (Value As Boolean)
 	If (Value) Then
 		Wait For (ShowWarning("Enabling default calibration will overwrite the current calibration in any core device that is connected while this setting is enabled.", "Warning")) Complete (Result As Boolean)
 	End If
+End Sub
+
+
+' Developer mode settings button clicked
+Private Sub SettingsDevModeSettingsButton_Click
+	B4XPages.ShowPage(PageConsts.DEV_MODE_SETTINGS_PAGE_ID)
 End Sub

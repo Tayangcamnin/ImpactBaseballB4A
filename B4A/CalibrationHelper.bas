@@ -45,20 +45,30 @@ Public Sub InitCalibrationHelper
 		AppVars.SettingsSetCalibDirInstalled(True)
 	End If
 	
-	CalibMultMap.Initialize
+	InitCalibMultMap
+	
+End Sub
+
+' Initialize the calibration multiplier map by reading it from the CALIB_MULTIPLIERS_FILE_NAME file
+' and filling in any gaps with hardcoded values. Upon return the internal CalibMultMap variable will be 
+' populated with appropriate multiplier values for each muscle.
+' Returns true if no issues initializing the map from the file.  Returns false if had to 
+' use hardcoded values.
+Private Sub InitCalibMultMap As Boolean
+	Dim RetVal As Boolean = True
 	CalibMultMap = ReadAppCalibMap(GetCalibDirPath, AppConsts.CALIB_MULTIPLIERS_FILE_NAME)
 
 	If (CalibMultMap == Null Or Not((CalibMultMap.IsInitialized))) Then
 		ImpLog.LogError("CalibrationHelper - Could not read the app calibration multipliers file, using hardcoded values")
-		Dim NewMap As Map 
+		Dim NewMap As Map
 		CalibMultMap = NewMap
 		CalibMultMap.Initialize
-		CalibPopulateMultiplierMap(CalibMultMap)
+		CalibHardCodeMultiplierMap(CalibMultMap)
+		RetVal = False
 	Else
 		ImpLog.LogInfo("CalibrationHelper - Read in multipliers for " & CalibMultMap.Size & " muscles.")
 	End If
-	
-	
+	Return RetVal
 End Sub
 
 Private Sub GetCalibDirPath As String
@@ -68,12 +78,14 @@ End Sub
 ' populate the multiplier map passed in with hardcoded values.
 ' typically these values should be read from a file rather than
 ' hardcoded, but if the file read fails for any reason these values can 
-' be used
+' be used.  The values hardcoded in this subroutine were derived from 
+' the body plus app json that was captured during login.  The actual derivation
+' of these values is unknown.
 ' MultMap is the Map to populate.  Its keys will be muscle name Id strings
 '         and its values will be CalibSensorData type instances.
 '         it must be initialized priror to calling and it will be cleared
 '         of any existing key/values prior to populating it
-Private Sub CalibPopulateMultiplierMap(MultMap As Map) As Boolean
+Private Sub CalibHardCodeMultiplierMap(MultMap As Map) As Boolean
 	If ((MultMap == Null) Or (Not(MultMap.IsInitialized))) Then
 		ImpLog.LogError("CalibrationHelper Multiplier Map not initialized.")
 		Return False
@@ -123,7 +135,7 @@ End Sub
 ' MinVal is the min value to initialize the CalibSensorData created
 ' MaxVal is the max value to initialize the CalibSensorData created
 ' Return the newly created CalibSensorData instance.
-Private Sub CreateCalibSensorData(MinVal As Float, MaxVal As Float) As CalibSensorData
+Public Sub CreateCalibSensorData(MinVal As Float, MaxVal As Float) As CalibSensorData
 	Dim SensorData As CalibSensorData
 	SensorData.Initialize
 	SensorData.MinVal = MinVal
@@ -157,6 +169,34 @@ End Sub
 Public Sub CreateDefaultAppCalibMap As Map
 	Dim AppCalibMap As Map = ReadAppCalibMap(GetCalibDirPath, AppConsts.CALIB_DEFAULT_FILE_NAME)
 	Return AppCalibMap
+End Sub
+
+Public Sub SaveDefaultAppCalibMap(NewDefaultAppCalibMap As Map) As Boolean
+	Dim RetVal As Boolean = WriteAppCalibMap(GetCalibDirPath, AppConsts.CALIB_DEFAULT_FILE_NAME, NewDefaultAppCalibMap)
+	Return RetVal
+End Sub
+
+Public Sub CreateMultAppCalibMap As Map
+	Dim AppCalibMap As Map = ReadAppCalibMap(GetCalibDirPath, AppConsts.CALIB_MULTIPLIERS_FILE_NAME)
+	Return AppCalibMap
+End Sub
+
+
+' Save a new app calibration multiplier map and update the cached copy 
+' in this module so that the GetMultiplierForMuscleNameId will use the new map. 
+' NewMultAppCalibMap is the new map to save. Its keys are muscle name ids and its
+'                    values are CalibSensorData instances.  After collecting data from
+'                    each muscle during calibration the min and max values captured will
+'                    be multiplied by the min and max in this map for the same muscle
+' Returns true if worked or false if did not.
+Public Sub SaveMultAppCalibMap(NewMultAppCalibMap As Map) As Boolean
+	Dim RetVal As Boolean = WriteAppCalibMap(GetCalibDirPath, AppConsts.CALIB_MULTIPLIERS_FILE_NAME, NewMultAppCalibMap)
+	If (RetVal) Then
+		' the Write of the multiplier map above worked so now update the internal cached map
+		' so that calls to GetMultiplierForMuscleNameId will use new map.
+		RetVal = InitCalibMultMap
+	End If
+	Return RetVal
 End Sub
 
 
@@ -647,7 +687,7 @@ Public Sub SetupAppCalibMap(AppCalibMapToSet As Map) As Boolean
 	Dim AthleteAppSensorCalibMap As Map
 	AthleteAppSensorCalibMap.Initialize
 	If (Not(AppVars.SettingsGetCalibUseDefault)) Then
-		' forcing to use only default sensor values
+		' not forcing to use only default sensor values
 		AthleteAppSensorCalibMap = Utilities.AthleteCurrentGetAppCalibMapFromDb(True)
 	End If
 	
