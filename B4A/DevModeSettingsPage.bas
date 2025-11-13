@@ -76,19 +76,41 @@ Private Sub DevSetSaveLabel_Click
 	B4XPages.ClosePage(Me)
 End Sub
 
+
+' Edit calibration multiplier map button clicked
 Private Sub DevSetEditCalibMultLabel_Click
+	
+	' Get the calibration multiplier map from its file.
 	MultAppCalibMap = CalibrationHelper.CreateMultAppCalibMap
-	Dim CalibEdit As CalibrationEditPage = B4XPages.GetPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
-	CalibEdit.SetAppCalibMapToEditWithCallback(MultAppCalibMap, False, Me, EDITING_MULTIPLIER_MAP)
-	B4XPages.ShowPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+	If ((MultAppCalibMap == Null) Or (Not(MultAppCalibMap.IsInitialized))) Then
+		' error reading map
+		ImpToast.ShowError(Me, "Error reading calibration multiplier map")
+		ImpLog.LogError("DevModeSettingsPage - could not read calibration multiplier map")
+	Else
+		' we did read the mult map so open the edit page with it.
+		Dim CalibEdit As CalibrationEditPage = B4XPages.GetPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+		CalibEdit.SetAppCalibMapToEditWithCallback(MultAppCalibMap, False, Me, EDITING_MULTIPLIER_MAP)
+		B4XPages.ShowPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+	End If
+	
 End Sub
 
 
+' Edit calibration default map button clicked
 Private Sub DevSetEditCalibDefaultLabel_Click
+
+	' get the calibration default map from its file
 	DefaultAppCalibMap = CalibrationHelper.CreateDefaultAppCalibMap
-	Dim CalibEdit As CalibrationEditPage = B4XPages.GetPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
-	CalibEdit.SetAppCalibMapToEditWithCallback(DefaultAppCalibMap, False, Me, EDITING_DEFAULT_MAP)
-	B4XPages.ShowPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+	If ((DefaultAppCalibMap == Null) Or (Not(DefaultAppCalibMap.IsInitialized))) Then
+		' error reading map
+		ImpToast.ShowError(Me, "Error reading calibration default map")
+		ImpLog.LogError("DevModeSettingsPage - could not read calibration default map")
+	Else
+		' we did read the default file so now open the edit calib map page with it.
+		Dim CalibEdit As CalibrationEditPage = B4XPages.GetPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+		CalibEdit.SetAppCalibMapToEditWithCallback(DefaultAppCalibMap, False, Me, EDITING_DEFAULT_MAP)
+		B4XPages.ShowPage(PageConsts.CALIBRATION_EDIT_PAGE_ID)
+	End If
 
 End Sub
 
@@ -96,13 +118,19 @@ End Sub
 ' Callback sub called from CalibrationEditPage when save is clicked
 Public Sub CalibEditSave(RefObj As Object)
 	If (RefObj == EDITING_DEFAULT_MAP) Then
-		ImpToast.Show(Null, "saving default map")
+		ImpLog.LogInfo("DevModeSettingsPage - saving calibration default map")
+		If (Not(CalibrationHelper.SaveDefaultAppCalibMap(DefaultAppCalibMap))) Then
+			ImpLog.LogError("DevModeSettingsPage - could not save calibration default map")
+		End If
 		
 	Else If (RefObj == EDITING_MULTIPLIER_MAP) Then
-		ImpToast.Show(Null, "saving multiplier map")
+		ImpLog.LogInfo("DevModeSettingsPage - saving calibration multiplier map")
+		If (Not(CalibrationHelper.SaveMultAppCalibMap(MultAppCalibMap))) Then
+			ImpLog.LogError("DevModeSettingsPage - could not save calibration multiplier map")
+		End If
 		
 	Else 
-		ImpLog.LogError("DevModeSettingPage - Unexpected reference object")
-		ImpToast.ShowError(Null, "Unexpected reference object")
+		ImpLog.LogError("DevModeSettingPage - Unexpected reference object in CalibEditSave")
+
 	End If
 End Sub

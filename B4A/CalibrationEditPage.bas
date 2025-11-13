@@ -188,7 +188,7 @@ Private Sub CalibEditSaveLabel_Click
 		' The save worked above so now we can
 		' close page and go back from whence we came
 		B4XPages.ClosePage(Me)
-		ImpToast.ShowSuccess(Null, "Calibration Saved.")
+		ImpToast.ShowSuccess(Null, "Saved.")
 	End If
 End Sub
 
