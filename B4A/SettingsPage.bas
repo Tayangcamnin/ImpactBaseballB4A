@@ -73,7 +73,6 @@ Sub Class_Globals
 	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch	'ignore
 	Private SettingsCalibAfterPairLabel As Label 'ignore
 	Private SettingsCalibAfterPairB4XSwitch As B4XSwitch 'ignore
-	Private SettingsDevModeSettingsButton As Button ' ignore
 End Sub
 
 'You can add more parameters here.
@@ -104,7 +103,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Dim TempScrollView As ScrollView = SettingsScrollView
 	SettingsBigPanel.RemoveView
 	TempScrollView.Panel.AddView(SettingsBigPanel, 0, 0, SettingsScrollView.Width-(AppConsts.DEFAULT_CONTROL_SPACING), SettingsBigPanel.Height)
-	SettingsScrollView.Height = 100%y
+	'SettingsScrollView.Height = 100%y - SettingsSaveButton.Height - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	SettingsScrollView.ScrollViewContentHeight = SettingsBigPanel.Height
 
 	' setup save button
@@ -112,13 +111,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SaveButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	SettingsSaveButton.Background = SaveButDraw
 	UiHelper.HorizCenterAndSetWidthInParent(SettingsSaveButton, 100%x * .70)
-
-	' setup dev mode settings button
-	Dim DevModeSetButDraw As ColorDrawable
-	DevModeSetButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
-	SettingsDevModeSettingsButton.Background = DevModeSetButDraw
-	UiHelper.HorizCenterAndSetWidthInParent(SettingsDevModeSettingsButton, 100%x * .70)
-
 
 	'setup core impact settings panel
 	SettingsCoreImpactPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
@@ -420,13 +412,11 @@ Sub B4XPage_Appear
 	MenuItemList.Add(SETTINGS_MENU_IMPORT_SETTINGS)
 	If (AppVars.SettingsGetDevMode) Then
 		MenuItemList.Add(SETTINGS_MENU_EXPORT_SETTINGS)
+		MenuItemList.Add(MenuHelper.MENU_BAR_DEV_MODE_SETTINGS)
 	End If
 	MenuItemList.Add(SETTINGS_MENU_SET_TO_DEFAULTS)
 	MenuItemList.Add(MenuHelper.MENU_ABOUT)
 	MenuHelper.ChangeItemsFromList(Root, MenuItemList)
-	
-	SettingsDevModeSettingsButton.Visible = AppVars.SettingsGetDevMode
-
 	
 	' Start by saving the current visual variant
 	ScoreVariantToSet = AppVars.SettingsGetScoreVisualVariant
@@ -459,9 +449,11 @@ Sub b4xpage_MenuClick(Tag As String)
 		If (Tag == SETTINGS_MENU_IMPORT_SETTINGS) Then
 			ImpLog.LogInfo("Importing settings")
 			DoImportSettings
+
 		Else If (Tag == SETTINGS_MENU_EXPORT_SETTINGS) Then
 			ImpLog.LogInfo("Exporting settings")
 			DoExportSettings
+
 		Else If (Tag == SETTINGS_MENU_SET_TO_DEFAULTS) Then
 			' This is a restore default settings menu item for a user.
 			' the license key and Eula acceptance will not be changed..
@@ -473,7 +465,9 @@ Sub b4xpage_MenuClick(Tag As String)
 			AppVars.SettingsToDefaults
 			AppVars.SettingsSetLicenseKey(HoldKey)
 			AppVars.SettingsSetEulaAccpeted(HoldEulaAccepted)
+
 			SettingsToPage
+
 		Else
 			ImpLog.LogError("SettingsPage, Menu item " & Tag & " not handled")
 		End If
@@ -684,8 +678,3 @@ Private Sub SettingsUseDefaultCalibB4XSwitch_ValueChanged (Value As Boolean)
 	End If
 End Sub
 
-
-' Developer mode settings button clicked
-Private Sub SettingsDevModeSettingsButton_Click
-	B4XPages.ShowPage(PageConsts.DEV_MODE_SETTINGS_PAGE_ID)
-End Sub
