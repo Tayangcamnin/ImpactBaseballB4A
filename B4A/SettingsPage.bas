@@ -48,6 +48,7 @@ Sub Class_Globals
 	Private Const SETTINGS_MENU_IMPORT_SETTINGS As String = "Import Settings"
 	Private Const SETTINGS_MENU_EXPORT_SETTINGS As String = "Export Settings"
 	Private Const SETTINGS_MENU_SET_TO_DEFAULTS As String = "Default Settings"
+	Private Const SETTINGS_DEV_MODE_SETTINGS As String = "Developer Settings"
 	
 	Public ImportSettingsContentChooser As ContentChooser
 
@@ -420,6 +421,7 @@ Sub B4XPage_Appear
 	MenuItemList.Add(SETTINGS_MENU_IMPORT_SETTINGS)
 	If (AppVars.SettingsGetDevMode) Then
 		MenuItemList.Add(SETTINGS_MENU_EXPORT_SETTINGS)
+		MenuItemList.Add(SETTINGS_DEV_MODE_SETTINGS)
 	End If
 	MenuItemList.Add(SETTINGS_MENU_SET_TO_DEFAULTS)
 	MenuItemList.Add(MenuHelper.MENU_ABOUT)
@@ -459,9 +461,14 @@ Sub b4xpage_MenuClick(Tag As String)
 		If (Tag == SETTINGS_MENU_IMPORT_SETTINGS) Then
 			ImpLog.LogInfo("Importing settings")
 			DoImportSettings
+
 		Else If (Tag == SETTINGS_MENU_EXPORT_SETTINGS) Then
 			ImpLog.LogInfo("Exporting settings")
 			DoExportSettings
+
+		Else If (Tag == SETTINGS_DEV_MODE_SETTINGS) Then
+			B4XPages.ShowPage(PageConsts.DEV_MODE_SETTINGS_PAGE_ID)
+
 		Else If (Tag == SETTINGS_MENU_SET_TO_DEFAULTS) Then
 			' This is a restore default settings menu item for a user.
 			' the license key and Eula acceptance will not be changed..
@@ -473,7 +480,9 @@ Sub b4xpage_MenuClick(Tag As String)
 			AppVars.SettingsToDefaults
 			AppVars.SettingsSetLicenseKey(HoldKey)
 			AppVars.SettingsSetEulaAccpeted(HoldEulaAccepted)
+
 			SettingsToPage
+
 		Else
 			ImpLog.LogError("SettingsPage, Menu item " & Tag & " not handled")
 		End If
