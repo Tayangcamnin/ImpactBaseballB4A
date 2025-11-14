@@ -25,6 +25,12 @@ Sub Class_Globals
 
 	Private CalibEditClvItemMinEditText As EditText
 	Private CalibEditClvItemMaxEditText As EditText
+
+	Private CalibEditRevertLabel As Label 'ignore
+	Private CalibEditSetMinEditText As EditText 'ignore
+	Private CalibEditSetMaxEditText As EditText 'ignore
+	Private CalibEditSetMaxLabel As Label 'ignore
+	Private CalibEditSetMinLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -203,3 +209,25 @@ Sub b4xpage_MenuClick(Tag As String)
 	End If
 End Sub
 
+
+
+Private Sub CalibEditRevertLabel_Click
+	
+End Sub
+
+
+Private Sub CalibEditSetMinEditText_TextChanged (Old As String, New As String)
+	
+End Sub
+
+Private Sub CalibEditSetMaxEditText_TextChanged (Old As String, New As String)
+	
+End Sub
+
+Private Sub CalibEditSetMaxLabel_Click
+	
+End Sub
+
+Private Sub CalibEditSetMinLabel_Click
+	
+End Sub
