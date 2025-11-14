@@ -22,6 +22,7 @@ Sub Class_Globals
 	Public MENU_EXIT As String				 = "Exit"
 	Public MENU_BAR_HOME As String           = "Home"  ' special one, it results in an icon in the title bar instead of text menu item.
 	Public MENU_BAR_DEV_MODE_SETTINGS As String = "Developer Settings"   'also special one that adds an icon to title bar
+	Public MENU_BAR_SETTINGS As String       = "App Settings"            ' yet another special menu item with an icon
 
 	
 	' Developer menu options.  Only Available in Dev Mode
@@ -40,14 +41,15 @@ Sub Class_Globals
 	
 	' Some preset arrays to use when calling SetItems
 	'Public Const MENU_ALL_ITEMS_EXCEPT_EXIT_ARR() As String = Array As String(MENU_BAR_HOME, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_SETTINGS, MENU_ABOUT)
-	Public Const MENU_ALL_ITEMS_EXCEPT_HOME_ARR() As String = Array As String(MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_SETTINGS, MENU_ABOUT, MENU_EXIT)
+	Public Const MENU_ALL_ITEMS_EXCEPT_HOME_ARR() As String = Array As String(MENU_BAR_SETTINGS, MENU_EDIT_COACH_PROFILE, MENU_ATHLETE_NEW, MENU_ATHLETE_EDIT, MENU_ATHLETE_SELECT, MENU_SETTINGS, MENU_ABOUT, MENU_EXIT)
 	Public Const MENU_HOME_ONLY_ARR() As String = Array As String(MENU_BAR_HOME)
 	Public Const MENU_HOME_AND_ABOUT_ARR() As String = Array As String(MENU_BAR_HOME, MENU_ABOUT)
 
 	' The file to use for the home icon in the bar.
 	Private Const MENU_BAR_HOME_IMAGE_FILE As String = "home.png"
 
-	Private Const MENU_BAR_DEV_MODE_SETTINGS_IMAGE_FILE = "dev_settings_gear.png"
+	Private Const MENU_BAR_DEV_MODE_SETTINGS_IMAGE_FILE As String = "dev_settings_gear.png"
+	Private Const MENU_BAR_SETTINGS_IMAGE_FILE As String = "settings_gear.png"
 
 	Public Const MENU_DEV_ALL_ARR() As String = Array As String(MENU_DEV_LOAD_DEMO_DB, MENU_DEV_SAVE_DB, MENU_DEV_RESTORE_DB, MENU_DEV_CLEAR_DB, MENU_DEV_EXPORT_DB, MENU_DEV_IMPORT_DB, MENU_DEV_DELETE_ALL_ATHLETES, _
 	                                                            MENU_DEV_SETTINGS_TO_DEFAULT, MENU_DEV_BROWSE_APP_FILES)
@@ -86,7 +88,12 @@ Private Sub AddOneMenuItem(MenuItem As String)
 		DevSetMenuItem.AddToBar = True
 		DevSetMenuItem.Bitmap = xui.LoadBitmapResize(File.DirAssets, MENU_BAR_DEV_MODE_SETTINGS_IMAGE_FILE, 64dip, 64dip, True)
 		
-	Else	
+	Else If (MenuItem == MENU_BAR_SETTINGS) Then
+		Dim SetMenuItem As B4AMenuItem = B4XPages.AddMenuItem(B4XPageObj, MENU_BAR_SETTINGS)
+		SetMenuItem.AddToBar = True
+		SetMenuItem.Bitmap = xui.LoadBitmapResize(File.DirAssets, MENU_BAR_SETTINGS_IMAGE_FILE, 64dip, 64dip, True)
+		
+	Else
 		B4XPages.AddMenuItem(B4XPageObj, MenuItem)
 	End If
 	
@@ -189,6 +196,9 @@ Sub HandleClick(Tag As String) As Boolean
 	
 	If (Tag == MENU_BAR_HOME) Then
 		B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
+		
+	Else If (Tag == MENU_BAR_SETTINGS) Then
+		B4XPages.ShowPage(PageConsts.SETTINGS_PAGE_ID)
 
 	Else If (Tag == MENU_BAR_DEV_MODE_SETTINGS) Then
 		B4XPages.ShowPage(PageConsts.DEV_MODE_SETTINGS_PAGE_ID)
