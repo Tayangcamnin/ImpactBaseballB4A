@@ -840,12 +840,12 @@ End Sub
 
 
 ' Gets and returns the current setting that specifies auto calibration is on.
-Public Sub SettingsGetCalibUseDefault As Boolean
+Public Sub SettingsGetCalibForceDefault As Boolean
 	Return SettingsGetBoolean(KEY_CALIB_USE_DEFAULT)
 End Sub
 
 ' Sets the whether the score scale is shown in view sessions page.
-Public Sub SettingsSetCalibUseDefault(NewVal As Boolean)
+Public Sub SettingsSetCalibForceDefault(NewVal As Boolean)
 	SettingsSetBoolean(KEY_CALIB_USE_DEFAULT, NewVal)
 End Sub
 

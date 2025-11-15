@@ -46,8 +46,18 @@ Public Sub InitCalibrationHelper
 	End If
 	
 	InitCalibMultMap
-	
 End Sub
+
+
+Public Sub ResetCalibDefaults As Boolean
+	Dim DestDir As String = File.Combine(File.DirInternal, CALIB_DIR_NAME)
+	If (File.Exists(DestDir,  AppConsts.CALIB_DEFAULT_FILE_NAME)) Then
+		File.Delete(DestDir, AppConsts.CALIB_DEFAULT_FILE_NAME)
+	End If
+	File.Copy(File.DirAssets, AppConsts.CALIB_DEFAULT_FILE_NAME, DestDir, AppConsts.CALIB_DEFAULT_FILE_NAME)
+	Return True
+End Sub
+
 
 ' Initialize the calibration multiplier map by reading it from the CALIB_MULTIPLIERS_FILE_NAME file
 ' and filling in any gaps with hardcoded values. Upon return the internal CalibMultMap variable will be 
@@ -686,7 +696,7 @@ Public Sub SetupAppCalibMap(AppCalibMapToSet As Map) As Boolean
 	' then this will be an empty map.
 	Dim AthleteAppSensorCalibMap As Map
 	AthleteAppSensorCalibMap.Initialize
-	If (Not(AppVars.SettingsGetCalibUseDefault)) Then
+	If (Not(AppVars.SettingsGetCalibForceDefault)) Then
 		' not forcing to use only default sensor values
 		AthleteAppSensorCalibMap = Utilities.AthleteCurrentGetAppCalibMapFromDb(True)
 	End If
