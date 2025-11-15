@@ -90,6 +90,8 @@ Sub Process_Globals
 	Private Const KEY_CALIB_USE_DEFAULT As String = "CalibUseDefault"
 	Private Const KEY_CALIB_AFTER_PAIR As String = "CalibAfterPair"
 	Private Const KEY_PROMPT_IF_NO_ATHLETE_CALIB As String = "PromptIfNoAthleteCalibration"
+	Private Const KEY_CALIB_MOVING_AVG_NUM_SAMPLES As String = "CalibNumMovAvgSamples"
+	
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -307,7 +309,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_CALIB_USE_DEFAULT, AppConsts.CALIB_USE_DEFAULT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_AFTER_PAIR, AppConsts.CALIB_AFTER_PAIR_DEFAULT)
 	SettingsDefaultMap.Put(KEY_PROMPT_IF_NO_ATHLETE_CALIB, AppConsts.PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT)
-
+	SettingsDefaultMap.Put(KEY_CALIB_MOVING_AVG_NUM_SAMPLES, AppConsts.CALIB_MOVING_AVG_NUM_SAMPLES_DEFAULT)
 	
 End Sub
 
@@ -584,8 +586,6 @@ Public Sub SettingsSetCalibratAfterPair(NewVal As Boolean)
 	SettingsSetBoolean(KEY_CALIB_AFTER_PAIR, NewVal)
 End Sub
 
-
-
 ''''
 
 ' Gets and returns the current max seconds for a session
@@ -596,6 +596,19 @@ End Sub
 ' Sets the max seconds for a session.  It will be persisted in settings file
 Public Sub SettingsSetMaxSessionSeconds(NewVal As Int)
 	SettingsSetInt(KEY_SESSION_MAX_SECS, NewVal)
+End Sub
+
+
+''''
+
+' Gets and returns the number of samples to include in calibration moving average
+Public Sub SettingsGetCalibNumMovAvgSamples As Int
+	Return SettingsGetInt(KEY_CALIB_MOVING_AVG_NUM_SAMPLES)
+End Sub
+
+' Sets the number of samples to include in the calibration moving average
+Public Sub SettingsSetCalibNumMovAvgSamples(NewVal As Int)
+	SettingsSetInt(KEY_CALIB_MOVING_AVG_NUM_SAMPLES, NewVal)
 End Sub
 
 

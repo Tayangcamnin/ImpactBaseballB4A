@@ -24,6 +24,7 @@ Sub Class_Globals
 	Private DevSetCalibForceDefaultsB4XSwitch As B4XSwitch 'ignore
 	Private DevSetResetCalibDefaultsLabel As Label 'ignore
 	Private DevSetResetCalibMultLabel As Label 'ignore
+	Private DevSetCalibMovAvgSizeEditText As EditText
 End Sub
 
 'You can add more parameters here.
@@ -94,6 +95,9 @@ Private Sub SettingsToPage
 	
 	' Force default calibration
 	DevSetCalibForceDefaultsB4XSwitch.Value = AppVars.SettingsGetCalibForceDefault
+	
+	' calibration number of samples to use for moving avg
+	DevSetCalibMovAvgSizeEditText.Text = AppVars.SettingsGetCalibNumMovAvgSamples
 
 End Sub
 
@@ -107,6 +111,14 @@ Private Sub PageToSettings
 	' Do we force default calibration values rather than use athlete specific calibration
 	AppVars.SettingsSetCalibForceDefault(DevSetCalibForceDefaultsB4XSwitch.Value)
 
+	' The number of samples to use for moving average while calibrating
+	If (DevSetCalibMovAvgSizeEditText.Text.Length < 1) Then
+		AppVars.SettingsSetCalibNumMovAvgSamples(1)
+	Else
+		Dim NumSamples As Int = DevSetCalibMovAvgSizeEditText.Text
+		AppVars.SettingsSetCalibNumMovAvgSamples(NumSamples)
+	End If
+	
 End Sub
 
 
@@ -201,5 +213,9 @@ Private Sub DevSetResetCalibMultLabel_Click
 	Else
 		ImpToast.ShowError(Root, "Could not reset calibration multiplier values")
 	End If
+	
+End Sub
+
+Private Sub DevSetCalibMovAvgSizeEditText_FocusChanged (HasFocus As Boolean)
 	
 End Sub

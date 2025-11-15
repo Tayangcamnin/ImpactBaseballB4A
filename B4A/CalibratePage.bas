@@ -313,8 +313,9 @@ End Sub
 ' button statuses and starting to track the raw streams in CI_CoreInterface
 ' Return True if worked or False if didn't work (devices not connected etc)
 Private Sub DoStartCalib As Boolean
-
-	Dim TrackingStarted As Boolean = CI_CoreInterface.CalibRawTrackingStart
+	
+	Dim SampleSize As Int = AppVars.SettingsGetCalibNumMovAvgSamples
+	Dim TrackingStarted As Boolean = CI_CoreInterface.CalibRawTrackingStart(SampleSize)
 	If (Not(TrackingStarted)) Then
 		' no devices connected or otherwise couldn't start tracking
 		ImpLog.LogError("CalibratePage - DoStartCalib. Could not start calibration. Verify core devices are connected.")
