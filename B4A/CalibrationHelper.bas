@@ -48,7 +48,9 @@ Public Sub InitCalibrationHelper
 	InitCalibMultMap
 End Sub
 
-
+' Reset the default calibration values to the ones provided in the files directory with the relase
+' by overwriting the default calibration map that is in the CALIB_DIR_NAME directory.  
+' future calls to create the default calibration map will get the reset values.
 Public Sub ResetCalibDefaults As Boolean
 	Dim DestDir As String = File.Combine(File.DirInternal, CALIB_DIR_NAME)
 	If (File.Exists(DestDir,  AppConsts.CALIB_DEFAULT_FILE_NAME)) Then
@@ -56,6 +58,21 @@ Public Sub ResetCalibDefaults As Boolean
 	End If
 	File.Copy(File.DirAssets, AppConsts.CALIB_DEFAULT_FILE_NAME, DestDir, AppConsts.CALIB_DEFAULT_FILE_NAME)
 	Return True
+End Sub
+
+
+' Reset the calibration multipliers file to the values provided in the release in the files directory
+' by copying this file to the CALIB_DIR_NAME directory and overwrite anything thats there.
+' also refresh the internal CalibMultMap with the values from the reset file so that any 
+' calls to get the multiplier for a muscle will immediately reflect the reset values
+Public Sub ResetCalibMultipliers As Boolean
+	Dim DestDir As String = File.Combine(File.DirInternal, CALIB_DIR_NAME)
+	If (File.Exists(DestDir,  AppConsts.CALIB_MULTIPLIERS_FILE_NAME)) Then
+		File.Delete(DestDir, AppConsts.CALIB_MULTIPLIERS_FILE_NAME)
+	End If
+	File.Copy(File.DirAssets, AppConsts.CALIB_MULTIPLIERS_FILE_NAME, DestDir, AppConsts.CALIB_MULTIPLIERS_FILE_NAME)
+	
+	Return InitCalibMultMap
 End Sub
 
 

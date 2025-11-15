@@ -23,6 +23,7 @@ Sub Class_Globals
 	Private DevSetCalibAfterPairB4XSwitch As B4XSwitch 'ignore
 	Private DevSetCalibForceDefaultsB4XSwitch As B4XSwitch 'ignore
 	Private DevSetResetCalibDefaultsLabel As Label 'ignore
+	Private DevSetResetCalibMultLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -58,11 +59,16 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Edit default calibration button setup
 	UiHelper.LabelButtonEnable(DevSetEditCalibDefaultLabel, True)
 	
+	' Reset Calibration defaults button setup
+	UiHelper.LabelButtonEnable(DevSetResetCalibDefaultsLabel, True)
+
 	' Edit calibration multiplier button setup
 	UiHelper.LabelButtonEnable(DevSetEditCalibMultLabel, True)
 	
-	' Reset Calibration defaults button setup
-	UiHelper.LabelButtonEnable(DevSetResetCalibDefaultsLabel, True)
+	' Reset calibration multiplier button setup
+	UiHelper.LabelButtonEnable(DevSetResetCalibMultLabel, True)
+	
+
 	
 End Sub
 
@@ -186,4 +192,14 @@ Private Sub DevSetResetCalibDefaultsLabel_Click
 	Else
 		ImpToast.ShowError(Root, "Could not reset default calibration values")
 	End If
+End Sub
+
+Private Sub DevSetResetCalibMultLabel_Click
+	Dim Worked As Boolean = CalibrationHelper.ResetCalibMultipliers
+	If (Worked) Then
+		ImpToast.ShowSuccess(Root, "Calibration multiplier values reset")
+	Else
+		ImpToast.ShowError(Root, "Could not reset calibration multiplier values")
+	End If
+	
 End Sub
