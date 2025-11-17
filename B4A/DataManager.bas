@@ -194,12 +194,12 @@ End Sub
 ' ExportDir is the full path of the directory into which the export file will go
 ' ExportFileName is the file name for the exported database.  this will be a zip file
 ' CallBackObj is an object that must have a method with the following signature:
-'     Public Sub ExportDone(Success As Boolean, NumFiles As Int)
+'     Public Sub DM_ExportDone(Success As Boolean, NumFiles As Int)
 ' Success will be true if worked or false if not and NumFiles will be the 
 ' number of files in the exported zip file.	
-' After the export (zip file creation) is done the ExportDone method will be called on 
+' After the export (zip file creation) is done the DM_ExportDone method will be called on 
 ' the CallBackObj.
-' This is not reentrant, It should not be called again until the ExportDone call back 
+' This is not reentrant, It should not be called again until the DM_ExportDone call back 
 ' has been called.
 Public Sub ExportDataStoreAsync(ExportDir As String, ExportFileName As String, CallBackObj As Object)
 	Try
@@ -298,7 +298,7 @@ End Sub
 ' to let the caller know that the export zip file has been created.
 Sub Export_ZipDone(Success As Boolean, NumFiles As Int)
 	ImpLog.LogInfo("DataManager, export zip done success: " & Success & "  Num Files: " & NumFiles)
-	CallSub3(ExportDoneCallbackObj, "ExportDone", Success, NumFiles)
+	CallSub3(ExportDoneCallbackObj, "DM_ExportDone", Success, NumFiles)
 	ExportDoneCallbackObj = Null
 End Sub
 
@@ -316,7 +316,7 @@ Sub Import_UnZipDone(Success As Boolean, NumFiles As Int)
 		LogErrorDataMgr("ImportDataStoreAsync - Missing data manager directory after attempted import")
 		RetVal = False
 	End If
-	CallSub3(ImportDoneCallbackObj, "ImportDone", RetVal, NumFiles)
+	CallSub3(ImportDoneCallbackObj, "DM_ImportDone", RetVal, NumFiles)
 	ImportDoneCallbackObj = Null
 End Sub
 

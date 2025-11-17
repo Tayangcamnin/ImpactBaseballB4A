@@ -36,7 +36,7 @@ End Sub
 'AthleteId is the identifier of the athlete to analyze
 'As the analysis is completes a subroutine on CallBackObj 
 'with the following signature will be called:
-'    Public Sub AthleteAnalysisDone(AthAnalyzer As AthleteAnalyzer, DataId As Int)
+'    Public Sub AA_AthleteAnalysisDone(AthAnalyzer As AthleteAnalyzer, DataId As Int)
 Public Sub Initialize(AthleteId As String, ObjWithCallBack As Object)
 	'AnalyzingLock.Initialize(False)
 	CallBackObj = ObjWithCallBack
@@ -126,12 +126,12 @@ Private Sub AnalyzeSessionsAsync
 	End If
 
 	ImpactScore = AthleteImpactScore
-	'CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_IMPACT_SCORE)
+	'CallSub3(CallBackObj, "AA_AthleteAnalysisDone", Me, DATA_ID_IMPACT_SCORE)
 	DoCallBack(DATA_ID_IMPACT_SCORE)
 
 	
 	BestSessionScore = AthleteBestSessionScore
-	'CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_BEST_SESS_SCORE)
+	'CallSub3(CallBackObj, "AA_AthleteAnalysisDone", Me, DATA_ID_BEST_SESS_SCORE)
 	DoCallBack(DATA_ID_BEST_SESS_SCORE)
 	
 	Dim DevSqrSum As Double = 0.0
@@ -166,7 +166,7 @@ Private Sub AnalyzeSessionsAsync
 	End If
 	
 	PrecisionScore = AthletePrecisionScore
-	'CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_PRECISION_SCORE)
+	'CallSub3(CallBackObj, "AA_AthleteAnalysisDone", Me, DATA_ID_PRECISION_SCORE)
 	DoCallBack(DATA_ID_PRECISION_SCORE)
 	
 End Sub
@@ -177,7 +177,7 @@ Private Sub DoCallBack(DataId As Int)
 		Return
 	End If
 	
-	CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DataId)
+	CallSub3(CallBackObj, "AA_AthleteAnalysisDone", Me, DataId)
 End Sub
 
 Public Sub CancelAnalysis
@@ -185,7 +185,7 @@ Public Sub CancelAnalysis
 End Sub
 
 ' Call back for Utilities.GetAthleteRankingListAsync
-Public Sub AthleteRankListDone(RankingList As List)
+Public Sub U_AthleteRankListDone(RankingList As List)
 	Dim AthRank As Int
 	Dim AthCount As Int = 0
 	'For Each AthId As String In RankingList
@@ -199,7 +199,7 @@ Public Sub AthleteRankListDone(RankingList As List)
 		End If
 	Next
 	Ranking = AthRank
-	'CallSub3(CallBackObj, "AthleteAnalysisDone", Me, DATA_ID_RANKING)
+	'CallSub3(CallBackObj, "AA_AthleteAnalysisDone", Me, DATA_ID_RANKING)
 	DoCallBack(DATA_ID_RANKING)
 End Sub
 

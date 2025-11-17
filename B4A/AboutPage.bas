@@ -321,7 +321,7 @@ Private Sub DoExportDbWithSaveAs As ResumableSub
 		Return False
 	End If
 
-	' Start working, StopWorking will be called in the ExportDone call back
+	' Start working, StopWorking will be called in the DM_ExportDone call back
 	StartWorking("Preparing Export")
 	
 	ExportNumFiles = 0
@@ -341,15 +341,15 @@ Private Sub DoExportDbWithSaveAs As ResumableSub
 	Dim DbExportFileName As String = "ImpactBaseballDb_" & DateTimeStr & ".zip"
 
 	' Asynchronously zip up the DB and put it in the temp dir/file
-	' when finished the ExportDone callback will be called from the datamanager
-	' the ExportDone call back will call stopworking
+	' when finished the DM_ExportDone callback will be called from the datamanager
+	' the DM_ExportDone call back will call stopworking
 	DataFactory.GetDataManager.ExportDataStoreAsync(DbExportDir, DbExportFileName, Me)
 	
 	ImpLog.LogInfo("DoExportDbWithSaveAs, async zip creation started.")
 	
 	' busy loop but give up processor while we wait for 
 	' the zip file to be created.  CurrentlyWorking will be set to 
-	' false when StopWorking is called from the ExportDone call back
+	' false when StopWorking is called from the DM_ExportDone call back
 	Do While (CurrentlyWorking)
 		Sleep(50)
 	Loop
@@ -395,7 +395,7 @@ End Sub
 
 
 ' Called from the DataManager after an export zip file has been created...
-Public Sub ExportDone(Success As Boolean, NumFiles As Int)	
+Public Sub DM_ExportDone(Success As Boolean, NumFiles As Int)
 	ImpLog.LogInfo("AboutPage export is done.  success: " & Success & " Number of files: " & NumFiles)
 	StopWorking
 	ExportNumFiles = NumFiles
@@ -459,18 +459,18 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 		
 		If ((Not(ImpStr.StrNullOrEmpty(TEMP_IMPORT_DIR))) And (Not(ImpStr.StrNullOrEmpty(TEMP_IMPORT_FILENAME)))) Then
 			' Start the actual import (ie. unzip and replace the actual DB)
-			' Note that StopWorking will be called from the ImportDone callback as long as the 
+			' Note that StopWorking will be called from the DM_ImportDone callback as long as the 
 			' async import started correctly
 			StartWorking("Importing Database")
 			Dim AsyncResult As Boolean = DataFactory.GetDataManager.ImportDataStoreAsync(TEMP_IMPORT_DIR, TEMP_IMPORT_FILENAME, Me)
 			If (Not(AsyncResult)) Then
-				' The async import could not be started so ImportDone callback won't be called
+				' The async import could not be started so DM_ImportDone callback won't be called
 				ImpLog.LogError("AboutPage, Import DB - Import failed. maybe invalid or corrupted file.")
 				ImpToast.ShowError(Root, "Import failed, could be invalid or corrupted file.")
 				StopWorking
 			Else
 				' Asynchronously importing. nothing to do here. all the clean up will happen in the
-				' ImportDone Callback after the import has completed
+				' DM_ImportDone Callback after the import has completed
 			End If
 		Else
 			ImpLog.LogInfo("AboutPage, Import DB - Invalid or no import file selected")
@@ -484,16 +484,16 @@ Sub ImportContentChooser_Result (Success As Boolean, Dir As String, FileName As 
 End Sub
 
 ' Called from the DataManager after an export zip file has been created...
-Public Sub ImportDone(Success As Boolean, NumFiles As Int)	
-	ImpLog.LogInfo("AboutPage ImportDone.  success: " & Success & " Number of files: " & NumFiles)
+Public Sub DM_ImportDone(Success As Boolean, NumFiles As Int)
+	ImpLog.LogInfo("AboutPage DM_ImportDone.  success: " & Success & " Number of files: " & NumFiles)
 	
 	If (Success) Then
 		Utilities.ReInitUtilities
 		Utilities.AthleteListReindexAll
-		ImpLog.LogInfo("AboutPage, ImportDone - Import Complete.")
+		ImpLog.LogInfo("AboutPage, DM_ImportDone - Import Complete.")
 		ImpToast.ShowSuccess(Root, "Import Complete.")
 	Else
-		ImpLog.LogError("AboutPage, ImportDone there was an error.")
+		ImpLog.LogError("AboutPage, DM_ImportDone there was an error.")
 		ImpToast.ShowError(Root, "Could not Import DB")	
 	End If
 

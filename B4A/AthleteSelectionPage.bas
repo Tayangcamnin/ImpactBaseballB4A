@@ -142,13 +142,13 @@ End Sub
 ' Dont call from within Activity_Create unless you add a 
 ' Sleep(0) before callsub3
 Sub SetTabStopForAthListCSBuilder(cs As CSBuilder, StopPos As Int)
-	CallSub3(Me, "AddOneTabStop", cs, StopPos) 
+	CallSub3(Me, "ASP_AddOneTabStop", cs, StopPos) 
 End Sub
 
 
 ' This should only be called via CallSub3 like this:
-'	CallSub3(Me, "AddOneTabStop", cs, StopPos) 
-Sub AddOneTabStop(cs As Object, TheStop As Int)
+'	CallSub3(Me, "ASP_AddOneTabStop", cs, StopPos) 
+Sub ASP_AddOneTabStop(cs As Object, TheStop As Int)
 	Dim span As JavaObject
 	span.InitializeNewInstance("android.text.style.TabStopSpan.Standard", Array(TheStop))
 	Dim jo As JavaObject = cs

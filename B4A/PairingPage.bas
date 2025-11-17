@@ -289,7 +289,7 @@ End Sub
 
 
 ' Called from CI_CoreInterface when calibration data is set or read
-Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)	
+Public Sub CI_CalibDataReceived(FullCalibData As CalibSensorFullData)	
 	Dim MinStr As String = " Min: " & NumberFormat(FullCalibData.MinVal, 1, 2)
 	Dim MaxStr As String = " Max: " & NumberFormat(FullCalibData.MaxVal, 1, 2)
 	AddToStatusContent("Dev: " & FullCalibData.DevNum & " Sensor: " & FullCalibData.CalibSensorId & MinStr & MaxStr)
@@ -297,7 +297,7 @@ End Sub
 
 ' Called from CI_CoreInterface when query for device data upload mode
 ' is done via CI_CoreInterface.ReadUploadDataMode subroutine
-Public Sub UploadModeReceived(DevNum As Int, UploadMode As Int)
+Public Sub CI_UploadModeReceived(DevNum As Int, UploadMode As Int)
 	Dim StatStr As String = "Device " & DevNum & " upload mode is "
 	If (UploadMode == CI_CoreInterface.DEVICE_UPLOAD_MODE_NORMALIZED) Then
 		StatStr = StatStr & "Normalized"
@@ -310,13 +310,13 @@ Public Sub UploadModeReceived(DevNum As Int, UploadMode As Int)
 
 	Else
 		StatStr = StatStr & UploadMode
-		LogBlePairError("PairingPage - UploadModeReceived - Unexpected upload Mode Received: " & UploadMode)
+		LogBlePairError("PairingPage - CI_UploadModeReceived - Unexpected upload Mode Received: " & UploadMode)
 	End If
 	AddToStatusContent(StatStr)
 End Sub
 
 ' Called from CI_CoreInterface when the flag value for a device is read.
-Public Sub CalibFlagValueReceived(Data As CalibFlagData)
+Public Sub CI_CalibFlagValueReceived(Data As CalibFlagData)
 	Dim SlotStr As String 
 	If (Data.SlotNum == AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT) Then
 		SlotStr = "Major Ver: " & Data.FlagVal
@@ -706,7 +706,7 @@ Sub b4xpage_MenuClick(Tag As String)
 				ImpToast.ShowWarning(Root, "No devices connected.")
 			Else
 				' at least one device connected, show the status box in case its hidden and 
-				' then query each device. The callback function CalibDataReceived get the calibration
+				' then query each device. The callback function CI_CalibDataReceived get the calibration
 				' data and display in the status box.
 				PairingPageStatusEditText.Visible = True
 				CI_CoreInterface.CalibReadAllSensorDataDev1Async
@@ -719,7 +719,7 @@ Sub b4xpage_MenuClick(Tag As String)
 				ImpToast.ShowWarning(Root, "No devices connected.")
 			Else
 				' at least one device connected, show the status box in case its hidden and
-				' then query each device. The callback function CalibDataReceived get the calibration
+				' then query each device. The callback function CI_CalibDataReceived get the calibration
 				' data and display in the status box.
 				PairingPageStatusEditText.Visible = True
 				CI_CoreInterface.CalibReadTopAndBotSensorDataDev1Async
