@@ -182,8 +182,8 @@ Sub Process_Globals
 	
 	' Always use moving average. you can set the number of samples to be 1 to effectively not use a moving average.
 	' This is how many samples to consider when doing the calibration moving average.
-	Private Const CALIB_MOVING_AVG_NUM_SAMPLES As Int = 5	
-	
+	'Private Const CALIB_MOVING_AVG_NUM_SAMPLES As Int = 5	
+	Private CalibMovingAvgNumSamples As Int = 1
 	
 	Private RawMuscleDataListArr1(SENSOR_CALIB_COUNT) As List ' an array of lists for each sensor of dev 1 holding the last
 															  ' CALIB_MOVING_AVG_NUM_SAMPLES samples for the sensor
@@ -2034,12 +2034,14 @@ Private Sub CalibHandleSample(RawMuscleDataX() As Float, RawMuscleDataMaxX() As 
 	' Current sample will either be the actual rms value or a moving avg of it
 	Dim CurSampleToUse As Float = 0.0
 	
-	If (RawMuscleDataListArrX(CalibSensorIndex).Size >= CALIB_MOVING_AVG_NUM_SAMPLES) Then
+	Dim NumSamplesToUse As Int = CalibGetMovingAvgNumSamples
+	
+	If (RawMuscleDataListArrX(CalibSensorIndex).Size >= NumSamplesToUse) Then
 		RawMuscleDataListArrX(CalibSensorIndex).RemoveAt(0)
 	End If
 	RawMuscleDataListArrX(CalibSensorIndex).Add(rms)
 
-	If (RawMuscleDataListArrX(CalibSensorIndex).Size == CALIB_MOVING_AVG_NUM_SAMPLES) Then
+	If (RawMuscleDataListArrX(CalibSensorIndex).Size == NumSamplesToUse) Then
 		' get moving average here and that will be the current sample to use
 		'CurSampleToUse = GetAvgFloat(RawMuscleDataListArrX(CalibSensorIndex))
 		CurSampleToUse = GetSqrtMeanOfSquares(RawMuscleDataListArrX(CalibSensorIndex))
@@ -2049,6 +2051,7 @@ Private Sub CalibHandleSample(RawMuscleDataX() As Float, RawMuscleDataMaxX() As 
 		' This value is larger than the previous max for this sensor
 		' so save it in the RawMuscleDataMaxX array
 		RawMuscleDataMaxX(CalibSensorIndex) = CurSampleToUse
+		LogBleInfo("CI_CoreInterface - New Calibration max, moving avg num samples of " & NumSamplesToUse & ", for sensor " & CalibSensorIndex & " is " & CurSampleToUse)
 	End If
 
 End Sub
@@ -2378,15 +2381,21 @@ Public Sub CalibSetAllSensorData(DevId As Int, CalibMin As Float, CalibMax As Fl
 End Sub
 
 
+Private Sub CalibGetMovingAvgNumSamples As Int
+	Return CalibMovingAvgNumSamples
+End Sub
+
 ' Start collecting the raw emg values for both sensors needed to calibrate
 ' Any existing data collected for the sensors will be discarded.
 ' Note the raw data streams should already be enabled before calling this
 ' Returns True if worked or False if didn't work (no devices connected, etc.)
-Public Sub CalibRawTrackingStart As Boolean
+Public Sub CalibRawTrackingStart(MovingAvgNumSamples As Int) As Boolean
 	If(Not(IsDev1Connected) And Not(IsDev2Connected)) Then	
 		' No devices connected.	
 		Return False
 	End If
+	
+	CalibMovingAvgNumSamples = MovingAvgNumSamples
 	
 	CalibClearRawMuscleData(1)
 	CalibClearRawMuscleData(2)

@@ -42,6 +42,9 @@ End Sub
 
 'You can add more parameters here.
 Public Sub Initialize As Object
+	CallBackObj = Null
+	CallBackRef = Null
+	
 	Return Me
 End Sub
 
@@ -59,9 +62,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
-	
-	CallBackObj = Null
-	CallBackRef = Null
 
 End Sub
 
@@ -182,8 +182,8 @@ End Sub
 ' CopyCalib specifies if the AppCalibMap should be copied or used
 '           directly
 ' ObjToCallback is an object that must contain a subroutine defined as follows
-'               Public Sub CalibEditSave(RefObj As Object)
-' RefObj is any object.  It will be passed to the callback CalibEditSave Callback
+'               Public Sub CalibEdit_Save(RefObj As Object)
+' RefObj is any object.  It will be passed to the callback CalibEdit_Save Callback
 '        when the save button is clicked and can be used however the caller likes
 Public Sub SetAppCalibMapToEditWithCallback(AppCalibMap As Map, CopyCalib As Boolean, _
 	                                        ObjToCallback As Object, RefObj As Object) 
@@ -263,9 +263,9 @@ Private Sub CalibEditSaveLabel_Click
 			ImpToast.ShowError(Me, "Could not save calibration")
 		End If
 	End If
-	If (CallBackObj <> Null) Then
-		DoCallBack
-	End If
+	
+	DoCallBackIfNeeded
+	
 	If (SaveRetVal) Then
 		' The save worked above so now we can
 		' close page and go back from whence we came
@@ -275,10 +275,29 @@ Private Sub CalibEditSaveLabel_Click
 End Sub
 
 
-Private Sub DoCallBack
-	CallSubDelayed2(CallBackObj, "CalibEditSave", CallBackRef)
-End Sub
+' If CallBackObj is not null will call a function named CalibEdit_Save on it.
+Private Sub DoCallBackIfNeeded
+	If (CallBackObj == Null) Then
+		Return
+	End If
 
+	Dim WaitStart As Long = DateTime.Now
+	Dim TimeOut As Boolean = False
+	Dim TIME_OUT_MS As Long = 750
+	Do While (IsPaused(CallBackObj))
+		If ((DateTime.Now - WaitStart) > TIME_OUT_MS) Then
+			TimeOut = True
+			Exit
+		End If
+	Loop
+
+	If (TimeOut) Then
+		ImpLog.LogError("CalibrationEditPage Timed out waiting for callback obj to unpause")
+		CallSubDelayed2(CallBackObj, "CalibEdit_Save", CallBackRef)
+	Else
+		CallSub2(CallBackObj, "CalibEdit_Save", CallBackRef)
+	End If
+End Sub
 
 
 Private Sub SetAllMax(NewMax As Float)

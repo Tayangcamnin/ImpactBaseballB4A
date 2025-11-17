@@ -90,6 +90,9 @@ Sub Process_Globals
 	Private Const KEY_CALIB_USE_DEFAULT As String = "CalibUseDefault"
 	Private Const KEY_CALIB_AFTER_PAIR As String = "CalibAfterPair"
 	Private Const KEY_PROMPT_IF_NO_ATHLETE_CALIB As String = "PromptIfNoAthleteCalibration"
+	Private Const KEY_CALIB_MOVING_AVG_NUM_SAMPLES As String = "CalibNumMovAvgSamples"
+	Private Const KEY_CALIB_ENABLE_MULTIPLIERS As String = "CalibEnableMultipliers"
+	
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -307,7 +310,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_CALIB_USE_DEFAULT, AppConsts.CALIB_USE_DEFAULT_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_AFTER_PAIR, AppConsts.CALIB_AFTER_PAIR_DEFAULT)
 	SettingsDefaultMap.Put(KEY_PROMPT_IF_NO_ATHLETE_CALIB, AppConsts.PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT)
-
+	SettingsDefaultMap.Put(KEY_CALIB_MOVING_AVG_NUM_SAMPLES, AppConsts.CALIB_MOVING_AVG_NUM_SAMPLES_DEFAULT)
+	SettingsDefaultMap.Put(KEY_CALIB_ENABLE_MULTIPLIERS, AppConsts.CALIB_ENABLE_MULTIPLIERS_DEFAULT)
 	
 End Sub
 
@@ -584,8 +588,6 @@ Public Sub SettingsSetCalibratAfterPair(NewVal As Boolean)
 	SettingsSetBoolean(KEY_CALIB_AFTER_PAIR, NewVal)
 End Sub
 
-
-
 ''''
 
 ' Gets and returns the current max seconds for a session
@@ -596,6 +598,40 @@ End Sub
 ' Sets the max seconds for a session.  It will be persisted in settings file
 Public Sub SettingsSetMaxSessionSeconds(NewVal As Int)
 	SettingsSetInt(KEY_SESSION_MAX_SECS, NewVal)
+End Sub
+
+
+''''
+
+' Gets and returns the number of samples to include in calibration moving average
+Public Sub SettingsGetCalibNumMovAvgSamples As Int
+	Return SettingsGetInt(KEY_CALIB_MOVING_AVG_NUM_SAMPLES)
+End Sub
+
+' Sets the number of samples to include in the calibration moving average
+Public Sub SettingsSetCalibNumMovAvgSamples(NewVal As Int)
+	SettingsSetInt(KEY_CALIB_MOVING_AVG_NUM_SAMPLES, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the setting that specifies if the multipliers
+' are enabled when the core devices are calibrated.  Multipliers
+' are applied when cores are sent the calibration values, not 
+' as part of the calibration process and multipliers don't 
+' affect the calibration maps saved for athletes
+Public Sub SettingsGetCalibEnableMults As Boolean
+	Return SettingsGetBoolean(KEY_CALIB_ENABLE_MULTIPLIERS)
+End Sub
+
+
+' Sets the setting that specifies if the multipliers
+' are enabled when the core devices are calibrated.  Multipliers
+' are applied when cores are sent the calibration values, not 
+' as part of the calibration process and multipliers don't 
+' affect the calibration maps saved for athletes
+Public Sub SettingsSetCalibEnableMults(NewVal As Boolean)
+	SettingsSetBoolean(KEY_CALIB_ENABLE_MULTIPLIERS, NewVal)
 End Sub
 
 
@@ -840,12 +876,12 @@ End Sub
 
 
 ' Gets and returns the current setting that specifies auto calibration is on.
-Public Sub SettingsGetCalibUseDefault As Boolean
+Public Sub SettingsGetCalibForceDefault As Boolean
 	Return SettingsGetBoolean(KEY_CALIB_USE_DEFAULT)
 End Sub
 
 ' Sets the whether the score scale is shown in view sessions page.
-Public Sub SettingsSetCalibUseDefault(NewVal As Boolean)
+Public Sub SettingsSetCalibForceDefault(NewVal As Boolean)
 	SettingsSetBoolean(KEY_CALIB_USE_DEFAULT, NewVal)
 End Sub
 
