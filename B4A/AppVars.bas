@@ -91,6 +91,7 @@ Sub Process_Globals
 	Private Const KEY_CALIB_AFTER_PAIR As String = "CalibAfterPair"
 	Private Const KEY_PROMPT_IF_NO_ATHLETE_CALIB As String = "PromptIfNoAthleteCalibration"
 	Private Const KEY_CALIB_MOVING_AVG_NUM_SAMPLES As String = "CalibNumMovAvgSamples"
+	Private Const KEY_CALIB_ENABLE_MULTIPLIERS As String = "CalibEnableMultipliers"
 	
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -310,6 +311,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_CALIB_AFTER_PAIR, AppConsts.CALIB_AFTER_PAIR_DEFAULT)
 	SettingsDefaultMap.Put(KEY_PROMPT_IF_NO_ATHLETE_CALIB, AppConsts.PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_MOVING_AVG_NUM_SAMPLES, AppConsts.CALIB_MOVING_AVG_NUM_SAMPLES_DEFAULT)
+	SettingsDefaultMap.Put(KEY_CALIB_ENABLE_MULTIPLIERS, AppConsts.CALIB_ENABLE_MULTIPLIERS_DEFAULT)
 	
 End Sub
 
@@ -609,6 +611,27 @@ End Sub
 ' Sets the number of samples to include in the calibration moving average
 Public Sub SettingsSetCalibNumMovAvgSamples(NewVal As Int)
 	SettingsSetInt(KEY_CALIB_MOVING_AVG_NUM_SAMPLES, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the setting that specifies if the multipliers
+' are enabled when the core devices are calibrated.  Multipliers
+' are applied when cores are sent the calibration values, not 
+' as part of the calibration process and multipliers don't 
+' affect the calibration maps saved for athletes
+Public Sub SettingsGetCalibEnableMults As Boolean
+	Return SettingsGetBoolean(KEY_CALIB_ENABLE_MULTIPLIERS)
+End Sub
+
+
+' Sets the setting that specifies if the multipliers
+' are enabled when the core devices are calibrated.  Multipliers
+' are applied when cores are sent the calibration values, not 
+' as part of the calibration process and multipliers don't 
+' affect the calibration maps saved for athletes
+Public Sub SettingsSetCalibEnableMults(NewVal As Boolean)
+	SettingsSetBoolean(KEY_CALIB_ENABLE_MULTIPLIERS, NewVal)
 End Sub
 
 

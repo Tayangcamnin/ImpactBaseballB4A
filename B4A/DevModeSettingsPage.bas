@@ -24,7 +24,8 @@ Sub Class_Globals
 	Private DevSetCalibForceDefaultsB4XSwitch As B4XSwitch 'ignore
 	Private DevSetResetCalibDefaultsLabel As Label 'ignore
 	Private DevSetResetCalibMultLabel As Label 'ignore
-	Private DevSetCalibMovAvgSizeEditText As EditText
+	Private DevSetCalibMovAvgSizeEditText As EditText 'ignore
+	Private DevSetCalibEnableMultsB4XSwitch As B4XSwitch 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -98,6 +99,9 @@ Private Sub SettingsToPage
 	
 	' calibration number of samples to use for moving avg
 	DevSetCalibMovAvgSizeEditText.Text = AppVars.SettingsGetCalibNumMovAvgSamples
+	
+	' Enable calibration multipliers
+	DevSetCalibEnableMultsB4XSwitch.Value = AppVars.SettingsGetCalibEnableMults
 
 End Sub
 
@@ -118,6 +122,9 @@ Private Sub PageToSettings
 		Dim NumSamples As Int = DevSetCalibMovAvgSizeEditText.Text
 		AppVars.SettingsSetCalibNumMovAvgSamples(NumSamples)
 	End If
+	
+	' are calibration multipliers enabled
+	AppVars.SettingsSetCalibEnableMults(DevSetCalibEnableMultsB4XSwitch.Value)
 	
 End Sub
 

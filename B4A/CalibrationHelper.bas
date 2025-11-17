@@ -740,7 +740,8 @@ Public Sub SetupAppCalibMap(AppCalibMapToSet As Map) As Boolean
 	Next
 	
 	' we have all the values in the AppSensorCalibMap now we can make any adjustments
-	AdjustAppCalibMap(AppCalibMapToSet, True, True)
+	Dim UseMults As Boolean = AppVars.SettingsGetCalibEnableMults
+	AdjustAppCalibMap(AppCalibMapToSet, UseMults, UseMults)
 	
 	Return True
 End Sub

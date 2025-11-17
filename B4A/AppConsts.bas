@@ -291,12 +291,11 @@ Sub Process_Globals
 
 	Public Const CALIB_USE_DEFAULT_DEFAULT As Boolean = False
 	Public Const CALIB_AFTER_PAIR_DEFAULT As Boolean = True
-	
 	Public Const PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT As Boolean = True
-
 	Public Const CALIB_MOVING_AVG_NUM_SAMPLES_DEFAULT As Int = 5
+	Public Const CALIB_ENABLE_MULTIPLIERS_DEFAULT As Boolean = True
 
-	' Lowest calibration value that will be used 
+	' Lowest calibration value that will be used. Values below this are considered 0, ie not calibrated
 	Public Const CALIB_LOWEST_MAX_OK As Float = 0.01
 	
 	' The slot to use when reading/writing the device flag
