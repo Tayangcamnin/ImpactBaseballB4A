@@ -1176,7 +1176,7 @@ Public Sub GetAthleteRankingListAsync(CallBackObj As Object)
 		AthIdRankList.Add(Wrapper.AthId)
 	Next
 	
-	CallSub2(CallBackObj, "AthleteRankListDone", AthIdRankList)
+	CallSub2(CallBackObj, "U_AthleteRankListDone", AthIdRankList)
 End Sub
 
 

@@ -735,9 +735,9 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 						UploadMode = DEVICE_UPLOAD_MODE_RAW
 					End If
 					If ((CallBackObj1 <> Null) And (devNum == 1)) Then
-						CallSubDelayed3(CallBackObj1, "UploadModeReceived", devNum, UploadMode)
+						CallSubDelayed3(CallBackObj1, "CI_UploadModeReceived", devNum, UploadMode)
 					Else If ((CallBackObj2 <> Null) And (devNum == 2)) Then
-						CallSubDelayed3(CallBackObj1, "UploadModeReceived", devNum, UploadMode)
+						CallSubDelayed3(CallBackObj2, "CI_UploadModeReceived", devNum, UploadMode)
 					Else
 						' no callback setup
 						LogBleWarn("No callback object set for BLE_CMD_UPLOAD_DATA")
@@ -768,7 +768,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 							Data.FlagVal = flagVal
 							Data.DevNum = devNum
 							Data.SlotNum = Slot
-							CallSubDelayed2(CallBackObj1, "CalibFlagValueReceived", Data)
+							CallSubDelayed2(CallBackObj1, "CI_CalibFlagValueReceived", Data)
 							
 						Else If ((devNum == 2) And (CallBackObj2 <> Null)) Then
 							Dim Data As CalibFlagData
@@ -776,7 +776,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 							Data.FlagVal = flagVal
 							Data.DevNum = devNum
 							Data.SlotNum = Slot
-							CallSubDelayed2(CallBackObj2, "CalibFlagValueReceived", Data)
+							CallSubDelayed2(CallBackObj2, "CI_CalibFlagValueReceived", Data)
 
 						End If
 					End If
@@ -816,7 +816,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 							FullData.CalibSensorId = SensorCalibId
 							FullData.MinVal = minF
 							FullData.MaxVal = maxF
-							CallSubDelayed2(CallBackObj1, "CalibDataReceived", FullData)
+							CallSubDelayed2(CallBackObj1, "CI_CalibDataReceived", FullData)
 						End If
 						If ((CallBackObj2 <> Null) And (devNum == 2)) Then
 							Dim FullData As CalibSensorFullData
@@ -825,7 +825,7 @@ Private Sub cmdProcess(inData() As Byte, devNum As Byte)
 							FullData.CalibSensorId = SensorCalibId
 							FullData.MinVal = minF
 							FullData.MaxVal = maxF
-							CallSubDelayed2(CallBackObj2, "CalibDataReceived", FullData)
+							CallSubDelayed2(CallBackObj2, "CI_CalibDataReceived", FullData)
 						End If
 
 					End If
@@ -1462,9 +1462,9 @@ End Sub
 ' CallBackObjDev1 is an object that will be called back during the lifetime of the 
 '    connection.  It must have the following subroutines defined on it which
 '    will be called on the UI thread via CallSubDelayed:
-'    Public Sub CalibDataReceived(FullCalibData As CalibSensorFullData)
-'    Public Sub CalibFlagValueReceived(Data As CalibFlagData)
-'    Public Sub UploadModeReceived(DevNum As Int, UploadMode As Int)
+'    Public Sub CI_CalibDataReceived(FullCalibData As CalibSensorFullData)
+'    Public Sub CI_CalibFlagValueReceived(Data As CalibFlagData)
+'    Public Sub CI_UploadModeReceived(DevNum As Int, UploadMode As Int)
 Public Sub Manager1_Connected (services As List, CallBackObjDev1 As Object)
 	connected1 = True
 	
