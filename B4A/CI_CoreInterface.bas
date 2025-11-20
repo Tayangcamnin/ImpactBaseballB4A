@@ -1990,10 +1990,9 @@ Private Sub CalibUpdateDevDataValues(DevNum As Int, data() As Byte)
 		End If
 	End If
 	
-	
 	If (rms <> rms) Then 
-		' Note, the only time this condition would be true is if rms was NaN for some reason
-		LogColor("For some reason (rms <> rms) setting to zero. rms was " & rms, Colors.Red)
+		' Note, the only time this condition would be true is if rms was NaN or maybe INF for some reason
+		'LogColor("For some reason (rms <> rms) setting to zero. rms was " & rms, Colors.Red)
 		rms = 0
 	End If
 
