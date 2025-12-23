@@ -64,9 +64,6 @@ Sub Class_Globals
 	Private SettingsShowScoreScaleLabel As Label            	'ignore
 	Private SettingsShowScoreScaleB4XSwitch As B4XSwitch		'ignore
 	
-	Private SettingsSensorConfigB4XPlusMinus As B4XPlusMinus	'ignore
-	Private SettingsSensorConfigVerLabel As Label 				'ignore
-	Private SettingsSensorConfigDescriptionLabel As Label		'ignore
 	Private SettingsPromptIfNoAthCalibLabel As Label
 	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch	'ignore
 
@@ -78,12 +75,6 @@ Public Sub Initialize As Object
 	Return Me
 End Sub
 
-Private Sub SetSensorConfigLongDescription(SensorConfigVer As Int)
-	SettingsSensorConfigDescriptionLabel.Text = AppConsts.SENSOR_CONFIG_VER_LONG_DESC(SensorConfigVer)
-	If (SensorConfigVer == AppConsts.SENSOR_CONFIG_VERSION_DEFAULT) Then
-		SettingsSensorConfigDescriptionLabel.Text = SettingsSensorConfigDescriptionLabel.Text & " (Default)"
-	End If
-End Sub
 
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
@@ -159,40 +150,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsLogToFileLabel, SettingsLogToFileB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
 
-	' The sensor configuration version	
-	SettingsSensorConfigVerLabel.Top = SettingsAllowSkipPairingLabel.Top + SettingsAllowSkipPairingLabel.Height + (2*AppConsts.DEFAULT_CONTROL_SPACING)
-	UiHelper.HorizCenterInParent(SettingsSensorConfigVerLabel)
-	
-	SettingsSensorConfigB4XPlusMinus.lblMinus.TextSize = 40
-	SettingsSensorConfigB4XPlusMinus.lblMinus.TextColor = Colors.Black
-	SettingsSensorConfigB4XPlusMinus.lblPlus.TextSize = 40
-	SettingsSensorConfigB4XPlusMinus.lblPlus.TextColor = Colors.Black
-	SettingsSensorConfigB4XPlusMinus.mBase.Top = SettingsSensorConfigVerLabel.Top + SettingsSensorConfigVerLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
-	
-	Dim SensorConfigShortDescList As List
-	SensorConfigShortDescList.Initialize
-	Dim ConfigIndex As Int = 0
-	For ConfigIndex = AppConsts.SENSOR_CONFIG_VER_FIRST To AppConsts.SENSOR_CONFIG_VER_LAST
-		If (AppConsts.SENSOR_CONFIG_VER_SHOW_IN_UI(ConfigIndex) == False) Then
-			Continue
-		End If
-		SensorConfigShortDescList.Add(AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(ConfigIndex))
-	Next
-	SettingsSensorConfigB4XPlusMinus.SetStringItems(SensorConfigShortDescList)
-	SettingsSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
-
-	SettingsSensorConfigB4XPlusMinus.mBase.Width = 0.9 * SettingsDevicePanel.Width
-	SettingsSensorConfigB4XPlusMinus.Base_Resize(0.9 * SettingsDevicePanel.Width, SettingsSensorConfigB4XPlusMinus.mBase.Height)
-	UiHelper.HorizCenterInParent(SettingsSensorConfigB4XPlusMinus.mBase)
-
-	' Sensor Config description label
-	SettingsSensorConfigDescriptionLabel.Top = SettingsSensorConfigB4XPlusMinus.mBase.Top + SettingsSensorConfigB4XPlusMinus.mBase.Height + 2dip
-	SettingsSensorConfigDescriptionLabel.Width = SettingsDevicePanel.Width * 0.9
-	UiHelper.HorizCenterInParent(SettingsSensorConfigDescriptionLabel)
-	
-	
 	' Calibration stuff
-	SettingsPromptIfNoAthCalibLabel.Top = SettingsSensorConfigDescriptionLabel.Top + SettingsSensorConfigDescriptionLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	SettingsPromptIfNoAthCalibLabel.Top = SettingsAllowSkipPairingLabel.Top + SettingsAllowSkipPairingLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	SettingsPromptIfNoAthCalibB4XSwitch.mBase.Top = SettingsPromptIfNoAthCalibLabel.Top
 	UiHelper.HorizCenterTwoInParent(SettingsPromptIfNoAthCalibLabel, SettingsPromptIfNoAthCalibB4XSwitch.mBase)
 	
@@ -266,11 +225,6 @@ Private Sub SettingsToPage
 	
 	SettingsShowScoreScaleB4XSwitch.Value = AppVars.SettingsGetViewSessionShowScoreScale
 	
-	' Sensor config
-	Dim SensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
-	SettingsSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(SensorConfigVer)
-	SetSensorConfigLongDescription(SensorConfigVer)
-	
 	' prompt after pairing if current athlete doesn't have a saved a calibration
 	SettingsPromptIfNoAthCalibB4XSwitch.Value = AppVars.SettingsGetPromptIfNoAthleteCalib
 
@@ -300,17 +254,6 @@ Private Sub PageToSettings
 	' Allow skip pairing step
 	AppVars.SettingsSetAllowSkipPairing(SettingsAllowSkipPairingB4XSwitch.Value)
 	
-	' config
-	'Dim ChangedSensorConfig As Boolean = False
-	Dim NewSensorConfigVer As Int = GetSensorConfigVerFromPage
-	If (NewSensorConfigVer <> -1) Then
-		If (AppVars.SettingsGetSensorConfigVer <> NewSensorConfigVer) Then
-			AppVars.SettingsSetSensorConfigVer(NewSensorConfigVer)
-			SessionHelper.SetSensorConfigForCurrentVersion
-			'ChangedSensorConfig = True
-		End If
-	End If
-
 	' Logging enabled
 	AppVars.SettingsSetLogEnabled(SettingsLogEnabledB4XSwitch.Value)
 
@@ -329,22 +272,6 @@ Private Sub PageToSettings
 	' prompt if not athlete calibration
 	AppVars.SettingsSetPromptIfNoAthleteCalib(SettingsPromptIfNoAthCalibB4XSwitch.Value)
 
-End Sub
-
-
-' Returns the currently selected sensor config version from the page or -1 if error
-Private Sub GetSensorConfigVerFromPage As Int
-	Dim NewConfigVerShortDesc As String = SettingsSensorConfigB4XPlusMinus.SelectedValue
-	For ConfigIndex = AppConsts.SENSOR_CONFIG_VER_FIRST To AppConsts.SENSOR_CONFIG_VER_LAST
-		If (NewConfigVerShortDesc == AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(ConfigIndex)) Then
-			' this is the short description that was selected in the UI, get the index, it is the config version to use
-			Return ConfigIndex
-		End If
-	Next
-	
-	' Should really never get here
-	ImpLog.LogError("SettingsPage - could not find the sensor config short description")
-	Return -1
 End Sub
 
 
@@ -540,25 +467,8 @@ Sub ImportSettingsContentChooser_Result (Success As Boolean, Dir As String, File
 End Sub
 
 
-' Call like this: 
-'    Wait For (ShowMessage(MessageForUser, Title)) Complete (Result As Boolean)
-' Always returns True
-Private Sub ShowMessage(MessageForUser As String, Title As String) As ResumableSub
-	Dim UserMsgBox As Object = XUI.Msgbox2Async(MessageForUser, Title, "OK", "", "", Null)
-	Wait For (UserMsgBox) Msgbox_Result(Result As Int)
-'	If (Not(Result == XUI.DialogResponse_POSITIVE)) Then
-'		Return False
-'	End If
-	Return True
-End Sub
-
 Private Sub SettingsSaveButton_Click
-	Dim OrigSensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
 	PageToSettings
-	If (AppVars.SettingsGetSensorConfigVer <> OrigSensorConfigVer) Then
-		' sensor config changed, show warning
-		Wait For (ShowMessage("Sensor configuration was changed.  Only garments matching the new configuration can be used and only sessions recorded with the new configuration will be shown.", "Sensor Config Changed")) Complete (Result As Boolean)
-	End If
 	B4XPages.ClosePage(Me)
 End Sub
 
@@ -648,13 +558,6 @@ Private Sub ScoreVisPanel_Click
 	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
 	ScoreUi.SetScore(90, False)
 
-End Sub
-
-
-Private Sub SettingsSensorConfigB4XPlusMinus_ValueChanged (Value As Object)
-	Dim NewSensorConfigVer As Int = GetSensorConfigVerFromPage
-	SetSensorConfigLongDescription(NewSensorConfigVer)
-	PageHasChanged = True
 End Sub
 
 

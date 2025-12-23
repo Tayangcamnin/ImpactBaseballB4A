@@ -26,6 +26,9 @@ Sub Class_Globals
 	Private DevSetResetCalibMultLabel As Label 'ignore
 	Private DevSetCalibMovAvgSizeEditText As EditText 'ignore
 	Private DevSetCalibEnableMultsB4XSwitch As B4XSwitch 'ignore
+	Private DevSetSensorConfigVerLabel As Label 'ignore
+	Private DevSetSensorConfigB4XPlusMinus As B4XPlusMinus 'ignore
+	Private DevSetSensorConfigDescriptionLabel As Label 'ignore
 End Sub
 
 'You can add more parameters here.
@@ -70,7 +73,22 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	' Reset calibration multiplier button setup
 	UiHelper.LabelButtonEnable(DevSetResetCalibMultLabel, True)
 	
-
+	DevSetSensorConfigB4XPlusMinus.lblMinus.TextSize = 40
+	DevSetSensorConfigB4XPlusMinus.lblMinus.TextColor = Colors.Black
+	DevSetSensorConfigB4XPlusMinus.lblPlus.TextSize = 40
+	DevSetSensorConfigB4XPlusMinus.lblPlus.TextColor = Colors.Black
+	
+	Dim SensorConfigShortDescList As List
+	SensorConfigShortDescList.Initialize
+	Dim ConfigIndex As Int = 0
+	For ConfigIndex = AppConsts.SENSOR_CONFIG_VER_FIRST To AppConsts.SENSOR_CONFIG_VER_LAST
+		If (AppConsts.SENSOR_CONFIG_VER_SHOW_IN_UI(ConfigIndex) == False) Then
+			Continue
+		End If
+		SensorConfigShortDescList.Add(AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(ConfigIndex))
+	Next
+	DevSetSensorConfigB4XPlusMinus.SetStringItems(SensorConfigShortDescList)
+	DevSetSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(AppConsts.SENSOR_CONFIG_VERSION_DEFAULT)
 	
 End Sub
 
@@ -102,6 +120,11 @@ Private Sub SettingsToPage
 	
 	' Enable calibration multipliers
 	DevSetCalibEnableMultsB4XSwitch.Value = AppVars.SettingsGetCalibEnableMults
+	
+	' Sensor config
+	Dim SensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
+	DevSetSensorConfigB4XPlusMinus.SelectedValue = AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(SensorConfigVer)
+	SetSensorConfigLongDescription(SensorConfigVer)
 
 End Sub
 
@@ -126,6 +149,14 @@ Private Sub PageToSettings
 	' are calibration multipliers enabled
 	AppVars.SettingsSetCalibEnableMults(DevSetCalibEnableMultsB4XSwitch.Value)
 	
+	Dim NewSensorConfigVer As Int = GetSensorConfigVerFromPage
+	If (NewSensorConfigVer <> -1) Then
+		If (AppVars.SettingsGetSensorConfigVer <> NewSensorConfigVer) Then
+			AppVars.SettingsSetSensorConfigVer(NewSensorConfigVer)
+			SessionHelper.SetSensorConfigForCurrentVersion
+		End If
+	End If
+	
 End Sub
 
 
@@ -137,9 +168,25 @@ Sub b4xpage_MenuClick(Tag As String)
 End Sub
 
 
+' Call like this: 
+'    Wait For (ShowMessage(MessageForUser, Title)) Complete (Result As Boolean)
+' Always returns True
+Private Sub ShowMessage(MessageForUser As String, Title As String) As ResumableSub
+	Dim UserMsgBox As Object = xui.Msgbox2Async(MessageForUser, Title, "OK", "", "", Null)
+	Wait For (UserMsgBox) Msgbox_Result(Result As Int)
+	Return True
+End Sub
+
 ' Handle the save button click by saving the UI state into the app settings
 Private Sub DevSetSaveLabel_Click
+	
+	Dim OrigSensorConfigVer As Int = AppVars.SettingsGetSensorConfigVer
 	PageToSettings
+	If (AppVars.SettingsGetSensorConfigVer <> OrigSensorConfigVer) Then
+		' sensor config changed, show warning
+		Wait For (ShowMessage("Sensor configuration was changed.  Only garments matching the new configuration can be used and only sessions recorded with the new configuration will be shown.", "Sensor Config Changed")) Complete (Result As Boolean)
+	End If
+
 	B4XPages.ClosePage(Me)
 End Sub
 
@@ -226,3 +273,34 @@ End Sub
 Private Sub DevSetCalibMovAvgSizeEditText_FocusChanged (HasFocus As Boolean)
 	
 End Sub
+
+Private Sub SetSensorConfigLongDescription(SensorConfigVer As Int)
+	DevSetSensorConfigDescriptionLabel.Text = AppConsts.SENSOR_CONFIG_VER_LONG_DESC(SensorConfigVer)
+	If (SensorConfigVer == AppConsts.SENSOR_CONFIG_VERSION_DEFAULT) Then
+		DevSetSensorConfigDescriptionLabel.Text = DevSetSensorConfigDescriptionLabel.Text & " (Default)"
+	End If
+End Sub
+
+Private Sub DevSetSensorConfigB4XPlusMinus_ValueChanged (Value As Object)
+	Dim NewSensorConfigVer As Int = GetSensorConfigVerFromPage
+	SetSensorConfigLongDescription(NewSensorConfigVer)
+End Sub
+
+
+
+' Returns the currently selected sensor config version from the page or -1 if error
+Private Sub GetSensorConfigVerFromPage As Int
+	Dim NewConfigVerShortDesc As String = DevSetSensorConfigB4XPlusMinus.SelectedValue
+	For ConfigIndex = AppConsts.SENSOR_CONFIG_VER_FIRST To AppConsts.SENSOR_CONFIG_VER_LAST
+		If (NewConfigVerShortDesc == AppConsts.SENSOR_CONFIG_VER_SHORT_DESC(ConfigIndex)) Then
+			' this is the short description that was selected in the UI, get the index, it is the config version to use
+			Return ConfigIndex
+		End If
+	Next
+	
+	' Should really never get here
+	ImpLog.LogError("SettingsPage - could not find the sensor config short description")
+	Return -1
+End Sub
+
+
