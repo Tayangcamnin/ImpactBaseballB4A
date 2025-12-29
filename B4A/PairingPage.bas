@@ -34,7 +34,7 @@ Sub Class_Globals
 	' The number of times we should auto retry if we get a disconnet
 	' while connecting but before connected.
 	Private AutoRetryCount As Int = 0
-	Private Const NUM_AUTO_RETRIES As Int = 7
+	Private Const NUM_AUTO_RETRIES As Int = 9
 	
 	Private PairingPageStatusLabel As Label
 	Private PairingPageStatusEditText As EditText 'ignore
@@ -285,6 +285,7 @@ Private Sub StartStateConnectedDev1(ServicesList As List)
 		CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MAJOR_VER_SLOT)
 		CI_CoreInterface.CalibReadDeviceFlag(1, AppConsts.CALIB_DEV_FLAG_MINOR_VER_SLOT)
 	End If
+	
 End Sub
 
 
@@ -540,6 +541,8 @@ End Sub
 ' Clears device 2 variables to relect and idle status, not connected
 ' Also updates the status edit text to make sure the new values are reflected in the ui
 Private Sub Dev2Clear
+	AutoRetryCount = 0 'reset retries for device 2
+
 	Dev2B4XImageView.Bitmap = CoreImageIdle
 	Dev2DisconnectLabelEnable(False)
 	Dev2HwVer = ""
