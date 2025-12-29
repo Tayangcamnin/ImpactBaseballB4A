@@ -29,7 +29,7 @@ AppCalibrationMapFileVer=1
 'Left Glute',1,2.0
 'Left Tib',1,2.0
 'Left Calf',1,2.5
-'Right Back Thigh',1,15
+'Right Back Thigh',1,2.5
 'Right Front Thigh',1,2
 'Right Glute',1,1.5
 'Right Tib',1,2
