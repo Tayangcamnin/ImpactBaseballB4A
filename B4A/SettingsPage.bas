@@ -66,8 +66,12 @@ Sub Class_Globals
 	
 	Private SettingsPromptIfNoAthCalibLabel As Label
 	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch	'ignore
+	
+	Private SettingsBiometricPanel As Panel 'ignore
+	Private SettingsBiometricAuthenticationB4XSwitch As B4XSwitch	'ignore
 
 End Sub
+
 
 'You can add more parameters here.
 Public Sub Initialize As Object
@@ -181,6 +185,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsShowScoreScaleB4XSwitch.mBase.Top = ScaleLabelMidY - (SettingsShowScoreScaleB4XSwitch.mBase.Height / 2.0)
 	UiHelper.HorizCenterTwoInParent(SettingsShowScoreScaleLabel, SettingsShowScoreScaleB4XSwitch.mBase)
 	
+	Dim res As String = AuthenticationActivity.Biometric.CanAuthenticate
+	If res = "SUCCESS" Then
+		SettingsBiometricPanel.Visible = True
+	Else
+		SettingsBiometricPanel.Visible = False
+	End If
 End Sub
 
 
@@ -227,6 +237,9 @@ Private Sub SettingsToPage
 	
 	' prompt after pairing if current athlete doesn't have a saved a calibration
 	SettingsPromptIfNoAthCalibB4XSwitch.Value = AppVars.SettingsGetPromptIfNoAthleteCalib
+	
+	' biometric prompt enable or not
+	SettingsBiometricAuthenticationB4XSwitch.Value = AppVars.SettingsGetBiometricEnabled
 
 End Sub
 
@@ -271,6 +284,9 @@ Private Sub PageToSettings
 
 	' prompt if not athlete calibration
 	AppVars.SettingsSetPromptIfNoAthleteCalib(SettingsPromptIfNoAthCalibB4XSwitch.Value)
+	
+	' store the biometric setting
+	AppVars.SettingsSetBiometricEnabled(SettingsBiometricAuthenticationB4XSwitch.Value)
 
 End Sub
 
@@ -567,3 +583,6 @@ Private Sub SettingsUseDefaultCalibB4XSwitch_ValueChanged (Value As Boolean)
 	End If
 End Sub
 
+Private Sub SettingsBiometricAuthenticationB4XSwitch_ValueChanged (Value As Boolean)
+	PageHasChanged = True
+End Sub

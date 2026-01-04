@@ -294,6 +294,7 @@ Sub Process_Globals
 	Public Const PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT As Boolean = True
 	Public Const CALIB_MOVING_AVG_NUM_SAMPLES_DEFAULT As Int = 5
 	Public Const CALIB_ENABLE_MULTIPLIERS_DEFAULT As Boolean = True
+	Public Const BIOMETRIC_ENABLE_DEFAULT As Boolean = False
 
 	' Lowest calibration value that will be used. Values below this are considered 0, ie not calibrated
 	Public Const CALIB_LOWEST_MAX_OK As Float = 0.01
