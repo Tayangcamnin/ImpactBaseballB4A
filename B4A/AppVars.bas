@@ -503,7 +503,7 @@ Public Sub SettingsSetLogToFile(NewVal As Boolean)
 	SettingsSetBoolean(KEY_LOG_TO_FILE, NewVal)
 End Sub
 
-' Gets and returns the current log level setting
+' Gets and returns the current biometric setting
 Public Sub SettingsGetBiometricEnabled As Boolean
 	Return SettingsGetBoolean(KEY_BIOMETRIC_ENABLED)
 End Sub
@@ -1059,7 +1059,7 @@ Public Sub SettingsSetCalibDirInstalled(NewVal As Boolean)
 	SettingsSetBoolean(KEY_CALIB_DIR_INSTALLED, NewVal)
 End Sub
 
-' Sets the status of calibration dir installed
+' Sets the biometric switch on/off
 Public Sub SettingsSetBiometricEnabled(NewVal As Boolean)
 	SettingsSetBoolean(KEY_BIOMETRIC_ENABLED, NewVal)
 End Sub

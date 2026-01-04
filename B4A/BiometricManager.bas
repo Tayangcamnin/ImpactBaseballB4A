@@ -53,7 +53,7 @@ Public Sub Show (Msg As String)
 	PromptInfoBuilder.InitializeNewInstance("androidx.biometric.BiometricPrompt$PromptInfo$Builder", Null)
 	PromptInfoBuilder.RunMethod("setTitle", Array(Msg))
 	' https://developer.android.com/reference/androidx/biometric/BiometricManager.Authenticators
-	' 255 | 32768 = 32783
+	' 255 | 32768 = 33023
 	PromptInfoBuilder.RunMethod("setAllowedAuthenticators", Array(33023))
 	Dim Ev As JavaObject
 	Ev.InitializeNewInstance(Application.PackageName & ".biometricmanager.BiometricPromptAuthentication", Array(Me))
