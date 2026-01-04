@@ -154,6 +154,7 @@ Library19=tabstripviewpager
 Library2=b4xcollections
 Library20=xui
 Library21=xui views
+Library22=appcompat
 Library3=b4xpages
 Library4=bctextengine
 Library5=bctoast
@@ -161,67 +162,69 @@ Library6=ble2
 Library7=byteconverter
 Library8=camera2
 Library9=clipboard
-ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="34" android:targetSdkVersion="35"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~~\n~'SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:icon, "@mipmap/ic_launcher")~\n~CreateResource(mipmap-anydpi-v26, ic_launcher.xml,~\n~<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">~\n~    <background android:drawable="@mipmap/background"/>~\n~    <foreground android:drawable="@mipmap/foreground"/>~\n~</adaptive-icon>~\n~)~\n~~\n~~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~AddPermission(android.permission.RECORD_AUDIO)~\n~AddPermission(android.permission.BLUETOOTH_ADVERTISE)~\n~AddPermission(android.permission.ACCESS_FINE_LOCATION)~\n~AddPermission(android.permission.BLUETOOTH_SCAN)~\n~AddPermission(android.permission.BLUETOOTH_CONNECT)~\n~'AddPermission(android.permission.MANAGE_EXTERNAL_STORAGE)~\n~'AddPermission(android.permission.WRITE_EXTERNAL_STORAGE)~\n~'AddPermission(android.permission.READ_EXTERNAL_STORAGE)~\n~~\n~'CreateResourceFromFile(Macro, FirebaseAnalytics.GooglePlayBase)~\n~'CreateResourceFromFile(Macro, FirebaseAnalytics.Firebase)~\n~'CreateResourceFromFile(Macro, FirebaseAuth.FirebaseAuth)
+ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="34" android:targetSdkVersion="35"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~~\n~'SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:icon, "@mipmap/ic_launcher")~\n~CreateResource(mipmap-anydpi-v26, ic_launcher.xml,~\n~<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">~\n~    <background android:drawable="@mipmap/background"/>~\n~    <foreground android:drawable="@mipmap/foreground"/>~\n~</adaptive-icon>~\n~)~\n~CreateResource(values, styles.xml,~\n~<resources>~\n~    <style name="AppCompatTheme" parent="Theme.AppCompat.Light.DarkActionBar">~\n~    </style>~\n~</resources>~\n~)~\n~~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~SetActivityAttribute(AuthenticationActivity, android:theme, "@style/AppCompatTheme")~\n~'End of default text.~\n~AddPermission(android.permission.RECORD_AUDIO)~\n~AddPermission(android.permission.BLUETOOTH_ADVERTISE)~\n~AddPermission(android.permission.ACCESS_FINE_LOCATION)~\n~AddPermission(android.permission.BLUETOOTH_SCAN)~\n~AddPermission(android.permission.BLUETOOTH_CONNECT)~\n~AddPermission(android.permission.USE_BIOMETRIC)~\n~AddPermission(android.permission.USE_FINGERPRINT)~\n~'AddPermission(android.permission.MANAGE_EXTERNAL_STORAGE)~\n~'AddPermission(android.permission.WRITE_EXTERNAL_STORAGE)~\n~'AddPermission(android.permission.READ_EXTERNAL_STORAGE)~\n~~\n~'CreateResourceFromFile(Macro, FirebaseAnalytics.GooglePlayBase)~\n~'CreateResourceFromFile(Macro, FirebaseAnalytics.Firebase)~\n~'CreateResourceFromFile(Macro, FirebaseAuth.FirebaseAuth)
 Module1=AboutPage
-Module10=B4XPageIndicator
-Module11=BackAvatar
-Module12=BackAvatarHelper
-Module13=CalibratePage
-Module14=CalibrationEditPage
-Module15=CalibrationHelper
-Module16=CamEx2
-Module17=CI_CoreInterface
-Module18=CI_CRC8
-Module19=Coach
+Module10=|relative|..\B4XMainPage
+Module11=B4XPageIndicator
+Module12=BackAvatar
+Module13=BackAvatarHelper
+Module14=BiometricManager
+Module15=CalibratePage
+Module16=CalibrationEditPage
+Module17=CalibrationHelper
+Module18=CamEx2
+Module19=CI_CoreInterface
 Module2=AppConsts
-Module20=CoachProfilePage
-Module21=CsvHelper
-Module22=DataFactory
-Module23=DataManager
-Module24=DeviceTestPage
-Module25=DevModeSettingsPage
-Module26=FileHelper
-Module27=FrontAvatar
-Module28=FrontAvatarHelper
-Module29=ImpLog
+Module20=CI_CRC8
+Module21=Coach
+Module22=CoachProfilePage
+Module23=CsvHelper
+Module24=DataFactory
+Module25=DataManager
+Module26=DeviceTestPage
+Module27=DevModeSettingsPage
+Module28=FileHelper
+Module29=FrontAvatar
 Module3=AppVars
-Module30=ImpStr
-Module31=ImpToast
-Module32=LicensePage
-Module33=LoginPage
-Module34=MetricsPage
-Module35=PageConsts
-Module36=PageHelper
-Module37=PageMenuHelper
-Module38=PairingPage
-Module39=RecordSessionPage
+Module30=FrontAvatarHelper
+Module31=ImpLog
+Module32=ImpStr
+Module33=ImpToast
+Module34=LicensePage
+Module35=LoginPage
+Module36=MetricsPage
+Module37=PageConsts
+Module38=PageHelper
+Module39=PageMenuHelper
 Module4=Athlete
-Module40=Saver
-Module41=ScoreVis
-Module42=ScoreVisBitmapHolder
-Module43=ScoreVisHelper
-Module44=SecondActivity
-Module45=Session
-Module46=SessionBriefHelper
-Module47=SessionHelper
-Module48=SessionMetricChart
-Module49=SessionSelectionPage
+Module40=PairingPage
+Module41=RecordSessionPage
+Module42=Saver
+Module43=ScoreVis
+Module44=ScoreVisBitmapHolder
+Module45=ScoreVisHelper
+Module46=SecondActivity
+Module47=Session
+Module48=SessionBriefHelper
+Module49=SessionHelper
 Module5=AthleteAnalyzer
-Module50=SettingsPage
-Module51=Starter
-Module52=TrainingHelper
-Module53=TrainingPage
-Module54=TrendsPage
-Module55=UiHelper
-Module56=Utilities
-Module57=ViewSessionPage
+Module50=SessionMetricChart
+Module51=SessionSelectionPage
+Module52=SettingsPage
+Module53=Starter
+Module54=TrainingHelper
+Module55=TrainingPage
+Module56=TrendsPage
+Module57=UiHelper
+Module58=Utilities
+Module59=ViewSessionPage
 Module6=AthleteEditPage
 Module7=AthleteSelectionPage
-Module8=AvatarHelper
-Module9=|relative|..\B4XMainPage
+Module8=AuthenticationActivity
+Module9=AvatarHelper
 NumberOfFiles=70
-NumberOfLibraries=21
-NumberOfModules=57
+NumberOfLibraries=22
+NumberOfModules=59
 Version=13.4
 @EndOfDesignText@
 #Region  Project Attributes 
@@ -242,6 +245,7 @@ Version=13.4
 '#BridgeLogger: True
 
 #AdditionalRes: ../icon
+#AdditionalJar: androidx.biometric:biometric
 
 Sub Process_Globals
 	'Public ActionBarHomeClicked As Boolean
@@ -483,7 +487,7 @@ Private Sub IntroContinueLabel_Click
 	AutoAdvanceTimer.Enabled = False
 	IntroVidPlayer.Pause
 	IntroVidPlayer.Release
-	StartActivity(SecondActivity)
+	StartActivity(AuthenticationActivity)
 	Activity.Finish
 End Sub
 
