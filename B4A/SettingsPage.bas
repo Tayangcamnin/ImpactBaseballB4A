@@ -185,8 +185,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsShowScoreScaleB4XSwitch.mBase.Top = ScaleLabelMidY - (SettingsShowScoreScaleB4XSwitch.mBase.Height / 2.0)
 	UiHelper.HorizCenterTwoInParent(SettingsShowScoreScaleLabel, SettingsShowScoreScaleB4XSwitch.mBase)
 	
-	Dim res As String = AuthenticationActivity.Biometric.CanAuthenticate
-	If res = "SUCCESS" Then
+	Dim DeviceSupportedBiometric As String = AuthenticationActivity.Biometric.CanAuthenticate
+	If DeviceSupportedBiometric = "SUCCESS" Then
 		SettingsBiometricPanel.Visible = True
 	Else
 		SettingsBiometricPanel.Visible = False

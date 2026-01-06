@@ -5,8 +5,8 @@ Type=Activity
 Version=13.4
 @EndOfDesignText@
 #Region  Activity Attributes 
-	#FullScreen: False
-	#IncludeTitle: True
+	#FullScreen: True
+	#IncludeTitle: false
 #End Region
 
 
@@ -41,7 +41,7 @@ Sub Activity_Pause (UserClosed As Boolean)
 End Sub
 
 Private Sub CheckUserAuthenticate
-	Dim AuthenticateRequired As Boolean = CanAuthenticate
+	Dim AuthenticateRequired As Boolean =  AppVars.SettingsGetBiometricEnabled
 	If AuthenticateRequired Then
 		Authenticate
 	End If
@@ -50,11 +50,6 @@ End Sub
 
 Private Sub NextActivity
 	StartActivity(SecondActivity)
-End Sub
-
-Private Sub CanAuthenticate As Boolean
-	Dim enabledBiometric As Boolean = AppVars.SettingsGetBiometricEnabled
-	Return enabledBiometric
 End Sub
 
 Private Sub Authenticate
