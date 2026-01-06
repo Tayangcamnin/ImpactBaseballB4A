@@ -65,8 +65,6 @@ Sub Class_Globals
 	
 	Private MC As MediaChooser
 	Private AvatarTempResult As MediaChooserResult = Null
-	' Maximum width or height for avatar images
-	Private Const MAX_DIM As Int = 1024
 	Private Dialog As B4XDialog
 	
 End Sub
@@ -506,7 +504,7 @@ Private Sub DoSave As Boolean
 		xui.MsgboxAsync("Error while saving.", "Error")
 	Else
 		'Save Avatar by athlete id
-		SaveAvatar(AvatarTempResult)
+		Utilities.SaveAvatar(AvatarTempResult)
 		ImpToast.ShowSuccess(Root, "Athlete Saved")
 	End If
 
@@ -553,8 +551,7 @@ Private Sub AthleteEditDeleteLabel_Click
 		ImpLog.LogInfo("AthleteEditPage, Athlete deletion canceled")
 		Return
 	End If
-	
-	DeleteAvatar
+
 	Utilities.AthleteCurrentDeleteFromDb
 	ImpToast.ShowSuccess(Root, "Athlete deleted")
 	B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
@@ -602,113 +599,21 @@ Private Sub OpenGallary
 	End If
 End Sub
 
-Private Sub SaveAvatar(Result As MediaChooserResult)
-	'Sync data to get athlete id
-	Utilities.AthleteCurrentCopyTo(AthleteToEdit)
-	ProcessAndSaveAvatar(Result.MediaDir, Result.MediaFile, GetAvatarFileName)
-End Sub
-
-Private Sub DeleteAvatar
-	If File.Exists(File.DirInternal, GetAvatarFileName) Then
-		File.Delete(File.DirInternal, GetAvatarFileName)
-	End If
-End Sub
-
-Private Sub FixRotationWithoutExif(bmp As Bitmap) As Bitmap
-	'Camera → very large (3000–5000 px)
-	If bmp.Width > bmp.Height And bmp.Width > 3000 Then
-		Return bmp.Rotate(90)
-	End If
-	Return bmp
-End Sub
-
-' Loads an image, resizes it so the longest side is <= MAX_DIM,
-' and saves it to internal storage as a JPEG.
-' Returns True if successful, False if an error occurs.
-Private Sub ProcessAndSaveAvatar(SourceDir As String, SourceFile As String, TargetFile As String) As Boolean
-	Try
-		' Load the original image
-		Dim bmp As Bitmap = LoadBitmap(SourceDir, SourceFile)
-
-		' Safety check: make sure bitmap loaded correctly
-		If bmp.IsInitialized = False Then Return False
-
-		' Fix rotation issue
-		bmp = FixRotationWithoutExif(bmp)
-
-		' Get original dimensions
-		Dim w As Int = bmp.Width
-		Dim h As Int = bmp.Height
-
-		' Resize only if the image is larger than MAX_DIM
-		If w > MAX_DIM Or h > MAX_DIM Then
-
-			' Calculate scale factor while preserving aspect ratio
-			Dim scale As Float
-			If w > h Then
-				scale = MAX_DIM / w
-			Else
-				scale = MAX_DIM / h
-			End If
-
-			' Calculate new dimensions
-			Dim newW As Int = w * scale
-			Dim newH As Int = h * scale
-
-			' Create a new mutable bitmap for the resized image
-			Dim resized As Bitmap
-			resized.InitializeMutable(newW, newH)
-
-			' Draw the original bitmap into the resized bitmap
-			Dim cvs As Canvas
-			cvs.Initialize2(resized)
-
-			' Destination rectangle for drawing
-			Dim r As Rect
-			r.Initialize(0, 0, newW, newH)
-
-			cvs.DrawBitmap(bmp, Null, r)
-
-			' Replace original bitmap with resized version
-			bmp = resized
-		End If
-
-		' Save the processed image to internal storage
-		' JPEG quality 90 is a good balance between quality and file size
-		Dim out As OutputStream = File.OpenOutput(File.DirInternal, TargetFile, False)
-		bmp.WriteToStream(out, 90, "JPEG")
-		out.Close
-
-		' Everything succeeded
-		Return True
-
-	Catch
-		' Log any unexpected error
-		Log(LastException)
-		Return False
-	End Try
-End Sub
-
 Private Sub GetAvatarFromInternal As Bitmap
 	If AvatarTempResult <> Null Then
 		If File.Exists(AvatarTempResult.MediaDir, AvatarTempResult.MediaFile) Then
 			Dim bmp As Bitmap = LoadBitmap(AvatarTempResult.MediaDir, AvatarTempResult.MediaFile)
-			bmp = FixRotationWithoutExif(bmp)
+			bmp = Utilities.FixRotationWithoutExif(bmp)
 			Return bmp
 		End If
 	End If
 	
 	Dim bmp As Bitmap
-	If File.Exists(File.DirInternal, GetAvatarFileName) = False Then 
+	If File.Exists(File.DirInternal, AthleteToEdit.GetAvatarFileName) = False Then 
 		Return bmp
 	End If
-	bmp = LoadBitmap(File.DirInternal, GetAvatarFileName)
+	bmp = LoadBitmap(File.DirInternal, AthleteToEdit.GetAvatarFileName)
 	Return bmp
-End Sub
-
-Private Sub GetAvatarFileName As String
-	Dim AvatarFileName As String = "avatar_" & AthleteToEdit.GetAthleteId & ".jpg"
-	Return AvatarFileName
 End Sub
 
 Private Sub AthleteEditRefreshLabel_Click

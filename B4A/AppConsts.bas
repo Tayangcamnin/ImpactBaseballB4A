@@ -315,4 +315,6 @@ Sub Process_Globals
 	Public PROD_SESS_PER_ATHLETE_ARR()  As Int = Array As Int(800, 800, 1000)
 	Public PROD_TIER_NAME_ARR() As String = Array As String("Silver", "Gold", "Diamond")
 
+	' Maximum width or height for avatar images
+	Public Const MAX_DIM As Int = 1024
 End Sub

@@ -183,6 +183,9 @@ End Sub
 ' athlete in the current athlete list will be removed too.
 ' Returns true if works or false if doesn't
 Public Sub AthleteCurrentDeleteFromDb As Boolean
+	' Delete Avatar first then delete data
+	DeleteAvatar
+	
 	Dim RetVal As Boolean
 	RetVal = DataFactory.GetDataManager().AthleteDeleteForId(CurAthlete.GetAthleteId)
 	If (RetVal) Then
@@ -1475,5 +1478,87 @@ End Sub
 'End Sub
 '
 
+Public Sub SaveAvatar(Result As MediaChooserResult)
+	ProcessAndSaveAvatar(Result.MediaDir, Result.MediaFile, CurAthlete.GetAvatarFileName)
+End Sub
 
+' Loads an image, resizes it so the longest side is <= MAX_DIM,
+' and saves it to internal storage as a JPEG.
+' Returns True if successful, False if an error occurs.
+Private Sub ProcessAndSaveAvatar(SourceDir As String, SourceFile As String, TargetFile As String) As Boolean
+	Try
+		' Load the original image
+		Dim bmp As Bitmap = LoadBitmap(SourceDir, SourceFile)
 
+		' Safety check: make sure bitmap loaded correctly
+		If bmp.IsInitialized = False Then Return False
+
+		' Fix rotation issue
+		bmp = FixRotationWithoutExif(bmp)
+
+		' Get original dimensions
+		Dim w As Int = bmp.Width
+		Dim h As Int = bmp.Height
+
+		' Resize only if the image is larger than MAX_DIM
+		If w > AppConsts.MAX_DIM Or h > AppConsts.MAX_DIM Then
+
+			' Calculate scale factor while preserving aspect ratio
+			Dim scale As Float
+			If w > h Then
+				scale = AppConsts.MAX_DIM / w
+			Else
+				scale = AppConsts.MAX_DIM / h
+			End If
+
+			' Calculate new dimensions
+			Dim newW As Int = w * scale
+			Dim newH As Int = h * scale
+
+			' Create a new mutable bitmap for the resized image
+			Dim resized As Bitmap
+			resized.InitializeMutable(newW, newH)
+
+			' Draw the original bitmap into the resized bitmap
+			Dim cvs As Canvas
+			cvs.Initialize2(resized)
+
+			' Destination rectangle for drawing
+			Dim r As Rect
+			r.Initialize(0, 0, newW, newH)
+
+			cvs.DrawBitmap(bmp, Null, r)
+
+			' Replace original bitmap with resized version
+			bmp = resized
+		End If
+
+		' Save the processed image to internal storage
+		' JPEG quality 90 is a good balance between quality and file size
+		Dim out As OutputStream = File.OpenOutput(File.DirInternal, TargetFile, False)
+		bmp.WriteToStream(out, 90, "JPEG")
+		out.Close
+
+		' Everything succeeded
+		Return True
+
+	Catch
+		' Log any unexpected error
+		Log(LastException)
+		Return False
+	End Try
+End Sub
+
+Public Sub FixRotationWithoutExif(bmp As Bitmap) As Bitmap
+	'Camera → very large (3000–5000 px)
+	If bmp.Width > bmp.Height And bmp.Width > 3000 Then
+		Return bmp.Rotate(90)
+	End If
+	Return bmp
+End Sub
+
+Private Sub DeleteAvatar
+	If File.Exists(File.DirInternal, CurAthlete.GetAvatarFileName) Then
+		File.Delete(File.DirInternal, CurAthlete.GetAvatarFileName)
+	End If
+End Sub
