@@ -806,15 +806,18 @@ Private Sub B4XPage_Appear
 	Else
 		AthDisplay = Ath.GetDisplayText()
 		SetupSessions
-		If (Ath.IsMotionPitching) Then
+		
+		Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
+		Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
+		
+		If File.Exists(File.DirInternal, Ath.GetAvatarFileName) Then
+			Dim bmp As Bitmap = LoadBitmapResize(File.DirInternal, Ath.GetAvatarFileName, imgViewWidth, imgViewHeight, True)
+			MainDashboardProfileB4XImageView.Bitmap = bmp
+		Else If (Ath.IsMotionPitching) Then
 			' resize the profile image to these dimensions
-			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
-			Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
 			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME, imgViewWidth, imgViewHeight, True)
 		Else
 			' resize the profile image to these dimensions
-			Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
-			Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
 			MainDashboardProfileB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, imgViewWidth, imgViewHeight, True)
 		End If
 	End If
