@@ -30,10 +30,11 @@ Sub Activity_Create(FirstTime As Boolean)
 	'Activity.LoadLayout("Layout1")
 	Biometric.Initialize(Me, "Authenticate")
 	CheckUserAuthenticate
+	Activity.Finish
 End Sub
 
 Sub Activity_Resume
-	CheckUserAuthenticate
+	
 End Sub
 
 Sub Activity_Pause (UserClosed As Boolean)

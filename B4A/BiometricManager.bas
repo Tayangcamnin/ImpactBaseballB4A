@@ -14,6 +14,11 @@ Sub Class_Globals
 	Private Executor As Object
 	Private mTarget As Object
 	Private mEventName As String
+	' https://developer.android.com/reference/androidx/biometric/BiometricManager.Authenticators
+	' 255 - Any biometric (e.g. fingerprint, iris, or face) on the device that meets or exceeds the requirements for Class 2 (formerly Weak), as defined by the Android CDD.
+	' 32768 - The non-biometric credential used to secure the device (i.e. PIN, pattern, or password).
+	' 255 | 32768 = 33023 : both above
+	Private AuthenticatorMethods As Int = 33023
 End Sub
 
 Public Sub Initialize (Target As Object, EventName As String)
@@ -33,7 +38,7 @@ Private Sub Executor_Event (MethodName As String, Args() As Object) As Object
 End Sub
 
 Public Sub CanAuthenticate As String
-	Dim v As Int = Manager.RunMethod("canAuthenticate", Null)
+	Dim v As Int = Manager.RunMethod("canAuthenticate", Array(AuthenticatorMethods))
 	Select v
 		Case 1
 			Return "UNAVAILABLE"
@@ -52,9 +57,7 @@ Public Sub Show (Msg As String)
 	Dim PromptInfoBuilder As JavaObject
 	PromptInfoBuilder.InitializeNewInstance("androidx.biometric.BiometricPrompt$PromptInfo$Builder", Null)
 	PromptInfoBuilder.RunMethod("setTitle", Array(Msg))
-	' https://developer.android.com/reference/androidx/biometric/BiometricManager.Authenticators
-	' 255 | 32768 = 33023
-	PromptInfoBuilder.RunMethod("setAllowedAuthenticators", Array(33023))
+	PromptInfoBuilder.RunMethod("setAllowedAuthenticators",Array(AuthenticatorMethods))
 	Dim Ev As JavaObject
 	Ev.InitializeNewInstance(Application.PackageName & ".biometricmanager.BiometricPromptAuthentication", Array(Me))
 	Dim Prompt As JavaObject
