@@ -15,6 +15,7 @@ Sub Class_Globals
 	Private AthleteEditB4XImageView As B4XImageView 'ignore
 	Private AthleteEditSaveButton As Button 'ignore
 	Private AthleteEditB4XImageViewButton As Button 'ignore
+	Private AthleteEditB4XOverlayImageView As B4XImageView 'ignore
 	
 	Private MenuHelper As PageMenuHelper
 	Private AthleteToEdit As Athlete
@@ -65,7 +66,7 @@ Sub Class_Globals
 	
 	Private MC As MediaChooser
 	Private AvatarTempResult As MediaChooserResult = Null
-	Private Dialog As B4XDialog
+	Private rp As RuntimePermissions
 	
 End Sub
 
@@ -143,10 +144,21 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SetupRefreshLabel
 	SetupSaveLabel
 	
-	Dialog.Initialize(Root)
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
+
+Private Sub SetupAthleteOverlayImageButton
+	Dim transparent As ColorDrawable
+	transparent.Initialize(Colors.Transparent, 0)
+	AthleteEditB4XImageViewButton.Background = transparent
+	AthleteEditB4XImageViewButton.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageViewButton.Width/2.0)
+End Sub
+
+Private Sub SetupAthleteCameraOverlayImage
+	AthleteEditB4XOverlayImageView.mBase.Left = (AthleteEditBigPanel.Width/2) + (AthleteEditB4XImageView.mBase.Width/4.0)
+	AthleteEditB4XOverlayImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_CAMERA_OVERLAY_FILENAME , AthleteEditB4XOverlayImageView.mBase.Width, AthleteEditB4XOverlayImageView.mBase.Height, True)
+End Sub
 
 Private Sub SetupAthleteHittingImage
 		AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
@@ -175,11 +187,11 @@ End Sub
 
 Private Sub SetupAthleteImage
 	' Set overlay image button
-	Dim transparent As ColorDrawable
-	transparent.Initialize(Colors.Transparent, 0)
-	AthleteEditB4XImageViewButton.Background = transparent
+	SetupAthleteOverlayImageButton
 	
-	AthleteEditB4XImageView.mBase.Enabled = True
+	' Set overlay image view
+	SetupAthleteCameraOverlayImage
+	
 	UpdateAthleteImageSource
 End Sub
 
@@ -560,22 +572,40 @@ End Sub
 
 Private Sub ShowPhotoOptions
 	MC.Initialize(Me, "mc")
-	File.MakeDir(File.DirInternal, "shared") ' Create folder for FileProvider
+	File.MakeDir(File.DirInternal, "shared")
+
+	Dim sf As Object = xui.Msgbox2Async("Choose the image source.", "Options", "Camera", "Cancel", "Gallary", Null)
 	
-	' Create a menu to let user decide
-	Dim Options As B4XListTemplate
-	Options.Initialize
-	Options.Options = Array("Camera", "Gallery", "Cancel")
-    
-	Wait For (Dialog.ShowTemplate(Options, "", "", "")) Complete (Result As Int)
-    
+	Wait For (sf) Msgbox_Result (Result As Int)
 	If Result = xui.DialogResponse_Positive Then
-		Select Options.SelectedItem
-			Case "Camera"
-				OpenCamera
-			Case "Gallery"
-				OpenGallary
-		End Select
+		RequestCameraPermission
+	Else If Result = xui.DialogResponse_Negative Then
+		OpenGallary
+	Else If Result = xui.DialogResponse_Cancel Then
+		Log("User clicked Cancel!")
+	End If
+End Sub
+
+Private Sub RequestCameraPermission
+	If rp.Check(rp.PERMISSION_CAMERA) = False Then
+		rp.CheckAndRequest(rp.PERMISSION_CAMERA)
+		
+		wait for Activity_PermissionResult(Permission As String, Result As Boolean)
+		If Result=True Then
+			
+		End If
+	Else
+		OpenCamera
+	End If
+End Sub
+
+Sub B4XPage_PermissionResult(Permission As String, Result As Boolean)
+	If Permission = rp.PERMISSION_CAMERA Then
+		If Result Then
+			OpenCamera
+		Else
+			ToastMessageShow("Camera permission denied.", True)
+		End If
 	End If
 End Sub
 
