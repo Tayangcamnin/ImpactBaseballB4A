@@ -24,17 +24,15 @@ End Sub
 
 
 #Extends: androidx.appcompat.app.AppCompatActivity
-
 Sub Activity_Create(FirstTime As Boolean)
 	'Do not forget to load the layout file created with the visual designer. For example:
 	'Activity.LoadLayout("Layout1")
 	Biometric.Initialize(Me, "Authenticate")
 	CheckUserAuthenticate
-	Activity.Finish
 End Sub
 
 Sub Activity_Resume
-	
+
 End Sub
 
 Sub Activity_Pause (UserClosed As Boolean)
@@ -45,15 +43,22 @@ Private Sub CheckUserAuthenticate
 	Dim AuthenticateRequired As Boolean =  AppVars.SettingsGetBiometricEnabled
 	If AuthenticateRequired Then
 		Authenticate
+	Else
+		NextActivity
 	End If
-	NextActivity	
 End Sub
 
 Private Sub NextActivity
 	StartActivity(SecondActivity)
+	Activity.Finish
 End Sub
 
 Private Sub Authenticate
 	Biometric.Show("Authenticate")
 	Wait For Authenticate_Complete (Success As Boolean, ErrorMessage As String)
+	If Success Then
+		NextActivity
+	Else
+		UiHelper.ExitThisApp
+	End If
 End Sub
