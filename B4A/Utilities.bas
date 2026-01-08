@@ -1557,7 +1557,7 @@ Public Sub FixRotationWithoutExif(bmp As Bitmap) As Bitmap
 	Return bmp
 End Sub
 
-Private Sub DeleteAvatar
+Sub DeleteAvatar
 	If File.Exists(File.DirInternal, CurAthlete.GetAvatarFileName) Then
 		File.Delete(File.DirInternal, CurAthlete.GetAvatarFileName)
 	End If

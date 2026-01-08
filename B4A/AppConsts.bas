@@ -72,7 +72,8 @@ Sub Process_Globals
 	Public Const ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME As String = "profile_default_pic_general.png"
 	Public Const ASSETS_DEFAULT_PROFILE_HITTING_FILENAME As String = "profile_default_pic_hitting.png"
 	Public Const ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME As String = "profile_default_pic_pitching.png"
-	Public Const ASSETS_DEFAULT_PROFILE_CAMERA_OVERLAY_FILENAME As String = "profile_camera_overlay.png"
+	Public Const ASSETS_DEFAULT_PROFILE_CAMERA_BUTTON_FILENAME As String = "profile_camera_button.png"
+	Public Const ASSETS_DEFAULT_PROFILE_DEFAULT_BUTTON_FILENAME As String = "profile_default_button.png"
 
 	Public Const ASSETS_COMPANY_NAME_LOGO_BLACK_FILENAME As String = "company_name_logo_black.png"
 	Public Const ASSETS_COMPANY_NAME_LOGO_WHITE_FILENAME As String = "company_name_logo_white.png"

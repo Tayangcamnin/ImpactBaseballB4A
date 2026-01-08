@@ -16,6 +16,11 @@ Sub Class_Globals
 	Private AthleteEditSaveButton As Button 'ignore
 	Private AthleteEditB4XImageViewButton As Button 'ignore
 	Private AthleteEditB4XOverlayImageView As B4XImageView 'ignore
+
+	Private AthleteEditB4XDefaultImageViewButton As Button 'ignore
+	Private AthleteEditB4XDefaultImageView As B4XImageView 'ignore
+	
+	Private UseDefaultImage As Boolean = False
 	
 	Private MenuHelper As PageMenuHelper
 	Private AthleteToEdit As Athlete
@@ -157,7 +162,7 @@ End Sub
 
 Private Sub SetupAthleteCameraOverlayImage
 	AthleteEditB4XOverlayImageView.mBase.Left = (AthleteEditBigPanel.Width/2) + (AthleteEditB4XImageView.mBase.Width/4.0)
-	AthleteEditB4XOverlayImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_CAMERA_OVERLAY_FILENAME , AthleteEditB4XOverlayImageView.mBase.Width, AthleteEditB4XOverlayImageView.mBase.Height, True)
+	AthleteEditB4XOverlayImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_CAMERA_BUTTON_FILENAME , AthleteEditB4XOverlayImageView.mBase.Width, AthleteEditB4XOverlayImageView.mBase.Height, True)
 End Sub
 
 Private Sub SetupAthleteHittingImage
@@ -185,6 +190,15 @@ Sub AthleteEditB4XImageViewButton_Click
 	ShowPhotoOptions
 End Sub
 
+Private Sub SetupDefaultImageButton
+	Dim transparent As ColorDrawable
+	transparent.Initialize(Colors.Transparent, 0)
+	AthleteEditB4XDefaultImageViewButton.Background = transparent
+	AthleteEditB4XDefaultImageViewButton.Left = (AthleteEditBigPanel.Width/2) + (AthleteEditB4XImageView.mBase.Width/2.0) - (AthleteEditB4XDefaultImageView.mBase.Width/2.0)
+	AthleteEditB4XDefaultImageView.mBase.Left = (AthleteEditBigPanel.Width/2) + (AthleteEditB4XImageView.mBase.Width/2.0) - (AthleteEditB4XDefaultImageView.mBase.Width/2.0)
+	AthleteEditB4XDefaultImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_DEFAULT_BUTTON_FILENAME, AthleteEditB4XDefaultImageView.mBase.Width, AthleteEditB4XDefaultImageView.mBase.Height, True)
+End Sub
+
 Private Sub SetupAthleteImage
 	' Set overlay image button
 	SetupAthleteOverlayImageButton
@@ -196,7 +210,7 @@ Private Sub SetupAthleteImage
 End Sub
 
 Private Sub UpdateAthleteImageSource	
-	If GetAvatarFromInternal.IsInitialized Then
+	If GetAvatarFromInternal.IsInitialized And UseDefaultImage == False Then
 		SetupAthleteCustomAvatarImage
 	Else If (AthleteToEdit.IsMotionHitting) Then
 		SetupAthleteHittingImage
@@ -298,6 +312,7 @@ Private Sub AthleteToPage(Src As Athlete)
 		UiHelper.LabelButtonEnable(AthleteEditViewCalibLabel, True)
 	End If
 	SetupAthleteImage
+	SetupDefaultImageButton
 End Sub
 
 ' Copy contents of the page to the destination object
@@ -516,7 +531,12 @@ Private Sub DoSave As Boolean
 		xui.MsgboxAsync("Error while saving.", "Error")
 	Else
 		'Save Avatar by athlete id
-		Utilities.SaveAvatar(AvatarTempResult)
+		If UseDefaultImage Then
+			Utilities.DeleteAvatar
+		Else If AvatarTempResult <> Null Then
+			Utilities.SaveAvatar(AvatarTempResult)
+		End If
+		
 		ImpToast.ShowSuccess(Root, "Athlete Saved")
 	End If
 
@@ -570,6 +590,11 @@ Private Sub AthleteEditDeleteLabel_Click
 	
 End Sub
 
+Private Sub AthleteEditB4XDefaultImageViewButton_Click 
+	UseDefaultImage = True
+	UpdateAthleteImageSource
+End Sub
+
 Private Sub ShowPhotoOptions
 	MC.Initialize(Me, "mc")
 	File.MakeDir(File.DirInternal, "shared")
@@ -614,6 +639,7 @@ Private Sub OpenCamera
 	Wait For (MC.CaptureImage) Complete (Result As MediaChooserResult)
     
 	If Result.Success Then
+		UseDefaultImage = False
 		AvatarTempResult = Result
 		UpdateAthleteImageSource
 	End If
@@ -624,6 +650,7 @@ Private Sub OpenGallary
 	Wait For (MC.ChooseImage(Root)) Complete (Result As MediaChooserResult)
     
 	If Result.Success Then
+		UseDefaultImage = False
 		AvatarTempResult = Result
 		UpdateAthleteImageSource
 	End If
@@ -648,6 +675,8 @@ End Sub
 
 Private Sub AthleteEditRefreshLabel_Click
 	AthleteToPage(AthleteToEdit)
+	AvatarTempResult = Null
+	UpdateAthleteImageSource
 	ImpToast.ShowSuccess(Root, "Page refreshed")
 End Sub
 
