@@ -366,12 +366,10 @@ Public Sub GetExerciseDesc(ExerNameId As String, MaxWidth As Int) As String
 		Dim Width2Col As Int = (MaxWidth / GetDeviceLayoutValues.Scale) * 0.49 'ignore
 
 		Dim ExerDescFileName As String = ExerNameId & "_desc.txt"
-		Dim ExerIconFileName As String = GetExerciseIconFileName(ExerNameId)
-		'Dim ExerIconFileFullPath As String = File.Combine(EXER_PACK_DEST_FULL_PATH, IconFileName)
 
 		If (Not(File.Exists(File.Combine(File.DirInternal, EXER_PACK_DEST_SUB_DIR), ExerDescFileName))) Then
 			'exercise description file not found
-			Return $"[Alignment=Center][img dir="${EXER_PACK_DEST_FULL_PATH}" FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}Exercise description Not found."$
+			Return $"Exercise description Not found."$
 		End If
 		
 		' read exercise description file and replace any of ${WidthXCol} with the values above
@@ -380,7 +378,7 @@ Public Sub GetExerciseDesc(ExerNameId As String, MaxWidth As Int) As String
 		StrFromFile = StrFromFile.Replace("${Width3Col}", Width3Col)
 		StrFromFile = StrFromFile.Replace("${Width2Col}", Width2Col)
 
-		Dim ExerDescStr As String =  $"[Alignment=Center][img dir="${EXER_PACK_DEST_FULL_PATH}" FileName="${ExerIconFileName}" width=128 height=128/][/Alignment]${CRLF}"$ & StrFromFile
+		Dim ExerDescStr As String = StrFromFile
 		Return ExerDescStr
 	Catch
 		ImpLog.LogError("TrainingHelper: GetExerciseDesc failed.")
