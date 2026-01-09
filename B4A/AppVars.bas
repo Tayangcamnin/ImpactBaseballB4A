@@ -93,6 +93,8 @@ Sub Process_Globals
 	Private Const KEY_CALIB_MOVING_AVG_NUM_SAMPLES As String = "CalibNumMovAvgSamples"
 	Private Const KEY_CALIB_ENABLE_MULTIPLIERS As String = "CalibEnableMultipliers"
 	
+	Private Const KEY_BIOMETRIC_ENABLED As String = "BioMetricEnabled"
+	
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -312,6 +314,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_PROMPT_IF_NO_ATHLETE_CALIB, AppConsts.PROMPT_IF_NO_ATHLETE_CALIB_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_MOVING_AVG_NUM_SAMPLES, AppConsts.CALIB_MOVING_AVG_NUM_SAMPLES_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_ENABLE_MULTIPLIERS, AppConsts.CALIB_ENABLE_MULTIPLIERS_DEFAULT)
+	SettingsDefaultMap.Put(KEY_BIOMETRIC_ENABLED, AppConsts.BIOMETRIC_ENABLE_DEFAULT)
 	
 End Sub
 
@@ -498,6 +501,11 @@ End Sub
 ' Sets the Log Level etting.  It will be persisted in settings file
 Public Sub SettingsSetLogToFile(NewVal As Boolean)
 	SettingsSetBoolean(KEY_LOG_TO_FILE, NewVal)
+End Sub
+
+' Gets and returns the current biometric setting
+Public Sub SettingsGetBiometricEnabled As Boolean
+	Return SettingsGetBoolean(KEY_BIOMETRIC_ENABLED)
 End Sub
 
 ''''
@@ -1049,6 +1057,11 @@ End Sub
 ' Sets the status of calibration dir installed
 Public Sub SettingsSetCalibDirInstalled(NewVal As Boolean)
 	SettingsSetBoolean(KEY_CALIB_DIR_INSTALLED, NewVal)
+End Sub
+
+' Sets the biometric switch on/off
+Public Sub SettingsSetBiometricEnabled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_BIOMETRIC_ENABLED, NewVal)
 End Sub
 
 ''''
