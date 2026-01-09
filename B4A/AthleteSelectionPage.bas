@@ -168,8 +168,8 @@ Private Sub GetCSBuilderForAthList(Ath As Athlete) As CSBuilder
 	Dim HeightFactor As Double = AppVars.GetHeightFactorPages
 	'Dim WidthFact As Double = AppVars.GetWidthFactorPages
 
-	Dim ImgWidth As Int = Max(60dip * MinFactor, 45dip)
-	Dim ImgHeight As Int = Max(60dip * MinFactor, 45dip)
+	Dim ImgWidth As Int = Max(120dip * MinFactor, 45dip)
+	Dim ImgHeight As Int = Max(120dip * MinFactor, 45dip)
 	
 	Dim bmp As Bitmap
 	If File.Exists(File.DirInternal, Ath.GetAvatarFileName) Then
