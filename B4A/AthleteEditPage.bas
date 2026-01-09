@@ -196,7 +196,7 @@ Private Sub SetupDefaultImageButton
 	AthleteEditB4XDefaultImageViewButton.Background = transparent
 	AthleteEditB4XDefaultImageViewButton.Left = (AthleteEditBigPanel.Width/2) + (AthleteEditB4XImageView.mBase.Width/2.0) - (AthleteEditB4XDefaultImageView.mBase.Width/2.0)
 	AthleteEditB4XDefaultImageView.mBase.Left = (AthleteEditBigPanel.Width/2) + (AthleteEditB4XImageView.mBase.Width/2.0) - (AthleteEditB4XDefaultImageView.mBase.Width/2.0)
-	AthleteEditB4XDefaultImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_DEFAULT_BUTTON_FILENAME, AthleteEditB4XDefaultImageView.mBase.Width, AthleteEditB4XDefaultImageView.mBase.Height, True)
+	AthleteEditB4XDefaultImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_REMOVE_BUTTON_FILENAME, AthleteEditB4XDefaultImageView.mBase.Width, AthleteEditB4XDefaultImageView.mBase.Height, True)
 End Sub
 
 Private Sub SetupAthleteImage
@@ -210,7 +210,12 @@ Private Sub SetupAthleteImage
 End Sub
 
 Private Sub UpdateAthleteImageSource	
+	AthleteEditB4XDefaultImageView.mBase.Visible = False
+	AthleteEditB4XDefaultImageViewButton.Visible = False
+	
 	If GetAvatarFromInternal.IsInitialized And UseDefaultImage == False Then
+		AthleteEditB4XDefaultImageView.mBase.Visible = True
+		AthleteEditB4XDefaultImageViewButton.Visible = True
 		SetupAthleteCustomAvatarImage
 	Else If (AthleteToEdit.IsMotionHitting) Then
 		SetupAthleteHittingImage
@@ -675,6 +680,7 @@ End Sub
 
 Private Sub AthleteEditRefreshLabel_Click
 	AthleteToPage(AthleteToEdit)
+	UseDefaultImage = False
 	AvatarTempResult = Null
 	UpdateAthleteImageSource
 	ImpToast.ShowSuccess(Root, "Page refreshed")
@@ -700,11 +706,15 @@ Private Sub AthleteEditNicknameFloatText_TextChanged (Old As String, New As Stri
 End Sub
 
 Private Sub EditAthletePitchingB4XRadioButton_Checked
-	SetupAthletePitchingImage
+	If Not(GetAvatarFromInternal.IsInitialized) Or UseDefaultImage Then
+		SetupAthletePitchingImage
+	End If
 End Sub
 
 Private Sub EditAthleteHittingB4XRadioButton_Checked
-	SetupAthleteHittingImage
+	If Not(GetAvatarFromInternal.IsInitialized) Or UseDefaultImage Then
+		SetupAthleteHittingImage
+	End If
 End Sub
 
 Private Sub AthleteEditViewCalibLabel_Click
