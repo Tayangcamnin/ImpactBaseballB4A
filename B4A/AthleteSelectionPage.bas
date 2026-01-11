@@ -171,24 +171,17 @@ Private Sub GetCSBuilderForAthList(Ath As Athlete) As CSBuilder
 	Dim ImgWidth As Int = Max(60dip * MinFactor, 45dip)
 	Dim ImgHeight As Int = Max(60dip * MinFactor, 45dip)
 	
-	Dim bmp As Bitmap
-	If File.Exists(File.DirInternal, Ath.GetAvatarFileName) Then
-		bmp = LoadBitmapResize(File.DirInternal, Ath.GetAvatarFileName, ImgWidth, ImgHeight, True)
+	Dim AssetsImageFileName As String
+	If Ath.IsMotionPitching Then
+		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
 	Else
-		Dim AssetsImageFileName As String
-		If Ath.IsMotionPitching Then
-			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
-		Else
-			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
-		End If
-		
-		bmp = LoadBitmapResize(File.DirAssets, AssetsImageFileName, ImgWidth, ImgHeight, True)
+		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
 	End If
 	
 	Dim csb As CSBuilder
 	csb.Initialize
 
-	csb.Image(bmp, ImgWidth, ImgHeight, True)
+	csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, ImgWidth, ImgHeight, True), ImgWidth, ImgHeight, True)
 	SetTabStopForAthListCSBuilder(csb, ImgWidth + 4dip)
 	csb.VerticalAlign(-15dip * HeightFactor). _
 			Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(AthDispNameTextSize).Append(TAB & Ath.GetLastName & ", " & Ath.GetFirstName). _
