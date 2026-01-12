@@ -47,6 +47,10 @@ Sub Class_Globals
 	Private ExportDoneCallbackObj As Object = Null
 	Private ImportDoneCallbackObj As Object = Null
 	
+	' Athlete profile image name
+	Private Const ATHLETE_PROFILE_IMAGE_NAME As String = "athlete_profile_image.jpg"
+	' Maximum width or height for athlete images
+	Private Const MAX_PROFILE_PIC_DIM As Int = 1024
 End Sub
 
 '''' Subroutines for the DataManager in general
@@ -829,7 +833,127 @@ Public Sub AthleteSaveAppCalibMapForId(AthId As String, AppCalibMap As Map) As B
 	
 End Sub
 
+' Loads an image, resizes it so the longest side is <= MAX_DIM,
+' and saves it to internal storage as a JPEG.
+' Returns True if successful, False if an error occurs.
+Public Sub AthleteSaveProfilePic(AthId As String, SourceDir As String, SourceFile As String)
+	Try
+		' Load the original image
+		Dim bmp As Bitmap = LoadBitmap(SourceDir, SourceFile)
 
+		' Safety check: make sure bitmap loaded correctly
+		If bmp.IsInitialized = False Then Return
+
+		' Fix rotation issue
+		bmp = Utilities.FixRotationWithoutExif(bmp)
+
+		' Get original dimensions
+		Dim bmpWidth As Int = bmp.Width
+		Dim bmpHeight As Int = bmp.Height
+
+		' Resize only if the image is larger than MAX_DIM
+		If bmpWidth > MAX_PROFILE_PIC_DIM Or bmpHeight > MAX_PROFILE_PIC_DIM Then
+
+			' Calculate scale factor while preserving aspect ratio
+			Dim scale As Float
+			If bmpWidth > bmpHeight Then
+				scale = MAX_PROFILE_PIC_DIM / bmpWidth
+			Else
+				scale = MAX_PROFILE_PIC_DIM / bmpHeight
+			End If
+
+			' Calculate new dimensions
+			Dim newWidth As Int = bmpWidth * scale
+			Dim newHeight As Int = bmpHeight * scale
+
+			' Create a new mutable bitmap for the resized image
+			Dim resized As Bitmap
+			resized.InitializeMutable(newWidth, newHeight)
+
+			' Draw the original bitmap into the resized bitmap
+			Dim cvs As Canvas
+			cvs.Initialize2(resized)
+
+			' Destination rectangle for drawing
+			Dim r As Rect
+			r.Initialize(0, 0, newWidth, newHeight)
+
+			cvs.DrawBitmap(bmp, Null, r)
+
+			' Replace original bitmap with resized version
+			bmp = resized
+		End If
+
+		' Save the processed image to internal storage
+		' JPEG quality 90 is a good balance between quality and file size
+		Dim out As OutputStream = File.OpenOutput(DM_BASE_DIR_FULL_PATH & "/" & AthId, ATHLETE_PROFILE_IMAGE_NAME, False)
+		bmp.WriteToStream(out, 90, "JPEG")
+		out.Close
+	Catch
+		' Log any unexpected error
+		Log(LastException)
+	End Try
+End Sub
+
+'-----------------------------------------------------------------
+' Deletes the specified athlete’s profile image from local storage
+' if it exists.
+'-----------------------------------------------------------------
+Public Sub AthleteDeleteProfilePic(AthId As String)
+	If AthleteProfilePicExists(AthId) Then
+		File.Delete(DM_BASE_DIR_FULL_PATH & "/" & AthId, ATHLETE_PROFILE_IMAGE_NAME)
+	End If
+End Sub
+
+'-----------------------------------------------------------------
+' Checks whether a profile picture exists for the specified athlete.
+' Returns True if the profile image file is found; otherwise False.
+'-----------------------------------------------------------------
+Public Sub AthleteProfilePicExists(AthId As String) As Boolean
+	Return File.Exists(DM_BASE_DIR_FULL_PATH & "/" & AthId, ATHLETE_PROFILE_IMAGE_NAME)
+End Sub
+
+'-----------------------------------------------------------------
+' Checks whether a temporary profile picture file exists
+' (e.g. newly captured or selected image).
+' Returns True if the temporary image file exists; otherwise False.
+'-----------------------------------------------------------------
+Public Sub AthleteTempProfilePicExists(TempProfilePic As MediaChooserResult) As Boolean
+	Return File.Exists(TempProfilePic.MediaDir, TempProfilePic.MediaFile)
+End Sub
+
+'-----------------------------------------------------------------
+' Loads and returns the saved profile picture bitmap for the
+' specified athlete.
+' Returns Null if no profile picture exists.
+'-----------------------------------------------------------------
+Public Sub AthleteProfilePicData(AthId As String) As Bitmap
+	If AthleteProfilePicExists(AthId) Then
+		Return LoadBitmap(DM_BASE_DIR_FULL_PATH & "/" & AthId, ATHLETE_PROFILE_IMAGE_NAME)
+	Else
+		Return Null
+	End If
+End Sub
+
+'-----------------------------------------------------------------
+' Loads and returns the temporary profile picture bitmap
+' (e.g. from camera or gallery selection).
+' Returns Null if the temporary image file does not exist.
+'-----------------------------------------------------------------
+Public Sub AthleteTempProfilePicData(TempProfilePic As MediaChooserResult) As Bitmap
+	If AthleteTempProfilePicExists(TempProfilePic) Then
+		Return LoadBitmap(TempProfilePic.MediaDir, TempProfilePic.MediaFile)
+	Else
+		Return Null
+	End If
+End Sub
+
+'-----------------------------------------------------------------
+' Deletes the app calibration map file for the specified athlete.
+' Validates the athlete ID before attempting deletion.
+' Returns True if the file was deleted successfully or did not
+' exist; returns False on validation or deletion failure.
+'-----------------------------------------------------------------
 Public Sub AthleteDeleteAppCalibMapForId(AthId As String) As Boolean
 	If (Not(AthleteIdIsWellFormed(AthId))) Then
 		'  bad athlete ID return false

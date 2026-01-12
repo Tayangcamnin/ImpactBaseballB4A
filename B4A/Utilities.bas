@@ -184,7 +184,7 @@ End Sub
 ' Returns true if works or false if doesn't
 Public Sub AthleteCurrentDeleteFromDb As Boolean
 	' Delete Avatar first then delete data
-	DeleteAvatar
+	AthleteCurrentDeleteProfilePic
 	
 	Dim RetVal As Boolean
 	RetVal = DataFactory.GetDataManager().AthleteDeleteForId(CurAthlete.GetAthleteId)
@@ -204,7 +204,6 @@ Public Sub AthleteCurrentDeleteFromDb As Boolean
 	
 	Return RetVal
 End Sub
-
 
 ' Reads the current athlete's application calibration map if there is one
 ' ReturnEmptyInsteadOfNull specifies if the subroutine should return an empty
@@ -1478,87 +1477,69 @@ End Sub
 'End Sub
 '
 
-Public Sub SaveAvatar(Result As MediaChooserResult)
-	ProcessAndSaveAvatar(Result.MediaDir, Result.MediaFile, CurAthlete.GetAvatarFileName)
+'-----------------------------------------------------------------
+' Processes the selected/captured profile image and saves it as
+' the current athlete’s profile picture in internal storage / DB.
+'-----------------------------------------------------------------
+Public Sub AthleteCurrentSaveProfilePicToDb(Result As MediaChooserResult)
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	DataMgr.AthleteSaveProfilePic(CurAthlete.GetAthleteId, Result.MediaDir, Result.MediaFile)
 End Sub
 
-' Loads an image, resizes it so the longest side is <= MAX_DIM,
-' and saves it to internal storage as a JPEG.
-' Returns True if successful, False if an error occurs.
-Private Sub ProcessAndSaveAvatar(SourceDir As String, SourceFile As String, TargetFile As String) As Boolean
-	Try
-		' Load the original image
-		Dim bmp As Bitmap = LoadBitmap(SourceDir, SourceFile)
-
-		' Safety check: make sure bitmap loaded correctly
-		If bmp.IsInitialized = False Then Return False
-
-		' Fix rotation issue
-		bmp = FixRotationWithoutExif(bmp)
-
-		' Get original dimensions
-		Dim w As Int = bmp.Width
-		Dim h As Int = bmp.Height
-
-		' Resize only if the image is larger than MAX_DIM
-		If w > AppConsts.MAX_DIM Or h > AppConsts.MAX_DIM Then
-
-			' Calculate scale factor while preserving aspect ratio
-			Dim scale As Float
-			If w > h Then
-				scale = AppConsts.MAX_DIM / w
-			Else
-				scale = AppConsts.MAX_DIM / h
-			End If
-
-			' Calculate new dimensions
-			Dim newW As Int = w * scale
-			Dim newH As Int = h * scale
-
-			' Create a new mutable bitmap for the resized image
-			Dim resized As Bitmap
-			resized.InitializeMutable(newW, newH)
-
-			' Draw the original bitmap into the resized bitmap
-			Dim cvs As Canvas
-			cvs.Initialize2(resized)
-
-			' Destination rectangle for drawing
-			Dim r As Rect
-			r.Initialize(0, 0, newW, newH)
-
-			cvs.DrawBitmap(bmp, Null, r)
-
-			' Replace original bitmap with resized version
-			bmp = resized
-		End If
-
-		' Save the processed image to internal storage
-		' JPEG quality 90 is a good balance between quality and file size
-		Dim out As OutputStream = File.OpenOutput(File.DirInternal, TargetFile, False)
-		bmp.WriteToStream(out, 90, "JPEG")
-		out.Close
-
-		' Everything succeeded
-		Return True
-
-	Catch
-		' Log any unexpected error
-		Log(LastException)
-		Return False
-	End Try
-End Sub
-
+'-----------------------------------------------------------------
+' Fixes bitmap rotation for camera images that do not contain
+' reliable EXIF orientation data.
+' Rotates the image 90 degrees if it is a large landscape photo.
+'-----------------------------------------------------------------
 Public Sub FixRotationWithoutExif(bmp As Bitmap) As Bitmap
-	'Camera → very large (3000–5000 px)
+	' Camera → very large (3000–5000 px)
 	If bmp.Width > bmp.Height And bmp.Width > 3000 Then
 		Return bmp.Rotate(90)
 	End If
 	Return bmp
 End Sub
 
-Sub DeleteAvatar
-	If File.Exists(File.DirInternal, CurAthlete.GetAvatarFileName) Then
-		File.Delete(File.DirInternal, CurAthlete.GetAvatarFileName)
+'-----------------------------------------------------------------
+' Deletes the current athlete’s profile picture from storage.
+'-----------------------------------------------------------------
+Sub AthleteCurrentDeleteProfilePic
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	DataMgr.AthleteDeleteProfilePic(CurAthlete.GetAthleteId)
+End Sub
+
+'-----------------------------------------------------------------
+' Checks whether the current athlete has a profile picture saved.
+' Returns True if the profile picture exists; otherwise False.
+'-----------------------------------------------------------------
+Public Sub AthleteCurrentProfilePicExists As Boolean
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	Return DataMgr.AthleteProfilePicExists(CurAthlete.GetAthleteId)
+End Sub
+
+'-----------------------------------------------------------------
+' Loads and returns the athlete avatar bitmap.
+' Priority:
+' 1) Temporary image result (e.g. newly captured or selected photo)
+'    with rotation fixed.
+' 2) Saved avatar image from internal storage.
+' Returns an uninitialized Bitmap if no image is found.
+'-----------------------------------------------------------------
+Public Sub AthleteCurrentProfilePicBitmap(TempProfilePic As MediaChooserResult) As Bitmap
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	
+	If TempProfilePic <> Null Then
+		If DataMgr.AthleteTempProfilePicExists(TempProfilePic) Then
+			Dim bmp As Bitmap = DataMgr.AthleteTempProfilePicData(TempProfilePic)
+			bmp = FixRotationWithoutExif(bmp)
+			Return bmp
+		End If
 	End If
+	
+	Dim bmp As Bitmap
+	If AthleteCurrentProfilePicExists = False Then
+		Return bmp
+	End If
+	
+	bmp = DataMgr.AthleteProfilePicData(CurAthlete.GetAthleteId)
+	Return bmp
 End Sub

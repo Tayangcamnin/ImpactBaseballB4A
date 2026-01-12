@@ -810,8 +810,8 @@ Private Sub B4XPage_Appear
 		Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
 		Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
 		
-		If File.Exists(File.DirInternal, Ath.GetAvatarFileName) Then
-			Dim bmp As Bitmap = LoadBitmapResize(File.DirInternal, Ath.GetAvatarFileName, imgViewWidth, imgViewHeight, True)
+		If Utilities.AthleteCurrentProfilePicExists Then
+			Dim bmp As Bitmap = Utilities.AthleteCurrentProfilePicBitmap(Null)
 			MainDashboardProfileB4XImageView.Bitmap = bmp
 		Else If (Ath.IsMotionPitching) Then
 			' resize the profile image to these dimensions

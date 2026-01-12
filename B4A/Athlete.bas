@@ -240,8 +240,3 @@ End Sub
 Public Sub GetOrgId() As String
 	Return Data.OrgId
 End Sub
-
-Public Sub GetAvatarFileName As String
-	Dim AvatarFileName As String = "avatar_" & GetAthleteId & ".jpg"
-	Return AvatarFileName
-End Sub

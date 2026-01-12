@@ -12,13 +12,13 @@ Sub Class_Globals
 	Private AthleteEditStandardProfilePanel As Panel 'ignore
 	Private AthleteEditHandednessPanel As Panel 'ignore
 	Private EditAthletePositionPanel As Panel 'ignore
+	Private AthleteEditB4XImagePanel As Panel 'ignore
 	Private AthleteEditB4XImageView As B4XImageView 'ignore
 	Private AthleteEditSaveButton As Button 'ignore
-	Private AthleteEditB4XImageViewButton As Button 'ignore
-	Private AthleteEditB4XOverlayImageView As B4XImageView 'ignore
+	Private AthleteEditB4XCameraImageView As B4XImageView 'ignore
 
-	Private AthleteEditB4XDefaultImageViewButton As Button 'ignore
-	Private AthleteEditB4XDefaultImageView As B4XImageView 'ignore
+	Private AthleteEditB4XRemoveImagePanel As Panel 'ignore
+	Private AthleteEditB4XRemoveImageView As B4XImageView 'ignore
 	
 	Private UseDefaultImage As Boolean = False
 	
@@ -69,9 +69,9 @@ Sub Class_Globals
 	
 	Private AthCalibMap As Map
 	
-	Private MC As MediaChooser
-	Private AvatarTempResult As MediaChooserResult = Null
-	Private rp As RuntimePermissions
+	Private ProfilePicMediaChooser As MediaChooser
+	Private ProfilePicTempResult As MediaChooserResult = Null
+	Private CameraRuntimePermission As RuntimePermissions
 	
 End Sub
 
@@ -113,6 +113,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	' Center the image view and set its bitmap
 	SetupAthleteImage
+	SetupRemoveImageButton
 	
 	' setup save button
 	Dim ButDraw As ColorDrawable
@@ -153,70 +154,92 @@ End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
-Private Sub SetupAthleteOverlayImageButton
-	Dim transparent As ColorDrawable
-	transparent.Initialize(Colors.Transparent, 0)
-	AthleteEditB4XImageViewButton.Background = transparent
-	AthleteEditB4XImageViewButton.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageViewButton.Width/2.0)
+'---------------------------------------------
+' Centers the athlete image panel horizontally
+' within its parent container.
+'---------------------------------------------
+Private Sub SetupAthleteImagePanel
+	UiHelper.HorizCenterInParent(AthleteEditB4XImagePanel)
 End Sub
 
-Private Sub SetupAthleteCameraOverlayImage
-	AthleteEditB4XOverlayImageView.mBase.Left = (AthleteEditBigPanel.Width/2) + (AthleteEditB4XImageView.mBase.Width/4.0)
-	AthleteEditB4XOverlayImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_CAMERA_BUTTON_FILENAME , AthleteEditB4XOverlayImageView.mBase.Width, AthleteEditB4XOverlayImageView.mBase.Height, True)
+'------------------------------------------------------------
+' Positions and initializes the camera overlay icon used
+' to change the athlete profile picture.
+'
+' Behavior:
+' - Horizontally offsets the camera icon to the right of
+'   the centered profile image.
+' - Loads and resizes the default camera button bitmap.
+'
+' Notes:
+' - This overlay is for PROFILE PICTURE editing only.
+' - Do NOT use for Avatar (full-body front/back) images.
+'------------------------------------------------------------
+Private Sub SetupAthleteCameraImage
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(AthleteEditB4XCameraImageView.mBase, AthleteEditB4XCameraImageView.mBase.Width/2 + AthleteEditB4XImageView.mBase.Width/4)
+
+	AthleteEditB4XCameraImageView.Bitmap = xui.LoadBitmapResize( _
+		File.DirAssets, _
+		AppConsts.ASSETS_DEFAULT_PROFILE_CAMERA_BUTTON_FILENAME, _
+		AthleteEditB4XCameraImageView.mBase.Width, _
+		AthleteEditB4XCameraImageView.mBase.Height, _
+		True)
 End Sub
 
 Private Sub SetupAthleteHittingImage
-		AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
-		AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
+	UiHelper.HorizCenterInParent(AthleteEditB4XImageView.mBase)
+	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
 End Sub
 
 Private Sub SetupAthletePitchingImage
-	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
+	UiHelper.HorizCenterInParent(AthleteEditB4XImageView.mBase)
 	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)	
 End Sub
 
 Private Sub SetupAthleteGeneralImage
-	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
+	UiHelper.HorizCenterInParent(AthleteEditB4XImageView.mBase)
 	AthleteEditB4XImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_GENERAL_FILENAME, AthleteEditB4XImageView.mBase.Width, AthleteEditB4XImageView.mBase.Height, True)
 End Sub
 
-Private Sub SetupAthleteCustomAvatarImage
-	AthleteEditB4XImageView.mBase.Left = (AthleteEditBigPanel.Width/2) - (AthleteEditB4XImageView.mBase.Width/2.0)
-	AthleteEditB4XImageView.Bitmap = GetAvatarFromInternal
+'----------------------------------------------------------
+' Centers the custom athlete profile image horizontally
+' and loads the avatar image from internal storage.
+'----------------------------------------------------------
+Private Sub SetupAthleteCustomProfileImage
+	UiHelper.HorizCenterInParent(AthleteEditB4XImageView.mBase)
+	AthleteEditB4XImageView.Bitmap = Utilities.AthleteCurrentProfilePicBitmap(ProfilePicTempResult)
 End Sub
 
-Sub AthleteEditB4XImageViewButton_Click
+Sub AthleteEditB4XImagePanel_Click
 	'Shows a dialog to take a photo or select from gallery
 	ShowPhotoOptions
 End Sub
 
-Private Sub SetupDefaultImageButton
+Private Sub SetupRemoveImageButton
 	Dim transparent As ColorDrawable
 	transparent.Initialize(Colors.Transparent, 0)
-	AthleteEditB4XDefaultImageViewButton.Background = transparent
-	AthleteEditB4XDefaultImageViewButton.Left = (AthleteEditBigPanel.Width/2) + (AthleteEditB4XImageView.mBase.Width/2.0) - (AthleteEditB4XDefaultImageView.mBase.Width/2.0)
-	AthleteEditB4XDefaultImageView.mBase.Left = (AthleteEditBigPanel.Width/2) + (AthleteEditB4XImageView.mBase.Width/2.0) - (AthleteEditB4XDefaultImageView.mBase.Width/2.0)
-	AthleteEditB4XDefaultImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_REMOVE_BUTTON_FILENAME, AthleteEditB4XDefaultImageView.mBase.Width, AthleteEditB4XDefaultImageView.mBase.Height, True)
+	AthleteEditB4XRemoveImagePanel.Background = transparent
+	UiHelper.HorizCenterInParentWithOffsetAbsolute(AthleteEditB4XRemoveImagePanel, AthleteEditB4XImageView.mBase.Width/2)
+	UiHelper.HorizCenterInParent(AthleteEditB4XRemoveImageView.mBase)
+	AthleteEditB4XRemoveImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_REMOVE_BUTTON_FILENAME, AthleteEditB4XRemoveImageView.mBase.Width, AthleteEditB4XRemoveImageView.mBase.Height, True)
 End Sub
 
 Private Sub SetupAthleteImage
-	' Set overlay image button
-	SetupAthleteOverlayImageButton
+	' Set image panel
+	SetupAthleteImagePanel
 	
-	' Set overlay image view
-	SetupAthleteCameraOverlayImage
+	' Set Camera image view
+	SetupAthleteCameraImage
 	
 	UpdateAthleteImageSource
 End Sub
 
-Private Sub UpdateAthleteImageSource	
-	AthleteEditB4XDefaultImageView.mBase.Visible = False
-	AthleteEditB4XDefaultImageViewButton.Visible = False
+Private Sub UpdateAthleteImageSource
+	AthleteEditB4XRemoveImagePanel.Visible = False
 	
-	If GetAvatarFromInternal.IsInitialized And UseDefaultImage == False Then
-		AthleteEditB4XDefaultImageView.mBase.Visible = True
-		AthleteEditB4XDefaultImageViewButton.Visible = True
-		SetupAthleteCustomAvatarImage
+	If Utilities.AthleteCurrentProfilePicBitmap(ProfilePicTempResult).IsInitialized And UseDefaultImage == False Then
+		AthleteEditB4XRemoveImagePanel.Visible = True
+		SetupAthleteCustomProfileImage
 	Else If (AthleteToEdit.IsMotionHitting) Then
 		SetupAthleteHittingImage
 	Else If (AthleteToEdit.IsMotionPitching) Then
@@ -290,7 +313,7 @@ Public Sub SetAthleteToEdit(AthToEdit As Athlete)
 	End If
 	AthleteToEdit.AssignFrom(AthToEdit)
 	
-	AvatarTempResult = Null
+	ProfilePicTempResult = Null
 End Sub
 
 ' copy source object instance to the fields on this page
@@ -316,8 +339,9 @@ Private Sub AthleteToPage(Src As Athlete)
 		UiHelper.LabelButtonEnable(AthleteEditClearCalibLabel, True)
 		UiHelper.LabelButtonEnable(AthleteEditViewCalibLabel, True)
 	End If
+	
 	SetupAthleteImage
-	SetupDefaultImageButton
+	
 End Sub
 
 ' Copy contents of the page to the destination object
@@ -537,9 +561,9 @@ Private Sub DoSave As Boolean
 	Else
 		'Save Avatar by athlete id
 		If UseDefaultImage Then
-			Utilities.DeleteAvatar
-		Else If AvatarTempResult <> Null Then
-			Utilities.SaveAvatar(AvatarTempResult)
+			Utilities.AthleteCurrentDeleteProfilePic
+		Else If ProfilePicTempResult <> Null Then
+			Utilities.AthleteCurrentSaveProfilePicToDb(ProfilePicTempResult)
 		End If
 		
 		ImpToast.ShowSuccess(Root, "Athlete Saved")
@@ -595,18 +619,23 @@ Private Sub AthleteEditDeleteLabel_Click
 	
 End Sub
 
-Private Sub AthleteEditB4XDefaultImageViewButton_Click 
+Private Sub AthleteEditB4XRemoveImagePanel_Click
 	UseDefaultImage = True
 	UpdateAthleteImageSource
 End Sub
 
+'-----------------------------------------------------------------
+' Displays a dialog allowing the user to choose a photo source
+' (Camera or Gallery), then handles the selected action.
+'-----------------------------------------------------------------
 Private Sub ShowPhotoOptions
-	MC.Initialize(Me, "mc")
+	ProfilePicMediaChooser.Initialize(Me, "mc")
 	File.MakeDir(File.DirInternal, "shared")
 
-	Dim sf As Object = xui.Msgbox2Async("Choose the image source.", "Options", "Camera", "Cancel", "Gallary", Null)
+	Dim PhotoOptionMsgBox As Object = xui.Msgbox2Async("Choose the image source.", _
+		"Options", "Camera", "Cancel", "Gallary", Null)
 	
-	Wait For (sf) Msgbox_Result (Result As Int)
+	Wait For (PhotoOptionMsgBox) Msgbox_Result (Result As Int)
 	If Result = xui.DialogResponse_Positive Then
 		RequestCameraPermission
 	Else If Result = xui.DialogResponse_Negative Then
@@ -617,8 +646,8 @@ Private Sub ShowPhotoOptions
 End Sub
 
 Private Sub RequestCameraPermission
-	If rp.Check(rp.PERMISSION_CAMERA) = False Then
-		rp.CheckAndRequest(rp.PERMISSION_CAMERA)
+	If CameraRuntimePermission.Check(CameraRuntimePermission.PERMISSION_CAMERA) = False Then
+		CameraRuntimePermission.CheckAndRequest(CameraRuntimePermission.PERMISSION_CAMERA)
 		
 		wait for Activity_PermissionResult(Permission As String, Result As Boolean)
 		If Result=True Then
@@ -630,7 +659,7 @@ Private Sub RequestCameraPermission
 End Sub
 
 Sub B4XPage_PermissionResult(Permission As String, Result As Boolean)
-	If Permission = rp.PERMISSION_CAMERA Then
+	If Permission = CameraRuntimePermission.PERMISSION_CAMERA Then
 		If Result Then
 			OpenCamera
 		Else
@@ -641,47 +670,30 @@ End Sub
 
 Private Sub OpenCamera
 	' Verified method for taking photos
-	Wait For (MC.CaptureImage) Complete (Result As MediaChooserResult)
+	Wait For (ProfilePicMediaChooser.CaptureImage) Complete (Result As MediaChooserResult)
     
 	If Result.Success Then
 		UseDefaultImage = False
-		AvatarTempResult = Result
+		ProfilePicTempResult = Result
 		UpdateAthleteImageSource
 	End If
 End Sub
 
 Private Sub OpenGallary
 	' Verified method for selecting from gallery
-	Wait For (MC.ChooseImage(Root)) Complete (Result As MediaChooserResult)
+	Wait For (ProfilePicMediaChooser.ChooseImage(Root)) Complete (Result As MediaChooserResult)
     
 	If Result.Success Then
 		UseDefaultImage = False
-		AvatarTempResult = Result
+		ProfilePicTempResult = Result
 		UpdateAthleteImageSource
 	End If
-End Sub
-
-Private Sub GetAvatarFromInternal As Bitmap
-	If AvatarTempResult <> Null Then
-		If File.Exists(AvatarTempResult.MediaDir, AvatarTempResult.MediaFile) Then
-			Dim bmp As Bitmap = LoadBitmap(AvatarTempResult.MediaDir, AvatarTempResult.MediaFile)
-			bmp = Utilities.FixRotationWithoutExif(bmp)
-			Return bmp
-		End If
-	End If
-	
-	Dim bmp As Bitmap
-	If File.Exists(File.DirInternal, AthleteToEdit.GetAvatarFileName) = False Then 
-		Return bmp
-	End If
-	bmp = LoadBitmap(File.DirInternal, AthleteToEdit.GetAvatarFileName)
-	Return bmp
 End Sub
 
 Private Sub AthleteEditRefreshLabel_Click
 	AthleteToPage(AthleteToEdit)
 	UseDefaultImage = False
-	AvatarTempResult = Null
+	ProfilePicTempResult = Null
 	UpdateAthleteImageSource
 	ImpToast.ShowSuccess(Root, "Page refreshed")
 End Sub
@@ -706,13 +718,13 @@ Private Sub AthleteEditNicknameFloatText_TextChanged (Old As String, New As Stri
 End Sub
 
 Private Sub EditAthletePitchingB4XRadioButton_Checked
-	If Not(GetAvatarFromInternal.IsInitialized) Or UseDefaultImage Then
+	If Not(Utilities.AthleteCurrentProfilePicBitmap(ProfilePicTempResult).IsInitialized) Or UseDefaultImage Then
 		SetupAthletePitchingImage
 	End If
 End Sub
 
 Private Sub EditAthleteHittingB4XRadioButton_Checked
-	If Not(GetAvatarFromInternal.IsInitialized) Or UseDefaultImage Then
+	If Not(Utilities.AthleteCurrentProfilePicBitmap(ProfilePicTempResult).IsInitialized) Or UseDefaultImage Then
 		SetupAthleteHittingImage
 	End If
 End Sub
