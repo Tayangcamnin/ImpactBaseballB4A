@@ -210,40 +210,75 @@ Private Sub SetupAthleteCustomProfileImage
 	AthleteEditB4XImageView.Bitmap = Utilities.AthleteCurrentProfilePicBitmap(ProfilePicTempResult)
 End Sub
 
+'-----------------------------------------------------------------
+' Handles click on the athlete image panel and shows photo options
+' to take a new photo or select one from the gallery.
+'-----------------------------------------------------------------
 Sub AthleteEditB4XImagePanel_Click
-	'Shows a dialog to take a photo or select from gallery
+	' Shows a dialog to take a photo or select from gallery
 	ShowPhotoOptions
 End Sub
 
+'-----------------------------------------------------------------
+' Initializes and positions the remove-image button overlay,
+' including transparent background and centered layout.
+'-----------------------------------------------------------------
 Private Sub SetupRemoveImageButton
 	Dim transparent As ColorDrawable
 	transparent.Initialize(Colors.Transparent, 0)
 	AthleteEditB4XRemoveImagePanel.Background = transparent
-	UiHelper.HorizCenterInParentWithOffsetAbsolute(AthleteEditB4XRemoveImagePanel, AthleteEditB4XImageView.mBase.Width/2)
+
+	UiHelper.HorizCenterInParentWithOffsetAbsolute( _
+		AthleteEditB4XRemoveImagePanel, _
+		AthleteEditB4XImageView.mBase.Width / 2)
+
 	UiHelper.HorizCenterInParent(AthleteEditB4XRemoveImageView.mBase)
-	AthleteEditB4XRemoveImageView.Bitmap = xui.LoadBitmapResize(File.DirAssets, AppConsts.ASSETS_DEFAULT_PROFILE_REMOVE_BUTTON_FILENAME, AthleteEditB4XRemoveImageView.mBase.Width, AthleteEditB4XRemoveImageView.mBase.Height, True)
+
+	AthleteEditB4XRemoveImageView.Bitmap = _
+		xui.LoadBitmapResize( _
+			File.DirAssets, _
+			AppConsts.ASSETS_DEFAULT_PROFILE_REMOVE_BUTTON_FILENAME, _
+			AthleteEditB4XRemoveImageView.mBase.Width, _
+			AthleteEditB4XRemoveImageView.mBase.Height, _
+			True)
 End Sub
 
+'-----------------------------------------------------------------
+' Initializes the athlete image area, including the image panel,
+' camera overlay, and current image source selection.
+'-----------------------------------------------------------------
 Private Sub SetupAthleteImage
 	' Set image panel
 	SetupAthleteImagePanel
 	
-	' Set Camera image view
+	' Set camera image view
 	SetupAthleteCameraImage
 	
 	UpdateAthleteImageSource
 End Sub
 
+'-----------------------------------------------------------------
+' Updates the athlete image based on the current state:
+' - Custom profile picture (if available and not using default)
+' - Motion-specific image (hitting or pitching)
+' - General default athlete image
+' Also controls visibility of the remove-image button.
+'-----------------------------------------------------------------
 Private Sub UpdateAthleteImageSource
 	AthleteEditB4XRemoveImagePanel.Visible = False
 	
-	If Utilities.AthleteCurrentProfilePicBitmap(ProfilePicTempResult).IsInitialized And UseDefaultImage == False Then
+	If Utilities.AthleteCurrentProfilePicBitmap(ProfilePicTempResult).IsInitialized _
+		And UseDefaultImage == False Then
+
 		AthleteEditB4XRemoveImagePanel.Visible = True
 		SetupAthleteCustomProfileImage
+
 	Else If (AthleteToEdit.IsMotionHitting) Then
 		SetupAthleteHittingImage
+
 	Else If (AthleteToEdit.IsMotionPitching) Then
 		SetupAthletePitchingImage
+
 	Else
 		SetupAthleteGeneralImage
 	End If
@@ -619,6 +654,10 @@ Private Sub AthleteEditDeleteLabel_Click
 	
 End Sub
 
+'-----------------------------------------------------------------
+' Handles click on the remove-image panel by reverting the athlete
+' image to the default and updating the displayed image source.
+'-----------------------------------------------------------------
 Private Sub AthleteEditB4XRemoveImagePanel_Click
 	UseDefaultImage = True
 	UpdateAthleteImageSource
@@ -645,19 +684,28 @@ Private Sub ShowPhotoOptions
 	End If
 End Sub
 
+'-----------------------------------------------------------------
+' Requests camera permission if not already granted.
+' Opens the camera immediately when permission is available.
+'-----------------------------------------------------------------
 Private Sub RequestCameraPermission
 	If CameraRuntimePermission.Check(CameraRuntimePermission.PERMISSION_CAMERA) = False Then
 		CameraRuntimePermission.CheckAndRequest(CameraRuntimePermission.PERMISSION_CAMERA)
-		
-		wait for Activity_PermissionResult(Permission As String, Result As Boolean)
-		If Result=True Then
-			
+
+		Wait For Activity_PermissionResult (Permission As String, Result As Boolean)
+		If Result = True Then
+			' Permission granted – camera will be opened in PermissionResult
 		End If
 	Else
 		OpenCamera
 	End If
 End Sub
 
+'-----------------------------------------------------------------
+' Receives permission results and handles camera permission outcome.
+' Opens the camera when permission is granted, otherwise shows a
+' denial message to the user.
+'-----------------------------------------------------------------
 Sub B4XPage_PermissionResult(Permission As String, Result As Boolean)
 	If Permission = CameraRuntimePermission.PERMISSION_CAMERA Then
 		If Result Then
@@ -668,10 +716,14 @@ Sub B4XPage_PermissionResult(Permission As String, Result As Boolean)
 	End If
 End Sub
 
+'-----------------------------------------------------------------
+' Opens the device camera to capture a profile image.
+' Updates the athlete image when capture is successful.
+'-----------------------------------------------------------------
 Private Sub OpenCamera
 	' Verified method for taking photos
 	Wait For (ProfilePicMediaChooser.CaptureImage) Complete (Result As MediaChooserResult)
-    
+
 	If Result.Success Then
 		UseDefaultImage = False
 		ProfilePicTempResult = Result
@@ -679,10 +731,14 @@ Private Sub OpenCamera
 	End If
 End Sub
 
+'-----------------------------------------------------------------
+' Opens the image gallery to allow the user to select a profile image.
+' Updates the athlete image when selection is successful.
+'-----------------------------------------------------------------
 Private Sub OpenGallary
 	' Verified method for selecting from gallery
 	Wait For (ProfilePicMediaChooser.ChooseImage(Root)) Complete (Result As MediaChooserResult)
-    
+
 	If Result.Success Then
 		UseDefaultImage = False
 		ProfilePicTempResult = Result
