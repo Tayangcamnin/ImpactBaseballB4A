@@ -313,28 +313,28 @@ Public Sub DoActivityCreateFirstTime
 
 	' Intro Tab 1
 	Dim IntroImageFileName1 As String = "company_name_logo_white.png"
-	Dim IntroImageWidth1 As Int = 25%x
+	Dim IntroImageWidth1 As Int = ScaleImageByScreen(25)
 	Dim IntroImage1 As String = $"[Alignment=Center][img FileName="${IntroImageFileName1}" width="${IntroImageWidth1}" /][/Alignment]"$
 	Dim IntroDesc1 As String = $"[Alignment=Center][TextSize=${IntroDescTextSize}]Sports performance platform to help you be the best version of yourself[/TextSize][/Alignment]"$
 	IntroText1 = $"${IntroImage1}${CRLF}${CRLF}${CRLF}${IntroDesc1}"$
 
 	' Intro Tab 2
 	Dim IntroImageFileName2 As String = "intro_metrics.png"
-	Dim IntroImageWidth2 As Int = 10%x
+	Dim IntroImageWidth2 As Int = ScaleImageByScreen(10)
 	Dim IntroImage2 As String = $"[Alignment=Center][img FileName="${IntroImageFileName2}" width="${IntroImageWidth2}" /][/Alignment]"$
 	Dim IntroDesc2 As String = $"[Alignment=Center][TextSize=${IntroTitleTextSize}]Metrics and Heatmap[/TextSize]${CRLF}${CRLF}[TextSize=${IntroDescTextSize}]Manage muscle activation through the heat map analysis as well as heartrate and respiratory rate.[/TextSize][/Alignment]"$
 	IntroText2 = $"${IntroImage2}${CRLF}${CRLF}${IntroDesc2}"$
 	
 	' Intro Tab 3
 	Dim IntroImageFileName3 As String = "intro_smart_core.png"
-	Dim IntroImageWidth3 As Int = 7%x
+	Dim IntroImageWidth3 As Int = ScaleImageByScreen(7)
 	Dim IntroImage3 As String = $"[Alignment=Center][img FileName="${IntroImageFileName3}" width="${IntroImageWidth3}" /][/Alignment]"$
 	Dim IntroDesc3 As String = $"[Alignment=Center][TextSize=${IntroTitleTextSize}]Smart Core Device[/TextSize]${CRLF}${CRLF}[TextSize=${IntroDescTextSize}]Bluetooth EMG sensors that capture muscle activity in realtime to maximuze athletic performance.[/TextSize][/Alignment]"$
 	IntroText3 = $"${IntroImage3}${CRLF}${CRLF}${IntroDesc3}"$
 	
 	' Intro Tab 4
 	Dim IntroImageFileName4 As String = "intro_training.png"
-	Dim IntroImageWidth4 As Int = 7%x
+	Dim IntroImageWidth4 As Int = ScaleImageByScreen(7)
 	Dim IntroImage4 As String = $"[Alignment=Center][img FileName="${IntroImageFileName4}" width="${IntroImageWidth4}" /][/Alignment]"$
 	Dim IntroDesc4 As String = $"[Alignment=Center][TextSize=${IntroTitleTextSize}]Training[/TextSize]${CRLF}${CRLF}[TextSize=${IntroDescTextSize}]Library of curated workouts. Insights on muscle activation to imporove strength and conditioning.[/TextSize][/Alignment]"$
 	IntroText4 = $"${IntroImage4}${CRLF}${CRLF}${IntroDesc4}"$
@@ -485,19 +485,38 @@ Private Sub CheckEula As ResumableSub
 End Sub
 
 Private Sub ScaleText(BaseSize As Float) As Float
-	Dim size As Float = GetDeviceLayoutValues.ApproximateScreenSize
+	Dim s As Float = GetDeviceLayoutValues.ApproximateScreenSize
     
 	Select True
-		Case size < 4.7        ' small phone
-			Return BaseSize * 0.75
-		Case size < 5.5        ' normal phone
-			Return BaseSize * 0.85
-		Case size < 7          ' large phone / small tablet
-			Return BaseSize * 0.95
-		Case size < 9          ' tablet (baseline)
+		Case s < 4.5        ' very small phone
+			Return BaseSize * 0.6
+		Case s < 5.2        ' small phone
+			Return BaseSize * 0.65
+		Case s < 6.0        ' normal phone
+			Return BaseSize * 0.7
+		Case s < 7.0        ' large phone
+			Return BaseSize * 0.8
+		Case s < 9.0        ' tablet (baseline)
 			Return BaseSize
-		Case Else              ' large tablet
-			Return BaseSize * 1.1
+		Case Else           ' large tablet
+			Return BaseSize * 1.05
+	End Select
+End Sub
+
+Private Sub ScaleImageByScreen(BasePercentX As Float) As Int
+	Dim s As Float = GetDeviceLayoutValues.ApproximateScreenSize
+    
+	Select True
+		Case s < 4.5        ' very small phone
+			Return BasePercentX * 0.6 * 100%x / 100
+		Case s < 5.5        ' small phone
+			Return BasePercentX * 0.7 * 100%x / 100
+		Case s < 6.5        ' normal phone
+			Return BasePercentX * 0.8 * 100%x / 100
+		Case s < 9.0        ' tablet (baseline)
+			Return BasePercentX * 100%x / 100
+		Case Else           ' large tablet
+			Return BasePercentX * 1.1 * 100%x / 100
 	End Select
 End Sub
 
