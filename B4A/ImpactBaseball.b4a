@@ -493,13 +493,13 @@ Private Sub ScaleText(BaseSize As Float) As Float
     
 	Select True
 		Case s < 4.5        ' very small phone
-			Return BaseSize * 0.6
-		Case s < 5.2        ' small phone
-			Return BaseSize * 0.65
-		Case s < 6.0        ' normal phone
 			Return BaseSize * 0.7
-		Case s < 7.0        ' large phone
+		Case s < 5.2        ' small phone
+			Return BaseSize * 0.75
+		Case s < 6.0        ' normal phone
 			Return BaseSize * 0.8
+		Case s < 7.0        ' large phone
+			Return BaseSize * 0.85
 		Case s < 9.0        ' tablet (baseline)
 			Return BaseSize
 		Case Else           ' large tablet
