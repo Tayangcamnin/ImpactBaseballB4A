@@ -836,7 +836,11 @@ End Sub
 ' Loads an image, resizes it so the longest side is <= MAX_DIM,
 ' and saves it to internal storage as a JPEG.
 ' Returns True if successful, False if an error occurs.
-Public Sub AthleteSaveProfilePic(AthId As String, SourceDir As String, SourceFile As String)
+Public Sub AthleteSaveProfilePicForId(AthId As String, SourceDir As String, SourceFile As String)
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
+		Return
+	End If
+	
 	Try
 		' Load the original image
 		Dim bmp As Bitmap = LoadBitmap(SourceDir, SourceFile)
@@ -845,7 +849,7 @@ Public Sub AthleteSaveProfilePic(AthId As String, SourceDir As String, SourceFil
 		If bmp.IsInitialized = False Then Return
 
 		' Fix rotation issue
-		bmp = Utilities.FixRotationWithoutExif(bmp)
+		bmp = ImageHelper.FixRotationWithoutExif(bmp)
 
 		' Get original dimensions
 		Dim bmpWidth As Int = bmp.Width
@@ -886,7 +890,8 @@ Public Sub AthleteSaveProfilePic(AthId As String, SourceDir As String, SourceFil
 
 		' Save the processed image to internal storage
 		' JPEG quality 90 is a good balance between quality and file size
-		Dim out As OutputStream = File.OpenOutput(DM_BASE_DIR_FULL_PATH & "/" & AthId, ATHLETE_PROFILE_IMAGE_NAME, False)
+		Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+		Dim out As OutputStream = File.OpenOutput(AthDirFullPath, ATHLETE_PROFILE_IMAGE_NAME, False)
 		bmp.WriteToStream(out, 90, "JPEG")
 		out.Close
 	Catch
@@ -899,9 +904,14 @@ End Sub
 ' Deletes the specified athlete’s profile image from local storage
 ' if it exists.
 '-----------------------------------------------------------------
-Public Sub AthleteDeleteProfilePic(AthId As String)
-	If AthleteProfilePicExists(AthId) Then
-		File.Delete(DM_BASE_DIR_FULL_PATH & "/" & AthId, ATHLETE_PROFILE_IMAGE_NAME)
+Public Sub AthleteDeleteProfilePicForId(AthId As String)
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
+		Return
+	End If
+	
+	If AthleteProfilePicExistsForId(AthId) Then
+		Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+		File.Delete(AthDirFullPath, ATHLETE_PROFILE_IMAGE_NAME)
 	End If
 End Sub
 
@@ -909,18 +919,16 @@ End Sub
 ' Checks whether a profile picture exists for the specified athlete.
 ' Returns True if the profile image file is found; otherwise False.
 '-----------------------------------------------------------------
-Public Sub AthleteProfilePicExists(AthId As String) As Boolean
-	Return File.Exists(DM_BASE_DIR_FULL_PATH & "/" & AthId, ATHLETE_PROFILE_IMAGE_NAME)
+Public Sub AthleteProfilePicExistsForId(AthId As String) As Boolean
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
+		Return False
+	End If
+	
+	Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+	Return File.Exists(AthDirFullPath, ATHLETE_PROFILE_IMAGE_NAME)
 End Sub
 
-'-----------------------------------------------------------------
-' Checks whether a temporary profile picture file exists
-' (e.g. newly captured or selected image).
-' Returns True if the temporary image file exists; otherwise False.
-'-----------------------------------------------------------------
-Public Sub AthleteTempProfilePicExists(TempProfilePic As MediaChooserResult) As Boolean
-	Return File.Exists(TempProfilePic.MediaDir, TempProfilePic.MediaFile)
-End Sub
+
 
 '-----------------------------------------------------------------
 ' Loads and returns the saved profile picture bitmap for the
@@ -928,21 +936,13 @@ End Sub
 ' Returns Null if no profile picture exists.
 '-----------------------------------------------------------------
 Public Sub AthleteProfilePicData(AthId As String) As Bitmap
-	If AthleteProfilePicExists(AthId) Then
-		Return LoadBitmap(DM_BASE_DIR_FULL_PATH & "/" & AthId, ATHLETE_PROFILE_IMAGE_NAME)
-	Else
+	If (Not(AthleteIdIsWellFormed(AthId))) Then
 		Return Null
 	End If
-End Sub
-
-'-----------------------------------------------------------------
-' Loads and returns the temporary profile picture bitmap
-' (e.g. from camera or gallery selection).
-' Returns Null if the temporary image file does not exist.
-'-----------------------------------------------------------------
-Public Sub AthleteTempProfilePicData(TempProfilePic As MediaChooserResult) As Bitmap
-	If AthleteTempProfilePicExists(TempProfilePic) Then
-		Return LoadBitmap(TempProfilePic.MediaDir, TempProfilePic.MediaFile)
+	
+	If AthleteProfilePicExistsForId(AthId) Then
+		Dim AthDirFullPath As String = AthleteGetDirFullPathForId(AthId)
+		Return LoadBitmap(AthDirFullPath, ATHLETE_PROFILE_IMAGE_NAME)
 	Else
 		Return Null
 	End If

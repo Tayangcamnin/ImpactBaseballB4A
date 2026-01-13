@@ -183,9 +183,6 @@ End Sub
 ' athlete in the current athlete list will be removed too.
 ' Returns true if works or false if doesn't
 Public Sub AthleteCurrentDeleteFromDb As Boolean
-	' Delete Avatar first then delete data
-	AthleteCurrentDeleteProfilePic
-	
 	Dim RetVal As Boolean
 	RetVal = DataFactory.GetDataManager().AthleteDeleteForId(CurAthlete.GetAthleteId)
 	If (RetVal) Then
@@ -1483,20 +1480,7 @@ End Sub
 '-----------------------------------------------------------------
 Public Sub AthleteCurrentSaveProfilePicToDb(Result As MediaChooserResult)
 	Dim DataMgr As DataManager = DataFactory.GetDataManager
-	DataMgr.AthleteSaveProfilePic(CurAthlete.GetAthleteId, Result.MediaDir, Result.MediaFile)
-End Sub
-
-'-----------------------------------------------------------------
-' Fixes bitmap rotation for camera images that do not contain
-' reliable EXIF orientation data.
-' Rotates the image 90 degrees if it is a large landscape photo.
-'-----------------------------------------------------------------
-Public Sub FixRotationWithoutExif(bmp As Bitmap) As Bitmap
-	' Camera → very large (3000–5000 px)
-	If bmp.Width > bmp.Height And bmp.Width > 3000 Then
-		Return bmp.Rotate(90)
-	End If
-	Return bmp
+	DataMgr.AthleteSaveProfilePicForId(CurAthlete.GetAthleteId, Result.MediaDir, Result.MediaFile)
 End Sub
 
 '-----------------------------------------------------------------
@@ -1504,7 +1488,7 @@ End Sub
 '-----------------------------------------------------------------
 Sub AthleteCurrentDeleteProfilePic
 	Dim DataMgr As DataManager = DataFactory.GetDataManager
-	DataMgr.AthleteDeleteProfilePic(CurAthlete.GetAthleteId)
+	DataMgr.AthleteDeleteProfilePicForId(CurAthlete.GetAthleteId)
 End Sub
 
 '-----------------------------------------------------------------
@@ -1513,7 +1497,7 @@ End Sub
 '-----------------------------------------------------------------
 Public Sub AthleteCurrentProfilePicExists As Boolean
 	Dim DataMgr As DataManager = DataFactory.GetDataManager
-	Return DataMgr.AthleteProfilePicExists(CurAthlete.GetAthleteId)
+	Return DataMgr.AthleteProfilePicExistsForId(CurAthlete.GetAthleteId)
 End Sub
 
 '-----------------------------------------------------------------
@@ -1528,9 +1512,9 @@ Public Sub AthleteCurrentProfilePicBitmap(TempProfilePic As MediaChooserResult) 
 	Dim DataMgr As DataManager = DataFactory.GetDataManager
 	
 	If TempProfilePic <> Null Then
-		If DataMgr.AthleteTempProfilePicExists(TempProfilePic) Then
-			Dim bmp As Bitmap = DataMgr.AthleteTempProfilePicData(TempProfilePic)
-			bmp = FixRotationWithoutExif(bmp)
+		If ImageHelper.CheckTempProfilePicExistsForMediaChooserResult(TempProfilePic) Then
+			Dim bmp As Bitmap = ImageHelper.GetTempProfilePicDataForMediaChooserResult(TempProfilePic)
+			bmp = ImageHelper.FixRotationWithoutExif(bmp)
 			Return bmp
 		End If
 	End If
