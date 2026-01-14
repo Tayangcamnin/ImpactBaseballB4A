@@ -374,15 +374,24 @@ End Sub
 Sub OpenCamera (front As Boolean)
 
 	RunPerm.CheckAndRequest(RunPerm.PERMISSION_CAMERA)
-	RunPerm.CheckAndRequest(RunPerm.PERMISSION_RECORD_AUDIO)
-	
 	Wait For B4XPage_PermissionResult (Permission As String, Result As Boolean)
 	If Result = False Then
 		ImpLog.LogError("OpenCamera, did not get PERMISSION_CAMERA")
-		ImpToast.ShowError(Root, "No permission!")
+		ImpToast.ShowError(Root, "No Camera permission!")
 		Return
 	End If
 	ImpLog.LogInfo("Did get PERMISSION_CAMERA")
+	
+	
+	RunPerm.CheckAndRequest(RunPerm.PERMISSION_RECORD_AUDIO)
+	Wait For B4XPage_PermissionResult (Permission As String, Result As Boolean)
+	If Result = False Then
+		ImpLog.LogError("OpenCamera, did not get PERMISSION_RECORD_AUDIO")
+		ImpToast.ShowError(Root, "No Audio permission!")
+		Return
+	End If
+	ImpLog.LogInfo("Did get PERMISSION_RECORD_AUDIO")
+	
 	
 	Wait For (Cam.OpenCamera(front)) Complete (TaskIndex As Int)
 	If TaskIndex > 0 Then
