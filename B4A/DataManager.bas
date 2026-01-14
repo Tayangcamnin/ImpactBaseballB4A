@@ -935,7 +935,7 @@ End Sub
 ' specified athlete.
 ' Returns Null if no profile picture exists.
 '-----------------------------------------------------------------
-Public Sub AthleteProfilePicData(AthId As String) As Bitmap
+Public Sub AthleteProfilePicDataForId(AthId As String) As Bitmap
 	If (Not(AthleteIdIsWellFormed(AthId))) Then
 		Return Null
 	End If

@@ -1524,6 +1524,6 @@ Public Sub AthleteCurrentProfilePicBitmap(TempProfilePic As MediaChooserResult) 
 		Return bmp
 	End If
 	
-	bmp = DataMgr.AthleteProfilePicData(CurAthlete.GetAthleteId)
+	bmp = DataMgr.AthleteProfilePicDataForId(CurAthlete.GetAthleteId)
 	Return bmp
 End Sub
