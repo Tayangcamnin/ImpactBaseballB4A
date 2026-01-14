@@ -399,25 +399,25 @@ Public Sub LoadIntro
 	IntroTabStrip.LoadLayout("IntroTabPanel1Layout", "1")
 	IntroBBCodeView1.TextEngine.Initialize(IntroTabPanel1)
 	IntroBBCodeView1.Text = IntroText1
-	SetBBCodeCenterVerticalPosition(IntroBBCodeView1)
+	UiHelper.SetBBCodeCenterVerticalPosition(IntroBBCodeView1)
 	
 	' Tab 2
 	IntroTabStrip.LoadLayout("IntroTabPanel2Layout", "2")
 	IntroBBCodeView2.TextEngine.Initialize(IntroTabPanel2)
 	IntroBBCodeView2.Text = IntroText2
-	SetBBCodeCenterVerticalPosition(IntroBBCodeView2)
+	UiHelper.SetBBCodeCenterVerticalPosition(IntroBBCodeView2)
 	
 	' Tab 3
 	IntroTabStrip.LoadLayout("IntroTabPanel3Layout", "3")
 	IntroBBCodeView3.TextEngine.Initialize(IntroTabPanel3)
 	IntroBBCodeView3.Text = IntroText3
-	SetBBCodeCenterVerticalPosition(IntroBBCodeView3)
+	UiHelper.SetBBCodeCenterVerticalPosition(IntroBBCodeView3)
 
 	' Tab 4
 	IntroTabStrip.LoadLayout("IntroTabPanel4Layout", "4")
 	IntroBBCodeView4.TextEngine.Initialize(IntroTabPanel4)
 	IntroBBCodeView4.Text = IntroText4
-	SetBBCodeCenterVerticalPosition(IntroBBCodeView4)
+	UiHelper.SetBBCodeCenterVerticalPosition(IntroBBCodeView4)
 
 	Dim xui As XUI
 	IntroVideoMaskPanel.SetBackgroundImage(xui.LoadBitmapResize(File.DirAssets, "intro_mask.png", IntroVideoPanel.Width, IntroVideoPanel.Height, False))
@@ -598,15 +598,4 @@ Private Sub IntroMuteOnOffLabel_Click
 		Return
 	End If
 	ToggleMute
-End Sub
-
-Private Sub SetBBCodeCenterVerticalPosition(BBCodeView As BBCodeView)
-	If BBCodeView.Paragraph.IsInitialized Then
-		Dim ContentHeight As Int = Min(BBCodeView.Paragraph.Height / BBCodeView.TextEngine.mScale + BBCodeView.Padding.Top + BBCodeView.Padding.Bottom, BBCodeView.mBase.Height)
-		Dim mParent As B4XView = BBCodeView.mBase.Parent
-		BBCodeView.mBase.Height = ContentHeight
-		If mParent.IsInitialized Then
-			BBCodeView.mBase.Top = mParent.Height / 2 - ContentHeight / 2
-		End If
-	End If
 End Sub

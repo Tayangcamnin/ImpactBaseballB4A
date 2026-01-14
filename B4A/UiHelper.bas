@@ -249,3 +249,18 @@ Public Sub ExitThisApp
 	jo.RunMethod("finishAndRemoveTask", Null)
 End Sub
 
+' Vertically centers a BBCodeView within its parent based on its rendered content height.
+' The method recalculates the view height from the paragraph content and padding,
+' then adjusts the Top position so the BBCodeView is centered vertically.
+'
+' View - The BBCodeView instance to be resized and vertically centered.
+Public Sub SetBBCodeCenterVerticalPosition(View As BBCodeView)
+	If View.Paragraph.IsInitialized Then
+		Dim ContentHeight As Int = Min(View.Paragraph.Height / View.TextEngine.mScale + View.Padding.Top + View.Padding.Bottom, View.mBase.Height)
+		Dim mParent As B4XView = View.mBase.Parent
+		View.mBase.Height = ContentHeight
+		If mParent.IsInitialized Then
+			View.mBase.Top = mParent.Height / 2 - ContentHeight / 2
+		End If
+	End If
+End Sub
