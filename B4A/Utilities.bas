@@ -202,7 +202,6 @@ Public Sub AthleteCurrentDeleteFromDb As Boolean
 	Return RetVal
 End Sub
 
-
 ' Reads the current athlete's application calibration map if there is one
 ' ReturnEmptyInsteadOfNull specifies if the subroutine should return an empty
 '    Map instead of Null if there was an error such as no map found or invalid format.
@@ -1475,5 +1474,56 @@ End Sub
 'End Sub
 '
 
+'-----------------------------------------------------------------
+' Processes the selected/captured profile image and saves it as
+' the current athlete’s profile picture in internal storage / DB.
+'-----------------------------------------------------------------
+Public Sub AthleteCurrentSaveProfilePicToDb(Result As MediaChooserResult)
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	DataMgr.AthleteSaveProfilePicForId(CurAthlete.GetAthleteId, Result.MediaDir, Result.MediaFile)
+End Sub
 
+'-----------------------------------------------------------------
+' Deletes the current athlete’s profile picture from storage.
+'-----------------------------------------------------------------
+Sub AthleteCurrentDeleteProfilePic
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	DataMgr.AthleteDeleteProfilePicForId(CurAthlete.GetAthleteId)
+End Sub
 
+'-----------------------------------------------------------------
+' Checks whether the current athlete has a profile picture saved.
+' Returns True if the profile picture exists; otherwise False.
+'-----------------------------------------------------------------
+Public Sub AthleteCurrentProfilePicExists As Boolean
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	Return DataMgr.AthleteProfilePicExistsForId(CurAthlete.GetAthleteId)
+End Sub
+
+'-----------------------------------------------------------------
+' Loads and returns the athlete avatar bitmap.
+' Priority:
+' 1) Temporary image result (e.g. newly captured or selected photo)
+'    with rotation fixed.
+' 2) Saved avatar image from internal storage.
+' Returns an uninitialized Bitmap if no image is found.
+'-----------------------------------------------------------------
+Public Sub AthleteCurrentProfilePicBitmap(TempProfilePic As MediaChooserResult) As Bitmap
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	
+	If TempProfilePic <> Null Then
+		If ImageHelper.CheckTempProfilePicExistsForMediaChooserResult(TempProfilePic) Then
+			Dim bmp As Bitmap = ImageHelper.GetTempProfilePicDataForMediaChooserResult(TempProfilePic)
+			bmp = ImageHelper.FixRotationWithoutExif(bmp)
+			Return bmp
+		End If
+	End If
+	
+	Dim bmp As Bitmap
+	If AthleteCurrentProfilePicExists = False Then
+		Return bmp
+	End If
+	
+	bmp = DataMgr.AthleteProfilePicDataForId(CurAthlete.GetAthleteId)
+	Return bmp
+End Sub

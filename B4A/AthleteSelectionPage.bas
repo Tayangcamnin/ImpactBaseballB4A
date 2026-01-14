@@ -177,11 +177,10 @@ Private Sub GetCSBuilderForAthList(Ath As Athlete) As CSBuilder
 	Else
 		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
 	End If
-		
+	
 	Dim csb As CSBuilder
 	csb.Initialize
-	
-	
+
 	csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, ImgWidth, ImgHeight, True), ImgWidth, ImgHeight, True)
 	SetTabStopForAthListCSBuilder(csb, ImgWidth + 4dip)
 	csb.VerticalAlign(-15dip * HeightFactor). _
