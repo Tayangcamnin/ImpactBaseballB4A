@@ -314,32 +314,35 @@ End Sub
 
 Public Sub DoActivityCreateFirstTime
 
+	Dim IntroTitleTextSize As Int = ScaleText(25)
+	Dim IntroDescTextSize As Int = ScaleText(14)
+
 	' Intro Tab 1
 	Dim IntroImageFileName1 As String = "company_name_logo_white.png"
-	Dim IntroImageWidth1 As Int = 25%x
+	Dim IntroImageWidth1 As Int = ScaleImageByScreen(25)
 	Dim IntroImage1 As String = $"[Alignment=Center][img FileName="${IntroImageFileName1}" width="${IntroImageWidth1}" /][/Alignment]"$
-	Dim IntroDesc1 As String = $"[Alignment=Center]Sports performance platform to help you be the best version of yourself[/Alignment]"$
+	Dim IntroDesc1 As String = $"[Alignment=Center][TextSize=${IntroDescTextSize}]Sports performance platform to help you be the best version of yourself[/TextSize][/Alignment]"$
 	IntroText1 = $"${IntroImage1}${CRLF}${CRLF}${CRLF}${IntroDesc1}"$
 
 	' Intro Tab 2
 	Dim IntroImageFileName2 As String = "intro_metrics.png"
-	Dim IntroImageWidth2 As Int = 10%x
+	Dim IntroImageWidth2 As Int = ScaleImageByScreen(10)
 	Dim IntroImage2 As String = $"[Alignment=Center][img FileName="${IntroImageFileName2}" width="${IntroImageWidth2}" /][/Alignment]"$
-	Dim IntroDesc2 As String = $"[Alignment=Center][TextSize=25]Metrics and Heatmap[/TextSize]${CRLF}${CRLF}Manage muscle activation through the heat map analysis as well as heartrate and respiratory rate.[/Alignment]"$
+	Dim IntroDesc2 As String = $"[Alignment=Center][TextSize=${IntroTitleTextSize}]Metrics and Heatmap[/TextSize]${CRLF}${CRLF}[TextSize=${IntroDescTextSize}]Manage muscle activation through the heat map analysis as well as heartrate and respiratory rate.[/TextSize][/Alignment]"$
 	IntroText2 = $"${IntroImage2}${CRLF}${CRLF}${IntroDesc2}"$
 	
 	' Intro Tab 3
 	Dim IntroImageFileName3 As String = "intro_smart_core.png"
-	Dim IntroImageWidth3 As Int = 7%x
+	Dim IntroImageWidth3 As Int = ScaleImageByScreen(7)
 	Dim IntroImage3 As String = $"[Alignment=Center][img FileName="${IntroImageFileName3}" width="${IntroImageWidth3}" /][/Alignment]"$
-	Dim IntroDesc3 As String = $"[Alignment=Center][TextSize=25]Smart Core Device[/TextSize]${CRLF}${CRLF}Bluetooth EMG sensors that capture muscle activity in realtime to maximuze athletic performance.[/Alignment]"$
+	Dim IntroDesc3 As String = $"[Alignment=Center][TextSize=${IntroTitleTextSize}]Smart Core Device[/TextSize]${CRLF}${CRLF}[TextSize=${IntroDescTextSize}]Bluetooth EMG sensors that capture muscle activity in realtime to maximuze athletic performance.[/TextSize][/Alignment]"$
 	IntroText3 = $"${IntroImage3}${CRLF}${CRLF}${IntroDesc3}"$
 	
 	' Intro Tab 4
 	Dim IntroImageFileName4 As String = "intro_training.png"
-	Dim IntroImageWidth4 As Int = 7%x
+	Dim IntroImageWidth4 As Int = ScaleImageByScreen(7)
 	Dim IntroImage4 As String = $"[Alignment=Center][img FileName="${IntroImageFileName4}" width="${IntroImageWidth4}" /][/Alignment]"$
-	Dim IntroDesc4 As String = $"[Alignment=Center][TextSize=25]Training[/TextSize]${CRLF}${CRLF}Library of curated workouts. Insights on muscle activation to imporove strength and conditioning.[/Alignment]"$
+	Dim IntroDesc4 As String = $"[Alignment=Center][TextSize=${IntroTitleTextSize}]Training[/TextSize]${CRLF}${CRLF}[TextSize=${IntroDescTextSize}]Library of curated workouts. Insights on muscle activation to imporove strength and conditioning.[/TextSize][/Alignment]"$
 	IntroText4 = $"${IntroImage4}${CRLF}${CRLF}${IntroDesc4}"$
 
 End Sub
@@ -402,21 +405,25 @@ Public Sub LoadIntro
 	IntroTabStrip.LoadLayout("IntroTabPanel1Layout", "1")
 	IntroBBCodeView1.TextEngine.Initialize(IntroTabPanel1)
 	IntroBBCodeView1.Text = IntroText1
+	UiHelper.SetBBCodeCenterVerticalPosition(IntroBBCodeView1)
 	
 	' Tab 2
 	IntroTabStrip.LoadLayout("IntroTabPanel2Layout", "2")
 	IntroBBCodeView2.TextEngine.Initialize(IntroTabPanel2)
 	IntroBBCodeView2.Text = IntroText2
+	UiHelper.SetBBCodeCenterVerticalPosition(IntroBBCodeView2)
 	
 	' Tab 3
 	IntroTabStrip.LoadLayout("IntroTabPanel3Layout", "3")
 	IntroBBCodeView3.TextEngine.Initialize(IntroTabPanel3)
 	IntroBBCodeView3.Text = IntroText3
+	UiHelper.SetBBCodeCenterVerticalPosition(IntroBBCodeView3)
 
 	' Tab 4
 	IntroTabStrip.LoadLayout("IntroTabPanel4Layout", "4")
 	IntroBBCodeView4.TextEngine.Initialize(IntroTabPanel4)
 	IntroBBCodeView4.Text = IntroText4
+	UiHelper.SetBBCodeCenterVerticalPosition(IntroBBCodeView4)
 
 	Dim xui As XUI
 	IntroVideoMaskPanel.SetBackgroundImage(xui.LoadBitmapResize(File.DirAssets, "intro_mask.png", IntroVideoPanel.Width, IntroVideoPanel.Height, False))
@@ -487,6 +494,52 @@ Private Sub CheckEula As ResumableSub
 
 End Sub
 
+' Scales a base text size according to the device's approximate screen size.
+' Designed to provide consistent text readability across phones and tablets.
+'
+' BaseSize - The original text size (in sp) used as the baseline.
+' Returns  - The scaled text size adjusted for the current device.
+Private Sub ScaleText(BaseSize As Float) As Float
+	Dim ScreenSize As Float = GetDeviceLayoutValues.ApproximateScreenSize
+    
+	Select True
+		Case ScreenSize < 4.5        ' very small phone
+			Return BaseSize * 0.7
+		Case ScreenSize < 5.2        ' small phone
+			Return BaseSize * 0.75
+		Case ScreenSize < 6.0        ' normal phone
+			Return BaseSize * 0.8
+		Case ScreenSize < 7.0        ' large phone
+			Return BaseSize * 0.85
+		Case ScreenSize < 9.0        ' tablet (baseline)
+			Return BaseSize
+		Case Else           ' large tablet
+			Return BaseSize * 1.05
+	End Select
+End Sub
+
+' Scales an image width based on the device's approximate screen size.
+' The input value represents a base percentage of the screen width (%x),
+' which is adjusted to keep images visually balanced across devices.
+'
+' BasePercentX - The base width of the image as a percentage of screen width.
+' Returns      - The scaled image width in pixels.
+Private Sub ScaleImageByScreen(BasePercentX As Float) As Int
+	Dim ScreenSize As Float = GetDeviceLayoutValues.ApproximateScreenSize
+    
+	Select True
+		Case ScreenSize < 4.5        ' very small phone
+			Return BasePercentX * 0.6 * 100%x / 100
+		Case ScreenSize < 5.5        ' small phone
+			Return BasePercentX * 0.7 * 100%x / 100
+		Case ScreenSize < 6.5        ' normal phone
+			Return BasePercentX * 0.8 * 100%x / 100
+		Case ScreenSize < 9.0        ' tablet (baseline)
+			Return BasePercentX * 100%x / 100
+		Case Else           ' large tablet
+			Return BasePercentX * 1.1 * 100%x / 100
+	End Select
+End Sub
 
 ' Continue button on intro clicked
 Private Sub IntroContinueLabel_Click
