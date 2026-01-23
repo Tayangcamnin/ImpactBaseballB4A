@@ -48,6 +48,7 @@ Sub Class_Globals
 
 	Private MainDashboardVersionLabel As Label 'ignore
 	Private MainDashboardGreetingLabel As Label 'ignore
+	Private MainDashboardProfileB4XImagePanel As Panel 'ignore
 	Private MainDashboardProfileB4XImageView As B4XImageView 'ignore
 	
 	Private LastRecordedSessionButton As Button 'ignore
@@ -807,6 +808,9 @@ Private Sub B4XPage_Appear
 		AthDisplay = Ath.GetDisplayText()
 		SetupSessions
 		
+		' Setup profile pic border
+		SetupProfilePicBorder
+		
 		Dim imgViewWidth As Int = MainDashboardProfileB4XImageView.mBase.Width
 		Dim imgViewHeight As Int = MainDashboardProfileB4XImageView.mBase.Height
 		
@@ -1132,3 +1136,34 @@ Public Sub logBodyData
 	LogBleMainVerbose("BR2 = " & CI_CoreInterface.br2)
 End Sub
 
+'-----------------------------------------------
+' Subroutine : SetupProfilePicBorder
+' Purpose    : Configure the profile picture container as a circular image with a border,
+'              and adjust the inner image size depending on whether a custom profile
+'              picture exists (adds padding for border styling when needed).
+' Params     : None
+' Returns    : None
+' Notes      : - Forces the image panel to be a perfect square (Height = Width)
+'              - Applies transparent background + black border + rounded radius
+'              - Centers both the panel and image view inside their parent container
+'-----------------------------------------------
+Private Sub SetupProfilePicBorder
+	' Set border radius
+	MainDashboardProfileB4XImagePanel.Height = MainDashboardProfileB4XImagePanel.Width
+	Dim Radius As Float = MainDashboardProfileB4XImagePanel.Width / 2
+	Dim ImagePanelView As B4XView = MainDashboardProfileB4XImagePanel
+	ImagePanelView.SetColorAndBorder(xui.Color_Transparent, 3dip, xui.Color_Black, Radius)
+		
+	If Utilities.AthleteCurrentProfilePicExists Then
+		' Add padding 3dip for each side for border style
+		MainDashboardProfileB4XImageView.mBase.Width = MainDashboardProfileB4XImagePanel.Width - 6dip
+		MainDashboardProfileB4XImageView.mBase.Height = MainDashboardProfileB4XImageView.mBase.Width
+	Else
+		MainDashboardProfileB4XImageView.mBase.Width = MainDashboardProfileB4XImagePanel.Width
+		MainDashboardProfileB4XImageView.mBase.Height = MainDashboardProfileB4XImageView.mBase.Width
+	End If
+	
+	UiHelper.HorizCenterInParent(MainDashboardProfileB4XImagePanel)
+	UiHelper.HorizCenterInParent(MainDashboardProfileB4XImageView.mBase)
+	UiHelper.VertCenterViewInParent(MainDashboardProfileB4XImageView.mBase)
+End Sub
