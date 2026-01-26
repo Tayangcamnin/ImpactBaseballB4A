@@ -25,6 +25,11 @@ Sub Class_Globals
 	
 	Private CurPageMode As Int = PAGE_MODE_NOT_SET
 	
+	Private AthleteRowImagePanel As Panel
+	Private AthleteRowImageView As B4XImageView
+	Private AthleteRowFullNameLabel As Label
+	Private AthleteRowNickNameLabel As Label
+
 End Sub
 
 
@@ -137,56 +142,76 @@ Sub b4xpage_MenuClick(Tag As String)
 	MenuHelper.HandleClick(Tag)
 End Sub
 
-
-' Call to ad a tabstop to a CSBuilder
-' Dont call from within Activity_Create unless you add a 
-' Sleep(0) before callsub3
-Sub SetTabStopForAthListCSBuilder(cs As CSBuilder, StopPos As Int)
-	CallSub3(Me, "ASP_AddOneTabStop", cs, StopPos) 
-End Sub
-
-
-' This should only be called via CallSub3 like this:
-'	CallSub3(Me, "ASP_AddOneTabStop", cs, StopPos) 
-Sub ASP_AddOneTabStop(cs As Object, TheStop As Int)
-	Dim span As JavaObject
-	span.InitializeNewInstance("android.text.style.TabStopSpan.Standard", Array(TheStop))
-	Dim jo As JavaObject = cs
-	jo.RunMethod("open", Array(span))
-End Sub
-
-
-' Create and return a CSBuilder for a athlete that can then be added to 
-' a custom list view
-Private Sub GetCSBuilderForAthList(Ath As Athlete) As CSBuilder
+'==============================================================
+' Creates and returns a custom row view (panel) for an Athlete
+' to be used inside AthleteSelectionCustomListView.
+'
+' This row displays:
+'   - Athlete profile image (circular border)
+'   - Full name (Last, First)
+'   - Nickname
+'
+' If the athlete does not have a saved profile picture, a default
+' asset image is loaded based on the athlete pitching/hitting mode.
+'
+' Parameters:
+'   Ath (Athlete) - Athlete object to display in the row.
+'
+' Returns:
+'   B4XView - Fully populated row panel ready to be added to the list.
+'==============================================================
+Private Sub CreateAthleteRow(Ath As Athlete) As B4XView
 	
-	Dim Const AthDispNameTextSize As Int = 30
-	Dim Const OtherTextSize As Int = 28
+	'1) Create the container panel for the row item
+	Dim AthleteItemPanel As B4XView = xui.CreatePanel("")
+    
+	'2) Set row size (IMPORTANT: must match your layout design height)
+	Dim RowHeight As Int = 120dip
+	AthleteItemPanel.SetLayoutAnimated(0, 0, 0, AthleteSelectionCustomListView.AsView.Width, RowHeight)
 
+	'3) Load the custom row layout into this panel
+	AthleteItemPanel.LoadLayout("AthleteRowLayout")
 	
-	Dim MinFactor As Double = AppVars.GetMinFactorPages
-	Dim HeightFactor As Double = AppVars.GetHeightFactorPages
-	'Dim WidthFact As Double = AppVars.GetWidthFactorPages
+	'4) Apply row background color
+	AthleteItemPanel.Color = Colors.White
 
-	Dim ImgWidth As Int = Max(60dip * MinFactor, 45dip)
-	Dim ImgHeight As Int = Max(60dip * MinFactor, 45dip)
+	'5) Bind athlete name data to labels
+	AthleteRowFullNameLabel.Text = Ath.GetLastName() & ", " & Ath.GetFirstName()
+	AthleteRowFullNameLabel.TextColor = Colors.Black
 	
-	Dim AssetsImageFileName As String
-	If Ath.IsMotionPitching Then
-		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
+	AthleteRowNickNameLabel.Text = Ath.GetNickName()
+	AthleteRowNickNameLabel.TextColor = Colors.DarkGray
+	
+	'6) Configure circular border for athlete image panel
+	Dim Radius As Float = AthleteRowImagePanel.Width / 2
+	Dim AthleteRowImagePanelView As B4XView = AthleteRowImagePanel
+	AthleteRowImagePanelView.SetColorAndBorder(xui.Color_Transparent, 3dip, xui.Color_Black, Radius)
+	
+	'7) Load athlete profile picture (use default if not found)
+	Dim bmp As Bitmap
+	If Utilities.AthleteProfilePicExists(Ath) Then
+		'Use saved athlete profile picture
+		bmp = Utilities.AthleteProfilePicBitmap(Ath)
 	Else
-		AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
-	End If
-	
-	Dim csb As CSBuilder
-	csb.Initialize
+		'Use default asset image based on athlete mode
+		Dim AssetsImageFileName As String
+		If Ath.IsMotionPitching Then
+			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_PITCHING_FILENAME
+		Else
+			AssetsImageFileName = AppConsts.ASSETS_DEFAULT_PROFILE_HITTING_FILENAME
+		End If
 
-	csb.Image(xui.LoadBitmapResize(File.DirAssets, AssetsImageFileName, ImgWidth, ImgHeight, True), ImgWidth, ImgHeight, True)
-	SetTabStopForAthListCSBuilder(csb, ImgWidth + 4dip)
-	csb.VerticalAlign(-15dip * HeightFactor). _
-			Typeface(Typeface.DEFAULT_BOLD).Color(Colors.Black).Size(AthDispNameTextSize).Append(TAB & Ath.GetLastName & ", " & Ath.GetFirstName). _
-		                              Size(OtherTextSize).Color(Colors.DarkGray).TypeFace(Typeface.CreateNew(Typeface.SANS_SERIF, Typeface.STYLE_ITALIC)).Append(CRLF & TAB & Ath.GetNickName).PopAll
-	Return csb
+		'Resize default image to fit row image view size
+		bmp = LoadBitmapResize(File.DirAssets, AssetsImageFileName, _
+			AthleteRowImageView.mBase.Width, AthleteRowImageView.mBase.Height, True)
+	End If
+
+	'8) Apply the bitmap to the row image view
+	AthleteRowImageView.Bitmap = bmp
+
+	'9) Return the completed row panel
+	Return AthleteItemPanel
+	
 End Sub
 
 Private Sub B4XPage_Appear
@@ -202,11 +227,11 @@ Private Sub B4XPage_Appear
 	AthleteSelectionCustomListView.Clear
 
 	Dim AthList As List = Utilities.AthleteListGetSortedAthletes()
+	Dim AthList As List = Utilities.AthleteListGetSortedAthletes()
 	
 	For Each Ath As Athlete In AthList
-		Dim csb As CSBuilder 
-		csb = GetCSBuilderForAthList(Ath)
-		AthleteSelectionCustomListView.AddTextItem(csb, Ath)
+		Dim RowView As B4XView = CreateAthleteRow(Ath)
+		AthleteSelectionCustomListView.Add(RowView, Ath)
 	Next
 	
 End Sub

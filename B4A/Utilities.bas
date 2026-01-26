@@ -1496,8 +1496,7 @@ End Sub
 ' Returns True if the profile picture exists; otherwise False.
 '-----------------------------------------------------------------
 Public Sub AthleteCurrentProfilePicExists As Boolean
-	Dim DataMgr As DataManager = DataFactory.GetDataManager
-	Return DataMgr.AthleteProfilePicExistsForId(CurAthlete.GetAthleteId)
+	Return AthleteProfilePicExists(CurAthlete)
 End Sub
 
 '-----------------------------------------------------------------
@@ -1509,8 +1508,6 @@ End Sub
 ' Returns an uninitialized Bitmap if no image is found.
 '-----------------------------------------------------------------
 Public Sub AthleteCurrentProfilePicBitmap(TempProfilePic As MediaChooserResult) As Bitmap
-	Dim DataMgr As DataManager = DataFactory.GetDataManager
-	
 	If TempProfilePic <> Null Then
 		If ImageHelper.CheckTempProfilePicExistsForMediaChooserResult(TempProfilePic) Then
 			Dim bmp As Bitmap = ImageHelper.GetTempProfilePicDataForMediaChooserResult(TempProfilePic)
@@ -1519,11 +1516,58 @@ Public Sub AthleteCurrentProfilePicBitmap(TempProfilePic As MediaChooserResult) 
 		End If
 	End If
 	
+	Return AthleteProfilePicBitmap(CurAthlete)
+End Sub
+
+'==============================================================
+' Checks whether a saved profile picture exists for the given athlete.
+'
+' This method queries the DataManager using the athlete's unique ID.
+'
+' Parameters:
+'   Ath (Athlete) - Athlete object to check.
+'
+' Returns:
+'   Boolean - True if a profile picture exists, otherwise False.
+'==============================================================
+Public Sub AthleteProfilePicExists(Ath As Athlete) As Boolean
+	'Get DataManager instance (handles athlete data storage)
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	
+	'Check if profile picture exists for this athlete ID
+	Return DataMgr.AthleteProfilePicExistsForId(Ath.GetAthleteId)
+End Sub
+
+
+'==============================================================
+' Loads and returns the athlete's saved profile picture as a Bitmap.
+'
+' If the athlete does not have a saved profile picture, this method
+' returns an uninitialized / empty Bitmap.
+'
+' NOTE:
+'   Always call AthleteProfilePicExists(Ath) first if you need to
+'   guarantee that a valid bitmap is returned.
+'
+' Parameters:
+'   Ath (Athlete) - Athlete object to load the profile picture for.
+'
+' Returns:
+'   Bitmap - The athlete's profile picture bitmap (empty if not found).
+'==============================================================
+Public Sub AthleteProfilePicBitmap(Ath As Athlete) As Bitmap
+	'Get DataManager instance (handles athlete data storage)
+	Dim DataMgr As DataManager = DataFactory.GetDataManager
+	
+	'Bitmap result (will be empty if no profile picture exists)
 	Dim bmp As Bitmap
-	If AthleteCurrentProfilePicExists = False Then
+	
+	'Return empty bitmap if profile picture does not exist
+	If AthleteProfilePicExists(Ath) = False Then
 		Return bmp
 	End If
 	
-	bmp = DataMgr.AthleteProfilePicDataForId(CurAthlete.GetAthleteId)
+	'Load and return profile picture bitmap from storage
+	bmp = DataMgr.AthleteProfilePicDataForId(Ath.GetAthleteId)
 	Return bmp
 End Sub

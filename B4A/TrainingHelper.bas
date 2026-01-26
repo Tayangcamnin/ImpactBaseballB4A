@@ -97,8 +97,6 @@ Sub Process_Globals
 	' mapping of exercise name ID (String) to display name (String)
 	Private ExerNameIdToDisplayNameMap As Map
 	
-	Private DEFAULT_EXER_ICON_FILENAME As String = "exer_generic_icon.png"
-	
 	Private EXER_PACK_ZIP_FILENAME As String = "exer_pack.zip"
 	Private EXER_PACK_DEST_SUB_DIR As String = "exer_pack"
 	Private EXER_PACK_DEST_FULL_PATH As String = ""             ' full path to the destination directory of the populated exer pack
@@ -330,27 +328,6 @@ Public Sub GetExerDisplayNameForNameId(ExerNameId As String) As String
 	Dim DispName As String = ExerNameIdToDisplayNameMap.Get(ExerNameId)
 	Return DispName
 End Sub
-
-
-
-' Get the file name to use for a specified exercise that is an icon
-' suitable for displaying with an exercise description to symbolize the 
-' exercise.
-' ExerNameId is the Exercise Name ID of the exercise for which an 
-'            icon file name will be returned
-' Returns the name of an image file to use as an exercise icon
-'         If the algorithm to produce the file name is a file that doesnt
-'         exist then a generic filename will be returned that could represent
-'         any exercise.
-Private Sub GetExerciseIconFileName(ExerNameId As String) As String
-	Dim IconFileName As String = ExerNameId & "_icon.png"
-	If (Not(File.Exists(File.Combine(File.DirInternal, EXER_PACK_DEST_SUB_DIR), IconFileName))) Then
-		IconFileName = DEFAULT_EXER_ICON_FILENAME
-	End If
-	Return IconFileName
-End Sub
-
-
 
 ' Get a string that can be displayed in a BBCodeView for the specified exercise name ID
 ' 

@@ -350,11 +350,11 @@ Public Sub SetPageMode(NewPageMode As Int) As Boolean
 	
 	If (CurPageMode == PAGE_MODE_EDIT) Then
 		' editing an existing athlete
-		
+		UseDefaultImage = False
 		
 	Else If (CurPageMode == PAGE_MODE_NEW) Then
 		' Creating a new athlete
-		
+		UseDefaultImage = True
 	End If
 	
 	Return True
