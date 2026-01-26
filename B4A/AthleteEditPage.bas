@@ -41,6 +41,7 @@ Sub Class_Globals
 	' Names can be alpha numeric and have spaces
 	Private NAME_REG_EX As String = "^[\w\s]*$"
 	
+	
 	Private	SHOW_CALIB_DONE As Int = 1
 	Private	SHOW_CALIB_EDIT As Int = 2
 	
@@ -160,6 +161,7 @@ End Sub
 '---------------------------------------------
 Private Sub SetupAthleteImagePanel
 	UiHelper.HorizCenterInParent(AthleteEditB4XImagePanel)
+	SetupProfilePicBorder
 End Sub
 
 '------------------------------------------------------------
@@ -208,6 +210,23 @@ End Sub
 Private Sub SetupAthleteCustomProfileImage
 	UiHelper.HorizCenterInParent(AthleteEditB4XImageView.mBase)
 	AthleteEditB4XImageView.Bitmap = Utilities.AthleteCurrentProfilePicBitmap(ProfilePicTempResult)
+End Sub
+
+'-----------------------------------------------
+' Subroutine : SetupProfilePicBorder
+' Purpose    : Configure the profile picture container as a circular image with a border.
+' Params     : None
+' Returns    : None
+' Notes      : - Forces the image panel to be a perfect square (Height = Width)
+'              - Applies transparent background + black border + rounded radius
+'              - Centers both the panel and image view inside their parent container
+'-----------------------------------------------
+Private Sub SetupProfilePicBorder
+	' Set border radius
+	AthleteEditB4XImagePanel.Height = AthleteEditB4XImagePanel.Width
+	Dim Radius As Float = AthleteEditB4XImagePanel.Width / 2
+	Dim ImagePanelView As B4XView = AthleteEditB4XImagePanel
+	ImagePanelView.SetColorAndBorder(xui.Color_Transparent, 3dip, xui.Color_Black, Radius)
 End Sub
 
 '-----------------------------------------------------------------
