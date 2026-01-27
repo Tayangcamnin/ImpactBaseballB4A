@@ -27,8 +27,8 @@ Sub Process_Globals
 	Public Const APP_BUILD_TYPE_PRODUCTION As String = ""
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
-	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "397"
+	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_BETA
+	Public Const APP_BUILD_NUMBER As String = "398"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
