@@ -8,29 +8,29 @@
 #
 AppCalibrationMapFileVer=1
 'MuscleNameId','MinVal','MaxVal'
-'Left Ab',1,1.3
-'Left Delt',1,1.3
-'Left Forearm',1,1.3
-'Left Oblique',1,1.3
-'Left Pec',1,1.3
-'Left Trap',1,1.3
-'Left Bicept',1,1.3
-'Left Tricept',1,1.3
-'Right Ab',1,1.3
-'Right Delt',1,1.3
-'Right Forearm',1,1.3
-'Right Oblique',1,1.3
-'Right Pec',1,1.3
-'Right Trap',1,1.3
-'Right Bicept',1,1.3
-'Right Tricept',1,1.3
-'Left Back Thigh',1,2.5
-'Left Front Thigh',1,1.5
-'Left Glute',1,2.0
-'Left Tib',1,2.0
-'Left Calf',1,2.5
-'Right Back Thigh',1,2.5
-'Right Front Thigh',1,2
-'Right Glute',1,1.5
-'Right Tib',1,2
-'Right Calf',1,12
+'Left Ab',1,1
+'Left Delt',1,1
+'Left Forearm',1,1
+'Left Oblique',1,1
+'Left Pec',1,1
+'Left Trap',1,1
+'Left Bicept',1,1
+'Left Tricept',1,1
+'Right Ab',1,1
+'Right Delt',1,1
+'Right Forearm',1,1
+'Right Oblique',1,1
+'Right Pec',1,1
+'Right Trap',1,1
+'Right Bicept',1,1
+'Right Tricept',1,1
+'Left Back Thigh',1,1
+'Left Front Thigh',1,1
+'Left Glute',1,1
+'Left Tib',1,1
+'Left Calf',1,1
+'Right Back Thigh',1,1
+'Right Front Thigh',1,1
+'Right Glute',1,1
+'Right Tib',1,1
+'Right Calf',1,1

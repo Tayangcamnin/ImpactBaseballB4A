@@ -1,28 +1,28 @@
 AppCalibrationMapFileVer=1
 'MuscleNameId','MinVal','MaxVal'
-'Left Ab',1,799
-'Left Delt',1,1891
-'Left Forearm',1,613
-'Left Oblique',1,1719
-'Left Pec',1,1835
-'Left Trap',1,1633
-'Left Bicept',1,1818
-'Left Tricept',1,1929
-'Right Ab',1,799
-'Right Delt',1,1719
-'Right Forearm',1,1719
-'Right Oblique',1,1267
-'Right Pec',1,925
-'Right Trap',1,823
-'Right Bicept',1,558
-'Right Tricept',1,747
-'Left Back Thigh',1,8
-'Left Front Thigh',1,13
-'Left Glute',1,8
-'Left Tib',1,799
-'Left Calf',1,799
-'Right Back Thigh',1,12
-'Right Front Thigh',1,20
-'Right Glute',1,11
-'Right Tib',1,799
-'Right Calf',1,799
+'Left Ab',1,400
+'Left Delt',1,533
+'Left Forearm',1,269
+'Left Oblique',1,441
+'Left Pec',1,184
+'Left Trap',1,176
+'Left Bicept',1,117
+'Left Tricept',1,510
+'Right Ab',1,400
+'Right Delt',1,533
+'Right Forearm',1,269
+'Right Oblique',1,441
+'Right Pec',1,184
+'Right Trap',1,176
+'Right Bicept',1,117
+'Right Tricept',1,510
+'Left Back Thigh',1,535
+'Left Front Thigh',1,463
+'Left Glute',1,407
+'Left Tib',1,400
+'Left Calf',1,400
+'Right Back Thigh',1,535
+'Right Front Thigh',1,463
+'Right Glute',1,407
+'Right Tib',1,400
+'Right Calf',1,400
