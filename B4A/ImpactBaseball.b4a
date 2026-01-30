@@ -316,8 +316,8 @@ End Sub
 
 Public Sub DoActivityCreateFirstTime
 
-	Dim IntroTitleTextSize As Int = ScaleText(25)
-	Dim IntroDescTextSize As Int = ScaleText(14)
+	Dim IntroTitleTextSize As Int = UiHelper.ScaleText(25)
+	Dim IntroDescTextSize As Int = UiHelper.ScaleText(14)
 
 	' Intro Tab 1
 	Dim IntroImageFileName1 As String = "company_name_logo_white.png"
@@ -494,30 +494,6 @@ Private Sub CheckEula As ResumableSub
 	End If
 	Return True
 
-End Sub
-
-' Scales a base text size according to the device's approximate screen size.
-' Designed to provide consistent text readability across phones and tablets.
-'
-' BaseSize - The original text size (in sp) used as the baseline.
-' Returns  - The scaled text size adjusted for the current device.
-Private Sub ScaleText(BaseSize As Float) As Float
-	Dim ScreenSize As Float = GetDeviceLayoutValues.ApproximateScreenSize
-    
-	Select True
-		Case ScreenSize < 4.5        ' very small phone
-			Return BaseSize * 0.7
-		Case ScreenSize < 5.2        ' small phone
-			Return BaseSize * 0.75
-		Case ScreenSize < 6.0        ' normal phone
-			Return BaseSize * 0.8
-		Case ScreenSize < 7.0        ' large phone
-			Return BaseSize * 0.85
-		Case ScreenSize < 9.0        ' tablet (baseline)
-			Return BaseSize
-		Case Else           ' large tablet
-			Return BaseSize * 1.05
-	End Select
 End Sub
 
 ' Scales an image width based on the device's approximate screen size.

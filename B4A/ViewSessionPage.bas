@@ -1476,7 +1476,7 @@ End Sub
 Private Sub PreviousSession As Boolean
 	Dim RetVal As Boolean = False
 	
-	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs
+	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs(0, Utilities.GetEndOfToday)
 	
 	Dim Index As Int = 0
 	For Index = 0 To SortedSessBriefs.Size - 1
@@ -1501,7 +1501,7 @@ End Sub
 ' Return true if changed session or false if didn't because already at last session
 Private Sub NextSession As Boolean
 	Dim RetVal As Boolean = False
-	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs
+	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs(0, Utilities.GetEndOfToday)
 	
 	Dim Index As Int = 0
 	For Index = 0 To SortedSessBriefs.Size - 1

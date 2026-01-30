@@ -264,3 +264,27 @@ Public Sub SetBBCodeCenterVerticalPosition(View As BBCodeView)
 		End If
 	End If
 End Sub
+
+' Scales a base text size according to the device's approximate screen size.
+' Designed to provide consistent text readability across phones and tablets.
+'
+' BaseSize - The original text size (in sp) used as the baseline.
+' Returns  - The scaled text size adjusted for the current device.
+Public Sub ScaleText(BaseSize As Float) As Float
+	Dim ScreenSize As Float = GetDeviceLayoutValues.ApproximateScreenSize
+
+	Select True
+		Case ScreenSize < 4.5        ' very small phone
+			Return BaseSize * 0.7
+		Case ScreenSize < 5.2        ' small phone
+			Return BaseSize * 0.75
+		Case ScreenSize < 6.0        ' normal phone
+			Return BaseSize * 0.8
+		Case ScreenSize < 7.0        ' large phone
+			Return BaseSize * 0.85
+		Case ScreenSize < 9.0        ' tablet (baseline)
+			Return BaseSize
+		Case Else           ' large tablet
+			Return BaseSize * 1.05
+	End Select
+End Sub

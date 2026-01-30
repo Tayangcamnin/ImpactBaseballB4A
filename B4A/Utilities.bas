@@ -976,7 +976,7 @@ End Sub
 ' get the size of the session brief list for just those with the current sensor config
 Public Sub SessionBriefListGetSize As Int
 	'Dim CurSensorCfgVer As in = AppVars.SettingsGetSensorConfigVer
-	Dim TempList As List = SessionBriefListGetSortedSessionBriefs
+	Dim TempList As List = SessionBriefListGetSortedSessionBriefs(0, GetEndOfToday)
 	Return TempList.Size
 End Sub
 
@@ -984,12 +984,31 @@ End Sub
 ' If it works return the newly created SessionBriefData
 ' If There are no session briefs in the list or some other error occurs return Null
 Public Sub SessionBriefListCloneMostRecent As SessionBriefData
-	Dim TempSessBriefList As List = SessionBriefListGetSortedSessionBriefs
+	Dim TempSessBriefList As List = SessionBriefListGetSortedSessionBriefs(0, GetEndOfToday)
 	If (TempSessBriefList.Size <= 1) Then
 		Return Null
 	End If
 	'Return CurSortSessBriefList.Get(0).As(SortableSessBriefPair).WrappedSessionBrief
 	Return TempSessBriefList.Get(0)
+End Sub
+
+' If it works return the latest session
+' If There are no session briefs in the list or some other error occurs return Null
+Public Sub GetSessionBriefListLatest As SessionBriefData
+	If (CurSortSessBriefList.Size <= 0) Then
+		Return Null
+	End If
+	Return CurSortSessBriefList.Get(0).As(SortableSessBriefPair).WrappedSessionBrief
+End Sub
+
+
+' If it works return the oldest session
+' If There are no session briefs in the list or some other error occurs return Null
+Public Sub GetSessionBriefListOldest As SessionBriefData
+	If (CurSortSessBriefList.Size <= 0) Then
+		Return Null
+	End If
+	Return CurSortSessBriefList.Get(CurSortSessBriefList.Size - 1).As(SortableSessBriefPair).WrappedSessionBrief
 End Sub
 
 ' Loads a list of SessionBriefData instances for the current athlete from the data store
@@ -1026,13 +1045,14 @@ End Sub
 '                 not be included in the list.
 ' The caller should not modify the SessionBriefData instances as they are not copies
 ' but are the actual instances in the internal current list.
-Private Sub SessionBriefListGetSortedSessionBriefsForSensorCfg(SensorConfigVerToInclude As Int) As List
+Private Sub SessionBriefListGetSortedSessionBriefsForSensorCfg(SensorConfigVerToInclude As Int, FromTime As Long, ToTime As Long) As List
 	Dim SortedSessBriefList As List
 	SortedSessBriefList.Initialize
 	
 	For Each OnePair As SortableSessBriefPair In CurSortSessBriefList
-		If (OnePair.WrappedSessionBrief.SessionSensorConfigVer == SensorConfigVerToInclude) Then
-			SortedSessBriefList.Add(OnePair.WrappedSessionBrief)			
+		Dim SessionData As SessionBriefData = OnePair.WrappedSessionBrief
+		If (SessionData.SessionSensorConfigVer == SensorConfigVerToInclude And SessionData.SessionDateTimeTicks >= FromTime And SessionData.SessionDateTimeTicks <= ToTime) Then
+			SortedSessBriefList.Add(OnePair.WrappedSessionBrief)
 		End If
 	Next
 	
@@ -1040,13 +1060,13 @@ Private Sub SessionBriefListGetSortedSessionBriefsForSensorCfg(SensorConfigVerTo
 End Sub
 
 
-' creates a new list of sesion briefs sorted  in the internal orderand only including
+' creates a new list of sesion briefs, filter by FromTime and ToTime, then sorted  in the internal orderand only including
 ' the session briefs that were recorded with the current sensor config version.  
 ' Caller should not modify the session briefs in the list as they are not copies
 ' but are pointers to the current session brief list.
-Public Sub SessionBriefListGetSortedSessionBriefs As List
+Public Sub SessionBriefListGetSortedSessionBriefs(FromTime As Long, ToTime As Long) As List
 	Dim CurSensorCfgVer As Int = AppVars.SettingsGetSensorConfigVer
-	Return SessionBriefListGetSortedSessionBriefsForSensorCfg(CurSensorCfgVer)
+	Return SessionBriefListGetSortedSessionBriefsForSensorCfg(CurSensorCfgVer, FromTime, ToTime)
 End Sub
 
 
@@ -1239,6 +1259,20 @@ Public Sub LogVerboseUtil(Msg As String)
 	ImpLog.LogCatVerbose(Msg, ImpLog.LOG_CAT_UTIL)
 End Sub
 
+''''''''''''' DateTime utilities below
+
+' Gets the timestamp for the beginning of today (midnight)
+' Returns: Long - Unix timestamp representing today at 00:00:00
+Public Sub GetBeginningOfToday As Long
+	Return DateTime.DateParse(DateTime.Date(DateTime.Now)) ' Beginning of today at midnight
+End Sub
+
+' Gets the timestamp for the end of today (midnight of the next day)
+' Returns: Long - Unix timestamp representing tomorrow at 00:00:00
+Public Sub GetEndOfToday As Long
+	Dim TodayMidnight As Long = GetBeginningOfToday
+	Return DateTime.Add(TodayMidnight, 0, 0, 1)
+End Sub
 
 
 ''''''''''''''' Deprecated SessionList subroutines
