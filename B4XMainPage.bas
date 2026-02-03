@@ -318,8 +318,8 @@ End Sub
 Private Sub CreateScoreCSB(TextPart As String, ScorePart As Double) As CSBuilder
 	Dim csb As CSBuilder
 	csb.Initialize
-	csb.Color(SCORE_TEXT_COLOR).Size(SCORE_TEXT_SIZE).Append(TextPart).PopAll
-	csb.Color(SCORE_NUM_COLOR).Size(SCORE_NUM_SIZE).Bold.Append(NumberFormat(ScorePart, 1, 1))
+	csb.Color(SCORE_TEXT_COLOR).Size(UiHelper.ScaleText(SCORE_TEXT_SIZE)).Append(TextPart).PopAll
+	csb.Color(SCORE_NUM_COLOR).Size(UiHelper.ScaleText(SCORE_NUM_SIZE)).Bold.Append(NumberFormat(ScorePart, 1, 1))
 	Return csb.PopAll
 End Sub
 
