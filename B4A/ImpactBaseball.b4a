@@ -162,7 +162,6 @@ Library20=stringutils
 Library21=tabstripviewpager
 Library22=xui
 Library23=xui views
-Library24=xchart
 Library3=b4xcollections
 Library4=b4xpages
 Library5=bctextengine
@@ -232,7 +231,7 @@ Module7=AthleteSelectionPage
 Module8=AuthenticationActivity
 Module9=AvatarHelper
 NumberOfFiles=73
-NumberOfLibraries=24
+NumberOfLibraries=23
 NumberOfModules=60
 Version=13.4
 @EndOfDesignText@
