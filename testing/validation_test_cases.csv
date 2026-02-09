@@ -1849,11 +1849,11 @@ The same expected result should be seen for both sensor configurations/databases
 The same expected result should be seen for both sensor configurations/databases"
 222,Can see the biometric authentication in settings,"1. Ensure the Android device supports Biometric authentication.
 2. On dashboard page, click on gear icon (Settings)
-3. Scroll down to section: “Authentication Settings”
+3. Scroll down to section: Â“Authentication SettingsÂ”
 ",Authentication Settings section must be showed
 223,Verify the biometric authentication,"1. On dashboard page, click on gear icon (Settings)
-2. Scroll down to section: “Authentication Settings”
-3. Toggle the switch to “On” and click Save
+2. Scroll down to section: Â“Authentication SettingsÂ”
+3. Toggle the switch to Â“OnÂ” and click Save
 4. Kill the app
 5. Reopen the App
 ","Expect the device authentication to be showed. User must authentication with their fingerprint, or PIN (if enabled)"
@@ -1871,3 +1871,13 @@ The same expected result should be seen for both sensor configurations/databases
 2. Accept Eula",All UI elements display fully without overlap or cut-off on small devices.
 229,UI Renders Correctly on Large Screens,"1. Open the app
 2. Accept Eula",UI scales appropriately and uses available space effectively on tablets.
+230,Display correct start date and end date,"1. Open the app
+2. Select the athlete has sessions or record some sessions
+3. Open View sessions page",Start date and end date display the first and last date for all sessions of current athlete
+231,Start date and end date are in a row,"1. Open the app
+2. Select the athlete has sessions or record some sessions
+3. Open View sessions page",Start date and end date buttons display with same size and spacing
+232,Sessions show correct with the duration,"1. Open the app
+2. Select the athlete has sessions of many days
+3. Open View sessions page
+4. Select start date or end date or both in the middle of days",Sessions display correct between start date and end date
