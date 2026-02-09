@@ -27,7 +27,7 @@ Sub Class_Globals
 
 	Private SCORE_TEXT_COLOR As Int = Colors.RGB(220, 220, 220)
 	Private SCORE_NUM_COLOR As Int = Colors.White
-	Private SCORE_TEXT_SIZE As Int = 20
+	Private SCORE_TEXT_SIZE As Int = 18
 	Private SCORE_NUM_SIZE As Int = 30
 	Private IMPACT_SCORE_TITLE As String = "Impact" & CRLF & "Score" & CRLF
 	Private PRECISION_SCORE_TITLE As String = "Precision" & CRLF & "Score" & CRLF
