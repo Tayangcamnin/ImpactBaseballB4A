@@ -238,7 +238,7 @@ Version=13.4
 #Region  Project Attributes 
 	#ApplicationLabel: CoreImpact Baseball
 	#VersionCode: 1
-	#VersionName: 1.0.0 EA
+	#VersionName: 1.0.0 Beta 3
 	'SupportedOrientations possible values: unspecified, landscape or portrait.
 	#SupportedOrientations: portrait
 	#CanInstallToExternalStorage: False
