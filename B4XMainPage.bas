@@ -258,6 +258,7 @@ Private Sub AnalyzeScoresAndRankingAsync(AthId As String)
 	
 	Dim NewAthAnalyzer As AthleteAnalyzer
 	NewAthAnalyzer.Initialize(AthId, Me)
+	ClearAtheleteAnalysis
 	
 	Athalyzer = NewAthAnalyzer
 	If (Not(Athalyzer.AnalyzeNowAsync)) Then
@@ -280,6 +281,14 @@ Private Sub ClearRankingBadge(ShowWaitingIndicator As Boolean)
 	End If
 	DashboardRankPanel.SetBackgroundImage(RankingBitmapList.Get(RANKING_GENERAL_IMAGE_INDEX))
 	DashboardSmallRankLabel.Text = ""
+End Sub
+
+' Clears the Athelete scores in the UI. useful for clearing out the session
+' numbers in cases where the current athelete is invalid.
+Private Sub ClearAtheleteAnalysis
+	DashboardBestScoreLabel.Text = CreateScoreCSB(BEST_SCORE_TITLE, 0.0)
+	DashboardImpactScoreLabel.Text = CreateScoreCSB(IMPACT_SCORE_TITLE, 0.0)
+	DashboardPrecisionScoreLabel.Text = CreateScoreCSB(PRECISION_SCORE_TITLE, 0.0)
 End Sub
 
 ' Set the UI to display the passed passed new ranking value

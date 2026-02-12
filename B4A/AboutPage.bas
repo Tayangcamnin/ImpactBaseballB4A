@@ -618,9 +618,7 @@ Private Sub AboutVersionLabel_Click
 			'MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
 			ImpToast.ShowSuccess(Root, "Dev Mode ON")
 		Else
-			MenuHelper.SetDevMode(False)
-			'MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
-			ImpToast.ShowSuccess(Root, "Dev Mode OFF")
+			DevModeOff
 		End If
 		MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
 		DevModeCounter = 0
@@ -642,3 +640,12 @@ Sub B4XPage_CloseRequest As ResumableSub
 	Return True
 End Sub
 
+
+' Manager to organize functionality change on developer mode being disabled
+Private Sub DevModeOff
+	MenuHelper.SetDevMode(False)
+	'MenuHelper.ChangeItems(Root, MenuHelper.MENU_HOME_ONLY_ARR)
+	' Turns off Simulate Option in Record Session
+	AppVars.SettingsSetSessionRecordSimulateEmg(False)
+	ImpToast.ShowSuccess(Root, "Dev Mode OFF")
+End Sub
