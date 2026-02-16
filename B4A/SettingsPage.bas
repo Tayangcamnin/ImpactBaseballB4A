@@ -70,6 +70,8 @@ Sub Class_Globals
 	Private SettingsBiometricPanel As Panel 'ignore
 	Private SettingsBiometricAuthenticationB4XSwitch As B4XSwitch	'ignore
 
+	Private SettingsLandscapeRecordLabel As Label 'ignore
+	Private SettingsLandscapeRecordB4XSwitch1 As B4XSwitch 'ignore
 End Sub
 
 
@@ -153,6 +155,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsLogEnabledLabel, SettingsLogEnabledB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogToFileLabel, SettingsLogToFileB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsLandscapeRecordLabel, SettingsLandscapeRecordB4XSwitch1.mBase)
 
 	' Calibration stuff
 	SettingsPromptIfNoAthCalibLabel.Top = SettingsAllowSkipPairingLabel.Top + SettingsAllowSkipPairingLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
@@ -241,6 +244,9 @@ Private Sub SettingsToPage
 	' biometric prompt enable or not
 	SettingsBiometricAuthenticationB4XSwitch.Value = AppVars.SettingsGetBiometricEnabled
 
+	' determines if we record sessions in landscape mode.
+	SettingsLandscapeRecordB4XSwitch1.Value = AppVars.SettingsGetLandscapeRecordSession
+
 End Sub
 
 
@@ -287,6 +293,9 @@ Private Sub PageToSettings
 	
 	' store the biometric setting
 	AppVars.SettingsSetBiometricEnabled(SettingsBiometricAuthenticationB4XSwitch.Value)
+	
+	' landscape record sessions
+	AppVars.SettingsSetLandscapeRecordSession(SettingsLandscapeRecordB4XSwitch1.Value)
 
 End Sub
 
@@ -585,4 +594,9 @@ End Sub
 
 Private Sub SettingsBiometricAuthenticationB4XSwitch_ValueChanged (Value As Boolean)
 	PageHasChanged = True
+End Sub
+
+
+Private Sub SettingsLandscapeRecordB4XSwitch1_ValueChanged (Value As Boolean)
+	
 End Sub

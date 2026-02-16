@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "500"
+	Public Const APP_BUILD_NUMBER As String = "502"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -107,6 +107,7 @@ Sub Process_Globals
 	' Core Impact Colors to be used throughout app
 	Public CORE_IMPACT_GREEN_RGB As Int = Colors.RGB(204, 220, 72)
 	Public CORE_IMPACT_GREEN_ARGB As Int = Colors.ARGB(255, 204, 220, 72)
+	Public CORE_IMPACT_GREEN_SEMI_TRANS_ARGB As Int = Colors.ARGB(128, 204, 220, 72)
 	Public CORE_IMPACT_BLACK_RGB As Int = Colors.RGB(0, 0, 0)
 	Public CORE_IMPACT_BLACK_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
 	
@@ -297,6 +298,7 @@ Sub Process_Globals
 	Public Const CALIB_MOVING_AVG_NUM_SAMPLES_DEFAULT As Int = 5
 	Public Const CALIB_ENABLE_MULTIPLIERS_DEFAULT As Boolean = True
 	Public Const BIOMETRIC_ENABLE_DEFAULT As Boolean = False
+	Public Const LANDSCAPE_RECORD_SESSION_DEFAULT As Boolean = False
 
 	' Lowest calibration value that will be used. Values below this are considered 0, ie not calibrated
 	Public Const CALIB_LOWEST_MAX_OK As Float = 0.01

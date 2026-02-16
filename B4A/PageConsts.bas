@@ -22,6 +22,7 @@ Sub Process_Globals
 	'Record Session Page Globals
 	Public RECORD_SESSION_PAGE_ID As String = "RecordSessionPage"        ' use for AddPage, ShowPage etc
 	Public RECORD_SESSION_LAYOUT_NAME As String = "RecordSessionLayout"  ' use for LoadLayout
+	Public RECORD_SESSION_LANDSCAPE_LAYOUT_NAME As String = "RecordSessionLandscapeLayout"  ' layout for landscape record session
 	Public RECORD_SESSION_PAGE_TITLE As String = "Record Session"        ' use for SetTitle
 
 	'Session Selection Page Globals

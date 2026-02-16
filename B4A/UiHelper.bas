@@ -288,3 +288,67 @@ Public Sub ScaleText(BaseSize As Float) As Float
 			Return BaseSize * 1.05
 	End Select
 End Sub
+
+
+' Get the current activity
+Private Sub GetCurrentActivity As Activity
+	Dim Reflect As Reflector
+	Reflect.Target = Reflect.GetActivityBA
+	Return Reflect.GetField("vg")
+End Sub
+
+
+' Get the width of the current activity
+Public Sub ActivityWidth As Int
+	Return GetCurrentActivity.Width
+End Sub
+
+
+' Get the Height of the current Activity
+Public Sub ActivityHeight As Int
+	Return GetCurrentActivity.Height
+End Sub
+
+
+' Determine if the phone is currently in landscape
+' Return true if currently in landscape or false if not
+Public Sub PhoneIsLandscape As Boolean
+	Dim RetVal As Boolean
+	RetVal = (GetCurrentActivity.Width > GetCurrentActivity.Height)
+	Return RetVal
+End Sub
+
+
+' Determine if the phone is currently in portrait
+' Return true if currently in portrait or false if not
+Public Sub PhoneIsPortrait As Boolean
+	Dim RetVal As Boolean
+	RetVal = (GetCurrentActivity.Width <= GetCurrentActivity.Height)
+	Return RetVal
+End Sub
+
+
+' Set current phone screen orientation to Landscape
+Public Sub PhoneSetToLandscape
+	Dim CurPhone As Phone
+	CurPhone.SetScreenOrientation(0)
+End Sub
+
+
+' Set current phone screen orientation to Portrait
+Public Sub PhoneSetToPortrait
+	Dim CurPhone As Phone
+	CurPhone.SetScreenOrientation(1)
+End Sub
+
+
+' Gets phone current orientation
+' Returns 1 = Portrait, 2 = Landscape
+Private Sub PhoneGetOrientation As Int 'ignore
+	Dim Reflect As Reflector
+	Reflect.Target = Reflect.GetContext
+	Reflect.Target = Reflect.RunMethod("getResources")
+	Reflect.Target = Reflect.RunMethod("getConfiguration")
+	Dim Result As Int = Reflect.GetField("orientation")
+	Return Result
+End Sub

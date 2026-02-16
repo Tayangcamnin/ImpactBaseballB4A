@@ -41,6 +41,7 @@ Sub Class_Globals
 	Private RANKING_GENERAL_IMAGE_INDEX As Int = RANKING_SPECIAL_IMAGE_FIRST_INDEX - 1 ' bitmap image for general rankings
 	Private Athalyzer As AthleteAnalyzer
 	
+	
 	' List of Bitmap objects such that the first item (at index 0)
 	' is the bitmap for rankings greater than 3 and the bitmaps at
 	' index 1, 2, and 3 are the bitmaps to use for rankings 1, 2, and 3
@@ -136,6 +137,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ImpLog.LogInfo("In B4XPage_Created")
 	
 	AppVars.InitAppVarsPages
+	
 	Dim CurPhone As Phone
 	ImpLog.LogInfo("Screen designed for width: " & AppConsts.APP_DESIGNED_WIDTH)
 	ImpLog.LogInfo("Screen designed for height: " & AppConsts.APP_DESIGNED_HEIGHT)
@@ -789,12 +791,32 @@ Private Sub LastRecordedSessionButton_Click
 
 End Sub
 
+Public Sub ForceOpenRecordSession
+	'PageMgr.ForceDashOpenRecordSessionOnAppear
+	AppVars.SettingsSetForceDashboardRecordSession(True)
+End Sub
+
+
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 '	If (Not(AppVars.GetLoggedIn)) Then
 '		B4XPages.ShowPage(PageConsts.LOGIN_PAGE_ID)
 '		Return
 '	End If
+
+	If (AppVars.SettingsGetForceDashboardRecordSession) Then
+		' If the phone is in landscape mode when we get here then its because
+		' the app setting to record in landscape was set and the phone orientation
+		' was changed to landscape.  Whenever the orientation changes to landscape 
+		' for some reason all pages are popped off the stack so we need to rig the 
+		' page stack to the way we want it then show the record session page.
+		' that page will display itself in landscape mode if the phone is in landscape.
+		AppVars.SettingsSetForceDashboardRecordSession(False)
+		B4XPages.GetManager.mStackOfPageIds.Clear
+		B4XPages.GetManager.mStackOfPageIds.Add(PageConsts.DASHBOARD_PAGE_ID)
+		B4XPages.ShowPage(PageConsts.RECORD_SESSION_PAGE_ID)
+		Return
+	End If
 
 	Dim TempCoach As Coach
 	TempCoach.Initialize
@@ -917,8 +939,6 @@ End Sub
 ' Call like this?
 ' Wait For (CheckPermissions) Complete (Result As Boolean)
 Public Sub CheckPermissions As ResumableSub
-
-	'Return SecondActivity.activityPermPassed
 	
 	If (permPassed) Then Return True
 	
@@ -928,10 +948,16 @@ Public Sub CheckPermissions As ResumableSub
 	Permissions.Initialize
 	If phone.SdkVersion >= 31 Then
 		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver >= 31")
-		Permissions = Array("android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT", MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+		Permissions = Array("android.permission.BLUETOOTH_SCAN", _
+		                    "android.permission.BLUETOOTH_CONNECT", _
+							MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION, _
+							MyRuntimePerm.PERMISSION_CAMERA, _
+		                    MyRuntimePerm.PERMISSION_RECORD_AUDIO)
 	Else
 		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver < 31")
-		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION, _
+							MyRuntimePerm.PERMISSION_CAMERA, _
+							MyRuntimePerm.PERMISSION_RECORD_AUDIO)
 	End If
 
 	For Each per As String In Permissions
