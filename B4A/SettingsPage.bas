@@ -68,10 +68,12 @@ Sub Class_Globals
 	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch	'ignore
 	
 	Private SettingsBiometricPanel As Panel 'ignore
+	Private SettingsBiometricAuthenticationLabel As Label 'ignore
 	Private SettingsBiometricAuthenticationB4XSwitch As B4XSwitch	'ignore
 
 	Private SettingsLandscapeRecordLabel As Label 'ignore
 	Private SettingsLandscapeRecordB4XSwitch1 As B4XSwitch 'ignore
+	
 End Sub
 
 
@@ -118,6 +120,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsLogPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterInParent(SettingsLogPanel)
 
+	'setup SettingsBiometricPanel
+	SettingsBiometricPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterInParent(SettingsBiometricPanel)
+	
 	'setup SettingsDevicePanel
 	SettingsDevicePanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterInParent(SettingsDevicePanel)
@@ -156,6 +162,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsLogToFileLabel, SettingsLogToFileB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLandscapeRecordLabel, SettingsLandscapeRecordB4XSwitch1.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsBiometricAuthenticationLabel, SettingsBiometricAuthenticationB4XSwitch.mBase)
+
 
 	' Calibration stuff
 	SettingsPromptIfNoAthCalibLabel.Top = SettingsAllowSkipPairingLabel.Top + SettingsAllowSkipPairingLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
@@ -194,6 +202,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Else
 		SettingsBiometricPanel.Visible = False
 	End If
+	
+	' Remove these two lines when landscape record support is ready.
+	SettingsLandscapeRecordB4XSwitch1.mBase.Visible = False
+	SettingsLandscapeRecordLabel.Visible = False
 End Sub
 
 
