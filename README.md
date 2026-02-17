@@ -52,6 +52,7 @@ Follow these instructions to setup a build environment using an emulator or a ph
 10. Save the paths set in above steps and close the Configure Paths window.
 11. In B4A select the Project->Choose Icon from the IDE menu and select the file ImpactBaseball\B4A\CoreImpactLogo.png file.
 12. In B4A make sure the following libraries are selected (checked) in the Libraries Manager Tab
+  - AppCompat
   - Archiver
   - B4XCollections
   - B4XPages
@@ -60,12 +61,19 @@ Follow these instructions to setup a build environment using an emulator or a ph
   - BLE2
   - ByteConverter
   - Camera2
+  - Clipboard
   - Core
   - Dialogs
+  - Encryption
   - ExoPlayer
+  - ImpKeyLib
+  - MediaChooser
   - Phone
   - RandomAccessFile
+  - Reflection
   - RuntimePermissions
+  - StringUtils
+  - TabStripViewPage
   - XUI
   - XUI Views
 11. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
