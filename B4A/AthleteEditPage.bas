@@ -580,14 +580,17 @@ End Sub
 ' is missing.  If a required field is missing a toast message will 
 ' pop up to let the user know what is missing.
 Private Sub CheckRequiredFieldsForSave As Boolean
-	If (AthleteEditFirstNameFloatText.Text.Length < 1) Then
-		ImpToast.ShowError(Root, "First Name is required.")
+	Dim ErrorList As String = ""
+	
+	If AthleteEditFirstNameFloatText.Text.Trim.Length < 1 Then ErrorList = ErrorList & "First Name, "
+	If AthleteEditLastNameFloatText.Text.Trim.Length < 1 Then ErrorList = ErrorList & "Last Name, "
+	
+	If ErrorList <> "" Then
+		ErrorList = ErrorList.SubString2(0, ErrorList.Length - 2)
+		ImpToast.ShowError(Root, "Following fields are blank: " & ErrorList)
 		Return False
 	End If
-	If (AthleteEditLastNameFloatText.Text.Length < 1) Then
-		ImpToast.ShowError(Root, "Last Name is required.")
-		Return False
-	End If
+	
 	If ((Not(AthleteEditLefthandedB4XRadioButton.Checked)) And (Not(AthleteEditRighthandedB4XRadioButton.Checked))) Then
 		ImpToast.ShowError(Root, "Must select right or left handed")
 		Return False
