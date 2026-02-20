@@ -99,6 +99,8 @@ Sub Process_Globals
 	
 	Private Const KEY_FORCE_DASHBOARD_RECORD_SESSION As String = "ForceDashRecordSession"
 	
+	Private Const KEY_AUTO_CAPITAL_ENABLED As String = "AutoCapitalEnabled"
+	
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -321,6 +323,7 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_BIOMETRIC_ENABLED, AppConsts.BIOMETRIC_ENABLE_DEFAULT)
 	SettingsDefaultMap.Put(KEY_LANDSCAPE_RECORD_SESSION, AppConsts.LANDSCAPE_RECORD_SESSION_DEFAULT)
 	SettingsDefaultMap.Put(KEY_FORCE_DASHBOARD_RECORD_SESSION, False)
+	SettingsDefaultMap.Put(KEY_AUTO_CAPITAL_ENABLED, AppConsts.AUTO_CAPITAL_NAMES_DEFAULT)
 	
 End Sub
 
@@ -512,6 +515,27 @@ End Sub
 ' Gets and returns the current biometric setting
 Public Sub SettingsGetBiometricEnabled As Boolean
 	Return SettingsGetBoolean(KEY_BIOMETRIC_ENABLED)
+End Sub
+
+''''
+
+' Sets the biometric switch on/off
+Public Sub SettingsSetBiometricEnabled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_BIOMETRIC_ENABLED, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current auto capital settings
+Public Sub SettingsGetAutoCapitalEnabled As Boolean
+	Return SettingsGetBoolean(KEY_AUTO_CAPITAL_ENABLED)
+End Sub
+
+''''
+
+' Sets the auto capitalization settings on/off
+Public Sub SettingsSetAutoCapitalEnabled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_AUTO_CAPITAL_ENABLED, NewVal)
 End Sub
 
 ''''
@@ -1067,12 +1091,6 @@ End Sub
 
 ''''
 
-' Sets the biometric switch on/off
-Public Sub SettingsSetBiometricEnabled(NewVal As Boolean)
-	SettingsSetBoolean(KEY_BIOMETRIC_ENABLED, NewVal)
-End Sub
-
-''''
 Public Sub SettingsSetLandscapeRecordSession(NewVal As Boolean)
 	SettingsSetBoolean(KEY_LANDSCAPE_RECORD_SESSION, NewVal)
 End Sub

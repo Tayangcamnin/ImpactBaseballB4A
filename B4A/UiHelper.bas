@@ -352,3 +352,17 @@ Private Sub PhoneGetOrientation As Int 'ignore
 	Dim Result As Int = Reflect.GetField("orientation")
 	Return Result
 End Sub
+
+' Enabler/Disabler to set Android Keyboard to automatically capitalize
+Public Sub SetKeyboardAutoCapitalize(Fields() As B4XFloatTextField, Enabled As Boolean)
+    For Each Field As B4XFloatTextField In Fields
+        Dim et As EditText = Field.TextField
+        
+		' the 16384 flag enables android keyboard to auto-capitalize
+        If Enabled = True Then
+            et.InputType = Bit.Or(et.InputType, 16384) 
+        Else
+            et.InputType = Bit.And(et.InputType, Bit.Not(16384))
+        End If
+    Next
+End Sub

@@ -559,6 +559,13 @@ Private Sub B4XPage_Appear
 			MenuHelper.ChangeItems(Root, NewMenuOptions)
 		End If
 	End If
+	
+	' auto capitalizes text boxes if auto-capitalization in settings is on
+	Dim CapFields() As B4XFloatTextField = Array As B4XFloatTextField( _
+	AthleteEditFirstNameFloatText, _
+	AthleteEditLastNameFloatText, _
+	AthleteEditNicknameFloatText)
+	UiHelper.SetKeyboardAutoCapitalize(CapFields, AppVars.SettingsGetAutoCapitalEnabled)
 End Sub
 
 

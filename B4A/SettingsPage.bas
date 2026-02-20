@@ -74,6 +74,10 @@ Sub Class_Globals
 	Private SettingsLandscapeRecordLabel As Label 'ignore
 	Private SettingsLandscapeRecordB4XSwitch1 As B4XSwitch 'ignore
 	
+	Private SettingsMiscPanel As Panel 'ignore
+	Private SettingsAutoCapitalLabel As Label 'ignore
+	Private SettingsMiscLabel As Label 'ignore
+	Private SettingsAutoCaptialB4XSwitch As B4XSwitch 'ignore
 End Sub
 
 
@@ -128,6 +132,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsDevicePanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterInParent(SettingsDevicePanel)
 	
+	'setup SettingsMiscPanel
+	SettingsMiscPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterInParent(SettingsMiscPanel)
+	
 	Dim ExpLogButDraw As ColorDrawable
 	ExpLogButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
 	SettingsExportLogsLabel.Background = ExpLogButDraw
@@ -163,6 +171,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLandscapeRecordLabel, SettingsLandscapeRecordB4XSwitch1.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsBiometricAuthenticationLabel, SettingsBiometricAuthenticationB4XSwitch.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsAutoCapitalLabel, SettingsAutoCaptialB4XSwitch.mBase)
 
 
 	' Calibration stuff
@@ -258,6 +267,9 @@ Private Sub SettingsToPage
 
 	' determines if we record sessions in landscape mode.
 	SettingsLandscapeRecordB4XSwitch1.Value = AppVars.SettingsGetLandscapeRecordSession
+	
+	' auto capital enable or not
+	SettingsAutoCaptialB4XSwitch.Value = AppVars.SettingsGetAutoCapitalEnabled
 
 End Sub
 
@@ -308,6 +320,9 @@ Private Sub PageToSettings
 	
 	' landscape record sessions
 	AppVars.SettingsSetLandscapeRecordSession(SettingsLandscapeRecordB4XSwitch1.Value)
+	
+	' auto capitalization settings
+	AppVars.SettingsSetAutoCapitalEnabled(SettingsAutoCaptialB4XSwitch.Value)
 
 End Sub
 

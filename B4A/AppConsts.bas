@@ -299,6 +299,7 @@ Sub Process_Globals
 	Public Const CALIB_ENABLE_MULTIPLIERS_DEFAULT As Boolean = True
 	Public Const BIOMETRIC_ENABLE_DEFAULT As Boolean = False
 	Public Const LANDSCAPE_RECORD_SESSION_DEFAULT As Boolean = False
+	Public Const AUTO_CAPITAL_NAMES_DEFAULT As Boolean = True
 
 	' Lowest calibration value that will be used. Values below this are considered 0, ie not calibrated
 	Public Const CALIB_LOWEST_MAX_OK As Float = 0.01
