@@ -1153,6 +1153,47 @@ Private Sub RestartVideoPlayer
 	ViewSessionHeartRateLabel.Text = ""
 	ViewSessionRespitoryRateLabel.Text = ""
 	
+	
+End Sub
+
+
+' Gets called as a callback from the video player when its ready
+' with a video to play.  For now we will just log a few things in here.
+' In the future we could adjust the UI based on the video dimensions
+Sub Player_Ready
+	ImpLog.LogInfo("ViewSessionPage - In Player Ready")
+	
+	Dim VidFormatJavaObj As JavaObject
+	Dim PlayerJavaObj As JavaObject = VidPlayer.As(JavaObject).GetFieldJO("player")
+	Dim VidFormatJavaObj As JavaObject = PlayerJavaObj.RunMethod("getVideoFormat", Null)
+
+	If (Not(VidFormatJavaObj.IsInitialized)) Then
+		ImpLog.LogError("ViewSessionPage - VidFormatJavaObj is not initialized - returning")
+		Return
+	End If
+
+	Dim VidWidthObj As Object = VidFormatJavaObj.GetField("width")
+	Dim VidHeightObj As Object = VidFormatJavaObj.GetField("height")
+	Dim VidWidth As Int = VidWidthObj.As(String)
+	Dim VidHeight As Int = VidHeightObj.As(String)
+	Dim LastTop As Int = AppVars.SettingsGetLastVideoPlayerTop
+	ImpLog.LogInfo("Last top is: " & LastTop)
+	
+	Dim VidToCamPanWidthMult As Double =  ViewSessionCameraPanel.Width / VidWidth
+	Dim VidToPlayerWidthMult As Double =  ViewSessionSimpleExoPlayerView.Width / VidWidth
+
+	ImpLog.LogInfo("----")
+	ImpLog.LogInfo("video width: " & VidWidth)
+	ImpLog.LogInfo("video height: " & VidHeight)
+	ImpLog.LogInfo("----")
+	ImpLog.LogInfo("ViewSessionCameraPanel Width is: " & ViewSessionCameraPanel.Width)
+	ImpLog.LogInfo("ViewSessionCameraPanel Height is: " & ViewSessionCameraPanel.Height)
+	ImpLog.LogInfo("----")
+	ImpLog.LogInfo("ViewSessionSimpleExoPlayerView Width is: " & ViewSessionSimpleExoPlayerView.Width)
+	ImpLog.LogInfo("ViewSessionSimpleExoPlayerView Height is: " & ViewSessionSimpleExoPlayerView.Height)
+	ImpLog.LogInfo("----")
+	ImpLog.LogInfo("Video Width to Camera Panel Width Multiplier: " & VidToCamPanWidthMult)
+	ImpLog.LogInfo("Video Width to Player Width Multiplier: " & VidToPlayerWidthMult)
 End Sub
 
 

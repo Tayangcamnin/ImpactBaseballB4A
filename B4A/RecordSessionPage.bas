@@ -29,10 +29,9 @@ Sub Class_Globals
 	' for camera2
 	Private TheTaskIndex As Int
 	Private Cam As CamEx2
-	Private RunPerm As RuntimePermissions
 	Private VideoTempDirFullPath As String
 	Private VideoTempFileName As String
-	Private PREVIEW_WIDTH_PORTRAIT As Int = 1920    ' cam preview width
+	Private PREVIEW_WIDTH_PORTRAIT As Int = 1080    ' cam preview width
 	Private PREVIEW_HEIGHT_PORTRAIT As Int = 1080   ' cam preview height
 	Private PREVIEW_WIDTH_LANDSCAPE As Int = 1080    ' cam preview width
 	Private PREVIEW_HEIGHT_LANDSCAPE As Int = 1080   ' cam preview height
