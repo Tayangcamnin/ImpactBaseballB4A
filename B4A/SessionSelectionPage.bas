@@ -40,6 +40,8 @@ Sub Class_Globals
 	Private Dialog As B4XDialog	
 	Private btnStartDate As Button 'ignore
 	Private btnEndDate As Button 'ignore
+	Private StartDateTicks As Long
+	Private EndDateTicks As Long
 
 End Sub
 
@@ -115,8 +117,10 @@ End Sub
 Private Sub SetDefaultDate
 	Dim OldestSession As SessionBriefData  = Utilities.GetSessionBriefListOldest
 	Dim LatestSession As SessionBriefData  = Utilities.GetSessionBriefListLatest
-	StartDateTemplate.Date =  OldestSession.SessionDateTimeTicks
-	EndDateTemplate.Date =  LatestSession.SessionDateTimeTicks
+	StartDateTicks = OldestSession.SessionDateTimeTicks
+	EndDateTicks =  LatestSession.SessionDateTimeTicks
+	StartDateTemplate.Date = StartDateTicks
+	EndDateTemplate.Date =  EndDateTicks
 End Sub
 
 Private Sub B4XPage_Appear
@@ -154,9 +158,9 @@ End Sub
 Private Sub RenderSessionList
 	' get all the session Briefs for the current athlete and then filter out
 	' the sessions that have a different sensor config than the current sensor config
-	Dim StartOfDayTicks As Long = DateTime.DateParse(DateTime.Date(StartDateTemplate.Date))
-	Dim EndOfDayTicks As Long = DateTime.DateParse(DateTime.Date(EndDateTemplate.Date)) + DateTime.TicksPerDay - 1
-	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs(StartOfDayTicks, EndOfDayTicks)
+	'Dim StartOfDayTicks As Long = DateTime.DateParse(DateTime.Date(StartDateTicks))
+	'Dim EndOfDayTicks As Long = DateTime.DateParse(DateTime.Date(EndDateTicks)) + DateTime.TicksPerDay - 1
+	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs(StartDateTicks, EndDateTicks)
 
 	SessionSelectionCustomListView.Clear
 	SelectedSessionBriefList.Clear
@@ -395,29 +399,31 @@ End Sub
 
 ' Prompt user to select start date and perform the validation
 Sub btnStartDate_Click
-	Dim currentDate As Long = StartDateTemplate.Date
 	Wait For (Dialog.ShowTemplate(StartDateTemplate, "", "", "CANCEL")) Complete (Result As Int)
 	' Validate the startDate is not after endDate
-	If (StartDateTemplate.Date > EndDateTemplate.Date) Then
+	If (StartDateTemplate.Date > EndDateTicks) Then
 		' show the error dialog
 		xui.MsgboxAsync("Start date cannot be after end date.  Please reselect the dates.", "Invalid Date Selection")
 		' reset to previous date
-		StartDateTemplate.Date = currentDate
+		StartDateTemplate.Date = StartDateTicks
+		Return
 	End If
+	StartDateTicks = DateTime.DateParse(DateTime.Date(StartDateTemplate.Date))
 	RenderSessionList
 End Sub
 
 ' Prompt user to select end date and perform the validation
 Sub btnEndDate_Click
-	Dim currentDate As Long = EndDateTemplate.Date
 	Wait For (Dialog.ShowTemplate(EndDateTemplate, "", "", "CANCEL")) Complete (Result As Int)
 	' Validate the endDate is not before startDate
 	If (EndDateTemplate.Date < StartDateTemplate.Date) Then
 		' show the error dialog
 		xui.MsgboxAsync("End date cannot be before start date.  Please reselect the dates.", "Invalid Date Selection")
 		' reset to previous date
-		EndDateTemplate.Date = currentDate
+		EndDateTemplate.Date = EndDateTicks
+		Return
 	End If
+	EndDateTicks = DateTime.DateParse(DateTime.Date(EndDateTemplate.Date)) + DateTime.TicksPerDay - 1
 	RenderSessionList
 End Sub
 

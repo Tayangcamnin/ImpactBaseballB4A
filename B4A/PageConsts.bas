@@ -39,6 +39,7 @@ Sub Process_Globals
 	Public METRICS_PAGE_ID As String = "MetricsPage"         ' use for AddPage, ShowPage etc
 	Public METRICS_LAYOUT_NAME As String = "MetricsLayout"   ' use for LoadLayout
 	Public METRICS_PAGE_TITLE As String = "Metrics"      		' use for SetTitle
+	Public STACKED_METRICS_CHART_LAYOUT_NAME As String = "StackedMetricChartLayout" ' use for new chart page
 
 	'Trends Page Globals
 	Public TRENDS_PAGE_ID As String = "TrendsPage"         ' use for AddPage, ShowPage etc

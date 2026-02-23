@@ -517,6 +517,24 @@ Public Sub GetDisplayText() As String
 End Sub
 
 
+Public Sub GetDateDisplayText() As String		
+	DateTime.DateFormat = "EEE M/dd"
+	Dim monthDay As String = $"$Date{GetDateTimeTicks}"$
+	Return monthDay
+End Sub
+
+Public Sub GetFullDateDisplayText() As String		
+	DateTime.DateFormat = "EEE MM/dd/yyyy"
+	Dim monthDayYear As String = $"$Date{GetDateTimeTicks}"$
+	Return monthDayYear
+End Sub
+
+Public Sub GetTimeDisplayText() As String		
+	DateTime.DateFormat = "hh:mm a"
+	Dim time As String = $"$Date{GetDateTimeTicks}"$
+	Return time
+End Sub
+
 ' Session ID get/set. Calling set with null results in empty string
 ' The ID is a unique ID for the athlete within the Org
 Public Sub SetSessionId (NewValue As String)
@@ -627,6 +645,12 @@ End Sub
 
 Public Sub GetDateTimeTicks() As Long
 	Return Data.SessionDateTimeTicks
+End Sub
+
+
+' Data Version Get
+Public Sub GetSessionName() As String
+	Return Data.SessionName
 End Sub
 
 ' Data Version Get

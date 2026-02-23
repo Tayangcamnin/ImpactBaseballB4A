@@ -6,7 +6,7 @@ Version=12.8
 @EndOfDesignText@
 Sub Class_Globals
 	Private xui As XUI
-	Private ChartCanvas As B4XCanvas
+	Private ChartCanvas As B4XCanvas	
 	
 	Private LeftPad As Float = 0.0
 	Private TopPad As Float = 0.0
@@ -20,8 +20,7 @@ Sub Class_Globals
 
 	Private SessionList As List
 
-	Private Const MAX_NUM_SESSIONS As Int = 5
-	Private GridNumCols As Int = MAX_NUM_SESSIONS + 1 ' plus one for the labels on the left
+	Private GridNumCols As Int = AppConsts.MAX_METRICS_SESSIONS + 1 ' plus one for the labels on the left
 	Private MinAxisY As Float = 0.0     ' min value for Y axis
 	Private MaxAxisY As Float = 100.0   ' max value for y axis
 	Private GridNumRows As Int = 6  ' Rows are 0 at top, and GridNumRows-1 at bottom has header text in it
@@ -44,9 +43,6 @@ Sub Class_Globals
 	
 	Private Const DEFAULT_CELL_TEXT_PAD As Float = 6.0
 	
-	Private Const MARKER_MIN_COLOR As Int = Colors.ARGB(255, 102, 110, 36)
-	Private Const MARKER_MAX_COLOR As Int = Colors.ARGB(255, 204, 220, 72)
-	Private Const MARKER_AVG_COLOR As Int = Colors.ARGB(255, 153, 165, 54)
 	Private Const MAX_BAR_COLOR As Int =  Colors.ARGB(255, 204, 220, 72)
 	
 	Private Const CHART_MODE_NOT_CONFIGURED As Int = -1
@@ -179,7 +175,7 @@ Private Sub DrawHeadersX(DoInvalidate As Boolean)
 	DateTime.DateFormat = "MM/dd/yyyy"
 	DateTime.TimeFormat = "hh:mm a"
 
-	Dim NumSessions As Int = Min(SessionList.size, MAX_NUM_SESSIONS)
+	Dim NumSessions As Int = Min(SessionList.size,  AppConsts.MAX_METRICS_SESSIONS)
 	Dim SessIndex As Int
 	For SessIndex = 0 To NumSessions - 1
 		Dim OneSess As Session = SessionList.Get(SessIndex)
@@ -220,7 +216,7 @@ Private Sub DrawHeadersY(DoInvalidate As Boolean)
 			TextToDraw = TextToDraw & "%"
 		End If
 
-		DrawTextInCell(CurRow, 0, TextToDraw, CELL_VERT_ALIGN_TOP, CELL_HORZ_ALIGN_CENTER, False, False)
+		DrawTextInCell(CurRow, 0, TextToDraw, CELL_VERT_ALIGN_TOP, CELL_HORZ_ALIGN_CENTER, True, False)
 		CellValNum = CellValNum - StepY
 	Next
 
@@ -385,59 +381,62 @@ Private Sub DrawMaxBars(DoInvalidate As Boolean)
 '	Dim TopAvgSensorSample As SensorSampleData
 '	Dim BotAvgSensorSample As SensorSampleData
 
-	
-	For Each OneSess As Session In SessionList
-		BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
-		TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
+	If (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
+		' New UI
+		DrawMuscleMarkersMinMaxAvg
+	Else	
+		For Each OneSess As Session In SessionList
+			BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
+			TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
 
-'		BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
-'		TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
-'		
-'		TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
-'		BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
-		
-		If (ChartMode == CHART_MODE_HEART_RATE) Then
+	'		BotMinSensorSample = OneSess.GetCopyOfBottomMinSensorSampleData
+	'		TopMinSensorSample = OneSess.GetCopyOfTopMinSensorSampleData
+	'		
+	'		TopAvgSensorSample = OneSess.GetCopyOfTopAvgSensorSampleData
+	'		BotAvgSensorSample = OneSess.GetCopyOfBottomAvgSensorSampleData
 			
-			' Max HR
-			Dim MaxHeartRate As Int = BotMaxSensorSample.HeartRate
-			If (TopMaxSensorSample.HeartRate > MaxHeartRate) Then
-				MaxHeartRate = TopMaxSensorSample.HeartRate
+			If (ChartMode == CHART_MODE_HEART_RATE) Then
+				
+				' Max HR
+				Dim MaxHeartRate As Int = BotMaxSensorSample.HeartRate
+				If (TopMaxSensorSample.HeartRate > MaxHeartRate) Then
+					MaxHeartRate = TopMaxSensorSample.HeartRate
+				End If
+				DrawBarInCol(Col, MaxHeartRate, MAX_BAR_COLOR, False)
+				
+				' Avg HR
+				'Dim AvgHeartRate As Int = Round((BotAvgSensorSample.HeartRate + TopAvgSensorSample.HeartRate) / 2)
+				'DrawMarkerInCol(Col, AvgHeartRate, MARKER_AVG_COLOR, False)
+
+			Else If (ChartMode == CHART_MODE_SCORE) Then
+				
+				' One score
+				Dim SessScore As Int = SessionHelper.CalcSessionScore(OneSess)
+				DrawBarInCol(Col, SessScore, MAX_BAR_COLOR, False)
+
+			
+			Else If (ChartMode == CHART_MODE_RESPITORY_RATE) Then
+				
+				' Max RR
+				Dim MaxRespRate As Int = BotMaxSensorSample.RespitoryRate
+				If (TopMaxSensorSample.RespitoryRate > MaxRespRate) Then
+					MaxRespRate = TopMaxSensorSample.RespitoryRate
+				End If
+				DrawBarInCol(Col, MaxRespRate, MAX_BAR_COLOR, False)
+				
+				' Avg RR
+				'Dim AvgRespRate As Int = Round((BotAvgSensorSample.RespitoryRate + TopAvgSensorSample.RespitoryRate) / 2)
+				'DrawMarkerInCol(Col, AvgRespRate, MARKER_AVG_COLOR, False)
+				
+			'Else if (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
+				'DrawMuscleMarkersMinMaxAvg(Col, OneSess)
+			'	DrawMuscleBars(Col, OneSess)
 			End If
-			DrawBarInCol(Col, MaxHeartRate, MAX_BAR_COLOR, False)
 			
-			' Avg HR
-			'Dim AvgHeartRate As Int = Round((BotAvgSensorSample.HeartRate + TopAvgSensorSample.HeartRate) / 2)
-			'DrawMarkerInCol(Col, AvgHeartRate, MARKER_AVG_COLOR, False)
-
-		Else If (ChartMode == CHART_MODE_SCORE) Then
 			
-			' One score
-			Dim SessScore As Int = SessionHelper.CalcSessionScore(OneSess)
-			DrawBarInCol(Col, SessScore, MAX_BAR_COLOR, False)
-
-		
-		Else If (ChartMode == CHART_MODE_RESPITORY_RATE) Then
-			
-			' Max RR
-			Dim MaxRespRate As Int = BotMaxSensorSample.RespitoryRate
-			If (TopMaxSensorSample.RespitoryRate > MaxRespRate) Then
-				MaxRespRate = TopMaxSensorSample.RespitoryRate
-			End If
-			DrawBarInCol(Col, MaxRespRate, MAX_BAR_COLOR, False)
-			
-			' Avg RR
-			'Dim AvgRespRate As Int = Round((BotAvgSensorSample.RespitoryRate + TopAvgSensorSample.RespitoryRate) / 2)
-			'DrawMarkerInCol(Col, AvgRespRate, MARKER_AVG_COLOR, False)
-			
-		Else if (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
-			'DrawMuscleMarkersMinMaxAvg(Col, OneSess)
-			DrawMuscleBars(Col, OneSess)
-		End If
-		
-		
-		Col = Col + 1
-	Next
-	
+			Col = Col + 1
+		Next
+	End If
 	If (DoInvalidate) Then
 		InvalidateChart
 	End If
@@ -446,90 +445,90 @@ End Sub
 
 
 ' Draw the markers for all sessions.  one marker for min, one for max, and one for avg
-Private Sub DrawMarkersMinMaxAvg(DoInvalidate As Boolean) 'ignore
-
-	Dim Col As Int = 1
-	Dim TopMaxSensorSample As SensorSampleData
-	Dim BotMaxSensorSample As SensorSampleData
-
-	Dim TopMinSensorSample As SensorSampleData
-	Dim BotMinSensorSample As SensorSampleData
-
-	Dim TopAvgSensorSample As SensorSampleData
-	Dim BotAvgSensorSample As SensorSampleData
-
-	
-	For Each OneSess As Session In SessionList
-		BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
-		TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
-
-		BotMinSensorSample = GetBotMinSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMinSensorSampleData
-		TopMinSensorSample = GetTopMinSampleForSession(OneSess) ' OneSess.GetCopyOfTopMinSensorSampleData
-		
-		TopAvgSensorSample = GetTopAvgSampleForSession(OneSess) ' OneSess.GetCopyOfTopAvgSensorSampleData
-		BotAvgSensorSample = GetBotAvgSampleForSession(OneSess) ' OneSess.GetCopyOfBottomAvgSensorSampleData
-		
-		If (ChartMode == CHART_MODE_HEART_RATE) Then
-			
-			' Max HR
-			Dim MaxHeartRate As Int = BotMaxSensorSample.HeartRate
-			If (TopMaxSensorSample.HeartRate > MaxHeartRate) Then
-				MaxHeartRate = TopMaxSensorSample.HeartRate
-			End If
-			DrawMarkerInCol(Col, MaxHeartRate, MARKER_MAX_COLOR, False)
-			
-			' Min HR
-			Dim MinHeartRate As Int = BotMinSensorSample.HeartRate
-			If (TopMinSensorSample.HeartRate < MinHeartRate) Then
-				MinHeartRate = TopMinSensorSample.HeartRate
-			End If
-			DrawMarkerInCol(Col, MinHeartRate, MARKER_MIN_COLOR, False)
-			
-			' Avg HR
-			Dim AvgHeartRate As Int = Round((BotAvgSensorSample.HeartRate + TopAvgSensorSample.HeartRate) / 2)
-			DrawMarkerInCol(Col, AvgHeartRate, MARKER_AVG_COLOR, False)
-		
-		Else If (ChartMode == CHART_MODE_SCORE) Then
-			' Score doesn't have min/max/avg within a single session
-			' so nothing to do here.
-			
-			
-		Else If (ChartMode == CHART_MODE_RESPITORY_RATE) Then
-			
-			' Max RR
-			Dim MaxRespRate As Int = BotMaxSensorSample.RespitoryRate
-			If (TopMaxSensorSample.RespitoryRate > MaxRespRate) Then
-				MaxRespRate = TopMaxSensorSample.RespitoryRate
-			End If
-			DrawMarkerInCol(Col, MaxRespRate, MARKER_MAX_COLOR, False)
-			
-			' Min RR
-			Dim MinRespRate As Int = BotMinSensorSample.RespitoryRate
-			If (TopMinSensorSample.RespitoryRate < MinRespRate) Then
-				MinRespRate = TopMinSensorSample.RespitoryRate
-			End If
-			DrawMarkerInCol(Col, MinRespRate, MARKER_MIN_COLOR, False)
-			
-			' Avg RR
-			Dim AvgRespRate As Int = Round((BotAvgSensorSample.RespitoryRate + TopAvgSensorSample.RespitoryRate) / 2)
-			DrawMarkerInCol(Col, AvgRespRate, MARKER_AVG_COLOR, False)
-		Else if (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
-			DrawMuscleMarkersMinMaxAvg(Col, OneSess)
-			
-		End If
-		
-		
-		Col = Col + 1
-	Next
-	
-	If (DoInvalidate) Then
-		InvalidateChart
-	End If
-End Sub
+'Private Sub DrawMarkersMinMaxAvg(DoInvalidate As Boolean) 'ignore
+'
+'	Dim Col As Int = 1
+'	Dim TopMaxSensorSample As SensorSampleData
+'	Dim BotMaxSensorSample As SensorSampleData
+'
+'	Dim TopMinSensorSample As SensorSampleData
+'	Dim BotMinSensorSample As SensorSampleData
+'
+'	Dim TopAvgSensorSample As SensorSampleData
+'	Dim BotAvgSensorSample As SensorSampleData
+'
+'	
+'	For Each OneSess As Session In SessionList
+'		BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
+'		TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
+'
+'		BotMinSensorSample = GetBotMinSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMinSensorSampleData
+'		TopMinSensorSample = GetTopMinSampleForSession(OneSess) ' OneSess.GetCopyOfTopMinSensorSampleData
+'		
+'		TopAvgSensorSample = GetTopAvgSampleForSession(OneSess) ' OneSess.GetCopyOfTopAvgSensorSampleData
+'		BotAvgSensorSample = GetBotAvgSampleForSession(OneSess) ' OneSess.GetCopyOfBottomAvgSensorSampleData
+'		
+'		If (ChartMode == CHART_MODE_HEART_RATE) Then
+'			
+'			' Max HR
+'			Dim MaxHeartRate As Int = BotMaxSensorSample.HeartRate
+'			If (TopMaxSensorSample.HeartRate > MaxHeartRate) Then
+'				MaxHeartRate = TopMaxSensorSample.HeartRate
+'			End If
+'			DrawMarkerInCol(Col, MaxHeartRate, MARKER_MAX_COLOR, False)
+'			
+'			' Min HR
+'			Dim MinHeartRate As Int = BotMinSensorSample.HeartRate
+'			If (TopMinSensorSample.HeartRate < MinHeartRate) Then
+'				MinHeartRate = TopMinSensorSample.HeartRate
+'			End If
+'			DrawMarkerInCol(Col, MinHeartRate, MARKER_MIN_COLOR, False)
+'			
+'			' Avg HR
+'			Dim AvgHeartRate As Int = Round((BotAvgSensorSample.HeartRate + TopAvgSensorSample.HeartRate) / 2)
+'			DrawMarkerInCol(Col, AvgHeartRate, MARKER_AVG_COLOR, False)
+'		
+'		Else If (ChartMode == CHART_MODE_SCORE) Then
+'			' Score doesn't have min/max/avg within a single session
+'			' so nothing to do here.
+'			
+'			
+'		Else If (ChartMode == CHART_MODE_RESPITORY_RATE) Then
+'			
+'			' Max RR
+'			Dim MaxRespRate As Int = BotMaxSensorSample.RespitoryRate
+'			If (TopMaxSensorSample.RespitoryRate > MaxRespRate) Then
+'				MaxRespRate = TopMaxSensorSample.RespitoryRate
+'			End If
+'			DrawMarkerInCol(Col, MaxRespRate, MARKER_MAX_COLOR, False)
+'			
+'			' Min RR
+'			Dim MinRespRate As Int = BotMinSensorSample.RespitoryRate
+'			If (TopMinSensorSample.RespitoryRate < MinRespRate) Then
+'				MinRespRate = TopMinSensorSample.RespitoryRate
+'			End If
+'			DrawMarkerInCol(Col, MinRespRate, MARKER_MIN_COLOR, False)
+'			
+'			' Avg RR
+'			Dim AvgRespRate As Int = Round((BotAvgSensorSample.RespitoryRate + TopAvgSensorSample.RespitoryRate) / 2)
+'			DrawMarkerInCol(Col, AvgRespRate, MARKER_AVG_COLOR, False)
+'		Else if (ChartMode == CHART_MODE_MUSCLE_ACTIVATION) Then
+'			DrawMuscleMarkersMinMaxAvg(Col, OneSess)
+'			
+'		End If
+'		
+'		
+'		Col = Col + 1
+'	Next
+'	
+'	If (DoInvalidate) Then
+'		InvalidateChart
+'	End If
+'End Sub
 
 ' Draw the min, max and average muscle markers in a col
 ' Col is the column into which the markers should be drawn
-Private Sub DrawMuscleMarkersMinMaxAvg(Col As Int, OneSess As Session)
+Private Sub DrawMuscleMarkersMinMaxAvg()
 	
 	If (UniversalMuscleIdsList.Size <= 0) Then
 		Return
@@ -544,63 +543,65 @@ Private Sub DrawMuscleMarkersMinMaxAvg(Col As Int, OneSess As Session)
 	Dim TopAvgSensorSample As SensorSampleData
 	Dim BotAvgSensorSample As SensorSampleData
 	
+	Dim Points As List
+	Points.Initialize
 	
-	BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
-	TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
-
-	BotMinSensorSample = GetBotMinSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMinSensorSampleData
-	TopMinSensorSample = GetTopMinSampleForSession(OneSess) ' OneSess.GetCopyOfTopMinSensorSampleData
-		
-	TopAvgSensorSample = GetTopAvgSampleForSession(OneSess) ' OneSess.GetCopyOfTopAvgSensorSampleData
-	BotAvgSensorSample = GetBotAvgSampleForSession(OneSess) ' OneSess.GetCopyOfBottomAvgSensorSampleData
+	Dim UnivId As Int = UniversalMuscleIdsList.Get(0)
+	For Each OneSess As Session In SessionList
 	
-	Dim MaxMuscleAct As Int = -1
-	Dim MinMuscleAct As Int = 9999
-	Dim AvgMuscleAct As Int = 0
-	For Each UnivId As Int In UniversalMuscleIdsList
-		
-		If (SessionHelper.UniversalMuscleIdIsBottom(UnivId)) Then
-			' Its a bottom sensor
-			Dim BotSensorId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivId)
-			
-			' Max
-			If (BotMaxSensorSample.SensorValList.Get(BotSensorId) > MaxMuscleAct) Then
-				MaxMuscleAct = BotMaxSensorSample.SensorValList.Get(BotSensorId)
-			End If
-			
-			' Min
-			If (BotMinSensorSample.SensorValList.Get(BotSensorId) < MinMuscleAct) Then
-				MinMuscleAct = BotMinSensorSample.SensorValList.Get(BotSensorId)
-			End If
-			
-			'Avg
-			AvgMuscleAct = AvgMuscleAct + BotAvgSensorSample.SensorValList.Get(BotSensorId)
-		Else
-			' must be top sensor
-			Dim TopSensorId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivId)
+		BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
+		TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
 
-			' Max
-			If (TopMaxSensorSample.SensorValList.Get(TopSensorId) > MaxMuscleAct) Then
-				MaxMuscleAct = TopMaxSensorSample.SensorValList.Get(TopSensorId)
+		BotMinSensorSample = GetBotMinSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMinSensorSampleData
+		TopMinSensorSample = GetTopMinSampleForSession(OneSess) ' OneSess.GetCopyOfTopMinSensorSampleData
+			
+		TopAvgSensorSample = GetTopAvgSampleForSession(OneSess) ' OneSess.GetCopyOfTopAvgSensorSampleData
+		BotAvgSensorSample = GetBotAvgSampleForSession(OneSess) ' OneSess.GetCopyOfBottomAvgSensorSampleData
+		
+		Dim MaxMuscleAct As Int = -1
+		Dim MinMuscleAct As Int = 9999
+		Dim AvgMuscleAct As Int = 0
+		For Each UnivId As Int In UniversalMuscleIdsList
+			
+			If (SessionHelper.UniversalMuscleIdIsBottom(UnivId)) Then
+				' Its a bottom sensor
+				Dim BotSensorId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivId)
+				
+				' Max
+				If (BotMaxSensorSample.SensorValList.Get(BotSensorId) > MaxMuscleAct) Then
+					MaxMuscleAct = BotMaxSensorSample.SensorValList.Get(BotSensorId)
+				End If
+				
+				' Min
+				If (BotMinSensorSample.SensorValList.Get(BotSensorId) < MinMuscleAct) Then
+					MinMuscleAct = BotMinSensorSample.SensorValList.Get(BotSensorId)
+				End If
+				
+				'Avg
+				AvgMuscleAct = AvgMuscleAct + BotAvgSensorSample.SensorValList.Get(BotSensorId)
+			Else
+				' must be top sensor
+				Dim TopSensorId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivId)
+
+				' Max
+				If (TopMaxSensorSample.SensorValList.Get(TopSensorId) > MaxMuscleAct) Then
+					MaxMuscleAct = TopMaxSensorSample.SensorValList.Get(TopSensorId)
+				End If
+				
+				' Min
+				If (TopMinSensorSample.SensorValList.Get(TopSensorId) < MinMuscleAct) Then
+					MinMuscleAct = TopMinSensorSample.SensorValList.Get(TopSensorId)
+				End If
+				
+				'Avg
+				AvgMuscleAct = AvgMuscleAct + TopAvgSensorSample.SensorValList.Get(TopSensorId)				
+				Points.Add(Array(OneSess.GetDateTimeTicks, MinMuscleAct, AvgMuscleAct, MaxMuscleAct))
 			End If
-			
-			' Min
-			If (TopMinSensorSample.SensorValList.Get(TopSensorId) < MinMuscleAct) Then
-				MinMuscleAct = TopMinSensorSample.SensorValList.Get(TopSensorId)
-			End If
-			
-			'Avg
-			AvgMuscleAct = AvgMuscleAct + TopAvgSensorSample.SensorValList.Get(TopSensorId)
-			
-		End If
+		Next
+		'Avg from the sum in the Loop
+		''AvgMuscleAct = AvgMuscleAct / UniversalMuscleIdsList.Size
+	
 	Next
-	' Avg from the sum in the loop
-	AvgMuscleAct = AvgMuscleAct / UniversalMuscleIdsList.Size
-	
-	DrawMarkerInCol(Col, MaxMuscleAct, MARKER_MAX_COLOR, False)
-	DrawMarkerInCol(Col, MinMuscleAct, MARKER_MIN_COLOR, False)
-	DrawMarkerInCol(Col, AvgMuscleAct, MARKER_AVG_COLOR, False)
-	
 End Sub
 
 ' Draw a marker in the center of a specified cell.  The DrawMarkerInCol is probably 
@@ -624,36 +625,36 @@ End Sub
 ' ValueY is the value for the marker and must be within MinAxisY and MaxAxisY
 ' MarkerColor can be any color ARGB value but should probably be one of MARKER_XXX_COLOR values  
 ' Pass True to DoInvalidate if you want to froce invalidation.
-Private Sub DrawMarkerInCol(Col As Int, ValueY As Float, MarkerColor As Int, DoInvalidate As Boolean)
-	Dim ColRect As B4XRect = GetColRect(Col)
-	ColRect.Bottom = ColRect.Bottom - GridRowHeight
-	Dim SpanY As Float = MaxAxisY - MinAxisY
-	
-	' percent ValueY is compared to the span
-	Dim ValYToSpan As Float = (ValueY - MinAxisY)/SpanY
-	
-	' number of pixels from bottom of rect to center of markerY
-	Dim MarkerCenterYFromBottom As Float =  ValYToSpan * ColRect.Height ' ColRect.Height - MarkerCenterYToRectY
-	Dim MarkerCenterY As Float = ColRect.Bottom - MarkerCenterYFromBottom
-	
-	Dim MarkerHeight As Float = Max(GridRowHeight / 10, 5)
-	Dim MarkerRect As B4XRect
-	
-	MarkerRect.Initialize(ColRect.Left + 10,  MarkerCenterY - (MarkerHeight/2), ColRect.Right - 10, MarkerCenterY + ((MarkerHeight/2)))
-	If (MarkerRect.Bottom > ColRect.Bottom) Then
-		MarkerRect.Bottom = ColRect.Bottom 
-		MarkerRect.Top = MarkerRect.Bottom - MarkerHeight
-	End If
-	If (MarkerRect.Top < ColRect.Top) Then
-		MarkerRect.Top = ColRect.Top
-		MarkerRect.Bottom = MarkerRect.Top + MarkerHeight
-	End If
-	ChartCanvas.DrawRect(MarkerRect, MarkerColor, True, 1.0)
-
-	If (DoInvalidate) Then
-		InvalidateChart
-	End If
-End Sub
+'Private Sub DrawMarkerInCol(Col As Int, ValueY As Float, MarkerColor As Int, DoInvalidate As Boolean)
+'	Dim ColRect As B4XRect = GetColRect(Col)
+'	ColRect.Bottom = ColRect.Bottom - GridRowHeight
+'	Dim SpanY As Float = MaxAxisY - MinAxisY
+'	
+'	' percent ValueY is compared to the span
+'	Dim ValYToSpan As Float = (ValueY - MinAxisY)/SpanY
+'	
+'	' number of pixels from bottom of rect to center of markerY
+'	Dim MarkerCenterYFromBottom As Float =  ValYToSpan * ColRect.Height ' ColRect.Height - MarkerCenterYToRectY
+'	Dim MarkerCenterY As Float = ColRect.Bottom - MarkerCenterYFromBottom
+'	
+'	Dim MarkerHeight As Float = Max(GridRowHeight / 10, 5)
+'	Dim MarkerRect As B4XRect
+'	
+'	MarkerRect.Initialize(ColRect.Left + 10,  MarkerCenterY - (MarkerHeight/2), ColRect.Right - 10, MarkerCenterY + ((MarkerHeight/2)))
+'	If (MarkerRect.Bottom > ColRect.Bottom) Then
+'		MarkerRect.Bottom = ColRect.Bottom 
+'		MarkerRect.Top = MarkerRect.Bottom - MarkerHeight
+'	End If
+'	If (MarkerRect.Top < ColRect.Top) Then
+'		MarkerRect.Top = ColRect.Top
+'		MarkerRect.Bottom = MarkerRect.Top + MarkerHeight
+'	End If
+'	ChartCanvas.DrawRect(MarkerRect, MarkerColor, True, 1.0)
+'
+'	If (DoInvalidate) Then
+'		InvalidateChart
+'	End If
+'End Sub
 
 
 ' Draw a bar within a column.  the top of the bar will be proportionate to ValueY's value
@@ -707,80 +708,80 @@ End Sub
 ' Draw the max muscle bar in a col.  All the muscles that are in the UniversalMuscleIdsList
 ' will be considered and the bar will use the maximum value of all those muscles.
 ' Col is the column into which the markers should be drawn
-Private Sub DrawMuscleBars(Col As Int, OneSess As Session)
-	
-	If (UniversalMuscleIdsList.Size <= 0) Then
-		Return
-	End If
-	
-	Dim TopMaxSensorSample As SensorSampleData
-	Dim BotMaxSensorSample As SensorSampleData
-
-	Dim TopMinSensorSample As SensorSampleData
-	Dim BotMinSensorSample As SensorSampleData
-
-	Dim TopAvgSensorSample As SensorSampleData
-	Dim BotAvgSensorSample As SensorSampleData
-	
-	
-	BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
-	TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
-
-	BotMinSensorSample = GetBotMinSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMinSensorSampleData
-	TopMinSensorSample = GetTopMinSampleForSession(OneSess) ' OneSess.GetCopyOfTopMinSensorSampleData
-		
-	TopAvgSensorSample = GetTopAvgSampleForSession(OneSess) ' OneSess.GetCopyOfTopAvgSensorSampleData
-	BotAvgSensorSample = GetBotAvgSampleForSession(OneSess) ' OneSess.GetCopyOfBottomAvgSensorSampleData
-	
-	Dim MaxMuscleAct As Int = -1
-	Dim MinMuscleAct As Int = 9999
-	Dim AvgMuscleAct As Int = 0
-	For Each UnivId As Int In UniversalMuscleIdsList
-		
-		If (SessionHelper.UniversalMuscleIdIsBottom(UnivId)) Then
-			' Its a bottom sensor
-			Dim BotSensorId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivId)
-			
-			' Max
-			If (BotMaxSensorSample.SensorValList.Get(BotSensorId) > MaxMuscleAct) Then
-				MaxMuscleAct = BotMaxSensorSample.SensorValList.Get(BotSensorId)
-			End If
-			
-			' Min
-			If (BotMinSensorSample.SensorValList.Get(BotSensorId) < MinMuscleAct) Then
-				MinMuscleAct = BotMinSensorSample.SensorValList.Get(BotSensorId)
-			End If
-			
-			'Avg
-			AvgMuscleAct = AvgMuscleAct + BotAvgSensorSample.SensorValList.Get(BotSensorId)
-		Else
-			' must be top sensor
-			Dim TopSensorId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivId)
-
-			' Max
-			If (TopMaxSensorSample.SensorValList.Get(TopSensorId) > MaxMuscleAct) Then
-				MaxMuscleAct = TopMaxSensorSample.SensorValList.Get(TopSensorId)
-			End If
-			
-			' Min
-			If (TopMinSensorSample.SensorValList.Get(TopSensorId) < MinMuscleAct) Then
-				MinMuscleAct = TopMinSensorSample.SensorValList.Get(TopSensorId)
-			End If
-			
-			'Avg
-			AvgMuscleAct = AvgMuscleAct + TopAvgSensorSample.SensorValList.Get(TopSensorId)
-			
-		End If
-	Next
-	' Avg from the sum in the loop
-	AvgMuscleAct = AvgMuscleAct / UniversalMuscleIdsList.Size
-	
-'	DrawMarkerInCol(Col, MaxMuscleAct, MARKER_MAX_COLOR, False)
-'	DrawMarkerInCol(Col, MinMuscleAct, MARKER_MIN_COLOR, False)
-'	DrawMarkerInCol(Col, AvgMuscleAct, MARKER_AVG_COLOR, False)
-	DrawBarInCol(Col, MaxMuscleAct, MAX_BAR_COLOR, False)
-	
-End Sub
+'Private Sub DrawMuscleBars(Col As Int, OneSess As Session)
+'	
+'	If (UniversalMuscleIdsList.Size <= 0) Then
+'		Return
+'	End If
+'	
+'	Dim TopMaxSensorSample As SensorSampleData
+'	Dim BotMaxSensorSample As SensorSampleData
+'
+'	Dim TopMinSensorSample As SensorSampleData
+'	Dim BotMinSensorSample As SensorSampleData
+'
+'	Dim TopAvgSensorSample As SensorSampleData
+'	Dim BotAvgSensorSample As SensorSampleData
+'	
+'	
+'	BotMaxSensorSample = GetBotMaxSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMaxSensorSampleData
+'	TopMaxSensorSample = GetTopMaxSampleForSession(OneSess) ' OneSess.GetCopyOfTopMaxSensorSampleData
+'
+'	BotMinSensorSample = GetBotMinSampleForSession(OneSess) ' OneSess.GetCopyOfBottomMinSensorSampleData
+'	TopMinSensorSample = GetTopMinSampleForSession(OneSess) ' OneSess.GetCopyOfTopMinSensorSampleData
+'		
+'	TopAvgSensorSample = GetTopAvgSampleForSession(OneSess) ' OneSess.GetCopyOfTopAvgSensorSampleData
+'	BotAvgSensorSample = GetBotAvgSampleForSession(OneSess) ' OneSess.GetCopyOfBottomAvgSensorSampleData
+'	
+'	Dim MaxMuscleAct As Int = -1
+'	Dim MinMuscleAct As Int = 9999
+'	Dim AvgMuscleAct As Int = 0
+'	For Each UnivId As Int In UniversalMuscleIdsList
+'		
+'		If (SessionHelper.UniversalMuscleIdIsBottom(UnivId)) Then
+'			' Its a bottom sensor
+'			Dim BotSensorId As Int = SessionHelper.UniversalMuscleIdToBottomMuscleId(UnivId)
+'			
+'			' Max
+'			If (BotMaxSensorSample.SensorValList.Get(BotSensorId) > MaxMuscleAct) Then
+'				MaxMuscleAct = BotMaxSensorSample.SensorValList.Get(BotSensorId)
+'			End If
+'			
+'			' Min
+'			If (BotMinSensorSample.SensorValList.Get(BotSensorId) < MinMuscleAct) Then
+'				MinMuscleAct = BotMinSensorSample.SensorValList.Get(BotSensorId)
+'			End If
+'			
+'			'Avg
+'			AvgMuscleAct = AvgMuscleAct + BotAvgSensorSample.SensorValList.Get(BotSensorId)
+'		Else
+'			' must be top sensor
+'			Dim TopSensorId As Int = SessionHelper.UniversalMuscleIdToTopMuscleId(UnivId)
+'
+'			' Max
+'			If (TopMaxSensorSample.SensorValList.Get(TopSensorId) > MaxMuscleAct) Then
+'				MaxMuscleAct = TopMaxSensorSample.SensorValList.Get(TopSensorId)
+'			End If
+'			
+'			' Min
+'			If (TopMinSensorSample.SensorValList.Get(TopSensorId) < MinMuscleAct) Then
+'				MinMuscleAct = TopMinSensorSample.SensorValList.Get(TopSensorId)
+'			End If
+'			
+'			'Avg
+'			AvgMuscleAct = AvgMuscleAct + TopAvgSensorSample.SensorValList.Get(TopSensorId)
+'			
+'		End If
+'	Next
+'	' Avg from the sum in the loop
+'	AvgMuscleAct = AvgMuscleAct / UniversalMuscleIdsList.Size
+'	
+''	DrawMarkerInCol(Col, MaxMuscleAct, MARKER_MAX_COLOR, False)
+''	DrawMarkerInCol(Col, MinMuscleAct, MARKER_MIN_COLOR, False)
+''	DrawMarkerInCol(Col, AvgMuscleAct, MARKER_AVG_COLOR, False)
+'	DrawBarInCol(Col, MaxMuscleAct, MAX_BAR_COLOR, False)
+'	
+'End Sub
 
 
 
@@ -826,6 +827,9 @@ End Sub
 ' This must be called prior to calling DrawChart
 Public Sub SetSessionList(NewSessList As List)
 	SessionList = NewSessList
+	GridNumCols = Min(AppConsts.MAX_METRICS_SESSIONS, NewSessList.Size) + 1
+	CalcResize
+	DrawChart(True)
 End Sub
 
 
