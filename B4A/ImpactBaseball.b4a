@@ -321,6 +321,14 @@ End Sub
 
 Public Sub DoActivityCreateFirstTime
 
+	' This ACTemp is only in the project to prevent the warning that the library AppCompat is
+	' refereneced but not used.   The AppCompat library is necessary for B4A to generate 
+	' required theme files, even though the code doesn't explicitly call it which is why the warning 
+	' is generated. So rather than ignoring the warning we'll declare the one variable to prevent the
+	' warning from being generated.  If the warning is ever fixed in B4A then we could remove this
+	' variable.
+	Dim ACTemp As AppCompat 'ignore
+	
 	' First time make sure that this flag wasn't left true.
 	AppVars.SettingsSetForceDashboardRecordSession(False)
 
