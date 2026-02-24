@@ -69,6 +69,9 @@ Sub Class_Globals
 	Private HaveDev2Data As Boolean
 
 	Private RecordSessionLogoB4XImageView As B4XImageView 'ignore
+	
+	Type RecordCameraSize(Width As Long, Height As Long)
+	
 End Sub
 
 'You can add more parameters here.
@@ -553,6 +556,8 @@ Sub HandleError (Error As Exception)
 End Sub
 
 
+' Resize the preview panel based on the preview size of the camera for
+' portrait mode.
 Private Sub ResizePreviewPanelBasedPreviewSizePortrait
 	Dim pw = Cam.PreviewSize.Height, ph = Cam.PreviewSize.Width As Int
 	Dim r As Float = Max(Root.Width / pw, Root.Height / ph)  'FILL_NO_DISTORTIONS (change to Min for FIT)
@@ -561,6 +566,9 @@ Private Sub ResizePreviewPanelBasedPreviewSizePortrait
 	RecordSessionCameraPanel.SetLayoutAnimated(0, Round(Root.Width / 2 - w / 2), Round(Root.Height / 2 - h / 2), Round(w), Round(h))
 End Sub
 
+
+' Resizes the preview panel based on the preview size of the camera
+' for landscape mode
 Private Sub ResizePreviewPanelBasedPreviewSizeLandscape
 '	Dim PreviewWidth As Int = Cam.PreviewSize.Width
 '	Dim PreviewHeight As Int = Cam.PreviewSize.Height
@@ -590,36 +598,124 @@ Private Sub ResizePreviewPanelBasedPreviewSizeLandscape
 '											   Round(PanelHeight))                         'Height
 End Sub
 
+
+' Find the best supported camera size for Cam for session recording.
+' PREVIEW_WIDTH_LANDSCAPE or PREVIEW_WIDTH_PORTRAIT are used as the goal width 
+' and PREVIEW_HEIGHT_LANDSCAPE or PREVIEW_HEIGHT_PORTRAIT are the goal height
+' the "Best" size is one that is as close as possible to the goal width to goal height 
+' ratio and then as close as possible to the goal width plus goal height sum.
+' regardless of the goal size a supported size will be returned even if it is way
+' off from the goal, it will be the closest to the goal. 
+Private Sub FindBestCameraSize(ForLandscape As Boolean) As RecordCameraSize
+	
+	Dim GoalSize As RecordCameraSize
+	GoalSize.Initialize
+	If (ForLandscape) Then
+		GoalSize.Width = PREVIEW_WIDTH_LANDSCAPE
+		GoalSize.Height = PREVIEW_HEIGHT_LANDSCAPE
+	Else
+		GoalSize.Width = PREVIEW_WIDTH_PORTRAIT
+		GoalSize.Height = PREVIEW_HEIGHT_PORTRAIT
+	End If
+	Dim GoalWidthToHeightRatio As Double = GoalSize.Width / GoalSize.Height
+	Dim GoalWidthPlusHeight As Int = GoalSize.Width + GoalSize.Height
+
+	Dim BestSize As RecordCameraSize
+	Dim SizeList As List = Cam.Camera.GetSupportedVideoSizes(0)
+	For Each Item In SizeList
+		' Item is a supported camera size, not sure its type but
+		' when converted to a string it looks like this: "640x480"
+		ImpLog.LogInfo("RecordSessionPage - Supported Camera Size: " & Item)
+		Dim OneSizeStr() As String = Regex.Split("x", Item)
+		If (OneSizeStr.Length <> 2) Then
+			' found a weird size
+			ImpLog.LogWarn("RecordSessionPage - FindBestCameraSize - Unexpected size string: " & Item)
+			Continue
+		End If
+		Dim OneSize As RecordCameraSize
+		OneSize.Initialize
+		OneSize.Width = OneSizeStr(0)
+		OneSize.Height = OneSizeStr(1)
+		If (Not(BestSize.IsInitialized)) Then
+			' This is the first size so it will start as the best.
+			BestSize.Initialize
+			BestSize.Width = OneSize.Width
+			BestSize.Height = OneSize.Height
+		Else
+			' not the first size in the list of supported sizes
+			' so we will determine the width to height ratio and 
+			' compare that against the goal ratio.  if its closer
+			' than the current best size then we have a new best size
+			Dim OneRatio As Double = OneSize.Width / OneSize.Height
+			Dim OneDeltaRatio As Double = Abs(OneRatio - GoalWidthToHeightRatio)
+			Dim CurBestRatio As Double = BestSize.Width / BestSize.Height
+			Dim CurBestDeltaRatio As Double = Abs(CurBestRatio - GoalWidthToHeightRatio)
+			If (OneDeltaRatio < CurBestDeltaRatio) Then
+				' this one size has a better ratio than current best size
+				' so this is our new best size.
+				BestSize.Width = OneSize.Width
+				BestSize.Height = OneSize.Height
+			Else If (OneDeltaRatio == CurBestDeltaRatio) Then
+				' this one size has the same ratio as the current best size
+				' so check the width plus height and see if that is better
+				' than the current best size, if so then this will be the new
+				' best size
+				Dim OneWidthPlusHeight As Int = OneSize.Width + OneSize.Height
+				Dim BestWidthPlusHeight As Int = BestSize.Width + BestSize.Height
+				Dim OneDeltaWidthPlusHeight As Int = Abs(OneWidthPlusHeight - GoalWidthPlusHeight)
+				Dim BestDeltaWidthPlusHeight As Int = Abs(BestWidthPlusHeight - GoalWidthPlusHeight)
+				If (OneDeltaWidthPlusHeight < BestDeltaWidthPlusHeight) Then
+					' yep, this one has a better fit of width+height
+					BestSize.Width = OneSize.Width
+					BestSize.Height = OneSize.Height
+				End If
+			End If
+		End If
+	Next
+	
+	Return BestSize
+End Sub
+
+
+' Prepare the camera surface for recording including setting the camera preview/recording size
 Sub PrepareSurface As ResumableSub
-	ImpLog.LogInfo("PrepareSurface, preview width: is " & Cam.PreviewSize.Width & " height is: " & Cam.PreviewSize.Height)
-	If (UiHelper.PhoneIsLandscape) Then
-		Cam.PreviewSize.Initialize(PREVIEW_WIDTH_LANDSCAPE, PREVIEW_HEIGHT_LANDSCAPE)
+	ImpLog.LogInfo("RecordSessionPage - PrepareSurface, starting preview width: " & Cam.PreviewSize.Width & " height: " & Cam.PreviewSize.Height)
+	Dim InLandscape As Boolean = UiHelper.PhoneIsLandscape
+	Dim SizeToUse As RecordCameraSize = FindBestCameraSize(InLandscape)
+	Cam.PreviewSize.Initialize(SizeToUse.Width, SizeToUse.Height)
+	If (InLandscape) Then
 		ResizePreviewPanelBasedPreviewSizeLandscape
 	Else
-		Cam.PreviewSize.Initialize(PREVIEW_WIDTH_PORTRAIT, PREVIEW_HEIGHT_PORTRAIT)
 		ResizePreviewPanelBasedPreviewSizePortrait
 	End If
-	
-	
 
+	ImpLog.LogInfo("RecordSessionPage - PrepareSurface, new preview width: " & Cam.PreviewSize.Width & " height: " & Cam.PreviewSize.Height)
+	
 	'Using a temporary file to store the video.
 	Wait For (Cam.PrepareSurfaceForVideo(TheTaskIndex, GetVideoTempDirFullPath, GetVideoTempFileName)) Complete (Success As Boolean)
 	
 	If Success Then 
 		Cam.StartPreview(TheTaskIndex, True)
-		ImpLog.LogInfo("RecordSessionPage, PrepareSurface preview started")
+		ImpLog.LogInfo("RecordSessionPage - PrepareSurface preview started")
 	Else
-		ImpLog.LogError("RecordSessionPage, PrepareSurface not starting preview")
+		ImpLog.LogError("RecordSessionPage - PrepareSurface not starting preview")
 	End If
 
-	ImpLog.LogInfo("RecordSessionPage, PrepareSurface returning: " & Success)
+	ImpLog.LogInfo("RecordSessionPage - PrepareSurface returning: " & Success)
 	Return Success
 End Sub
 
+
+' get the temp file name used to initially save the recorded video 
+' before it gets saved into an athletes sessions.
 Private Sub GetVideoTempFileName As String
 	Return VideoTempFileName
 End Sub
 
+
+' get the directory in which the temp file is saved. this file is
+' used to initially save the recorded video before it gets saved 
+' into an athletes sessions.
 Private Sub GetVideoTempDirFullPath As String
 	Return VideoTempDirFullPath
 End Sub

@@ -811,6 +811,11 @@ Private Sub B4XPage_Appear
 		' for some reason all pages are popped off the stack so we need to rig the 
 		' page stack to the way we want it then show the record session page.
 		' that page will display itself in landscape mode if the phone is in landscape.
+		
+		' No need to run through this timer first check.  if we are here then
+		' we've already been on the dashboard page and it ran its course.
+		' if we don't turn it off then it it will run for ever.
+		CheckFirstSetupTimer.Enabled = False
 		AppVars.SettingsSetForceDashboardRecordSession(False)
 		B4XPages.GetManager.mStackOfPageIds.Clear
 		B4XPages.GetManager.mStackOfPageIds.Add(PageConsts.DASHBOARD_PAGE_ID)
