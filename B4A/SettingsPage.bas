@@ -213,8 +213,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	End If
 	
 	' Remove these two lines when landscape record support is ready.
-	SettingsLandscapeRecordB4XSwitch1.mBase.Visible = False
-	SettingsLandscapeRecordLabel.Visible = False
+'	SettingsLandscapeRecordB4XSwitch1.mBase.Visible = False
+'	SettingsLandscapeRecordLabel.Visible = False
 End Sub
 
 
