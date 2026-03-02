@@ -29,6 +29,9 @@ Sub Class_Globals
 
 	Private SettingsEnhancedMovingAvgLabel As Label 'ignore
 	Private SettingsEnhancedMovingAvgB4XSwitch As B4XSwitch 'ignore
+	
+	Private SettingsSetSessionLengthB4XPlusMinus As B4XPlusMinus 'ignore
+	Private SettingsConfigSessionLengthLabel As Label 'ignore
 
 	Private SettingsLogPanel As Panel 'ignore
 	Private SettingsLogLabel As Label 'ignore
@@ -196,6 +199,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	SessionScoreVisualLabel.Top = SettingsEnhancedMovingAvgLabel.Top + SettingsEnhancedMovingAvgLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	ScoreVisPanel.Top = SessionScoreVisualLabel.Top + SessionScoreVisualLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	
+	SettingsConfigSessionLengthLabel.Top = SettingsLandscapeRecordLabel.Top + SettingsLandscapeRecordLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	SettingsSetSessionLengthB4XPlusMinus.mBase.Top = SettingsConfigSessionLengthLabel.Top + SettingsConfigSessionLengthLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	
 	ScoreUi.Initialize(ScoreVisPanel)
 
