@@ -243,6 +243,10 @@ Sub Process_Globals
 	' calibration data for muscles in athletes individual calibration 
 	Public Const CALIB_DEFAULT_FILE_NAME As String = "app_calibration_default.txt"
 	
+	' Stores the options for session length
+	Public Const SESSION_MAX_SECS_LIST() As String = Array As String ("Single Swing", "1 Minute", "2 Minutes")
+	Public Const SESSION_MAX_SECS_VALUES() As Int = Array As Int(20, 60, 120)
+	
 	
 	' Score visualization stuff
 	' To add a new variant do the following
