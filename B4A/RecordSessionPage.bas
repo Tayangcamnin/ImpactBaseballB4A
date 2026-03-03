@@ -17,6 +17,7 @@ Sub Class_Globals
 	Private RecordSessionObscureCameraPanel As Panel 'ignore
 	Private RecordSessionStartStopLabel As Label 'ignore
 	Private RecordSessionWaitingLabel As Label 'ignore
+	Private RecordSessionLengthB4XPlusMinus As B4XPlusMinus 'ignore
 
 	
 	Private RecordSessionHeartB4XImageView As B4XImageView 'ignore
@@ -149,6 +150,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	RecordSessionStartStopLabel.Width = RecordSessionStartStopLabel.Height
 	RecordSessionWaitingLabel.Top = RecordSessionStartStopLabel.Top
 	RecordSessionWaitingLabel.Height = RecordSessionStartStopLabel.Height
+	
+	' Setup B4X Plus Minus
+	RecordSessionLengthB4XPlusMinus.lblMinus.TextColor = Colors.Black
+	RecordSessionLengthB4XPlusMinus.lblPlus.TextColor = Colors.Black
+	RecordSessionLengthB4XPlusMinus.SetStringItems(AppConsts.SESSION_MAX_SECS_LIST)
 
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
@@ -283,25 +289,29 @@ Private Sub SetupUiPortrait
 		SessBackAvatar.DrawWholeAvatar(True)
 	End If
 
-	'''''' Start Stop Label
+	'''''' Start Stop Label & Session Length PlusMinus
 	RecordSessionStartStopLabel.Top = RecordSessionAvitarPanel.Top + _
 	                                  RecordSessionAvitarPanel.Height + _
-									  AppConsts.DEFAULT_CONTROL_SPACING
+	                                  AppConsts.DEFAULT_CONTROL_SPACING
 	RecordSessionStartStopLabel.Width = RecordSessionStartStopLabel.Height
-	UiHelper.HorizCenterViews(RecordSessionStartStopLabel, Root)
-
-	
-	'''''' Waiting Label
+	Dim pmBase As B4XView = RecordSessionLengthB4XPlusMinus.mBase
+	pmBase.Height = RecordSessionStartStopLabel.Height
+	pmBase.Width = 220dip
+	pmBase.Top = RecordSessionStartStopLabel.Top
+	RecordSessionLengthB4XPlusMinus.Base_Resize(pmBase.Width, pmBase.Height)
+	UiHelper.HorizCenterTwoInParent(RecordSessionStartStopLabel, pmBase)
 	RecordSessionWaitingLabel.Height = RecordSessionStartStopLabel.Height
 	UiHelper.HorizCenterViews(RecordSessionWaitingLabel, RecordSessionAvitarPanel)
 	UiHelper.VertPositionViewInRange(RecordSessionWaitingLabel, 0.5, RecordSessionAvitarPanel.Top, _
-	                                 RecordSessionAvitarPanel.Top + RecordSessionAvitarPanel.Height, _
+	                                  RecordSessionAvitarPanel.Top + RecordSessionAvitarPanel.Height, _
 									 False)
 	Dim WaitingPanelDraw As ColorDrawable
 	WaitingPanelDraw.Initialize2(AppConsts.CORE_IMPACT_GREEN_SEMI_TRANS_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, _
-	                             2, Colors.Black) 
+	                               2, Colors.Black) 
 	RecordSessionWaitingLabel.Background = WaitingPanelDraw
-									 
+	pmBase.BringToFront
+	RecordSessionStartStopLabel.BringToFront
+								 
 
 	'''''' Logo image
 	RecordSessionLogoB4XImageView.mBase.Left = RecordSessionCameraPanel.Left + _
@@ -393,9 +403,24 @@ Private Sub SetupUiLandscape
 		SessBackAvatar.DrawWholeAvatar(True)
 	End If
 
-	'''''' Start Stop Label
-	RecordSessionStartStopLabel.Left = RecordSessionObscureCameraPanel.Width - RecordSessionStartStopLabel.Width
+	'''''' Start Stop Label & Session Length PlusMinus
+	Dim pmBase As B4XView = RecordSessionLengthB4XPlusMinus.mBase
+	pmBase.Width = 180dip ' Slightly narrower for Landscape
+	pmBase.Height = RecordSessionStartStopLabel.Height
+	
+	' Position Button on the right
+	RecordSessionStartStopLabel.Left = RecordSessionObscureCameraPanel.Width - RecordSessionStartStopLabel.Width - AppConsts.DEFAULT_CONTROL_SPACING
 	UiHelper.VertCenterViewInParent(RecordSessionStartStopLabel)
+	
+	' Position PlusMinus to the LEFT of the button in Landscape
+	pmBase.Left = RecordSessionStartStopLabel.Left - pmBase.Width - AppConsts.DEFAULT_CONTROL_SPACING
+	pmBase.Top = RecordSessionStartStopLabel.Top
+	
+	' Refresh internal layout
+	RecordSessionLengthB4XPlusMinus.Base_Resize(pmBase.Width, pmBase.Height)
+	
+	pmBase.BringToFront
+	RecordSessionStartStopLabel.BringToFront
 	
 	'''''' Waiting Label
 	RecordSessionWaitingLabel.Top = RecordSessionAvitarPanel.Top
