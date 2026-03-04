@@ -598,6 +598,51 @@ Private Sub ResizePreviewPanelBasedPreviewSizeLandscape
 '											   Round(PanelHeight))                         'Height
 End Sub
 
+' Get A Score value when comparing a camera size to evaluate against a 
+' goal camera size.  
+Private Sub GetCameraSizeScore(GoalSize As RecordCameraSize, EvalSize As RecordCameraSize) As Double
+	
+	If ((GoalSize.Height == 0) Or (EvalSize.Height == 0)) Then 
+		' prevent divide by zero below
+		Return 0.0
+	End If
+	
+	' for our purposes aspect ratio is width/height
+	Dim GoalAspectRatio As Double = GoalSize.Width / GoalSize.Height
+
+	' dimsum is dimension sum ie. width + height
+	Dim GoalDimSum As Int = GoalSize.Width + GoalSize.Height
+
+	Dim EvalAspectRatio As Double = EvalSize.Width / EvalSize.Height
+	Dim EvalAspectRatioScore As Double = 1.0 - Abs(EvalAspectRatio - GoalAspectRatio)
+	
+	Dim EvalDimSum As Double = EvalSize.Width + EvalSize.Height
+	Dim EvalDimSumScore As Double = EvalDimSum/GoalDimSum
+	If (EvalDimSum > GoalDimSum) Then
+		EvalDimSumScore = GoalDimSum / EvalDimSum
+	End If
+	
+	' Now we have two scores between 0.0 and 1.0. one for aspect ratio
+	' and one for dimension sum.
+	' if the aspect ratio score is close enough then we'll combine the 
+	' dimension score.
+
+	Dim FinalScore As Double = EvalAspectRatioScore
+	
+	Dim MIN_ASPECT_RATIO_SCORE As Double = AppVars.SettingsGetMinCameraAspectRatioScore
+	If (EvalAspectRatioScore >= MIN_ASPECT_RATIO_SCORE) Then
+		' if we get here then aspect ratio is good enough because we
+		' didn't return above.  Now combine in the DimSum score
+		
+		' this is the weight for dim sum which is all thats left between 0.0 and 1.0
+		Dim DimSumWeight As Double = 1.0 - MIN_ASPECT_RATIO_SCORE
+		FinalScore = MIN_ASPECT_RATIO_SCORE + (DimSumWeight * EvalDimSumScore)
+	End If
+
+	ImpLog.LogInfo("Camera Size (" & EvalSize.Width & "x" & EvalSize.Height & ") Score: " & FinalScore) 
+
+	Return FinalScore
+End Sub
 
 ' Find the best supported camera size for Cam for session recording.
 ' PREVIEW_WIDTH_LANDSCAPE or PREVIEW_WIDTH_PORTRAIT are used as the goal width 
@@ -617,15 +662,14 @@ Private Sub FindBestCameraSize(ForLandscape As Boolean) As RecordCameraSize
 		GoalSize.Width = PREVIEW_WIDTH_PORTRAIT
 		GoalSize.Height = PREVIEW_HEIGHT_PORTRAIT
 	End If
-	Dim GoalWidthToHeightRatio As Double = GoalSize.Width / GoalSize.Height
-	Dim GoalWidthPlusHeight As Int = GoalSize.Width + GoalSize.Height
 
 	Dim BestSize As RecordCameraSize
+	Dim BestScore As Double = 0.0
 	Dim SizeList As List = Cam.Camera.GetSupportedVideoSizes(0)
 	For Each Item In SizeList
 		' Item is a supported camera size, not sure its type but
 		' when converted to a string it looks like this: "640x480"
-		ImpLog.LogInfo("RecordSessionPage - Supported Camera Size: " & Item)
+		ImpLog.LogVerbose("RecordSessionPage - Supported Camera Size: " & Item)
 		Dim OneSizeStr() As String = Regex.Split("x", Item)
 		If (OneSizeStr.Length <> 2) Then
 			' found a weird size
@@ -641,38 +685,21 @@ Private Sub FindBestCameraSize(ForLandscape As Boolean) As RecordCameraSize
 			BestSize.Initialize
 			BestSize.Width = OneSize.Width
 			BestSize.Height = OneSize.Height
+			BestScore = GetCameraSizeScore(GoalSize, OneSize)
 		Else
 			' not the first size in the list of supported sizes
-			' so we will determine the width to height ratio and 
-			' compare that against the goal ratio.  if its closer
-			' than the current best size then we have a new best size
-			Dim OneRatio As Double = OneSize.Width / OneSize.Height
-			Dim OneDeltaRatio As Double = Abs(OneRatio - GoalWidthToHeightRatio)
-			Dim CurBestRatio As Double = BestSize.Width / BestSize.Height
-			Dim CurBestDeltaRatio As Double = Abs(CurBestRatio - GoalWidthToHeightRatio)
-			If (OneDeltaRatio < CurBestDeltaRatio) Then
-				' this one size has a better ratio than current best size
-				' so this is our new best size.
+			' so we will determine a score for this size and compare it with
+			' the current best size score
+			Dim CurScore As Double = GetCameraSizeScore(GoalSize, OneSize)
+			If (CurScore > BestScore) Then
 				BestSize.Width = OneSize.Width
 				BestSize.Height = OneSize.Height
-			Else If (OneDeltaRatio == CurBestDeltaRatio) Then
-				' this one size has the same ratio as the current best size
-				' so check the width plus height and see if that is better
-				' than the current best size, if so then this will be the new
-				' best size
-				Dim OneWidthPlusHeight As Int = OneSize.Width + OneSize.Height
-				Dim BestWidthPlusHeight As Int = BestSize.Width + BestSize.Height
-				Dim OneDeltaWidthPlusHeight As Int = Abs(OneWidthPlusHeight - GoalWidthPlusHeight)
-				Dim BestDeltaWidthPlusHeight As Int = Abs(BestWidthPlusHeight - GoalWidthPlusHeight)
-				If (OneDeltaWidthPlusHeight < BestDeltaWidthPlusHeight) Then
-					' yep, this one has a better fit of width+height
-					BestSize.Width = OneSize.Width
-					BestSize.Height = OneSize.Height
-				End If
+				BestScore = GetCameraSizeScore(GoalSize, OneSize)
 			End If
 		End If
 	Next
 	
+	ImpLog.LogInfo("Selected Best Camera Size: " & "(" & BestSize.Width & "x" & BestSize.Height & ")" )
 	Return BestSize
 End Sub
 

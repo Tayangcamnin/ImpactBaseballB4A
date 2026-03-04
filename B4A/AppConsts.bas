@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "514"
+	Public Const APP_BUILD_NUMBER As String = "515"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -224,7 +224,7 @@ Sub Process_Globals
 
 	Public Const BATTERY_LEVEL_WARN_DEFAULT As Int = 20						' default battery level for which a warning is shown if level is below this percentage
 	
-	
+	Public Const MIN_CAMERA_ASPECT_RATIO_SCORE_DEFAULT As Double = "0.94"	' default minimum aspect ratio match for camera when picking a camera to record with.
 	
 	Public Const SCOREVIS_PACK_SUBDIR As String = "scorevis_pack"
 	Public Const SCOREVIS_PACK_ZIP_FILE_NAME As String = "scorevis_pack.zip"

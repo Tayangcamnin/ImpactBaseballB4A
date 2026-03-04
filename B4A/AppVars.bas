@@ -101,6 +101,8 @@ Sub Process_Globals
 	
 	Private Const KEY_AUTO_CAPITAL_ENABLED As String = "AutoCapitalEnabled"
 	
+	Private Const KEY_MIN_CAMERA_ASPECT_RATIO_SCORE As String = "MinCameraAspectRatioScore"
+	
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
 End Sub
@@ -186,6 +188,10 @@ Private Sub CheckAndUpdateInstalledVersion
 		SettingsMap.Put(KEY_EULA_ACCEPTED, False)
 		
 		SettingsMap.Put(KEY_CALIB_AFTER_PAIR, True)
+		
+		' There is no way to change this in UI so force it to the default value in case the default
+		' changes in the future.
+		SettingsMap.Put(KEY_MIN_CAMERA_ASPECT_RATIO_SCORE, AppConsts.MIN_CAMERA_ASPECT_RATIO_SCORE_DEFAULT)
 		
 		' Now set the new value for the installed version so that next time the app is executed
 		' we won't set these to their default values
@@ -324,7 +330,8 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_LANDSCAPE_RECORD_SESSION, AppConsts.LANDSCAPE_RECORD_SESSION_DEFAULT)
 	SettingsDefaultMap.Put(KEY_FORCE_DASHBOARD_RECORD_SESSION, False)
 	SettingsDefaultMap.Put(KEY_AUTO_CAPITAL_ENABLED, AppConsts.AUTO_CAPITAL_NAMES_DEFAULT)
-	
+	SettingsDefaultMap.Put(KEY_MIN_CAMERA_ASPECT_RATIO_SCORE, AppConsts.MIN_CAMERA_ASPECT_RATIO_SCORE_DEFAULT)
+
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -1099,6 +1106,26 @@ End Sub
 Public Sub SettingsGetLandscapeRecordSession As Boolean
 	Return SettingsGetBoolean(KEY_LANDSCAPE_RECORD_SESSION)
 End Sub
+
+
+''''
+
+' Gets and returns the minimum acceptable aspect ratio score
+' to use when selecting a camera.  Only after this minimum is
+' met will the overall pixel count be considered when selecting
+' a camera.  This will be a value between 0.0 and 1.0
+Public Sub SettingsGetMinCameraAspectRatioScore As Double
+	Return SettingsGetDouble(KEY_MIN_CAMERA_ASPECT_RATIO_SCORE)
+End Sub
+
+' Sets the the minimum acceptable aspect ratio score
+' to use when selecting a camera.  Only after this minimum is
+' met will the overall pixel count be considered when selecting
+' a camera.  This will be a value between 0.0 and 1.0
+Public Sub SettingsSetMinCameraAspectRatioScore(NewVal As Double)
+	SettingsSetDouble(KEY_MIN_CAMERA_ASPECT_RATIO_SCORE, NewVal)
+End Sub
+
 
 ''''
 
