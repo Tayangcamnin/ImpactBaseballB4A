@@ -176,7 +176,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	DashboardViewSessionsPanel.Background = OtherDraw
 	DashboardMetricsPanel.Background = OtherDraw
 
-	' Initialize the page manager and prepare the pages which is where the page instances get initialized	
+	' Initialize the page manager and prepare the pages which is where the page instances get initialized
 	PageMgr.Initialize
 	PageMgr.PreparePages
 
@@ -187,7 +187,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	CheckFirstSetupTimer.Initialize("CheckFirstSetup", 1000)
 	CheckFirstSetupTimer.Enabled = True
 	
-	CI_CoreInterface.CoreInterfaceInit
+	If (Not(AppVars.SettingsGetForceDashboardRecordSession)) Then
+		CI_CoreInterface.CoreInterfaceInit(False)
+	End If
 
 
 	MetricsB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_METRICS_FILENAME)
