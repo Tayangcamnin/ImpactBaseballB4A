@@ -1751,4 +1751,32 @@ Mookie Betts, Mickey Mantel, Sam Taylor"
 229,Verify Name Labels on Select/Edit Athlete,"1. Make sure you have a physical cell device (Around a 6 inch screen or lower), or follow AVD Emulator in README.md
 2. Go to New Athlete, and create an athlete with 30 characters in each name slot.
 3. Go to Edit or Select Athlete and scroll down to the athlete you just created.","The first and last name and nicknames should be on one line each, and the text should shrink dynamically to allow for this."
+230,Landscape Record On,"1. Open the app
+2. Select a current athlete
+3. Navigate to the Settings Page
+4. Turn ON the Landscape Record toggle switch in the Sessions Settings section and tap the Save button.
+5. From the Dashboard Page select record session. 
+6. Pair devices on the Device Pairing Page. then tap Start Device Test button.
+7. From the Device Testing Page tap the Record Session button.
+8. The Record Session page should open.","The record session Page should be rotated in landscape mode. And you should be able to record a session with the start record button as normal.  The camera preview as well as both avatars and the HR and RR should be visible in this mode.  
 
+When leaving the Record Session Page the app should switch back to portrait mode."
+231,Landscape Record Off,"1. Open the app
+2. Select a current athlete
+3. Navigate to the Settings Page
+4. Turn OFF the Landscape Record toggle switch in the Sessions Settings section and tap the Save button.
+5. From the Dashboard Page select record session. 
+6. Pair devices on the Device Pairing Page. then tap Start Device Test button.
+7. From the Device Testing Page tap the Record Session button.
+8. The Record Session page should open.
+9. Navigate to the dashboard page.","The record session Page should be in portrait mode. And you should be able to record a session with the start record button as normal.  The camera preview as well as both avatars and the HR and RR should be visible in this mode.
+
+When leaving the record session page the app should stay in portrait mode."
+232,View Landscape Session,"1. Open the app and record and save a session in landscape mode per the instructions in the test named ""Landscape Record ON""
+2. Navigate to the Dashboard and select view sessions
+3. In the session list pick the session recorded in landscape mode.
+4. Play the session by tapping the play button",The session should be viewable the same as a portrait session.
+233,View Portrait Session,"1. Open the app and record and save a session in portrait mode per the instructions in the test named ""Landscape Record OFF
+2. Navigate to the Dashboard and select view sessions
+3. In the session list pick the session recorded in portrait  mode.
+4. Play the session by tapping the play button",The session should be viewable the same as a landscape session.
