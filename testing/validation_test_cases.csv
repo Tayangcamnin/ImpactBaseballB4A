@@ -1758,7 +1758,9 @@ Mookie Betts, Mickey Mantel, Sam Taylor"
 5. From the Dashboard Page select record session. 
 6. Pair devices on the Device Pairing Page. then tap Start Device Test button.
 7. From the Device Testing Page tap the Record Session button.
-8. The Record Session page should open.","The record session Page should be rotated in landscape mode. And you should be able to record a session with the start record button as normal.  The camera preview as well as both avatars and the HR and RR should be visible in this mode.  
+8. The Record Session page should open.
+9. Record a session and save it.  Use Bluetooth EMG recording, do not use simulated data when recording.
+10. Navigate back to dashboard page.","The record session Page should be rotated in landscape mode. And you should be able to record a session with the start record button as normal.  While recording the avatar colors should reflect the EMG activity in the garment.  The camera preview as well as both avatars and the HR and RR should be visible in this mode.  
 
 When leaving the Record Session Page the app should switch back to portrait mode."
 231,Landscape Record Off,"1. Open the app
@@ -1769,14 +1771,23 @@ When leaving the Record Session Page the app should switch back to portrait mode
 6. Pair devices on the Device Pairing Page. then tap Start Device Test button.
 7. From the Device Testing Page tap the Record Session button.
 8. The Record Session page should open.
-9. Navigate to the dashboard page.","The record session Page should be in portrait mode. And you should be able to record a session with the start record button as normal.  The camera preview as well as both avatars and the HR and RR should be visible in this mode.
+9. Record a session and save it.  Use Bluetooth EMG recording, do not use simulated data when recording.
+10. Navigate to the dashboard page.","The record session Page should be in portrait mode. And you should be able to record a session with the start record button as normal.  The camera preview as well as both avatars and the HR and RR should be visible in this mode.
 
 When leaving the record session page the app should stay in portrait mode."
-232,View Landscape Session,"1. Open the app and record and save a session in landscape mode per the instructions in the test named ""Landscape Record ON""
+232,View Landscape Session,"1. Open the app and record and save a session in landscape mode per the instructions in the test named 'Landscape Record ON'
 2. Navigate to the Dashboard and select view sessions
 3. In the session list pick the session recorded in landscape mode.
-4. Play the session by tapping the play button",The session should be viewable the same as a portrait session.
-233,View Portrait Session,"1. Open the app and record and save a session in portrait mode per the instructions in the test named ""Landscape Record OFF
+4. Play the session by tapping the play button",The session should be viewable the same as a portrait session.  While playing the video should play and the avatar should be updated with the muscle colors representing sensor values.
+233,View Portrait Session,"1. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record OFF'
 2. Navigate to the Dashboard and select view sessions
 3. In the session list pick the session recorded in portrait  mode.
-4. Play the session by tapping the play button",The session should be viewable the same as a landscape session.
+4. Play the session by tapping the play button",The session should be viewable the same as a landscape session.  While playing the video should play and the avatar should be updated with the muscle colors representing sensor values.
+234,Pair Page after Screen Orientation Change,"1. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record ON'.  In the pairing page make note of all the information for each core device (ie is it in pants or shirt, what is the BT and FW version, device ID, etc)
+2. After navigating to the Dashboard tap the ""Record Session"" button as though you were going to record a new session.
+3. When the Pairing Page appears, verify that the information for each core device matches what was noted in step 1.
+",The information for each core device should be maintained the second time the pairing page is opened after the session was recorded.
+235,Landscape and Protrait Sessions,"1. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record ON'.
+2. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record OFF'.  Do not disconnect the core devices they should remain connected from step 1
+3. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record ON'.  Do not disconnect the core devices they should remain connected from step 1.
+4. Navigate to the View Sessions Page for each of the recorded sessions.",Each of the three sessions should be recorded and while recording avatars should reflect sensor data.  When viewing the sessions the video and avatars should play back and match what was visible while they were recorded.
