@@ -372,7 +372,7 @@ Public Sub ScaleTextToFit(TargetView As B4XView, MinSize As Float, PaddingDip As
 	If TargetView.Text.Length = 0 Or TargetView.Width = 0 Then Return
 	If TargetView.Tag = Null Or TargetView.Tag = "" Then
 		TargetView.Tag = TargetView.TextSize
-	Else 
+	Else
 		TargetView.TextSize = TargetView.Tag
 	End If
 	' canvas to measure the physical pixels
@@ -382,4 +382,16 @@ Public Sub ScaleTextToFit(TargetView As B4XView, MinSize As Float, PaddingDip As
 	Do While cvs.MeasureText(TargetView.Text, TargetView.Font).Width > maxWidth And TargetView.TextSize > MinSize
 		TargetView.TextSize = TargetView.TextSize - 1
 	Loop
+	' if text reaches lower bound (max shrink size), add elipsis
+	If cvs.MeasureText(TargetView.Text, TargetView.Font).Width > maxWidth Then
+		Dim currentText As String = TargetView.Text
+		Do While cvs.MeasureText(currentText & "...", TargetView.Font).Width > maxWidth And currentText.Length > 0
+			currentText = currentText.SubString2(0, currentText.Length - 1)
+		Loop
+		If currentText.Length > 0 Then
+			TargetView.Text = currentText & "..."
+		Else
+			TargetView.Text = "..."
+		End If
+	End If
 End Sub

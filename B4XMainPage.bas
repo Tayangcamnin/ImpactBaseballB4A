@@ -874,6 +874,9 @@ Private Sub B4XPage_Appear
 	End If
 
 	MainDashboardGreetingLabel.Text = AthDisplay
+	Dim athPaddingPixels As Int = 25%x
+	UiHelper.ScaleTextToFit(MainDashboardGreetingLabel, 10, athPaddingPixels)
+	
 
 	If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
 		CheckFirstSetupTimer.Enabled = True
