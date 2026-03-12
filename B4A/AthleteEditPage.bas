@@ -57,6 +57,7 @@ Sub Class_Globals
 	Private AthleteEditNumSessionsLabel As Label 'ignore
 	
 	Private AthleteEditOrgIdFloatText As B4XFloatTextField 'ignore
+	Private AthleteEditIdFloatText As B4XFloatTextField 'ignore
 	Private AthleteEditFirstNameFloatText As B4XFloatTextField 'ignore
 	Private AthleteEditLastNameFloatText As B4XFloatTextField 'ignore
 	Private AthleteEditNicknameFloatText As B4XFloatTextField 'ignore
@@ -138,9 +139,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
-	' Disable the Org ID field its just for display
+	' Disable the Org ID and Athlete ID field its just for display
 	AthleteEditOrgIdFloatText.TextField.Enabled = False
 	AthleteEditOrgIdFloatText.lblClear.Visible = False
+	AthleteEditIdFloatText.TextField.Enabled = False
+	AthleteEditIdFloatText.lblClear.Visible = False
 	
 	UiHelper.SetupRadioButton(AthleteEditLefthandedB4XRadioButton)
 	UiHelper.SetupRadioButton(AthleteEditRighthandedB4XRadioButton)
@@ -373,6 +376,7 @@ End Sub
 ' copy source object instance to the fields on this page
 Private Sub AthleteToPage(Src As Athlete)
 	AthleteEditOrgIdFloatText.Text = Src.GetOrgId.Trim
+	AthleteEditIdFloatText.Text = Src.GetAthleteId.Trim
 	AthleteEditFirstNameFloatText.Text = Src.GetFirstName.Trim
 	AthleteEditLastNameFloatText.Text = Src.GetLastName.Trim
 	AthleteEditNicknameFloatText.Text = Src.GetNickName.Trim
@@ -421,6 +425,7 @@ End Sub
 
 Private Sub ClearAllFields()
 	AthleteEditOrgIdFloatText.Text = ""
+	AthleteEditIdFloatText.Text = ""
 	AthleteEditFirstNameFloatText.Text = "First"
 	AthleteEditLastNameFloatText.Text = "Last"
 	AthleteEditNicknameFloatText.Text = "Nick"
