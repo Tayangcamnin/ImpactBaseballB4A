@@ -1751,6 +1751,8 @@ Mookie Betts, Mickey Mantel, Sam Taylor"
 229,Verify Name Labels on Select/Edit Athlete,"1. Make sure you have a physical cell device (Around a 6 inch screen or lower), or follow AVD Emulator in README.md
 2. Go to New Athlete, and create an athlete with 30 characters in each name slot.
 3. Go to Edit or Select Athlete and scroll down to the athlete you just created.","The first and last name and nicknames should be on one line each, and the text should shrink dynamically to allow for this."
+
+
 230,Landscape Record On,"1. Open the app
 2. Select a current athlete
 3. Navigate to the Settings Page
@@ -1761,6 +1763,7 @@ Mookie Betts, Mickey Mantel, Sam Taylor"
 8. The Record Session page should open.
 9. Record a session and save it.  Use Bluetooth EMG recording, do not use simulated data when recording.
 10. Navigate back to dashboard page.","The record session Page should be rotated in landscape mode. And you should be able to record a session with the start record button as normal.  While recording the avatar colors should reflect the EMG activity in the garment.  The camera preview as well as both avatars and the HR and RR should be visible in this mode.  
+
 
 When leaving the Record Session Page the app should switch back to portrait mode."
 231,Landscape Record Off,"1. Open the app
@@ -1924,3 +1927,8 @@ Steps:
 6. The data points on the chart should be connected by a straight line.
 7. The area under the line chart should be shaded with a light green color.
 8. 'OK' button display right bottom of popup"
+249,Test Resizing on License Page,"1. Make sure you have a physical cell device (Around a 6 inch screen or lower is preferred), or follow AVD Emulator in README.md (4 in emulator works for this case). 
+2. Go to Settings->License Settings.
+3. Enter random characters in the license key here text box. The text box should allow you to put as many characters as you want.
+4. When the text shrinks 2-3 times, delete some of the characters. You should notice that the text resizes based on the amount of characters.",The textbox should resize when the text reaches the X button on the right side. The text should also resize if you were to delete characters.
+

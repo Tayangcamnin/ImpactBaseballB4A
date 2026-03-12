@@ -368,13 +368,17 @@ Public Sub SetKeyboardAutoCapitalize(Fields() As B4XFloatTextField, Enabled As B
 End Sub
 
 ' Enable text that is generated (via initialization, page creation, etc.) to fit appropriately to screen size
-Public Sub ScaleTextToFit(TargetView As B4XView, MinSize As Float)
+Public Sub ScaleTextToFit(TargetView As B4XView, MinSize As Float, PaddingDip As Int)
 	If TargetView.Text.Length = 0 Or TargetView.Width = 0 Then Return
+	If TargetView.Tag = Null Or TargetView.Tag = "" Then
+		TargetView.Tag = TargetView.TextSize
+	Else 
+		TargetView.TextSize = TargetView.Tag
+	End If
 	' canvas to measure the physical pixels
 	Dim cvs As B4XCanvas
 	cvs.Initialize(TargetView.Parent)
-	Dim maxWidth As Float = TargetView.Width - 5dip
-	' dynamic shrinking of text
+	Dim maxWidth As Float = TargetView.Width - PaddingDip
 	Do While cvs.MeasureText(TargetView.Text, TargetView.Font).Width > maxWidth And TargetView.TextSize > MinSize
 		TargetView.TextSize = TargetView.TextSize - 1
 	Loop
