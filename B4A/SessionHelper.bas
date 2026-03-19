@@ -2613,3 +2613,151 @@ Public Sub CalcSessionScore(Sess As Session) As Int
 	End If
 	
 End Sub
+
+' Gets the display name for a universal muscle id using the current default map.
+' Returns empty string if the muscle id is not mapped.
+Private Sub GetMuscleDisplayNameByUniversalMuscleId(MuscleId As Int) As String
+	If UnivMuscleIdToMuscleNameIdDefaultMap.IsInitialized = False Then Return ""
+	If UnivMuscleIdToMuscleNameIdDefaultMap.ContainsKey(MuscleId) = False Then Return ""
+	
+	Dim MuscleNameId As String = UnivMuscleIdToMuscleNameIdDefaultMap.Get(MuscleId)
+	Return MapMuscleNameIdToMuscleDisplayName(MuscleNameId)
+End Sub
+
+'------------------------------
+' Get Latest Muscle Metrics By Muscle Id
+' Input:
+'   Sess      - Session object containing sensor data (Session)
+'   MuscleId  - Universal muscle identifier (Int)
+'
+' Returns:
+'   Map (initialized)
+'
+'   Possible keys in returned Map:
+'     "MuscleName" (String)
+'         - Display name of the muscle corresponding to MuscleId
+'
+'     "MuscleActivation" (String)
+'         - Maximum activation value for the muscle across all samples
+'         - Formatted as a percentage string (e.g. "75%")
+'
+'   Notes:
+'     - Returns empty Map if session is not initialized or no data found
+'     - Uses enhanced or raw sample lists depending on settings
+'------------------------------
+Private Sub GetLatestMuscleMetricsByMuscleId(Sess As Session, MuscleId As Int) As Map
+	Dim Result As Map
+	Result.Initialize
+	
+	If Sess.IsInitialized = False Then Return Result
+	
+	Dim TopSamples As List = Null
+	Dim BottomSamples As List = Null
+	
+	If (AppVars.SettingsGetUseEnhancedSamples) Then
+		' use the enhanced sample lists
+		TopSamples = Sess.GetTopEnhancedSampleList
+		BottomSamples = Sess.GetBottomEnhancedSampleList
+	Else
+		' use the raw sample lists
+		TopSamples = Sess.GetTopSensorSampleList
+		BottomSamples = Sess.GetBottomSensorSampleList
+	End If
+	
+	Dim MaxActivationValue As Int = 0
+	
+	' --- TOP ---
+	If UniversalMuscleIdIsTop(MuscleId) Then
+		
+		Dim TopSensorId As Int = UniversalMuscleIdToTopMuscleId(MuscleId)
+		
+		For Each sampleData As SensorSampleData In TopSamples
+			Dim SensorValue As Int = sampleData.SensorValList.Get(TopSensorId)
+			If SensorValue > MaxActivationValue Then MaxActivationValue = SensorValue
+		Next
+		
+	End If
+	
+	' --- BOTTOM ---
+	If UniversalMuscleIdIsBottom(MuscleId) Then
+		
+		Dim BottomSensorId As Int = UniversalMuscleIdToBottomMuscleId(MuscleId)
+		
+		For Each sampleData As SensorSampleData In BottomSamples
+			Dim SensorValue As Int = sampleData.SensorValList.Get(BottomSensorId)
+			If SensorValue > MaxActivationValue Then MaxActivationValue = SensorValue
+		Next
+		
+	End If
+	
+	Result.Put("MuscleName", GetMuscleDisplayNameByUniversalMuscleId(MuscleId))
+	Result.Put("MuscleActivation", MaxActivationValue & "%")
+	
+	Return Result
+End Sub
+
+'------------------------------
+' Get Muscle Info From Avatar Muscle Id
+' Input:
+'   AvatarMuscleId - Muscle identifier from avatar UI (Int)
+'   Sess           - Session object containing sensor data (Session)
+'
+' Returns:
+'   Map (initialized)
+'
+'   Possible keys in returned Map (delegated from GetLatestMuscleMetricsByMuscleId):
+'     "MuscleName" (String)
+'         - Display name of the muscle
+'
+'     "MuscleActivation" (String)
+'         - Maximum activation value formatted as percentage (e.g. "75%")
+'
+'   Notes:
+'     - Returns empty Map if:
+'         • Muscle mapping is not found
+'         • Session is invalid or contains no data
+'     - Resolves AvatarMuscleId to a Universal Muscle Id via:
+'         • Front avatar map first
+'         • Then back avatar map (after adjusting index)
+'------------------------------
+Public Sub GetMuscleInfoFromAvatarMuscleId(AvatarMuscleId As Int, Sess As Session) As Map
+    
+	Dim Result As Map
+	Result.Initialize
+    
+	Dim MuscleNameId As String = ""
+    
+	' Check front avatar mapping
+	For Each MuscleKey As String In MuscleNameIdToFrontAvatarMap.Keys
+		Dim FrontAvatarMuscleId As Int = MuscleNameIdToFrontAvatarMap.Get(MuscleKey)
+		If FrontAvatarMuscleId = AvatarMuscleId Then
+			MuscleNameId = MuscleKey
+			Exit
+		End If
+	Next
+    
+	' Check back avatar mapping if not found in front
+	If MuscleNameId = "" Then
+		Dim AdjustedAvatarMuscleId As Int = AvatarMuscleId - SESSION_TOP_NUM_SENSORS
+		
+		For Each MuscleKey As String In MuscleNameIdToBackAvatarMap.Keys
+			Dim BackAvatarMuscleId As Int = MuscleNameIdToBackAvatarMap.Get(MuscleKey)
+			If BackAvatarMuscleId = AdjustedAvatarMuscleId Then
+				MuscleNameId = MuscleKey
+				Exit
+			End If
+		Next
+	End If
+    
+	' Return empty if no mapping found
+	If MuscleNameId = "" Then Return Result
+    
+	' Get Universal Muscle Id
+	Dim UniversalMuscleId As Int = MuscleNameIdToUnivMuscleIdDefaultMap.Get(MuscleNameId)
+    
+	' Get activation metrics
+	Dim MuscleMetrics As Map = GetLatestMuscleMetricsByMuscleId(Sess, UniversalMuscleId)
+    
+	Return MuscleMetrics
+    
+End Sub

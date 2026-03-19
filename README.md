@@ -49,6 +49,7 @@ Follow these instructions to setup a build environment using an emulator or a ph
   - **ImpKeyLib** (https://github.com/Core-Impact-Software/ImpactKeyGen)
   - **Clipboard** (https://www.b4x.com/android/forum/threads/clipboard-library.7382/)
   - **xChart** (https://www.b4x.com/android/forum/threads/b4x-xui-xchart-class-and-b4xlib.91830/)
+  - **ASSegmentedTab** (https://www.b4x.com/android/forum/threads/b4x-as-segmentedtab-custom-tab-width.157090/)
 9. In Configure Paths window set the Additional Library path to point to the target directory from previous step (C:\Android\b4a_additional_libs in the example)
 10. Save the paths set in above steps and close the Configure Paths window.
 11. In B4A select the Project->Choose Icon from the IDE menu and select the file ImpactBaseball\B4A\CoreImpactLogo.png file.
@@ -78,6 +79,7 @@ Follow these instructions to setup a build environment using an emulator or a ph
   - XUI
   - XUI Views
   - xCharts
+  - ASSegmentedTab
 11. Setup one of BlueStacks App Player, LD App Player, B4A AVD Manager, Phsyical Android Device)
   - **For BlueStacks App Player Emulator**
     - Download and Install BlueStacks Android Emulator from https://www.bluestacks.com/download.html

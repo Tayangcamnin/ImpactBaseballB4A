@@ -395,3 +395,24 @@ Public Sub ScaleTextToFit(TargetView As B4XView, MinSize As Float, PaddingDip As
 		End If
 	End If
 End Sub
+
+'------------------------------
+' Scale Length Based on Screen Size
+' Input:
+'   BaseLength - The original length (Int) to be scaled
+'                (e.g. width, height, padding, or font size)
+'------------------------------
+Sub ScaleLengthByScreen(BaseLength As Int) As Int
+	Dim ScreenSize As Float = GetDeviceLayoutValues.ApproximateScreenSize
+    
+	Select True
+		Case ScreenSize < 4.5        ' very small phone
+			Return BaseLength * 0.6
+		Case ScreenSize < 5.5        ' small phone
+			Return BaseLength * 0.7
+		Case ScreenSize < 6.5        ' normal phone
+			Return BaseLength * 0.8
+		Case Else                   ' large tablet
+			Return BaseLength
+	End Select
+End Sub

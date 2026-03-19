@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "523"
+	Public Const APP_BUILD_NUMBER As String = "525"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -205,6 +205,8 @@ Sub Process_Globals
 	Public Const SCOREVIS_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const FRONTAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const BACKAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const FRONTHEATMAP_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const BACKHEATMAP_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const CALIB_DIR_INSTALLED_DEFAULT As Boolean = False
 	
 	Public Const SENSOR_CONFIG_VERSION_DEFAULT As Int = 2					' default sensor config version.

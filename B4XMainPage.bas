@@ -13,6 +13,8 @@ Version=9.85
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_scorevis_pack.bat" > build_scorevis_pack_out.txt
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_frontavatar_pack.bat" > build_frontavatar_pack_out.txt
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_backavatar_pack.bat" > build_backavatar_pack_out.txt
+#CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_frontheatmap_pack.bat" > build_frontheatmap_pack_out.txt
+#CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_backheatmap_pack.bat" > build_backheatmap_pack_out.txt
 
 #CustomBuildAction: folders ready, %WINDIR%\System32\Robocopy.exe,"..\..\Shared Files" "..\Files"
 
