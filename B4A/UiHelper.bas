@@ -366,3 +366,53 @@ Public Sub SetKeyboardAutoCapitalize(Fields() As B4XFloatTextField, Enabled As B
         End If
     Next
 End Sub
+
+' Enable text that is generated (via initialization, page creation, etc.) to fit appropriately to screen size
+Public Sub ScaleTextToFit(TargetView As B4XView, MinSize As Float, PaddingDip As Int)
+	If TargetView.Text.Length = 0 Or TargetView.Width = 0 Then Return
+	If TargetView.Tag = Null Or TargetView.Tag = "" Then
+		TargetView.Tag = TargetView.TextSize
+	Else
+		TargetView.TextSize = TargetView.Tag
+	End If
+	' canvas to measure the physical pixels
+	Dim cvs As B4XCanvas
+	cvs.Initialize(TargetView.Parent)
+	Dim maxWidth As Float = TargetView.Width - PaddingDip
+	Do While cvs.MeasureText(TargetView.Text, TargetView.Font).Width > maxWidth And TargetView.TextSize > MinSize
+		TargetView.TextSize = TargetView.TextSize - 1
+	Loop
+	' if text reaches lower bound (max shrink size), add elipsis
+	If cvs.MeasureText(TargetView.Text, TargetView.Font).Width > maxWidth Then
+		Dim currentText As String = TargetView.Text
+		Do While cvs.MeasureText(currentText & "...", TargetView.Font).Width > maxWidth And currentText.Length > 0
+			currentText = currentText.SubString2(0, currentText.Length - 1)
+		Loop
+		If currentText.Length > 0 Then
+			TargetView.Text = currentText & "..."
+		Else
+			TargetView.Text = "..."
+		End If
+	End If
+End Sub
+
+'------------------------------
+' Scale Length Based on Screen Size
+' Input:
+'   BaseLength - The original length (Int) to be scaled
+'                (e.g. width, height, padding, or font size)
+'------------------------------
+Sub ScaleLengthByScreen(BaseLength As Int) As Int
+	Dim ScreenSize As Float = GetDeviceLayoutValues.ApproximateScreenSize
+    
+	Select True
+		Case ScreenSize < 4.5        ' very small phone
+			Return BaseLength * 0.6
+		Case ScreenSize < 5.5        ' small phone
+			Return BaseLength * 0.7
+		Case ScreenSize < 6.5        ' normal phone
+			Return BaseLength * 0.8
+		Case Else                   ' large tablet
+			Return BaseLength
+	End Select
+End Sub

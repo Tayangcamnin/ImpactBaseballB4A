@@ -206,18 +206,37 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 End Sub
 
 
+' given a number of pixels in the X direction will return the 
+' equivalient number of pixels in the Y direction based on the
+' the aspect ratio for a single pixel
+Sub GetEquivalentEquivHeightPixelCount(PixelWidthCount As Double) As Double
+	Dim jo As JavaObject
+	jo = jo.InitializeStatic("android.content.res.Resources").RunMethod("getSystem", Null)
+	Dim dm As JavaObject = jo.RunMethod("getDisplayMetrics", Null)
+    
+	Dim xdpi As Float = dm.GetField("xdpi")
+	Dim ydpi As Float = dm.GetField("ydpi")
+	Dim Multiplier As Double = ydpi / xdpi
+	
+	Return Multiplier * PixelWidthCount
+End Sub
+
+
+
 ' Sets up all the controls within the page for portrait operation.
 ' Also initialized the camera for the new sized camera panel RecordSessionCameraPanel
 Private Sub SetupUiPortrait
 
+	' Adjust this to show more or less of the camera window
+	' This is where the top of the obscure panel will be
+	Dim DesiredCamBottom As Double = 46%Y 
+
 	'''''' Camera panel
-	RecordSessionCameraPanel.Width = 100%x
-	RecordSessionCameraPanel.Height = (Root.Height / 2.0) - _
-	                                  (RecordSessionStatusPanel.Height/2.0) - _
-									  (AppConsts.DEFAULT_CONTROL_SPACING*2) - _
-									  (RecordSessionStartStopLabel.Height/2.0)
-	RecordSessionCameraPanel.Left = 0
-	RecordSessionCameraPanel.Top = 0
+	RecordSessionCameraPanel.Width = 98%X
+	RecordSessionCameraPanel.Height = GetEquivalentEquivHeightPixelCount(RecordSessionCameraPanel.Width)
+
+	UiHelper.HorizCenterInParent(RecordSessionCameraPanel)
+	RecordSessionCameraPanel.Top = RecordSessionCameraPanel.Left
 	
 	' Camera panel background and round corners
 '	Dim CamPanelDraw As ColorDrawable
@@ -230,9 +249,9 @@ Private Sub SetupUiPortrait
 '	Dim ObscurePanelDraw As ColorDrawable
 '	ObscurePanelDraw.Initialize(Colors.Blue, 0) ' AppConsts.DEFAULT_BUTTON_RADIUS)
 '	RecordSessionObscureCameraPanel.Background = ObscurePanelDraw
-	RecordSessionObscureCameraPanel.Width = RecordSessionCameraPanel.Width
-	RecordSessionObscureCameraPanel.Top = RecordSessionCameraPanel.Height ' + AppConsts.DEFAULT_CONTROL_SPACING
-	RecordSessionObscureCameraPanel.Height = 100%y - RecordSessionCameraPanel.Height
+	RecordSessionObscureCameraPanel.Width = 100%x 'RecordSessionCameraPanel.Width
+	RecordSessionObscureCameraPanel.Top = DesiredCamBottom ' RecordSessionCameraPanel.Height
+	RecordSessionObscureCameraPanel.Height = 100%y - DesiredCamBottom   'RecordSessionCameraPanel.Height
 	RecordSessionObscureCameraPanel.Left = 0
 	
 	' Status panel background and round corners
@@ -247,7 +266,7 @@ Private Sub SetupUiPortrait
 
 	'''''' Avatar panel
 	RecordSessionAvitarPanel.Width = RecordSessionStatusPanel.Width
-	RecordSessionAvitarPanel.Height = RecordSessionCameraPanel.Height
+	RecordSessionAvitarPanel.Height = RecordSessionObscureCameraPanel.Height - RecordSessionStatusPanel.Height - RecordSessionStartStopLabel.Height - (AppConsts.DEFAULT_CONTROL_SPACING*2) 'RecordSessionCameraPanel.Height
 	RecordSessionAvitarPanel.Top = RecordSessionStatusPanel.Height + _
 	                               (AppConsts.DEFAULT_CONTROL_SPACING*2)
 	RecordSessionAvitarPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
@@ -556,48 +575,51 @@ Sub HandleError (Error As Exception)
 End Sub
 
 
-' Resize the preview panel based on the preview size of the camera for
-' portrait mode.
-Private Sub ResizePreviewPanelBasedPreviewSizePortrait
-	Dim pw = Cam.PreviewSize.Height, ph = Cam.PreviewSize.Width As Int
-	Dim r As Float = Max(Root.Width / pw, Root.Height / ph)  'FILL_NO_DISTORTIONS (change to Min for FIT)
-	Dim w As Int = pw * r
-	Dim h As Int = ph * r
-	RecordSessionCameraPanel.SetLayoutAnimated(0, Round(Root.Width / 2 - w / 2), Round(Root.Height / 2 - h / 2), Round(w), Round(h))
+' Get A Score value when comparing a camera size to evaluate against a 
+' goal camera size.  
+Private Sub GetCameraSizeScore(GoalSize As RecordCameraSize, EvalSize As RecordCameraSize) As Double
+	
+	If ((GoalSize.Height == 0) Or (EvalSize.Height == 0)) Then 
+		' prevent divide by zero below
+		Return 0.0
+	End If
+	
+	' for our purposes aspect ratio is width/height
+	Dim GoalAspectRatio As Double = GoalSize.Width / GoalSize.Height
+
+	' dimsum is dimension sum ie. width + height
+	Dim GoalDimSum As Int = GoalSize.Width + GoalSize.Height
+
+	Dim EvalAspectRatio As Double = EvalSize.Width / EvalSize.Height
+	Dim EvalAspectRatioScore As Double = 1.0 - Abs(EvalAspectRatio - GoalAspectRatio)
+	
+	Dim EvalDimSum As Double = EvalSize.Width + EvalSize.Height
+	Dim EvalDimSumScore As Double = EvalDimSum/GoalDimSum
+	If (EvalDimSum > GoalDimSum) Then
+		EvalDimSumScore = GoalDimSum / EvalDimSum
+	End If
+	
+	' Now we have two scores between 0.0 and 1.0. one for aspect ratio
+	' and one for dimension sum.
+	' if the aspect ratio score is close enough then we'll combine the 
+	' dimension score.
+
+	Dim FinalScore As Double = EvalAspectRatioScore
+	
+	Dim MIN_ASPECT_RATIO_SCORE As Double = AppVars.SettingsGetMinCameraAspectRatioScore
+	If (EvalAspectRatioScore >= MIN_ASPECT_RATIO_SCORE) Then
+		' if we get here then aspect ratio is good enough because we
+		' didn't return above.  Now combine in the DimSum score
+		
+		' this is the weight for dim sum which is all thats left between 0.0 and 1.0
+		Dim DimSumWeight As Double = 1.0 - MIN_ASPECT_RATIO_SCORE
+		FinalScore = MIN_ASPECT_RATIO_SCORE + (DimSumWeight * EvalDimSumScore)
+	End If
+
+	ImpLog.LogInfo("Camera Size (" & EvalSize.Width & "x" & EvalSize.Height & ") Score: " & FinalScore) 
+
+	Return FinalScore
 End Sub
-
-
-' Resizes the preview panel based on the preview size of the camera
-' for landscape mode
-Private Sub ResizePreviewPanelBasedPreviewSizeLandscape
-'	Dim PreviewWidth As Int = Cam.PreviewSize.Width
-'	Dim PreviewHeight As Int = Cam.PreviewSize.Height
-
-'	ImpLog.LogDebug("Root Width: " & Root.Width)
-'	ImpLog.LogDebug("Root Height: " & Root.Height)
-'
-'	ImpLog.LogDebug("100%X: " & 100%X)
-'	ImpLog.LogDebug("100%Y: " & 100%Y)
-'
-'	ImpLog.LogDebug("Activity Width: " & UiHelper.ActivityWidth)
-'	ImpLog.LogDebug("Activity Height: " & UiHelper.ActivityHeight)
-
-'	Dim sizeList As List = Cam.Camera.GetSupportedVideoSizes(0)
-'	For Each item In sizeList
-'		ImpLog.LogDebug(item.As(String))
-'	Next
-
-	'Use Max for FILL_NO_DISTORTIONS or use Min for FIT
-'	Dim Mult As Float = Max(Root.Width / PreviewWidth, Root.Height / PreviewHeight)  
-'	Dim PanelWidth As Int = PreviewWidth * Mult
-'	Dim PanelHeight As Int = PreviewHeight * Mult
-'	RecordSessionCameraPanel.SetLayoutAnimated(0, _                                        'Duration
-'											   0, _   'Left
-'	                                           0, _   'Top
-'											   Round(PanelWidth), _                        'Width
-'											   Round(PanelHeight))                         'Height
-End Sub
-
 
 ' Find the best supported camera size for Cam for session recording.
 ' PREVIEW_WIDTH_LANDSCAPE or PREVIEW_WIDTH_PORTRAIT are used as the goal width 
@@ -617,15 +639,14 @@ Private Sub FindBestCameraSize(ForLandscape As Boolean) As RecordCameraSize
 		GoalSize.Width = PREVIEW_WIDTH_PORTRAIT
 		GoalSize.Height = PREVIEW_HEIGHT_PORTRAIT
 	End If
-	Dim GoalWidthToHeightRatio As Double = GoalSize.Width / GoalSize.Height
-	Dim GoalWidthPlusHeight As Int = GoalSize.Width + GoalSize.Height
 
 	Dim BestSize As RecordCameraSize
+	Dim BestScore As Double = 0.0
 	Dim SizeList As List = Cam.Camera.GetSupportedVideoSizes(0)
 	For Each Item In SizeList
 		' Item is a supported camera size, not sure its type but
 		' when converted to a string it looks like this: "640x480"
-		ImpLog.LogInfo("RecordSessionPage - Supported Camera Size: " & Item)
+		ImpLog.LogVerbose("RecordSessionPage - Supported Camera Size: " & Item)
 		Dim OneSizeStr() As String = Regex.Split("x", Item)
 		If (OneSizeStr.Length <> 2) Then
 			' found a weird size
@@ -641,38 +662,21 @@ Private Sub FindBestCameraSize(ForLandscape As Boolean) As RecordCameraSize
 			BestSize.Initialize
 			BestSize.Width = OneSize.Width
 			BestSize.Height = OneSize.Height
+			BestScore = GetCameraSizeScore(GoalSize, OneSize)
 		Else
 			' not the first size in the list of supported sizes
-			' so we will determine the width to height ratio and 
-			' compare that against the goal ratio.  if its closer
-			' than the current best size then we have a new best size
-			Dim OneRatio As Double = OneSize.Width / OneSize.Height
-			Dim OneDeltaRatio As Double = Abs(OneRatio - GoalWidthToHeightRatio)
-			Dim CurBestRatio As Double = BestSize.Width / BestSize.Height
-			Dim CurBestDeltaRatio As Double = Abs(CurBestRatio - GoalWidthToHeightRatio)
-			If (OneDeltaRatio < CurBestDeltaRatio) Then
-				' this one size has a better ratio than current best size
-				' so this is our new best size.
+			' so we will determine a score for this size and compare it with
+			' the current best size score
+			Dim CurScore As Double = GetCameraSizeScore(GoalSize, OneSize)
+			If (CurScore > BestScore) Then
 				BestSize.Width = OneSize.Width
 				BestSize.Height = OneSize.Height
-			Else If (OneDeltaRatio == CurBestDeltaRatio) Then
-				' this one size has the same ratio as the current best size
-				' so check the width plus height and see if that is better
-				' than the current best size, if so then this will be the new
-				' best size
-				Dim OneWidthPlusHeight As Int = OneSize.Width + OneSize.Height
-				Dim BestWidthPlusHeight As Int = BestSize.Width + BestSize.Height
-				Dim OneDeltaWidthPlusHeight As Int = Abs(OneWidthPlusHeight - GoalWidthPlusHeight)
-				Dim BestDeltaWidthPlusHeight As Int = Abs(BestWidthPlusHeight - GoalWidthPlusHeight)
-				If (OneDeltaWidthPlusHeight < BestDeltaWidthPlusHeight) Then
-					' yep, this one has a better fit of width+height
-					BestSize.Width = OneSize.Width
-					BestSize.Height = OneSize.Height
-				End If
+				BestScore = GetCameraSizeScore(GoalSize, OneSize)
 			End If
 		End If
 	Next
 	
+	ImpLog.LogInfo("Selected Best Camera Size: " & "(" & BestSize.Width & "x" & BestSize.Height & ")" )
 	Return BestSize
 End Sub
 
@@ -683,11 +687,6 @@ Sub PrepareSurface As ResumableSub
 	Dim InLandscape As Boolean = UiHelper.PhoneIsLandscape
 	Dim SizeToUse As RecordCameraSize = FindBestCameraSize(InLandscape)
 	Cam.PreviewSize.Initialize(SizeToUse.Width, SizeToUse.Height)
-	If (InLandscape) Then
-		ResizePreviewPanelBasedPreviewSizeLandscape
-	Else
-		ResizePreviewPanelBasedPreviewSizePortrait
-	End If
 
 	ImpLog.LogInfo("RecordSessionPage - PrepareSurface, new preview width: " & Cam.PreviewSize.Width & " height: " & Cam.PreviewSize.Height)
 	

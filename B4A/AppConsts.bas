@@ -28,7 +28,7 @@ Sub Process_Globals
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_DEVELOPMENT
-	Public Const APP_BUILD_NUMBER As String = "510"
+	Public Const APP_BUILD_NUMBER As String = "525"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -205,6 +205,8 @@ Sub Process_Globals
 	Public Const SCOREVIS_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const FRONTAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const BACKAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const FRONTHEATMAP_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const BACKHEATMAP_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const CALIB_DIR_INSTALLED_DEFAULT As Boolean = False
 	
 	Public Const SENSOR_CONFIG_VERSION_DEFAULT As Int = 2					' default sensor config version.
@@ -224,7 +226,7 @@ Sub Process_Globals
 
 	Public Const BATTERY_LEVEL_WARN_DEFAULT As Int = 20						' default battery level for which a warning is shown if level is below this percentage
 	
-	
+	Public Const MIN_CAMERA_ASPECT_RATIO_SCORE_DEFAULT As Double = "0.94"	' default minimum aspect ratio match for camera when picking a camera to record with.
 	
 	Public Const SCOREVIS_PACK_SUBDIR As String = "scorevis_pack"
 	Public Const SCOREVIS_PACK_ZIP_FILE_NAME As String = "scorevis_pack.zip"
@@ -242,6 +244,10 @@ Sub Process_Globals
 	' when athletes don't have an individual calibration, or to fill in any missing
 	' calibration data for muscles in athletes individual calibration 
 	Public Const CALIB_DEFAULT_FILE_NAME As String = "app_calibration_default.txt"
+	
+	' Stores the options for session length
+	Public Const SESSION_MAX_SECS_LIST() As String = Array As String ("Single Swing", "1 Minute", "2 Minutes", "15 Minutes", "30 Minutes")
+	Public Const SESSION_MAX_SECS_VALUES() As Int = Array As Int(20, 60, 120, 900, 1800)
 	
 	
 	' Score visualization stuff

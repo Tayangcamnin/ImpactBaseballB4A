@@ -177,19 +177,20 @@ Private Sub DrawMuscleMarkersMinMaxAvg()
 				
 			'Avg
 			AvgMuscleAct = AvgMuscleAct + TopAvgSensorSample.SensorValList.Get(TopSensorId)
-			HasData = True
-			Dim data As SessionMetricData
-			data.Initialize
-			data.Key = OneSess.GetDateDisplayText
-			data.MinValue =MinMuscleAct
-			data.AvgValue = AvgMuscleAct
-			data.MaxValue = MaxMuscleAct
-			data.SessionName = OneSess.GetSessionName
-			data.DateTimeTicks = OneSess.GetDateTimeTicks
-			data.fullDateString = OneSess.GetFullDateDisplayText
-			data.timeSessionString = OneSess.GetTimeDisplayText
-			SessionMetricsList.Add(data)
 		End If
+		
+		HasData = True
+		Dim data As SessionMetricData
+		data.Initialize
+		data.Key = OneSess.GetDateDisplayText
+		data.MinValue = MinMuscleAct
+		data.AvgValue = AvgMuscleAct
+		data.MaxValue = MaxMuscleAct
+		data.SessionName = OneSess.GetSessionName
+		data.DateTimeTicks = OneSess.GetDateTimeTicks
+		data.fullDateString = OneSess.GetFullDateDisplayText
+		data.timeSessionString = OneSess.GetTimeDisplayText
+		SessionMetricsList.Add(data)
 	Next
 	If HasData Then
 		DrawLineChart

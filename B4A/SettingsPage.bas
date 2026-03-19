@@ -29,6 +29,9 @@ Sub Class_Globals
 
 	Private SettingsEnhancedMovingAvgLabel As Label 'ignore
 	Private SettingsEnhancedMovingAvgB4XSwitch As B4XSwitch 'ignore
+	
+	Private SettingsSetSessionLengthB4XPlusMinus As B4XPlusMinus 'ignore
+	Private SettingsConfigSessionLengthLabel As Label 'ignore
 
 	Private SettingsLogPanel As Panel 'ignore
 	Private SettingsLogLabel As Label 'ignore
@@ -179,6 +182,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsPromptIfNoAthCalibB4XSwitch.mBase.Top = SettingsPromptIfNoAthCalibLabel.Top
 	UiHelper.HorizCenterTwoInParent(SettingsPromptIfNoAthCalibLabel, SettingsPromptIfNoAthCalibB4XSwitch.mBase)
 	
+	' Populate Recording Length PlusMinus
+	SettingsSetSessionLengthB4XPlusMinus.SetStringItems(AppConsts.SESSION_MAX_SECS_LIST)
+
+	
 	' Populate log level combo box
 	Dim LogLevelsList As List
 	LogLevelsList.Initialize
@@ -196,6 +203,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	SessionScoreVisualLabel.Top = SettingsEnhancedMovingAvgLabel.Top + SettingsEnhancedMovingAvgLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	ScoreVisPanel.Top = SessionScoreVisualLabel.Top + SessionScoreVisualLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	
+	SettingsConfigSessionLengthLabel.Top = SettingsLandscapeRecordLabel.Top + SettingsLandscapeRecordLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	SettingsSetSessionLengthB4XPlusMinus.mBase.Top = SettingsConfigSessionLengthLabel.Top + SettingsConfigSessionLengthLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	
 	ScoreUi.Initialize(ScoreVisPanel)
 
@@ -232,12 +242,24 @@ Private Sub SettingsToPage
 	SettingsEnhancedMovingAvgB4XSwitch.Value = AppVars.SettingsGetUseMovingAvgForEnhancedSamples
 	' only enable the moving avg switch when enhanced samples are enabled
 	SettingsEnhancedMovingAvgB4XSwitch.Enabled = False ' SettingsEnhancedSamplesB4XSwitch.Value
+	
+	' Session Length
+	Dim SessionLengthVal As Int = AppVars.SettingsGetMaxSessionSeconds
+	Dim SessionLengthInitialIndex As Int = 0
+	For i = 0 To AppConsts.SESSION_MAX_SECS_VALUES.Length - 1
+		If AppConsts.SESSION_MAX_SECS_VALUES(i) = SessionLengthVal Then
+			SessionLengthInitialIndex = i
+			Exit
+		End If
+	Next
+	SettingsSetSessionLengthB4XPlusMinus.SelectedValue = AppConsts.SESSION_MAX_SECS_LIST(SessionLengthInitialIndex)
 
 	' Session Export as zip file
 	'SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
 	
 	' Allow skip pairing
 	SettingsAllowSkipPairingB4XSwitch.Value = AppVars.SettingsGetAllowSkipPairing
+	
 	
 	' Log level
 	Dim ItemIndex As Int
@@ -287,8 +309,22 @@ Private Sub PageToSettings
 	' use moving avg for enhanced samples
 	AppVars.SettingsSetUseMovingAvgForEnhancedSamples(SettingsEnhancedMovingAvgB4XSwitch.Value)
 	
+	' Session Length
+	Dim SessionSelectedStr As String = SettingsSetSessionLengthB4XPlusMinus.SelectedValue
+	Dim FoundIndex As Int = 0
+	For i = 0 To AppConsts.SESSION_MAX_SECS_LIST.Length - 1
+		If AppConsts.SESSION_MAX_SECS_LIST(i) = SessionSelectedStr Then
+			FoundIndex = i
+			Exit
+		End If
+	Next
+	Dim SecsToSave As Int = AppConsts.SESSION_MAX_SECS_VALUES(FoundIndex)
+	AppVars.SettingsSetMaxSessionSeconds(SecsToSave)
+	
 	' Session Export as zip file
 	'AppVars.SettingsSetSessionExportAsZip(SettingsExportAsZipB4XSwitch.Value)
+	
+	'
 	
 	' Log level
 	ImpLog.SetLogLevelByName(SettingsLogLevelB4XComboBox.SelectedItem)

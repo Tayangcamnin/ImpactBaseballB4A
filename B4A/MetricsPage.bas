@@ -300,6 +300,7 @@ End Sub
 
 Private Sub SetAvatarPanelsForFront
 	MetricsFrontAvatarPanel.Visible = True
+	MetricsFrontAvatarPanel.BringToFront
 	MetricsBackAvatarPanel.Visible = False
 	If (Not(AvatarsAreExpanded)) Then
 		MetricsFrontAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
@@ -308,6 +309,7 @@ End Sub
 
 Private Sub SetAvatarPanelsForBack
 	MetricsBackAvatarPanel.Visible = True
+	MetricsBackAvatarPanel.BringToFront
 	MetricsFrontAvatarPanel.Visible = False
 	If (Not(AvatarsAreExpanded)) Then
 		MetricsBackAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING

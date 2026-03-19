@@ -13,6 +13,8 @@ Version=9.85
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_scorevis_pack.bat" > build_scorevis_pack_out.txt
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_frontavatar_pack.bat" > build_frontavatar_pack_out.txt
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_backavatar_pack.bat" > build_backavatar_pack_out.txt
+#CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_frontheatmap_pack.bat" > build_frontheatmap_pack_out.txt
+#CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_backheatmap_pack.bat" > build_backheatmap_pack_out.txt
 
 #CustomBuildAction: folders ready, %WINDIR%\System32\Robocopy.exe,"..\..\Shared Files" "..\Files"
 
@@ -176,7 +178,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	DashboardViewSessionsPanel.Background = OtherDraw
 	DashboardMetricsPanel.Background = OtherDraw
 
-	' Initialize the page manager and prepare the pages which is where the page instances get initialized	
+	' Initialize the page manager and prepare the pages which is where the page instances get initialized
 	PageMgr.Initialize
 	PageMgr.PreparePages
 
@@ -187,7 +189,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	CheckFirstSetupTimer.Initialize("CheckFirstSetup", 1000)
 	CheckFirstSetupTimer.Enabled = True
 	
-	CI_CoreInterface.CoreInterfaceInit
+	If (Not(AppVars.SettingsGetForceDashboardRecordSession)) Then
+		CI_CoreInterface.CoreInterfaceInit(False)
+	End If
 
 
 	MetricsB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_METRICS_FILENAME)
@@ -872,6 +876,9 @@ Private Sub B4XPage_Appear
 	End If
 
 	MainDashboardGreetingLabel.Text = AthDisplay
+	Dim athPaddingPixels As Int = 25%x
+	UiHelper.ScaleTextToFit(MainDashboardGreetingLabel, 10, athPaddingPixels)
+	
 
 	If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
 		CheckFirstSetupTimer.Enabled = True
