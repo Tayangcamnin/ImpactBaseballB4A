@@ -27,8 +27,9 @@ Sub Process_Globals
 	Public Const APP_BUILD_TYPE_PRODUCTION As String = ""
 	
 	Public Const APP_VERSION As String = APP_MAJOR_VERSION_NUM & "." & APP_MINOR_VERSION_NUM & "." & APP_PATCH_VERSION_NUM
+
 	Public Const APP_BUILD_TYPE As String = APP_BUILD_TYPE_BETA
-	Public Const APP_BUILD_NUMBER As String = "412"
+	Public Const APP_BUILD_NUMBER As String = "600"
 	
 	' The version string to display in the UI.  Will be like this "v1.0.0-dev b19"
 	Public Const APP_VER_DISPLAY_STR As String = "v" & APP_VERSION & APP_BUILD_TYPE & " b" & APP_BUILD_NUMBER
@@ -107,6 +108,7 @@ Sub Process_Globals
 	' Core Impact Colors to be used throughout app
 	Public CORE_IMPACT_GREEN_RGB As Int = Colors.RGB(204, 220, 72)
 	Public CORE_IMPACT_GREEN_ARGB As Int = Colors.ARGB(255, 204, 220, 72)
+	Public CORE_IMPACT_GREEN_SEMI_TRANS_ARGB As Int = Colors.ARGB(128, 204, 220, 72)
 	Public CORE_IMPACT_BLACK_RGB As Int = Colors.RGB(0, 0, 0)
 	Public CORE_IMPACT_BLACK_ARGB As Int = Colors.ARGB(255, 0, 0, 0)
 	
@@ -163,7 +165,7 @@ Sub Process_Globals
 
 
 	' Maximum number of sessions that can be selected for Metrics
-	Public Const MAX_METRICS_SESSIONS As Int = 5
+	Public Const MAX_METRICS_SESSIONS As Int = 30
 	
 	Public Const SESSION_NAME_REGEX As String = "^[\w :\-,\.]{1,40}$"
 	
@@ -204,6 +206,8 @@ Sub Process_Globals
 	Public Const SCOREVIS_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const FRONTAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const BACKAVATAR_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const FRONTHEATMAP_PACK_INSTALLED_DEFAULT As Boolean = False
+	Public Const BACKHEATMAP_PACK_INSTALLED_DEFAULT As Boolean = False
 	Public Const CALIB_DIR_INSTALLED_DEFAULT As Boolean = False
 	
 	Public Const SENSOR_CONFIG_VERSION_DEFAULT As Int = 2					' default sensor config version.
@@ -223,7 +227,7 @@ Sub Process_Globals
 
 	Public Const BATTERY_LEVEL_WARN_DEFAULT As Int = 20						' default battery level for which a warning is shown if level is below this percentage
 	
-	
+	Public Const MIN_CAMERA_ASPECT_RATIO_SCORE_DEFAULT As Double = "0.94"	' default minimum aspect ratio match for camera when picking a camera to record with.
 	
 	Public Const SCOREVIS_PACK_SUBDIR As String = "scorevis_pack"
 	Public Const SCOREVIS_PACK_ZIP_FILE_NAME As String = "scorevis_pack.zip"
@@ -241,6 +245,10 @@ Sub Process_Globals
 	' when athletes don't have an individual calibration, or to fill in any missing
 	' calibration data for muscles in athletes individual calibration 
 	Public Const CALIB_DEFAULT_FILE_NAME As String = "app_calibration_default.txt"
+	
+	' Stores the options for session length
+	Public Const SESSION_MAX_SECS_LIST() As String = Array As String ("Single Swing", "1 Minute", "2 Minutes", "15 Minutes", "30 Minutes")
+	Public Const SESSION_MAX_SECS_VALUES() As Int = Array As Int(20, 60, 120, 900, 1800)
 	
 	
 	' Score visualization stuff
@@ -297,6 +305,8 @@ Sub Process_Globals
 	Public Const CALIB_MOVING_AVG_NUM_SAMPLES_DEFAULT As Int = 5
 	Public Const CALIB_ENABLE_MULTIPLIERS_DEFAULT As Boolean = True
 	Public Const BIOMETRIC_ENABLE_DEFAULT As Boolean = False
+	Public Const LANDSCAPE_RECORD_SESSION_DEFAULT As Boolean = False
+	Public Const AUTO_CAPITAL_NAMES_DEFAULT As Boolean = True
 
 	' Lowest calibration value that will be used. Values below this are considered 0, ie not calibrated
 	Public Const CALIB_LOWEST_MAX_OK As Float = 0.01
@@ -314,8 +324,8 @@ Sub Process_Globals
 	Public Const PRODUCT_ID_LAST As Int = 2
 
 	' values that go with the product IDs
-	Public PROD_ATHLETE_MAX_ARR() As Int = Array As Int(1, 10, 20)
-	Public PROD_SESS_PER_ATHLETE_ARR()  As Int = Array As Int(800, 800, 1000)
+	Public PROD_ATHLETE_MAX_ARR() As Int = Array As Int(2147483647, 2147483647, 2147483647)
+	Public PROD_SESS_PER_ATHLETE_ARR()  As Int = Array As Int(2147483647, 2147483647, 2147483647)
 	Public PROD_TIER_NAME_ARR() As String = Array As String("Silver", "Gold", "Diamond")
 
 End Sub

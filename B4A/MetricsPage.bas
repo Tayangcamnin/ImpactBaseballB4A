@@ -30,10 +30,10 @@ Sub Class_Globals
 	Private SessionList As List 
 	Private MetricsForHitting As Boolean
 
-	Private HeartRateChart As SessionMetricChart
-	Private RespitoryRateChart As SessionMetricChart
-	Private MuscleChart As SessionMetricChart
-	Private ScoreChart As SessionMetricChart
+	Private HeartRateChart As SessionMetricStackedAreaChart
+	Private RespitoryRateChart As SessionMetricStackedAreaChart
+	Private MuscleChart As SessionMetricStackedAreaChart
+	Private ScoreChart As SessionMetricStackedAreaChart
 
 
 	Private MetricsMuscleActivationLabel As Label 'ignore
@@ -59,6 +59,13 @@ Sub Class_Globals
 	Private MetricsScoreLabel As Label 'ignore
 	
 	Private MetricsScorePanelPlus As Panel 'ignore
+	Private MuscleActivationMetricChart As xChart
+	Private RespitoryRateMetricChart As xChart
+	Private HeartRateMetricChart As xChart
+	Private ScoreMetricChart As xChart
+	
+	Private MuscleActivationBottomSpacing As Float = 100.0
+	
 End Sub
 
 'You can add more parameters here.
@@ -78,7 +85,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	B4XPages.SetTitle(Me, PageConsts.METRICS_PAGE_TITLE)
 	
 	Dim TempScrollView As ScrollView = MetricsScrollView
-	Dim TempHeight As Int = MuscleActivationPanelPlus.Height + MuscleActiviationPanel.Height + MetricsHeartRatePanel.Height + MetricsRespitoryRatePanel.Height + (6 * AppConsts.DEFAULT_CONTROL_SPACING)
+	Dim TempHeight As Int = MuscleActivationPanelPlus.Height + MetricsScorePanelPlus.Height + MetricsHeartRatePanel.Height + MetricsRespitoryRatePanel.Height + (8 * AppConsts.DEFAULT_CONTROL_SPACING)
 	
 	MetricsBigPanel.RemoveView
 	TempScrollView.Panel.AddView(MetricsBigPanel, 0, 0, MetricsScrollView.Width-(2*AppConsts.DEFAULT_CONTROL_SPACING), MetricsBigPanel.Height)
@@ -116,47 +123,39 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UniversalMuscleIdsForChartList.Add(UniversalMuscleId)
 	
 	' Heart Rate Chart
-	HeartRateChart.Initialize(MetricsHeartRatePanel)
-	HeartRateChart.SetTopPad(MetricsHeartRateLabel.Top + MetricsHeartRateLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
-	HeartRateChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
-	HeartRateChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
-	HeartRateChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	HeartRateChart.Initialize(Root1, HeartRateMetricChart)
+	HeartRateMetricChart.Width = MetricsHeartRatePanel.Width
+	HeartRateMetricChart.Height = MetricsHeartRatePanel.Height - HeartRateMetricChart.Top - MuscleActivationBottomSpacing
 	HeartRateChart.ConfigureForHeartRate
 	
 	
 	' ScoreChart
-	ScoreChart.Initialize(MetricsScorePanel)
-	'ScoreChart.SetTopPad(MetricsScorePanel.Top + MetricsScoreLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
-	ScoreChart.SetTopPad(MetricsScoreLabel.Top + MetricsScoreLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
-	ScoreChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
-	ScoreChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
-	ScoreChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	ScoreChart.Initialize(Root1, ScoreMetricChart)
+	ScoreMetricChart.Width = MetricsScorePanel.Width
+	ScoreMetricChart.Height = MetricsScorePanel.Height - ScoreMetricChart.Top - MuscleActivationBottomSpacing
 	ScoreChart.ConfigureForScore
 	
 	
 	
 	' Respitory Rate Chart
-	RespitoryRateChart.Initialize(MetricsRespitoryRatePanel)
-	RespitoryRateChart.SetTopPad(MetricsRespitoryRateLabel.Top + MetricsRespitoryRateLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
-	RespitoryRateChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
-	RespitoryRateChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
-	RespitoryRateChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	RespitoryRateChart.Initialize(Root1, RespitoryRateMetricChart)
+	RespitoryRateMetricChart.Width = MetricsRespitoryRatePanel.Width
+	RespitoryRateMetricChart.Height = MetricsRespitoryRatePanel.Height - RespitoryRateMetricChart.Top - MuscleActivationBottomSpacing
 	RespitoryRateChart.ConfigureForRespitoryRate
 	
 	' Muscle Activation Chart
-	MuscleChart.Initialize(MuscleActiviationPanel)
-	MuscleChart.SetTopPad(MetricsMusclesB4XComboBox.mBase.Top + MetricsMusclesB4XComboBox.mBase.Height + AppConsts.DEFAULT_CONTROL_SPACING, False)
-	MuscleChart.SetBottomPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
-	MuscleChart.SetRightPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
-	MuscleChart.SetLeftPad(AppConsts.DEFAULT_CONTROL_SPACING, False)
+	' Replace with new UI
+	MuscleChart.Initialize(Root1, MuscleActivationMetricChart)
+	MuscleActivationMetricChart.Width = MuscleActiviationPanel.Width
+	MuscleActivationMetricChart.Height = MuscleActiviationPanel.Height - MuscleActivationMetricChart.Top - MuscleActivationBottomSpacing
 	MuscleChart.ConfigureForMuscleActivation(UniversalMuscleIdsForChartList)
+	''MuscleActivationStackedBarChart.Bottom
 	
 	
 	MetricsFrontAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
 	AvatarPanelSmallWidth = MetricsFrontAvatarPanel.Width
 	AvatarPanelSmallHeight = MetricsFrontAvatarPanel.Height
 	AvatarPanelSmallLeft = MetricsFrontAvatarPanel.Left
-	
 
 	Dim PanelFrontDraw As ColorDrawable
 	PanelFrontDraw.Initialize2(Colors.White, AppConsts.DEFAULT_BUTTON_RADIUS, 0, Colors.Black)
@@ -301,6 +300,7 @@ End Sub
 
 Private Sub SetAvatarPanelsForFront
 	MetricsFrontAvatarPanel.Visible = True
+	MetricsFrontAvatarPanel.BringToFront
 	MetricsBackAvatarPanel.Visible = False
 	If (Not(AvatarsAreExpanded)) Then
 		MetricsFrontAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
@@ -309,6 +309,7 @@ End Sub
 
 Private Sub SetAvatarPanelsForBack
 	MetricsBackAvatarPanel.Visible = True
+	MetricsBackAvatarPanel.BringToFront
 	MetricsFrontAvatarPanel.Visible = False
 	If (Not(AvatarsAreExpanded)) Then
 		MetricsBackAvatarPanel.Left = MetricsMusclesB4XComboBox.mBase.Left + MetricsMusclesB4XComboBox.mBase.Width + AppConsts.DEFAULT_CONTROL_SPACING
@@ -431,4 +432,21 @@ End Sub
 
 Private Sub TrainingButton_Click
 	DoShowTrainingPage
+End Sub
+
+
+Private Sub MuscleActivationMetricChart_CursorTouch (Action As Int, CursorPointIndex As Int)
+	MuscleChart.CursorTouch(Action, CursorPointIndex)
+End Sub
+
+Private Sub RespitoryRateMetricChart_CursorTouch (Action As Int, CursorPointIndex As Int)
+	RespitoryRateChart.CursorTouch(Action, CursorPointIndex)
+End Sub
+
+Private Sub HeartRateMetricChart_CursorTouch (Action As Int, CursorPointIndex As Int)
+	HeartRateChart.CursorTouch(Action, CursorPointIndex)
+End Sub
+
+Private Sub ScoreMetricChart_CursorTouch (Action As Int, CursorPointIndex As Int)
+	ScoreChart.CursorTouch(Action, CursorPointIndex)
 End Sub

@@ -178,9 +178,11 @@ Private Sub CreateAthleteRow(Ath As Athlete) As B4XView
 	'5) Bind athlete name data to labels
 	AthleteRowFullNameLabel.Text = Ath.GetLastName() & ", " & Ath.GetFirstName()
 	AthleteRowFullNameLabel.TextColor = Colors.Black
+	UiHelper.ScaleTextToFit(AthleteRowFullNameLabel, 10, 5dip)
 	
 	AthleteRowNickNameLabel.Text = Ath.GetNickName()
 	AthleteRowNickNameLabel.TextColor = Colors.DarkGray
+	UiHelper.ScaleTextToFit(AthleteRowNickNameLabel, 10, 5dip)
 	
 	'6) Configure circular border for athlete image panel
 	Dim Radius As Float = AthleteRowImagePanel.Width / 2

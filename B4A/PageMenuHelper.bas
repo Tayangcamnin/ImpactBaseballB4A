@@ -195,6 +195,9 @@ Sub HandleClick(Tag As String) As Boolean
 	Dim RetVal As Boolean = True
 	
 	If (Tag == MENU_BAR_HOME) Then
+		'Reset the format to avoid get wrong data when back to home
+		DateTime.DateFormat = "EEE MMMM dd, yyyy"
+		DateTime.TimeFormat = "hh:mm a"
 		B4XPages.ShowPageAndRemovePreviousPages(PageConsts.DASHBOARD_PAGE_ID)
 		
 	Else If (Tag == MENU_BAR_SETTINGS) Then

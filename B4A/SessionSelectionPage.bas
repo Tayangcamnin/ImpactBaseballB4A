@@ -34,6 +34,15 @@ Sub Class_Globals
 	
 	Dim CurSessBriefList As List
 
+	' Date picker templates and dialog
+	Private StartDateTemplate As B4XDateTemplate
+	Private EndDateTemplate As B4XDateTemplate
+	Private Dialog As B4XDialog	
+	Private btnStartDate As Button 'ignore
+	Private btnEndDate As Button 'ignore
+	Private StartDateTicks As Long
+	Private EndDateTicks As Long
+
 End Sub
 
 'You can add more parameters here.
@@ -49,6 +58,9 @@ Public Sub SetMultiSelect(MultiOn As Boolean) As Boolean
 	MultiSelectionMode = MultiOn
 	If (SessionSelectionSubmitButton.IsInitialized) Then
 		SessionSelectionSubmitButton.Visible = MultiSelectionMode
+		
+		'Set to default date once set multi selet
+		SetDefaultDate
 	End If
 	Return MultiSelectionMode
 End Sub
@@ -61,27 +73,55 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout(PageConsts.SESSION_SELECTION_LAYOUT_NAME)
 	
 	' Set the page background color
-	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB
+	Root.Color = AppConsts.DEFAULT_PAGE_BG_RGB	
 	
-	
-	SessionSelectionSubmitButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
-	SessionSelectionSubmitButton.Top = 100%y - SessionSelectionSubmitButton.Height - AppConsts.DEFAULT_CONTROL_SPACING * 2
-	SessionSelectionCustomListView.GetBase.Height = 100%y - SessionSelectionSubmitButton.Height - (AppConsts.DEFAULT_CONTROL_SPACING * 5)
-	
-	' setup save button
 	Dim ButDraw As ColorDrawable
 	ButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	
+	SessionSelectionSubmitButton.Height = AppConsts.DEFAULT_BUTTON_HEIGHT
+	
+	' date picker
+	StartDateTemplate.Initialize
+	EndDateTemplate.Initialize
+	btnStartDate.Width = 40%x
+	btnStartDate.TextSize = UiHelper.ScaleText(14)
+	btnEndDate.Width = 40%x
+	btnEndDate.TextSize = UiHelper.ScaleText(14)
+	btnStartDate.Color = AppConsts.DEFAULT_BUTTON_BG_ARGB
+	btnEndDate.Color = AppConsts.DEFAULT_BUTTON_BG_ARGB
+	btnEndDate.Left = 100%x - btnStartDate.Left - btnEndDate.Width
+	' Default date selection
+	Dialog.Initialize(Root)
+	Dim cs As CSBuilder
+	Dialog.Title = cs.Initialize.Size(24).Append("Select Date").PopAll
+	SetDefaultDate
+	SetDatePickerLightTheme
+	
+	SessionSelectionCustomListView.GetBase.Height = 100%y - SessionSelectionSubmitButton.Height - btnEndDate.Height - (AppConsts.DEFAULT_CONTROL_SPACING * 5)
+	SessionSelectionSubmitButton.Top = 100%y - SessionSelectionSubmitButton.Height - AppConsts.DEFAULT_CONTROL_SPACING
+	' setup save button
 	SessionSelectionSubmitButton.Background = ButDraw
 	UiHelper.HorizCenterInParent(SessionSelectionSubmitButton)
+	
 	
 	' Setup menu helper for this page
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
+	
 End Sub
 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
+' Set the default date filter is today (beginning to end of today)
+Private Sub SetDefaultDate
+	Dim OldestSession As SessionBriefData  = Utilities.GetSessionBriefListOldest
+	Dim LatestSession As SessionBriefData  = Utilities.GetSessionBriefListLatest
+	StartDateTicks = OldestSession.SessionDateTimeTicks
+	EndDateTicks =  LatestSession.SessionDateTimeTicks
+	StartDateTemplate.Date = StartDateTicks
+	EndDateTemplate.Date =  EndDateTicks
+End Sub
 
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
@@ -109,15 +149,24 @@ Private Sub B4XPage_Appear
 		B4XPages.SetTitle(Me, PageConsts.SESSION_SELECTION_PAGE_TITLE & " for " & CurAth.GetDisplayText)
 	End If
 
-	' get all the session Briefs for the current athlete and then filter out 
+	RenderSessionList
+
+	SessionSelectionSubmitButton.Visible = MultiSelectionMode
+	
+End Sub
+
+Private Sub RenderSessionList
+	' get all the session Briefs for the current athlete and then filter out
 	' the sessions that have a different sensor config than the current sensor config
-	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs
+	'Dim StartOfDayTicks As Long = DateTime.DateParse(DateTime.Date(StartDateTicks))
+	'Dim EndOfDayTicks As Long = DateTime.DateParse(DateTime.Date(EndDateTicks)) + DateTime.TicksPerDay - 1
+	CurSessBriefList = Utilities.SessionBriefListGetSortedSessionBriefs(StartDateTicks, EndDateTicks)
 
 	SessionSelectionCustomListView.Clear
 	SelectedSessionBriefList.Clear
 
 	' Fill up the list with empty place holder panels that will be exchanged
-	' for the actual panels	with sessinon brief info in them in the 
+	' for the actual panels	with sessinon brief info in them in the
 	' Visible_range_changed event.
 	Dim TempBack As ColorDrawable
 	TempBack.Initialize2(Colors.Transparent, 3dip, 0dip, Colors.Black)
@@ -130,11 +179,8 @@ Private Sub B4XPage_Appear
 		EmptyPanel.Background = TempBack
 		SessionSelectionCustomListView.Add(EmptyPanel, CurSessBriefList.Get(ListIndex))
 	Next
-
-	SessionSelectionSubmitButton.Visible = MultiSelectionMode
-	
+	UpdateDateFilterLabel
 End Sub
-
 
 Private Sub CreateItemPanel(SessBrief As SessionBriefData, SetScoreVisTemplate As Boolean) As Panel
 	' Height for the whole list item
@@ -349,4 +395,70 @@ Private Sub SessionSelectionCustomListView_VisibleRangeChanged (FirstIndex As In
 		End If
 	Next
 	
+End Sub
+
+' Prompt user to select start date and perform the validation
+Sub btnStartDate_Click
+	Wait For (Dialog.ShowTemplate(StartDateTemplate, "", "", "CANCEL")) Complete (Result As Int)
+	' Validate the startDate is not after endDate
+	If (StartDateTemplate.Date > EndDateTicks) Then
+		' show the error dialog
+		xui.MsgboxAsync("Start date cannot be after end date.  Please reselect the dates.", "Invalid Date Selection")
+		' reset to previous date
+		StartDateTemplate.Date = StartDateTicks
+		Return
+	End If
+	StartDateTicks = DateTime.DateParse(DateTime.Date(StartDateTemplate.Date))
+	RenderSessionList
+End Sub
+
+' Prompt user to select end date and perform the validation
+Sub btnEndDate_Click
+	Wait For (Dialog.ShowTemplate(EndDateTemplate, "", "", "CANCEL")) Complete (Result As Int)
+	' Validate the endDate is not before startDate
+	If (EndDateTemplate.Date < StartDateTemplate.Date) Then
+		' show the error dialog
+		xui.MsgboxAsync("End date cannot be before start date.  Please reselect the dates.", "Invalid Date Selection")
+		' reset to previous date
+		EndDateTemplate.Date = EndDateTicks
+		Return
+	End If
+	EndDateTicks = DateTime.DateParse(DateTime.Date(EndDateTemplate.Date)) + DateTime.TicksPerDay - 1
+	RenderSessionList
+End Sub
+
+
+' Display the date text in the UI, default format follow yyy-MM-dd
+Sub UpdateDateFilterLabel
+	DateTime.DateFormat = "yyyy-MM-dd"
+	btnStartDate.Text = $"Start: $Date{StartDateTemplate.Date}"$
+	btnEndDate.Text = $"End: $Date{EndDateTemplate.Date}"$
+End Sub
+
+' Set the light theme of datepicker dialog
+Sub SetDatePickerLightTheme
+	Dialog.TitleBarColor = AppConsts.DEFAULT_BUTTON_BG_ARGB
+	Dialog.TitleBarHeight = 40dip
+	Dialog.TitleBarTextColor = xui.Color_Black
+	Dialog.ButtonsColor = xui.Color_Black
+	Dim TextColor As Int = AppConsts.DEFAULT_BUTTON_TEXT_ARGB
+	Dialog.BackgroundColor = xui.Color_White
+	Dialog.ButtonsTextColor = xui.Color_Black
+	Dialog.ButtonsColor = 	AppConsts.DEFAULT_BUTTON_BG_ARGB
+	Dialog.BorderColor = xui.Color_Transparent
+	SetDateTemplateTheme(StartDateTemplate, TextColor)
+	SetDateTemplateTheme(EndDateTemplate, TextColor)
+	End Sub
+
+' Theming the date template for light theme
+Private Sub SetDateTemplateTheme(Template As B4XDateTemplate, TextColor As Int)
+	Template.DaysInWeekColor = xui.Color_Black
+	Template.HighlightedColor = 0xFF00CEFF
+	Template.DaysInMonthColor = TextColor
+	Template.lblMonth.TextColor = TextColor
+	Template.lblYear.TextColor = TextColor
+	Template.SelectedColor = AppConsts.DEFAULT_BUTTON_BG_ARGB
+	For Each x As B4XView In Array(Template.btnMonthLeft, Template.btnMonthRight, Template.btnYearLeft, Template.btnYearRight)
+		x.Color = xui.Color_Transparent
+	Next	
 End Sub

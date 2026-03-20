@@ -44,11 +44,32 @@ Sub Process_Globals
 
 	Private Const FRONTAVATAR_PACK_ZIP_FILE_NAME As String = "frontavatar_pack.zip"
 	Private Const FRONTAVATAR_PACK_SUBDIR As String = "frontavatar_pack"
+	Private Const FRONTHEATMAP_PACK_ZIP_FILE_NAME As String = "frontheatmap_pack.zip"
+	Private Const FRONTHEATMAP_PACK_SUBDIR As String = "frontheatmap_pack"
 
+	Public Const IMG_FT_RT_FOREARM As String = "FT_RT_FOREARM"
+	Public Const IMG_FT_RT_DELT As String    = "FT_RT_DELT"
+	Public Const IMG_FT_RT_BICEPT As String  = "FT_RT_BICEPT"
+	Public Const IMG_FT_RT_PECK As String    = "FT_RT_PECK"
+	Public Const IMG_FT_RT_UP_AB As String   = "FT_RT_UP_AB"
+	Public Const IMG_FT_RT_LOW_AB As String  = "FT_RT_LOW_AB"
+	Public Const IMG_FT_RT_THIGH As String   = "FT_RT_THIGH"
+	Public Const IMG_FT_RT_TIB As String     = "FT_RT_TIB"
+	
+	' Front Avatar Left Side Top Muscles
+	Public Const IMG_FT_LF_PECK As String     = "FT_LF_PECK"
+	Public Const IMG_FT_LF_UP_AB As String    = "FT_LF_UP_AB"
+	Public Const IMG_FT_LF_LOW_AB As String   = "FT_LF_LOW_AB"
+	Public Const IMG_FT_LF_THIGH As String    = "FT_LF_THIGH"
+	Public Const IMG_FT_LF_TIB As String      = "FT_LF_TIB"
+	Public Const IMG_FT_LF_DELT As String     = "FT_LF_DELT"
+	Public Const IMG_FT_LF_BICEPT As String   = "FT_LF_BICEPT"
+	Public Const IMG_FT_LF_FOREARM As String  = "FT_LF_FOREARM"
 End Sub
 
 Public Sub InitFrontAvatarHelper
 	PopulateFrontAvatarPackSubDir
+	PopulateFrontHeatMapPackSubDir
 End Sub
 
 Private Sub PopulateFrontAvatarPackSubDir As Boolean
@@ -63,7 +84,24 @@ Private Sub PopulateFrontAvatarPackSubDir As Boolean
 	Return RetVal
 End Sub
 
+' Populate Front HeatMap pack to sub directory
+Private Sub PopulateFrontHeatMapPackSubDir As Boolean
+	Dim RetVal As Boolean = True
+	Dim AlreadyInstalled As Boolean = AppVars.SettingsGetFrontHeatMapPackInstalled
+	RetVal = FileHelper.PopulateDirWithZip(FRONTHEATMAP_PACK_ZIP_FILE_NAME, FRONTHEATMAP_PACK_SUBDIR, AlreadyInstalled)
+
+	If (RetVal) Then
+		AppVars.SettingsSetFrontHeatMapPackInstalled(True)
+	End If
+	
+	Return RetVal
+End Sub
 
 Public Sub GetFrontAvatarSubDir As String
 	Return FRONTAVATAR_PACK_SUBDIR
+End Sub
+
+' Return Front HeatMap pack sub directory
+Public Sub GetFrontHeatMapSubDir As String
+	Return FRONTHEATMAP_PACK_SUBDIR
 End Sub

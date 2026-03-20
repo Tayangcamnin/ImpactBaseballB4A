@@ -24,7 +24,6 @@ Sub Class_Globals
 	Private CalibPage As CalibratePage
 	Private CalibEditPage As CalibrationEditPage
 	Private DevModeSetPage As DevModeSettingsPage
-	
 End Sub
 
 'Initializes the object. You can add parameters to this method if needed.
@@ -32,6 +31,9 @@ Public Sub Initialize
 
 End Sub
 
+
+' Call once so that B4XPages gets a copy of each page that can be
+' opened, closed, and pushed and popped on/from the page stack.
 Public Sub PreparePages
 	
 	'Pairing Page

@@ -3,74 +3,81 @@ File1=AboutLayout.bal
 File10=bat_level_1.png
 File11=bat_level_2.png
 File12=bat_level_3.png
-File13=calibrate_model_video.mp4
-File14=CalibrateLayout.bal
-File15=CalibrationEditClvItemLayout.bal
-File16=CalibrationEditLayout.bal
-File17=CoachProfileLayout.bal
-File18=company_name_logo_black.png
-File19=company_name_logo_white.png
+File13=breathing_rate.png
+File14=calibrate_model_video.mp4
+File15=CalibrateLayout.bal
+File16=CalibrationEditClvItemLayout.bal
+File17=CalibrationEditLayout.bal
+File18=CoachProfileLayout.bal
+File19=company_name_logo_black.png
 File2=app_calibration_default.txt
-File20=core_device_connected.png
-File21=core_device_connecting.png
-File22=core_device_idle.png
-File23=dash_metrics.png
-File24=dash_record_session.png
-File25=dash_view_sessions.png
-File26=demo_db.zip
-File27=dev_settings_gear.png
-File28=DeviceTestLayout.bal
-File29=DevModeSettingsLayout.bal
+File20=company_name_logo_white.png
+File21=core_device_connected.png
+File22=core_device_connecting.png
+File23=core_device_idle.png
+File24=dash_metrics.png
+File25=dash_record_session.png
+File26=dash_view_sessions.png
+File27=demo_db.zip
+File28=dev_settings_gear.png
+File29=DeviceTestLayout.bal
 File3=app_calibration_multipliers.txt
-File30=empty_file.txt
-File31=eula.txt
-File32=ExerListLayout.bal
-File33=heart_w_bolt.png
-File34=home.png
-File35=intro_loop.mp4
-File36=intro_mask.png
-File37=Intro_metrics.png
-File38=intro_smart_core.png
-File39=intro_training.png
+File30=DevModeSettingsLayout.bal
+File31=empty_file.txt
+File32=eula.txt
+File33=ExerListLayout.bal
+File34=heart_rate.png
+File35=heart_w_bolt.png
+File36=HeatMapBackLayout.bal
+File37=HeatMapFrontLayout.bal
+File38=home.png
+File39=impact_score.png
 File4=app_logo_black.png
-File40=IntroLayout.bal
-File41=IntroTabPanel1Layout.bal
-File42=IntroTabPanel2Layout.bal
-File43=IntroTabPanel3Layout.bal
-File44=IntroTabPanel4Layout.bal
-File45=LicenseLayout.bal
-File46=LoginLayout.bal
-File47=lung.png
-File48=MainPage.bal
-File49=MetricsLayout.bal
+File40=intro_loop.mp4
+File41=intro_mask.png
+File42=Intro_metrics.png
+File43=intro_smart_core.png
+File44=intro_training.png
+File45=IntroLayout.bal
+File46=IntroTabPanel1Layout.bal
+File47=IntroTabPanel2Layout.bal
+File48=IntroTabPanel3Layout.bal
+File49=IntroTabPanel4Layout.bal
 File5=app_logo_white.png
-File50=PairingLayout.bal
-File51=profile_camera_button.png
-File52=profile_default_pic_general.png
-File53=profile_default_pic_hitting.png
-File54=profile_default_pic_pitching.png
-File55=profile_remove_button.png
-File56=ranking_0.png
-File57=ranking_1.png
-File58=ranking_2.png
-File59=ranking_3.png
+File50=LicenseLayout.bal
+File51=LoginLayout.bal
+File52=lung.png
+File53=MainPage.bal
+File54=MetricsLayout.bal
+File55=muscle_activation.png
+File56=PairingLayout.bal
+File57=profile_camera_button.png
+File58=profile_default_pic_general.png
+File59=profile_default_pic_hitting.png
 File6=AthleteEditLayout.bal
-File60=RecordSessionLayout.bal
-File61=ScoreVisLayout.bal
-File62=sensor_config_1.txt
-File63=sensor_config_2.txt
-File64=SessionClvItemLayout.bal
-File65=SessionSelectionLayout.bal
-File66=settings_gear.png
-File67=SettingsLayout.bal
-File68=SplashLayout.bal
-File69=SplashLogo.png
+File60=profile_default_pic_pitching.png
+File61=profile_remove_button.png
+File62=ranking_0.png
+File63=ranking_1.png
+File64=ranking_2.png
+File65=ranking_3.png
+File66=RecordSessionLayout.bal
+File67=ScoreVisLayout.bal
+File68=sensor_config_1.txt
+File69=sensor_config_2.txt
 File7=AthleteRowLayout.bal
-File70=toast_icon.png
-File71=TrainingLayout.bal
-File72=TrendsLayout.bal
-File73=ViewSessionLayout.bal
+File70=SessionClvItemLayout.bal
+File71=SessionSelectionLayout.bal
+File72=settings_gear.png
+File73=SettingsLayout.bal
+File74=SplashLayout.bal
+File75=SplashLogo.png
+File76=StackedMetricChartLayout.bal
+File77=toast_icon.png
+File78=TrainingLayout.bal
+File79=TrendsLayout.bal
 File8=AthleteSelectionLayout.bal
+File80=ViewSessionLayout.bal
 File9=bat_level_0.png
 FileGroup1=Default Group
 FileGroup10=Default Group
@@ -143,32 +150,43 @@ FileGroup70=Default Group
 FileGroup71=Default Group
 FileGroup72=Default Group
 FileGroup73=Default Group
+FileGroup74=Default Group
+FileGroup75=Default Group
+FileGroup76=Default Group
+FileGroup77=Default Group
+FileGroup78=Default Group
+FileGroup79=Default Group
 FileGroup8=Default Group
+FileGroup80=Default Group
 FileGroup9=Default Group
 Group=Default Group
-Library1=archiver
-Library10=core
-Library11=dialogs
-Library12=encryption
-Library13=exoplayer
-Library14=impkeylib
-Library15=mediachooser
-Library16=phone
-Library17=randomaccessfile
-Library18=runtimepermissions
-Library19=stringutils
-Library2=b4xcollections
-Library20=tabstripviewpager
-Library21=xui
-Library22=xui views
-Library23=appcompat
-Library3=b4xpages
-Library4=bctextengine
-Library5=bctoast
-Library6=ble2
-Library7=byteconverter
-Library8=camera2
-Library9=clipboard
+Library1=appcompat
+Library10=camera2
+Library11=clipboard
+Library12=core
+Library13=dialogs
+Library14=encryption
+Library15=exoplayer
+Library16=impkeylib
+Library17=mediachooser
+Library18=phone
+Library19=randomaccessfile
+Library2=archiver
+Library20=reflection
+Library21=runtimepermissions
+Library22=stringutils
+Library23=tabstripviewpager
+Library24=xchart
+Library25=xui
+Library26=xui views
+Library27=xcustomlistview
+Library3=assegmentedtab
+Library4=b4xcollections
+Library5=b4xpages
+Library6=bctextengine
+Library7=bctoast
+Library8=ble2
+Library9=byteconverter
 ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="34" android:targetSdkVersion="35"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~~\n~'SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:icon, "@mipmap/ic_launcher")~\n~CreateResource(mipmap-anydpi-v26, ic_launcher.xml,~\n~<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">~\n~    <background android:drawable="@mipmap/background"/>~\n~    <foreground android:drawable="@mipmap/foreground"/>~\n~</adaptive-icon>~\n~)~\n~~\n~AddApplicationText(~\n~  <provider~\n~  android:name="android.support.v4.content.FileProvider"~\n~  android:authorities="$PACKAGE$.provider"~\n~  android:exported="false"~\n~  android:grantUriPermissions="true">~\n~  <meta-data~\n~  android:name="android.support.FILE_PROVIDER_PATHS"~\n~  android:resource="@xml/provider_paths"/>~\n~  </provider>~\n~)~\n~CreateResource(xml, provider_paths,~\n~   <files-path name="name" path="shared" />~\n~)~\n~~\n~SetServiceAttribute(KeepRunningService, android:foregroundServiceType, shortService)~\n~CreateResource(values, styles.xml,~\n~<resources>~\n~    <style name="AppCompatTheme" parent="Theme.AppCompat.Light.DarkActionBar">~\n~    </style>~\n~</resources>~\n~)~\n~~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~SetActivityAttribute(AuthenticationActivity, android:theme, "@style/AppCompatTheme")~\n~'End of default text.~\n~AddPermission(android.permission.RECORD_AUDIO)~\n~AddPermission(android.permission.BLUETOOTH_ADVERTISE)~\n~AddPermission(android.permission.ACCESS_FINE_LOCATION)~\n~AddPermission(android.permission.BLUETOOTH_SCAN)~\n~AddPermission(android.permission.BLUETOOTH_CONNECT)~\n~AddPermission(android.permission.READ_MEDIA_IMAGES)~\n~AddPermission(android.permission.READ_EXTERNAL_STORAGE)~\n~AddPermission(android.permission.USE_BIOMETRIC)~\n~AddPermission(android.permission.USE_FINGERPRINT)~\n~'AddPermission(android.permission.MANAGE_EXTERNAL_STORAGE)~\n~'AddPermission(android.permission.WRITE_EXTERNAL_STORAGE)~\n~'AddPermission(android.permission.READ_EXTERNAL_STORAGE)~\n~~\n~'CreateResourceFromFile(Macro, FirebaseAnalytics.GooglePlayBase)~\n~'CreateResourceFromFile(Macro, FirebaseAnalytics.Firebase)~\n~'CreateResourceFromFile(Macro, FirebaseAuth.FirebaseAuth)
 Module1=AboutPage
 Module10=|relative|..\B4XMainPage
@@ -217,28 +235,29 @@ Module49=SessionBriefHelper
 Module5=AthleteAnalyzer
 Module50=SessionHelper
 Module51=SessionMetricChart
-Module52=SessionSelectionPage
-Module53=SettingsPage
-Module54=Starter
-Module55=TrainingHelper
-Module56=TrainingPage
-Module57=TrendsPage
-Module58=UiHelper
-Module59=Utilities
+Module52=SessionMetricStackedAreaChart
+Module53=SessionSelectionPage
+Module54=SettingsPage
+Module55=Starter
+Module56=TrainingHelper
+Module57=TrainingPage
+Module58=TrendsPage
+Module59=UiHelper
 Module6=AthleteEditPage
-Module60=ViewSessionPage
+Module60=Utilities
+Module61=ViewSessionPage
 Module7=AthleteSelectionPage
 Module8=AuthenticationActivity
 Module9=AvatarHelper
-NumberOfFiles=73
-NumberOfLibraries=23
-NumberOfModules=60
+NumberOfFiles=80
+NumberOfLibraries=27
+NumberOfModules=61
 Version=13.4
 @EndOfDesignText@
 #Region  Project Attributes 
 	#ApplicationLabel: CoreImpact Baseball
-	#VersionCode: 2
-	#VersionName: 1.0.0 Beta 3
+	#VersionCode: 3
+	#VersionName: 1.0.0 Beta 4
 	'SupportedOrientations possible values: unspecified, landscape or portrait.
 	#SupportedOrientations: portrait
 	#CanInstallToExternalStorage: False
@@ -316,8 +335,19 @@ End Sub
 
 Public Sub DoActivityCreateFirstTime
 
-	Dim IntroTitleTextSize As Int = ScaleText(25)
-	Dim IntroDescTextSize As Int = ScaleText(14)
+	' This ACTemp is only in the project to prevent the warning that the library AppCompat is
+	' refereneced but not used.   The AppCompat library is necessary for B4A to generate 
+	' required theme files, even though the code doesn't explicitly call it which is why the warning 
+	' is generated. So rather than ignoring the warning we'll declare the one variable to prevent the
+	' warning from being generated.  If the warning is ever fixed in B4A then we could remove this
+	' variable.
+	Dim ACTemp As AppCompat 'ignore
+	
+	' First time make sure that this flag wasn't left true.
+	AppVars.SettingsSetForceDashboardRecordSession(False)
+
+	Dim IntroTitleTextSize As Int = UiHelper.ScaleText(25)
+	Dim IntroDescTextSize As Int = UiHelper.ScaleText(14)
 
 	' Intro Tab 1
 	Dim IntroImageFileName1 As String = "company_name_logo_white.png"
@@ -494,30 +524,6 @@ Private Sub CheckEula As ResumableSub
 	End If
 	Return True
 
-End Sub
-
-' Scales a base text size according to the device's approximate screen size.
-' Designed to provide consistent text readability across phones and tablets.
-'
-' BaseSize - The original text size (in sp) used as the baseline.
-' Returns  - The scaled text size adjusted for the current device.
-Private Sub ScaleText(BaseSize As Float) As Float
-	Dim ScreenSize As Float = GetDeviceLayoutValues.ApproximateScreenSize
-    
-	Select True
-		Case ScreenSize < 4.5        ' very small phone
-			Return BaseSize * 0.7
-		Case ScreenSize < 5.2        ' small phone
-			Return BaseSize * 0.75
-		Case ScreenSize < 6.0        ' normal phone
-			Return BaseSize * 0.8
-		Case ScreenSize < 7.0        ' large phone
-			Return BaseSize * 0.85
-		Case ScreenSize < 9.0        ' tablet (baseline)
-			Return BaseSize
-		Case Else           ' large tablet
-			Return BaseSize * 1.05
-	End Select
 End Sub
 
 ' Scales an image width based on the device's approximate screen size.

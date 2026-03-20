@@ -115,6 +115,34 @@ Sub Class_Globals
 	' an indicator that lines up with the score within the scorescale panel
 	Private ScoreIndicatorPanel As Panel 'ignore  
 	
+	Private ViewSessionSegmentedTab As ASSegmentedTab
+	Private ViewSessionVideoContentPanel As Panel 'ignore
+	Private ViewSessionHeatMapsContentPanel As Panel 'ignore
+	
+	Private ViewSessionHeatMapsFilterSegmentedTab As ASSegmentedTab 'ignore
+	Private ViewSessionHeatMapsTabStrip As TabStrip
+	Private ViewSessionHeatMapsFrontIndicatorPanel As Panel 'ignore
+	Private ViewSessionHeatMapsBackIndicatorPanel As Panel 'ignore
+	Private HeatMapFrontImagePanel As Panel 'ignore
+	Private HeatMapBackImagePanel As Panel 'ignore
+	
+	Private ViewSessionHeatMapsSelectedMusclePanel As Panel 'ignore
+	
+	Private ViewSessionHeatMapsMuscleNameLabel As Label 'ignore
+	Private ViewSessionHeatMapsMuscleIconImageView As B4XImageView 'ignore
+	Private ViewSessionHeatMapsMuscleActivationValueLabel As Label 'ignore
+	Private ViewSessionHeatMapsMuscleActivationLabel As Label 'ignore
+	Private ViewSessionHeatMapsImpactScoreImageView As B4XImageView 'ignore
+	Private ViewSessionHeatMapsImpactScoreValueLabel As Label 'ignore
+	Private ViewSessionHeatMapsImpactScoreLabel As Label 'ignore
+	Private ViewSessionHeatMapsHeartRateImageView As B4XImageView 'ignore
+	Private ViewSessionHeatMapsHeartRateValueLabel As Label 'ignore
+	Private ViewSessionHeatMapsHeartRateLabel As Label 'ignore
+	Private ViewSessionHeatMapsBreathingRateImageView As B4XImageView 'ignore
+	Private ViewSessionHeatMapsBreathingRateValueLabel As Label 'ignore
+	Private ViewSessionHeatMapsBreathingRateLabel As Label 'ignore
+	Private ViewSessionScrollView As B4XView 'ignore
+	
 End Sub
 
 'You can add more parameters here.
@@ -149,7 +177,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ViewSessionAvatarPanel.Width = 100%x - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
 	
 	' Camera panel
-	ViewSessionCameraPanel.Height = (Root.Height / 2.0) - (ViewSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*3)
+	ViewSessionCameraPanel.Height = (Root.Height / 2.0) - (ViewSessionStatusPanel.Height/2.0) - (AppConsts.DEFAULT_CONTROL_SPACING*5) - (ViewSessionSegmentedTab.mBase.Height/2.0)
 	
 	
 	' camera panel 2
@@ -310,6 +338,314 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.VertPositionViewInRange(ScorePanel, 0.5, ViewSessionScoreScalePanel.Top, ViewSessionScoreScalePanel.Top + ViewSessionScoreScalePanel.Height, False)
 
 	ScorePanel.BringToFront
+	
+	ViewSessionSegmentedTab.ItemTextProperties.TextColor = Colors.Black
+	ViewSessionSegmentedTab.AddTab("Video",Null)
+	ViewSessionSegmentedTab.AddTab("Heat Maps",Null)
+	ViewSessionSegmentedTab.SelectionColor = Colors.White
+	ViewSessionSegmentedTab.BackgroundColor = Colors.Gray
+	ViewSessionSegmentedTab.mBase.BringToFront
+	
+	
+	ViewSessionHeatMapsFilterSegmentedTab.BackgroundColor = AppConsts.MUSCLE_LEVEL_ARGB_ARR(1)
+	ViewSessionHeatMapsFilterSegmentedTab.ItemTextProperties.TextFont = xui.CreateDefaultBoldFont(UiHelper.ScaleText(10))
+	ViewSessionHeatMapsFilterSegmentedTab.AddTab("PEAK", Null)
+	ViewSessionHeatMapsFilterSegmentedTab.AddTab("HIGH", Null)
+	ViewSessionHeatMapsFilterSegmentedTab.AddTab("MODERATE", Null)
+	ViewSessionHeatMapsFilterSegmentedTab.AddTab("LOW", Null)
+
+	For tabIndex = 0 To ViewSessionHeatMapsFilterSegmentedTab.BackgroundPanel.NumberOfViews - 1
+		Dim tabBackgroundPanel As B4XView = ViewSessionHeatMapsFilterSegmentedTab.BackgroundPanel.GetView(tabIndex)
+		
+		' Muscle levels are 4 → 1 corresponding to tabIndex 0 → 3
+		Dim MuscleLevel As Int = 4 - tabIndex
+		
+		' Ensure MuscleLevel is within valid bounds
+		If MuscleLevel >= 1 And MuscleLevel <= 4 Then
+			tabBackgroundPanel.Color = AppConsts.MUSCLE_LEVEL_ARGB_ARR(MuscleLevel)
+		End If
+	Next
+	
+	ViewSessionHeatMapsTabStrip.LoadLayout("HeatMapFrontLayout", "")
+	ViewSessionHeatMapsTabStrip.LoadLayout("HeatMapBackLayout", "")
+
+	SetupSelectedMuscleView
+	
+	Dim TempScrollView As ScrollView = ViewSessionScrollView
+	ViewSessionHeatMapsContentPanel.RemoveView
+	TempScrollView.Panel.AddView(ViewSessionHeatMapsContentPanel, 0, 0, ViewSessionScrollView.Width, 120%y)
+	ViewSessionScrollView.ScrollViewContentHeight = ViewSessionHeatMapsContentPanel.Height
+End Sub
+
+Private Sub SetupSelectedMuscleView
+	Dim ViewSessionHeatMapsSelectedMusclePanelView As B4XView = ViewSessionHeatMapsSelectedMusclePanel
+	ViewSessionHeatMapsSelectedMusclePanelView.SetColorAndBorder(Colors.Black, 0, Colors.Transparent, 16dip)
+	ViewSessionHeatMapsSelectedMusclePanelView.Visible = False
+	
+	ViewSessionHeatMapsMuscleIconImageView.Load(File.DirAssets, "muscle_activation.png")
+	ViewSessionHeatMapsImpactScoreImageView.Load(File.DirAssets, "impact_score.png")
+	ViewSessionHeatMapsHeartRateImageView.Load(File.DirAssets, "heart_rate.png")
+	ViewSessionHeatMapsBreathingRateImageView.Load(File.DirAssets, "breathing_rate.png")
+	
+	ViewSessionHeatMapsMuscleNameLabel.TextSize = UiHelper.ScaleText(21)
+	ViewSessionHeatMapsMuscleActivationValueLabel.TextSize = UiHelper.ScaleText(14)
+	ViewSessionHeatMapsMuscleActivationLabel.TextSize = UiHelper.ScaleText(14)
+	ViewSessionHeatMapsImpactScoreValueLabel.TextSize = UiHelper.ScaleText(14)
+	ViewSessionHeatMapsImpactScoreLabel.TextSize = UiHelper.ScaleText(14)
+	ViewSessionHeatMapsHeartRateValueLabel.TextSize = UiHelper.ScaleText(14)
+	ViewSessionHeatMapsHeartRateLabel.TextSize = UiHelper.ScaleText(14)
+	ViewSessionHeatMapsBreathingRateValueLabel.TextSize = UiHelper.ScaleText(14)
+	ViewSessionHeatMapsBreathingRateLabel.TextSize = UiHelper.ScaleText(14)
+	
+End Sub
+
+' Create and display the Front HeatMap image grid.
+' Images are loaded from the FrontHeatMap pack directory and arranged in a 4x3 grid.
+' Each image represents a muscle group and the border color indicates the muscle activity level.
+Private Sub SetupHeatMapFrontImages
+    
+	HeatMapFrontImagePanel.RemoveAllViews
+    
+	Dim BITMAP_DIR_PATH As String = File.Combine(File.DirInternal, FrontAvatarHelper.GetFrontHeatMapSubDir)
+    
+	Dim spacing As Int = UiHelper.ScaleLengthByScreen(10dip)
+	Dim borderWidth As Int = UiHelper.ScaleLengthByScreen(8dip)
+
+	Dim panelWidth As Int = HeatMapFrontImagePanel.Width
+    
+	Dim FrontMuscleIdMatrix() As Object = Array( _
+        Array As Int(FrontAvatarHelper.FT_RT_DELT, FrontAvatarHelper.FT_RT_PECK, FrontAvatarHelper.FT_LF_PECK, FrontAvatarHelper.FT_LF_DELT), _
+        Array As Int(FrontAvatarHelper.FT_RT_BICEPT, FrontAvatarHelper.FT_RT_UP_AB, FrontAvatarHelper.FT_LF_UP_AB, FrontAvatarHelper.FT_LF_BICEPT), _
+        Array As Int(FrontAvatarHelper.FT_RT_FOREARM, FrontAvatarHelper.FT_RT_LOW_AB, FrontAvatarHelper.FT_LF_LOW_AB, FrontAvatarHelper.FT_LF_FOREARM), _
+        Array As Int(FrontAvatarHelper.FT_RT_THIGH, FrontAvatarHelper.FT_LF_THIGH), _
+        Array As Int(FrontAvatarHelper.FT_RT_TIB, FrontAvatarHelper.FT_LF_TIB) _
+    )
+    
+	Dim FrontMuscleImgMatrix() As Object = Array( _
+        Array As String(FrontAvatarHelper.IMG_FT_RT_DELT, FrontAvatarHelper.IMG_FT_RT_PECK, FrontAvatarHelper.IMG_FT_LF_PECK, FrontAvatarHelper.IMG_FT_LF_DELT), _
+        Array As String(FrontAvatarHelper.IMG_FT_RT_BICEPT, FrontAvatarHelper.IMG_FT_RT_UP_AB, FrontAvatarHelper.IMG_FT_LF_UP_AB, FrontAvatarHelper.IMG_FT_LF_BICEPT), _
+        Array As String(FrontAvatarHelper.IMG_FT_RT_FOREARM, FrontAvatarHelper.IMG_FT_RT_LOW_AB, FrontAvatarHelper.IMG_FT_LF_LOW_AB, FrontAvatarHelper.IMG_FT_LF_FOREARM), _
+        Array As String(FrontAvatarHelper.IMG_FT_RT_THIGH, FrontAvatarHelper.IMG_FT_LF_THIGH), _
+        Array As String(FrontAvatarHelper.IMG_FT_RT_TIB, FrontAvatarHelper.IMG_FT_LF_TIB) _
+    )
+    
+	Dim rows As Int = FrontMuscleImgMatrix.Length
+    
+	' item size cố định dựa trên 4 columns max
+	Dim maxColumns As Int = 4
+	Dim totalSpacing As Int = spacing * (maxColumns + 1)
+	Dim itemSize As Int = (panelWidth - totalSpacing) / maxColumns
+    
+	For row = 0 To rows - 1
+        
+		Dim rowList() As String = FrontMuscleImgMatrix(row)
+		Dim rowIdList() As Int = FrontMuscleIdMatrix(row)
+		Dim columns As Int = rowList.Length
+        
+		' width của row hiện tại
+		Dim rowWidth As Int = columns * itemSize + (columns - 1) * spacing
+        
+		' căn giữa
+		Dim startX As Int = (panelWidth - rowWidth) / 2
+        
+		For col = 0 To columns - 1
+            
+			Dim imgViewContent As B4XView = xui.CreatePanel("imgViewContent")
+            
+			Dim imgView As B4XImageView = XUIViewsUtils.CreateB4XImageView
+			imgView.ResizeMode = "FILL_NO_DISTORTIONS"
+            
+			Dim left As Int = startX + col * (itemSize + spacing)
+			Dim top As Int = spacing + row * (itemSize + spacing)
+
+			HeatMapFrontImagePanel.AddView(imgViewContent, left, top, itemSize, itemSize)
+            
+			imgViewContent.AddView(imgView.mBase, borderWidth, borderWidth, itemSize - borderWidth * 2, itemSize - borderWidth * 2)
+            
+			imgView.Load(BITMAP_DIR_PATH, rowList(col) & ".png")
+            
+			Dim MuscleId As Int = rowIdList(col)
+			Dim colorLevel As Int = SessFrontAvatar.GetMuscleLevel(MuscleId)
+            
+			Dim invalidLevel As Boolean = colorLevel == 0
+			Dim borderColor As Int = SessionHelper.MuscleLevelToARGB(colorLevel, AppConsts.MUSCLE_LEVEL_NONE)
+			
+			If invalidLevel Then
+				imgView.mBase.Alpha = 0.5
+				borderColor = Colors.Transparent
+			End If
+            
+			imgView.RoundedImage = True
+            
+			imgViewContent.SetColorAndBorder(Colors.Transparent, borderWidth, borderColor, itemSize / 2)
+            
+			imgViewContent.Tag = MuscleId
+			imgViewContent.Enabled = Not(invalidLevel)
+            
+		Next
+        
+	Next
+    
+End Sub
+
+' Create and display the Back HeatMap image grid.
+' Images are loaded from the BackHeatMap pack directory.
+' The first row shows 4 upper-body muscles, while the remaining rows show 2 centered lower-body muscles.
+' Each image represents a muscle group and the border color indicates the muscle activity level.
+Private Sub SetupHeatMapBackImages
+    
+	HeatMapBackImagePanel.RemoveAllViews
+    
+	Dim BITMAP_DIR_PATH As String = File.Combine(File.DirInternal, BackAvatarHelper.GetBackHeatMapSubDir)
+    
+	Dim spacing As Int = UiHelper.ScaleLengthByScreen(10dip)
+	Dim borderWidth As Int = UiHelper.ScaleLengthByScreen(8dip)
+    
+	Dim panelWidth As Int = HeatMapBackImagePanel.Width
+    
+	Dim BackMuscleIdMatrix() As Object = Array( _
+        Array As Int(BackAvatarHelper.BK_LF_TRICEPT, BackAvatarHelper.BK_LF_TRAP, BackAvatarHelper.BK_RT_TRAP, BackAvatarHelper.BK_RT_TRICEPT), _
+        Array As Int(BackAvatarHelper.BK_LF_GLUTE, BackAvatarHelper.BK_RT_GLUTE), _
+        Array As Int(BackAvatarHelper.BK_LF_THIGH, BackAvatarHelper.BK_RT_THIGH), _
+        Array As Int(BackAvatarHelper.BK_LF_CALF, BackAvatarHelper.BK_RT_CALF) _
+    )
+    
+	Dim BackMuscleImgMatrix() As Object = Array( _
+        Array As String(BackAvatarHelper.IMG_BK_LF_TRICEPT, BackAvatarHelper.IMG_BK_LF_TRAP, BackAvatarHelper.IMG_BK_RT_TRAP, BackAvatarHelper.IMG_BK_RT_TRICEPT), _
+        Array As String(BackAvatarHelper.IMG_BK_LF_GLUTE, BackAvatarHelper.IMG_BK_RT_GLUTE), _
+        Array As String(BackAvatarHelper.IMG_BK_LF_THIGH, BackAvatarHelper.IMG_BK_RT_THIGH), _
+        Array As String(BackAvatarHelper.IMG_BK_LF_CALF, BackAvatarHelper.IMG_BK_RT_CALF) _
+    )
+
+	Dim rows As Int = BackMuscleImgMatrix.Length
+    
+	' Item size cố định theo max columns
+	Dim maxColumns As Int = 4
+	Dim totalSpacing As Int = spacing * (maxColumns + 1)
+	Dim itemSize As Int = (panelWidth - totalSpacing) / maxColumns
+    
+	For row = 0 To rows - 1
+        
+		Dim rowIdList() As Int = BackMuscleIdMatrix(row)
+		Dim rowList() As String = BackMuscleImgMatrix(row)
+		Dim columns As Int = rowList.Length
+        
+		' Tính width của row
+		Dim rowWidth As Int = columns * itemSize + (columns - 1) * spacing
+        
+		' Center row
+		Dim startX As Int = (panelWidth - rowWidth) / 2
+        
+		For col = 0 To columns - 1
+            
+			Dim imgViewContent As B4XView = xui.CreatePanel("imgViewContent")
+            
+			Dim imgView As B4XImageView = XUIViewsUtils.CreateB4XImageView
+			imgView.ResizeMode = "FILL_NO_DISTORTIONS"
+            
+			Dim left As Int = startX + col * (itemSize + spacing)
+			Dim top As Int = spacing + row * (itemSize + spacing)
+            
+			HeatMapBackImagePanel.AddView(imgViewContent, left, top, itemSize, itemSize)
+            
+			imgViewContent.AddView(imgView.mBase, borderWidth, borderWidth, itemSize - borderWidth * 2, itemSize - borderWidth * 2)
+
+			imgView.Load(BITMAP_DIR_PATH, rowList(col) & ".png")
+            
+			Dim MuscleId As Int = rowIdList(col)
+			Dim colorLevel As Int = SessBackAvatar.GetMuscleLevel(MuscleId)
+            
+			Dim invalidLevel As Boolean = colorLevel == 0
+			Dim borderColor As Int = SessionHelper.MuscleLevelToARGB(colorLevel, AppConsts.MUSCLE_LEVEL_NONE)
+			
+			If invalidLevel Then
+				imgView.mBase.Alpha = 0.5
+				borderColor = Colors.Transparent
+			End If
+			
+			imgView.RoundedImage = True
+            
+			imgViewContent.SetColorAndBorder(Colors.Transparent, borderWidth, borderColor, itemSize / 2)
+            
+			imgViewContent.Tag = SessionHelper.SESSION_TOP_NUM_SENSORS + MuscleId
+            
+			imgViewContent.Enabled = Not(invalidLevel)
+            
+		Next
+        
+	Next
+    
+End Sub
+
+'------------------------------
+' Handle Muscle Image Click Event
+' Input:
+'   Sender - The clicked image view (B4XView)
+'            Tag property must contain MuscleId (Int)
+' Description:
+'   Retrieves muscle data based on the clicked image,
+'   then updates the UI to display muscle name and activation level.
+'------------------------------
+Private Sub imgViewContent_Click
+	Dim p As B4XView = Sender
+	Dim MuscleId As Int = p.Tag
+	Dim MuscleData As Map = SessionHelper.GetMuscleInfoFromAvatarMuscleId(MuscleId, SessToView)
+	
+	ViewSessionHeatMapsSelectedMusclePanel.Visible = True
+	ViewSessionHeatMapsMuscleNameLabel.Text = MuscleData.Get("MuscleName")
+	ViewSessionHeatMapsMuscleActivationValueLabel.Text = MuscleData.Get("MuscleActivation")
+End Sub
+
+'------------------------------
+' Handle Segmented Tab Change
+' Input:
+'   index - Selected tab index (Int)
+'           0 = Video tab
+'           1 = Heatmap tab
+' Description:
+'   Toggles visibility of content panels based on selected tab.
+'   - When Heatmap tab is selected:
+'       • Updates avatar to max sensor values
+'       • Initializes front and back heatmap images
+'   - When switching away (and not showing max values):
+'       • Resets avatar muscle levels to none
+'------------------------------
+Private Sub ViewSessionSegmentedTab_TabChanged(index As Int)
+	ViewSessionVideoContentPanel.Visible = index == 0
+	ViewSessionHeatMapsContentPanel.Visible = index == 1
+	
+	If (index == 1) Then
+		SetAvatarAndStatusToMaxSensorValues
+		SetupHeatMapFrontImages
+		SetupHeatMapBackImages
+	Else If (Not(ShowAvatarMaxValues)) Then
+		SessFrontAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+		SessBackAvatar.SetAllMuscleLevels(AppConsts.MUSCLE_LEVEL_NONE, True)
+	End If
+	
+End Sub
+
+'------------------------------
+' Handle Heatmap Tab Page Selection
+' Input:
+'   Position - Selected page index (Int)
+'              0 = Front view
+'              1 = Back view
+' Description:
+'   Updates indicator panel colors to reflect the active heatmap view.
+'   - Active view → Black
+'   - Inactive view → Gray
+'------------------------------
+Private Sub ViewSessionHeatMapsTabStrip_PageSelected (Position As Int)
+	If Position == 0 Then
+		ViewSessionHeatMapsFrontIndicatorPanel.Color = Colors.Black
+		ViewSessionHeatMapsBackIndicatorPanel.Color = Colors.Gray
+	End If
+	
+	If Position == 1 Then
+		ViewSessionHeatMapsFrontIndicatorPanel.Color = Colors.Gray
+		ViewSessionHeatMapsBackIndicatorPanel.Color = Colors.Black
+	End If
 End Sub
 
 Private Sub SetScoreScaleBackground
@@ -920,7 +1256,9 @@ Private Sub DoPageStart
 	'Dim ScoreColor As Int = SessionHelper.MuscleLevelToARGB(SessionHelper.SensorValueToMuscleLevel(SessScore), AppConsts.MUSCLE_LEVEL_VERY_LOW)
 
 	SetScoreUi
-	
+	ViewSessionSegmentedTab.SelectedIndex(0, 0)
+	ViewSessionHeatMapsTabStrip.ScrollTo(0, False)
+	ViewSessionHeatMapsSelectedMusclePanel.Visible = False
 End Sub
 
 
@@ -962,8 +1300,8 @@ Private Sub SetScoreUi
 
 	
 	ScoreUi.SetScore(SessScore, AppVars.SettingsGetViewSessionShowScoreScale)
+	ViewSessionHeatMapsImpactScoreValueLabel.Text = SessScore & "%"
 
-	
 End Sub
 
 ' When the page disappears this is called and it will force the 
@@ -1022,6 +1360,8 @@ Private Sub UpdateStatusPanel(UpdateSpot As Float)
 		Dim TheTopSample As SensorSampleData = TopSampleList.Get(TopSampleWanted)
 		ViewSessionHeartRateLabel.Text = TheTopSample.HeartRate
 		ViewSessionRespitoryRateLabel.Text = TheTopSample.RespitoryRate
+		ViewSessionHeatMapsHeartRateValueLabel.Text = TheTopSample.HeartRate & " BPM"
+		ViewSessionHeatMapsBreathingRateValueLabel.Text = TheTopSample.RespitoryRate & " BPM"
 	End If
 End Sub
 
@@ -1082,6 +1422,8 @@ Private Sub SetAvatarAndStatusToMaxSensorValues
 	SessFrontAvatar.InvalidateAvatar
 	ViewSessionRespitoryRateLabel.Text = TopMaxSample.RespitoryRate
 	ViewSessionHeartRateLabel.Text = TopMaxSample.HeartRate
+	ViewSessionHeatMapsHeartRateValueLabel.Text = TopMaxSample.HeartRate & " BPM"
+	ViewSessionHeatMapsBreathingRateValueLabel.Text = TopMaxSample.RespitoryRate & " BPM"
 	SetAvatarsToBottomSample(BotMaxSample)
 
 End Sub
@@ -1153,6 +1495,47 @@ Private Sub RestartVideoPlayer
 	ViewSessionHeartRateLabel.Text = ""
 	ViewSessionRespitoryRateLabel.Text = ""
 	
+	
+End Sub
+
+
+' Gets called as a callback from the video player when its ready
+' with a video to play.  For now we will just log a few things in here.
+' In the future we could adjust the UI based on the video dimensions
+Sub Player_Ready
+	ImpLog.LogInfo("ViewSessionPage - In Player Ready")
+	
+	Dim VidFormatJavaObj As JavaObject
+	Dim PlayerJavaObj As JavaObject = VidPlayer.As(JavaObject).GetFieldJO("player")
+	Dim VidFormatJavaObj As JavaObject = PlayerJavaObj.RunMethod("getVideoFormat", Null)
+
+	If (Not(VidFormatJavaObj.IsInitialized)) Then
+		ImpLog.LogError("ViewSessionPage - VidFormatJavaObj is not initialized - returning")
+		Return
+	End If
+
+	Dim VidWidthObj As Object = VidFormatJavaObj.GetField("width")
+	Dim VidHeightObj As Object = VidFormatJavaObj.GetField("height")
+	Dim VidWidth As Int = VidWidthObj.As(String)
+	Dim VidHeight As Int = VidHeightObj.As(String)
+	Dim LastTop As Int = AppVars.SettingsGetLastVideoPlayerTop
+	ImpLog.LogInfo("Last top is: " & LastTop)
+	
+	Dim VidToCamPanWidthMult As Double =  ViewSessionCameraPanel.Width / VidWidth
+	Dim VidToPlayerWidthMult As Double =  ViewSessionSimpleExoPlayerView.Width / VidWidth
+
+	ImpLog.LogInfo("----")
+	ImpLog.LogInfo("video width: " & VidWidth)
+	ImpLog.LogInfo("video height: " & VidHeight)
+	ImpLog.LogInfo("----")
+	ImpLog.LogInfo("ViewSessionCameraPanel Width is: " & ViewSessionCameraPanel.Width)
+	ImpLog.LogInfo("ViewSessionCameraPanel Height is: " & ViewSessionCameraPanel.Height)
+	ImpLog.LogInfo("----")
+	ImpLog.LogInfo("ViewSessionSimpleExoPlayerView Width is: " & ViewSessionSimpleExoPlayerView.Width)
+	ImpLog.LogInfo("ViewSessionSimpleExoPlayerView Height is: " & ViewSessionSimpleExoPlayerView.Height)
+	ImpLog.LogInfo("----")
+	ImpLog.LogInfo("Video Width to Camera Panel Width Multiplier: " & VidToCamPanWidthMult)
+	ImpLog.LogInfo("Video Width to Player Width Multiplier: " & VidToPlayerWidthMult)
 End Sub
 
 
@@ -1476,7 +1859,7 @@ End Sub
 Private Sub PreviousSession As Boolean
 	Dim RetVal As Boolean = False
 	
-	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs
+	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs(0, Utilities.GetEndOfToday)
 	
 	Dim Index As Int = 0
 	For Index = 0 To SortedSessBriefs.Size - 1
@@ -1501,7 +1884,7 @@ End Sub
 ' Return true if changed session or false if didn't because already at last session
 Private Sub NextSession As Boolean
 	Dim RetVal As Boolean = False
-	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs
+	Dim SortedSessBriefs As List = Utilities.SessionBriefListGetSortedSessionBriefs(0, Utilities.GetEndOfToday)
 	
 	Dim Index As Int = 0
 	For Index = 0 To SortedSessBriefs.Size - 1
@@ -1534,6 +1917,7 @@ Private Sub ScorePanel_Click
 	AppVars.SettingsSetScoreVisualVariant(CurScoreVisVariant)
 	ScoreVisHelper.SetVisualVariant(CurScoreVisVariant)
 	ScoreUi.SetScore(SessScore, AppVars.SettingsGetViewSessionShowScoreScale)
+	ViewSessionHeatMapsImpactScoreValueLabel.Text = SessScore
 End Sub
 
 

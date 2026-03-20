@@ -82,6 +82,8 @@ Sub Process_Globals
 	Private Const KEY_FRONTAVATAR_PACK_INSTALLED As String = "FrontAvatarPackInstalled"
 	Private Const KEY_BACKAVATAR_PACK_INSTALLED As String = "BackAvatarPackInstalled"
 	Private Const KEY_CALIB_DIR_INSTALLED As String = "CalibDirInstalled"
+	Private Const KEY_FRONTHEATMAP_PACK_INSTALLED As String = "FrontHeatMapPackInstalled"
+	Private Const KEY_BACKHEATMAP_PACK_INSTALLED As String = "BackHeatMapPackInstalled"
 	
 	Private Const KEY_INSTALLED_DISPLAY_STR_VER As String = "InstalledDisplayStrVer"
 
@@ -94,6 +96,14 @@ Sub Process_Globals
 	Private Const KEY_CALIB_ENABLE_MULTIPLIERS As String = "CalibEnableMultipliers"
 	
 	Private Const KEY_BIOMETRIC_ENABLED As String = "BioMetricEnabled"
+	
+	Private Const KEY_LANDSCAPE_RECORD_SESSION As String = "LandscapeRecordSession"
+	
+	Private Const KEY_FORCE_DASHBOARD_RECORD_SESSION As String = "ForceDashRecordSession"
+	
+	Private Const KEY_AUTO_CAPITAL_ENABLED As String = "AutoCapitalEnabled"
+	
+	Private Const KEY_MIN_CAMERA_ASPECT_RATIO_SCORE As String = "MinCameraAspectRatioScore"
 	
 	''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 	
@@ -151,6 +161,8 @@ Private Sub CheckAndUpdateInstalledVersion
 		SettingsMap.Put(KEY_SCOREVIS_PACK_INSTALLED, AppConsts.SCOREVIS_PACK_INSTALLED_DEFAULT)
 		SettingsMap.Put(KEY_FRONTAVATAR_PACK_INSTALLED, AppConsts.FRONTAVATAR_PACK_INSTALLED_DEFAULT)
 		SettingsMap.Put(KEY_BACKAVATAR_PACK_INSTALLED, AppConsts.BACKAVATAR_PACK_INSTALLED_DEFAULT)
+		SettingsMap.Put(KEY_FRONTHEATMAP_PACK_INSTALLED, AppConsts.FRONTHEATMAP_PACK_INSTALLED_DEFAULT)
+		SettingsMap.Put(KEY_BACKHEATMAP_PACK_INSTALLED, AppConsts.BACKHEATMAP_PACK_INSTALLED_DEFAULT)
 		SettingsMap.Put(KEY_CALIB_DIR_INSTALLED, AppConsts.CALIB_DIR_INSTALLED_DEFAULT)
 	
 		' max sessions per athlete are now determined by product ID, remove the setting in settings map if it exists
@@ -180,6 +192,10 @@ Private Sub CheckAndUpdateInstalledVersion
 		SettingsMap.Put(KEY_EULA_ACCEPTED, False)
 		
 		SettingsMap.Put(KEY_CALIB_AFTER_PAIR, True)
+		
+		' There is no way to change this in UI so force it to the default value in case the default
+		' changes in the future.
+		SettingsMap.Put(KEY_MIN_CAMERA_ASPECT_RATIO_SCORE, AppConsts.MIN_CAMERA_ASPECT_RATIO_SCORE_DEFAULT)
 		
 		' Now set the new value for the installed version so that next time the app is executed
 		' we won't set these to their default values
@@ -315,7 +331,11 @@ Private Sub SettingsDefaultMapInit
 	SettingsDefaultMap.Put(KEY_CALIB_MOVING_AVG_NUM_SAMPLES, AppConsts.CALIB_MOVING_AVG_NUM_SAMPLES_DEFAULT)
 	SettingsDefaultMap.Put(KEY_CALIB_ENABLE_MULTIPLIERS, AppConsts.CALIB_ENABLE_MULTIPLIERS_DEFAULT)
 	SettingsDefaultMap.Put(KEY_BIOMETRIC_ENABLED, AppConsts.BIOMETRIC_ENABLE_DEFAULT)
-	
+	SettingsDefaultMap.Put(KEY_LANDSCAPE_RECORD_SESSION, AppConsts.LANDSCAPE_RECORD_SESSION_DEFAULT)
+	SettingsDefaultMap.Put(KEY_FORCE_DASHBOARD_RECORD_SESSION, False)
+	SettingsDefaultMap.Put(KEY_AUTO_CAPITAL_ENABLED, AppConsts.AUTO_CAPITAL_NAMES_DEFAULT)
+	SettingsDefaultMap.Put(KEY_MIN_CAMERA_ASPECT_RATIO_SCORE, AppConsts.MIN_CAMERA_ASPECT_RATIO_SCORE_DEFAULT)
+
 End Sub
 
 ' For any keys that are missing in the SettingsMap the keys are added with default values.
@@ -506,6 +526,27 @@ End Sub
 ' Gets and returns the current biometric setting
 Public Sub SettingsGetBiometricEnabled As Boolean
 	Return SettingsGetBoolean(KEY_BIOMETRIC_ENABLED)
+End Sub
+
+''''
+
+' Sets the biometric switch on/off
+Public Sub SettingsSetBiometricEnabled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_BIOMETRIC_ENABLED, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the current auto capital settings
+Public Sub SettingsGetAutoCapitalEnabled As Boolean
+	Return SettingsGetBoolean(KEY_AUTO_CAPITAL_ENABLED)
+End Sub
+
+''''
+
+' Sets the auto capitalization settings on/off
+Public Sub SettingsSetAutoCapitalEnabled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_AUTO_CAPITAL_ENABLED, NewVal)
 End Sub
 
 ''''
@@ -1037,6 +1078,30 @@ End Sub
 
 ''''
 
+' Gets and returns the status of front heat map pack installation
+Public Sub SettingsGetFrontHeatMapPackInstalled As Boolean
+	Return SettingsGetBoolean(KEY_FRONTHEATMAP_PACK_INSTALLED)
+End Sub
+
+' Sets the status of front heat map pack installation. 
+Public Sub SettingsSetFrontHeatMapPackInstalled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_FRONTHEATMAP_PACK_INSTALLED, NewVal)
+End Sub
+
+''''
+
+' Gets and returns the status of back heat map pack installation
+Public Sub SettingsGetBackHeatMapPackInstalled As Boolean
+	Return SettingsGetBoolean(KEY_BACKHEATMAP_PACK_INSTALLED)
+End Sub
+
+' Sets the status of back heat map pack installation. 
+Public Sub SettingsSetBackHeatMapPackInstalled(NewVal As Boolean)
+	SettingsSetBoolean(KEY_BACKHEATMAP_PACK_INSTALLED, NewVal)
+End Sub
+
+''''
+
 ' Gets and returns the status of front avatar pack installation
 Public Sub SettingsGetBackAvatarPackInstalled As Boolean
 	Return SettingsGetBoolean(KEY_BACKAVATAR_PACK_INSTALLED)
@@ -1059,13 +1124,52 @@ Public Sub SettingsSetCalibDirInstalled(NewVal As Boolean)
 	SettingsSetBoolean(KEY_CALIB_DIR_INSTALLED, NewVal)
 End Sub
 
-' Sets the biometric switch on/off
-Public Sub SettingsSetBiometricEnabled(NewVal As Boolean)
-	SettingsSetBoolean(KEY_BIOMETRIC_ENABLED, NewVal)
+''''
+
+Public Sub SettingsSetLandscapeRecordSession(NewVal As Boolean)
+	SettingsSetBoolean(KEY_LANDSCAPE_RECORD_SESSION, NewVal)
 End Sub
+
+' Gets and returns the status of calibration dir installed
+Public Sub SettingsGetLandscapeRecordSession As Boolean
+	Return SettingsGetBoolean(KEY_LANDSCAPE_RECORD_SESSION)
+End Sub
+
 
 ''''
 
+' Gets and returns the minimum acceptable aspect ratio score
+' to use when selecting a camera.  Only after this minimum is
+' met will the overall pixel count be considered when selecting
+' a camera.  This will be a value between 0.0 and 1.0
+Public Sub SettingsGetMinCameraAspectRatioScore As Double
+	Return SettingsGetDouble(KEY_MIN_CAMERA_ASPECT_RATIO_SCORE)
+End Sub
+
+' Sets the the minimum acceptable aspect ratio score
+' to use when selecting a camera.  Only after this minimum is
+' met will the overall pixel count be considered when selecting
+' a camera.  This will be a value between 0.0 and 1.0
+Public Sub SettingsSetMinCameraAspectRatioScore(NewVal As Double)
+	SettingsSetDouble(KEY_MIN_CAMERA_ASPECT_RATIO_SCORE, NewVal)
+End Sub
+
+
+''''
+
+' Set the Force Dashboard to open RecordSession page flag.
+' When its true the dashboard will automatically open the 
+' RecordSession page.  this is needed to support recording
+' sessions in landscape mode because when changing screen orientation
+' the entire page stack seems to be rebuilt
+Public Sub SettingsSetForceDashboardRecordSession(NewVal As Boolean)
+	SettingsSetBoolean(KEY_FORCE_DASHBOARD_RECORD_SESSION, NewVal)
+End Sub
+
+' Gets and returns the Force Dashboard to open RecordSession page flag.
+Public Sub SettingsGetForceDashboardRecordSession As Boolean
+	Return SettingsGetBoolean(KEY_FORCE_DASHBOARD_RECORD_SESSION)
+End Sub
 
 ''''''''' General Purpose settings subroutines here get/set for each data type  '''''''''''''''''
 

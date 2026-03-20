@@ -48,10 +48,13 @@ Follow these instructions to setup a build environment using an emulator or a ph
   - **ExoPlayer3** (not ExoPlayer2) (https://www.b4x.com/android/forum/threads/exoplayer-media3-video-player.158204/)
   - **ImpKeyLib** (https://github.com/Core-Impact-Software/ImpactKeyGen)
   - **Clipboard** (https://www.b4x.com/android/forum/threads/clipboard-library.7382/)
+  - **xChart** (https://www.b4x.com/android/forum/threads/b4x-xui-xchart-class-and-b4xlib.91830/)
+  - **ASSegmentedTab** (https://www.b4x.com/android/forum/threads/b4x-as-segmentedtab-custom-tab-width.157090/)
 9. In Configure Paths window set the Additional Library path to point to the target directory from previous step (C:\Android\b4a_additional_libs in the example)
 10. Save the paths set in above steps and close the Configure Paths window.
 11. In B4A select the Project->Choose Icon from the IDE menu and select the file ImpactBaseball\B4A\CoreImpactLogo.png file.
 12. In B4A make sure the following libraries are selected (checked) in the Libraries Manager Tab
+  - AppCompat
   - Archiver
   - B4XCollections
   - B4XPages
@@ -60,15 +63,24 @@ Follow these instructions to setup a build environment using an emulator or a ph
   - BLE2
   - ByteConverter
   - Camera2
+  - Clipboard
   - Core
   - Dialogs
+  - Encryption
   - ExoPlayer
+  - ImpKeyLib
+  - MediaChooser
   - Phone
   - RandomAccessFile
+  - Reflection
   - RuntimePermissions
+  - StringUtils
+  - TabStripViewPage
   - XUI
   - XUI Views
-11. Setup one of BlueStacks App Player, LD App Player, Phsyical Android Device)
+  - xCharts
+  - ASSegmentedTab
+11. Setup one of BlueStacks App Player, LD App Player, B4A AVD Manager, Phsyical Android Device)
   - **For BlueStacks App Player Emulator**
     - Download and Install BlueStacks Android Emulator from https://www.bluestacks.com/download.html
     - Start the emulator from windows start menu or otherwise.
@@ -94,6 +106,15 @@ Follow these instructions to setup a build environment using an emulator or a ph
     - Click Save Settings button and restart the emulator.
     - From Administrator Command shell run in the platform-tools directory that was unzipped earlier run `adb devices` you should see **emulator-5554** as a device
     - In the B4A IDE click the Connect button in the Logs window.  You should see "Logger connected to emulator-5554"
+	
+  - **B4A AVD (Android Virtual Device) Manager**
+	- In the B4A IDE, go to Tools->SDK Manager.
+	- To the right of the top text bar, click the file icon to browse files.
+	- Go to the file directory where you installed the Android SDK Commandline tools, and find sdkmanager.bat. Default location should be: commandlinetools\cmdline-tools\bin\sdkmanager.bat
+	- You should see a bunch of System Images in a list down below in the SDK Manager now. Make sure all of the items are selected and click on Install Selected.
+	- Now go back to the IDE, and go to Tools->Run AVD Manager.
+	- On the top, you can now create a New AVD by selecting the screen size you want to test, and your preferred platform (You may have to wait a bit/refresh to see the platform).
+	- Now, you can launch that AVD or any previously created ones in the Installed AVDs section by selecting "Start" on them.
       
   - **Physical Android Device**
     - Install the B4A Bridge app from the Google Play store on the device.
@@ -101,7 +122,7 @@ Follow these instructions to setup a build environment using an emulator or a ph
     - In B4A Bridge app make sure enable FTP service is checked
     - In B4A Bridge app click the start button
     - Make note of the device IP address shown in the app
-    - in B4A IDE menu select Tools->B4A Brdige->Connect->New IP  Enter the device's IP address noted above.
+    - in B4A IDE menu select Tools->B4A Bridge->Connect->New IP  Enter the device's IP address noted above.
         
 Now you should be ready to build and run the application in the emulator or the physical device by selecting Project->Compile and Run from the menu in the B4A IDE.  The app should build and automatically get installed in the emulator or device and then automatically run in the emulator or device
 

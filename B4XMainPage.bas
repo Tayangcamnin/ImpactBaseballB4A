@@ -13,6 +13,8 @@ Version=9.85
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_scorevis_pack.bat" > build_scorevis_pack_out.txt
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_frontavatar_pack.bat" > build_frontavatar_pack_out.txt
 #CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_backavatar_pack.bat" > build_backavatar_pack_out.txt
+#CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_frontheatmap_pack.bat" > build_frontheatmap_pack_out.txt
+#CustomBuildAction: folders ready,%WINDIR%\System32\cmd.exe, /c "..\..\make_backheatmap_pack.bat" > build_backheatmap_pack_out.txt
 
 #CustomBuildAction: folders ready, %WINDIR%\System32\Robocopy.exe,"..\..\Shared Files" "..\Files"
 
@@ -27,7 +29,7 @@ Sub Class_Globals
 
 	Private SCORE_TEXT_COLOR As Int = Colors.RGB(220, 220, 220)
 	Private SCORE_NUM_COLOR As Int = Colors.White
-	Private SCORE_TEXT_SIZE As Int = 20
+	Private SCORE_TEXT_SIZE As Int = 18
 	Private SCORE_NUM_SIZE As Int = 30
 	Private IMPACT_SCORE_TITLE As String = "Impact" & CRLF & "Score" & CRLF
 	Private PRECISION_SCORE_TITLE As String = "Precision" & CRLF & "Score" & CRLF
@@ -40,6 +42,7 @@ Sub Class_Globals
 	Private RANKING_SPECIAL_IMAGE_LAST_INDEX As Int = 3	' the last ranking with a special image of its own
 	Private RANKING_GENERAL_IMAGE_INDEX As Int = RANKING_SPECIAL_IMAGE_FIRST_INDEX - 1 ' bitmap image for general rankings
 	Private Athalyzer As AthleteAnalyzer
+	
 	
 	' List of Bitmap objects such that the first item (at index 0)
 	' is the bitmap for rankings greater than 3 and the bitmaps at
@@ -136,6 +139,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	ImpLog.LogInfo("In B4XPage_Created")
 	
 	AppVars.InitAppVarsPages
+	
 	Dim CurPhone As Phone
 	ImpLog.LogInfo("Screen designed for width: " & AppConsts.APP_DESIGNED_WIDTH)
 	ImpLog.LogInfo("Screen designed for height: " & AppConsts.APP_DESIGNED_HEIGHT)
@@ -174,7 +178,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	DashboardViewSessionsPanel.Background = OtherDraw
 	DashboardMetricsPanel.Background = OtherDraw
 
-	' Initialize the page manager and prepare the pages which is where the page instances get initialized	
+	' Initialize the page manager and prepare the pages which is where the page instances get initialized
 	PageMgr.Initialize
 	PageMgr.PreparePages
 
@@ -185,7 +189,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	CheckFirstSetupTimer.Initialize("CheckFirstSetup", 1000)
 	CheckFirstSetupTimer.Enabled = True
 	
-	CI_CoreInterface.CoreInterfaceInit
+	If (Not(AppVars.SettingsGetForceDashboardRecordSession)) Then
+		CI_CoreInterface.CoreInterfaceInit(False)
+	End If
 
 
 	MetricsB4XImageView.Load(File.DirAssets, AppConsts.ASSETS_DASH_METRICS_FILENAME)
@@ -258,6 +264,7 @@ Private Sub AnalyzeScoresAndRankingAsync(AthId As String)
 	
 	Dim NewAthAnalyzer As AthleteAnalyzer
 	NewAthAnalyzer.Initialize(AthId, Me)
+	ClearAtheleteAnalysis
 	
 	Athalyzer = NewAthAnalyzer
 	If (Not(Athalyzer.AnalyzeNowAsync)) Then
@@ -280,6 +287,14 @@ Private Sub ClearRankingBadge(ShowWaitingIndicator As Boolean)
 	End If
 	DashboardRankPanel.SetBackgroundImage(RankingBitmapList.Get(RANKING_GENERAL_IMAGE_INDEX))
 	DashboardSmallRankLabel.Text = ""
+End Sub
+
+' Clears the Athelete scores in the UI. useful for clearing out the session
+' numbers in cases where the current athelete is invalid.
+Private Sub ClearAtheleteAnalysis
+	DashboardBestScoreLabel.Text = CreateScoreCSB(BEST_SCORE_TITLE, 0.0)
+	DashboardImpactScoreLabel.Text = CreateScoreCSB(IMPACT_SCORE_TITLE, 0.0)
+	DashboardPrecisionScoreLabel.Text = CreateScoreCSB(PRECISION_SCORE_TITLE, 0.0)
 End Sub
 
 ' Set the UI to display the passed passed new ranking value
@@ -318,8 +333,8 @@ End Sub
 Private Sub CreateScoreCSB(TextPart As String, ScorePart As Double) As CSBuilder
 	Dim csb As CSBuilder
 	csb.Initialize
-	csb.Color(SCORE_TEXT_COLOR).Size(SCORE_TEXT_SIZE).Append(TextPart).PopAll
-	csb.Color(SCORE_NUM_COLOR).Size(SCORE_NUM_SIZE).Bold.Append(NumberFormat(ScorePart, 1, 1))
+	csb.Color(SCORE_TEXT_COLOR).Size(UiHelper.ScaleText(SCORE_TEXT_SIZE)).Append(TextPart).PopAll
+	csb.Color(SCORE_NUM_COLOR).Size(UiHelper.ScaleText(SCORE_NUM_SIZE)).Bold.Append(NumberFormat(ScorePart, 1, 1))
 	Return csb.PopAll
 End Sub
 
@@ -780,12 +795,37 @@ Private Sub LastRecordedSessionButton_Click
 
 End Sub
 
+Public Sub ForceOpenRecordSession
+	'PageMgr.ForceDashOpenRecordSessionOnAppear
+	AppVars.SettingsSetForceDashboardRecordSession(True)
+End Sub
+
+
 Private Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 '	If (Not(AppVars.GetLoggedIn)) Then
 '		B4XPages.ShowPage(PageConsts.LOGIN_PAGE_ID)
 '		Return
 '	End If
+
+	If (AppVars.SettingsGetForceDashboardRecordSession) Then
+		' If the phone is in landscape mode when we get here then its because
+		' the app setting to record in landscape was set and the phone orientation
+		' was changed to landscape.  Whenever the orientation changes to landscape 
+		' for some reason all pages are popped off the stack so we need to rig the 
+		' page stack to the way we want it then show the record session page.
+		' that page will display itself in landscape mode if the phone is in landscape.
+		
+		' No need to run through this timer first check.  if we are here then
+		' we've already been on the dashboard page and it ran its course.
+		' if we don't turn it off then it it will run for ever.
+		CheckFirstSetupTimer.Enabled = False
+		AppVars.SettingsSetForceDashboardRecordSession(False)
+		B4XPages.GetManager.mStackOfPageIds.Clear
+		B4XPages.GetManager.mStackOfPageIds.Add(PageConsts.DASHBOARD_PAGE_ID)
+		B4XPages.ShowPage(PageConsts.RECORD_SESSION_PAGE_ID)
+		Return
+	End If
 
 	Dim TempCoach As Coach
 	TempCoach.Initialize
@@ -836,6 +876,9 @@ Private Sub B4XPage_Appear
 	End If
 
 	MainDashboardGreetingLabel.Text = AthDisplay
+	Dim athPaddingPixels As Int = 25%x
+	UiHelper.ScaleTextToFit(MainDashboardGreetingLabel, 10, athPaddingPixels)
+	
 
 	If (Not(Utilities.CoachCurrentCheckExistsInDb)) Then
 		CheckFirstSetupTimer.Enabled = True
@@ -908,8 +951,6 @@ End Sub
 ' Call like this?
 ' Wait For (CheckPermissions) Complete (Result As Boolean)
 Public Sub CheckPermissions As ResumableSub
-
-	'Return SecondActivity.activityPermPassed
 	
 	If (permPassed) Then Return True
 	
@@ -919,10 +960,16 @@ Public Sub CheckPermissions As ResumableSub
 	Permissions.Initialize
 	If phone.SdkVersion >= 31 Then
 		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver >= 31")
-		Permissions = Array("android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT", MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+		Permissions = Array("android.permission.BLUETOOTH_SCAN", _
+		                    "android.permission.BLUETOOTH_CONNECT", _
+							MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION, _
+							MyRuntimePerm.PERMISSION_CAMERA, _
+		                    MyRuntimePerm.PERMISSION_RECORD_AUDIO)
 	Else
 		ImpLog.LogVerbose("B4XMainPage CheckPermissions for SDK ver < 31")
-		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION)
+		Permissions = Array(MyRuntimePerm.PERMISSION_ACCESS_FINE_LOCATION, _
+							MyRuntimePerm.PERMISSION_CAMERA, _
+							MyRuntimePerm.PERMISSION_RECORD_AUDIO)
 	End If
 
 	For Each per As String In Permissions

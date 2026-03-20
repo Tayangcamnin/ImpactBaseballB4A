@@ -22,6 +22,7 @@ Sub Process_Globals
 	'Record Session Page Globals
 	Public RECORD_SESSION_PAGE_ID As String = "RecordSessionPage"        ' use for AddPage, ShowPage etc
 	Public RECORD_SESSION_LAYOUT_NAME As String = "RecordSessionLayout"  ' use for LoadLayout
+	Public RECORD_SESSION_LANDSCAPE_LAYOUT_NAME As String = "RecordSessionLandscapeLayout"  ' layout for landscape record session
 	Public RECORD_SESSION_PAGE_TITLE As String = "Record Session"        ' use for SetTitle
 
 	'Session Selection Page Globals
@@ -38,6 +39,7 @@ Sub Process_Globals
 	Public METRICS_PAGE_ID As String = "MetricsPage"         ' use for AddPage, ShowPage etc
 	Public METRICS_LAYOUT_NAME As String = "MetricsLayout"   ' use for LoadLayout
 	Public METRICS_PAGE_TITLE As String = "Metrics"      		' use for SetTitle
+	Public STACKED_METRICS_CHART_LAYOUT_NAME As String = "StackedMetricChartLayout" ' use for new chart page
 
 	'Trends Page Globals
 	Public TRENDS_PAGE_ID As String = "TrendsPage"         ' use for AddPage, ShowPage etc

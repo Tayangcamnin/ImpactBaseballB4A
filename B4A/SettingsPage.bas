@@ -29,6 +29,9 @@ Sub Class_Globals
 
 	Private SettingsEnhancedMovingAvgLabel As Label 'ignore
 	Private SettingsEnhancedMovingAvgB4XSwitch As B4XSwitch 'ignore
+	
+	Private SettingsSetSessionLengthB4XPlusMinus As B4XPlusMinus 'ignore
+	Private SettingsConfigSessionLengthLabel As Label 'ignore
 
 	Private SettingsLogPanel As Panel 'ignore
 	Private SettingsLogLabel As Label 'ignore
@@ -68,8 +71,16 @@ Sub Class_Globals
 	Private SettingsPromptIfNoAthCalibB4XSwitch As B4XSwitch	'ignore
 	
 	Private SettingsBiometricPanel As Panel 'ignore
+	Private SettingsBiometricAuthenticationLabel As Label 'ignore
 	Private SettingsBiometricAuthenticationB4XSwitch As B4XSwitch	'ignore
 
+	Private SettingsLandscapeRecordLabel As Label 'ignore
+	Private SettingsLandscapeRecordB4XSwitch1 As B4XSwitch 'ignore
+	
+	Private SettingsMiscPanel As Panel 'ignore
+	Private SettingsAutoCapitalLabel As Label 'ignore
+	Private SettingsMiscLabel As Label 'ignore
+	Private SettingsAutoCaptialB4XSwitch As B4XSwitch 'ignore
 End Sub
 
 
@@ -116,9 +127,17 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SettingsLogPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterInParent(SettingsLogPanel)
 
+	'setup SettingsBiometricPanel
+	SettingsBiometricPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterInParent(SettingsBiometricPanel)
+	
 	'setup SettingsDevicePanel
 	SettingsDevicePanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
 	UiHelper.HorizCenterInParent(SettingsDevicePanel)
+	
+	'setup SettingsMiscPanel
+	SettingsMiscPanel.Width = SettingsBigPanel.Width - (2*AppConsts.DEFAULT_CONTROL_SPACING)
+	UiHelper.HorizCenterInParent(SettingsMiscPanel)
 	
 	Dim ExpLogButDraw As ColorDrawable
 	ExpLogButDraw.Initialize(AppConsts.DEFAULT_BUTTON_BG_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
@@ -153,11 +172,19 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	UiHelper.HorizCenterTwoInParent(SettingsLogEnabledLabel, SettingsLogEnabledB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsLogToFileLabel, SettingsLogToFileB4XSwitch.mBase)
 	UiHelper.HorizCenterTwoInParent(SettingsAllowSkipPairingLabel, SettingsAllowSkipPairingB4XSwitch.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsLandscapeRecordLabel, SettingsLandscapeRecordB4XSwitch1.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsBiometricAuthenticationLabel, SettingsBiometricAuthenticationB4XSwitch.mBase)
+	UiHelper.HorizCenterTwoInParent(SettingsAutoCapitalLabel, SettingsAutoCaptialB4XSwitch.mBase)
+
 
 	' Calibration stuff
 	SettingsPromptIfNoAthCalibLabel.Top = SettingsAllowSkipPairingLabel.Top + SettingsAllowSkipPairingLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	SettingsPromptIfNoAthCalibB4XSwitch.mBase.Top = SettingsPromptIfNoAthCalibLabel.Top
 	UiHelper.HorizCenterTwoInParent(SettingsPromptIfNoAthCalibLabel, SettingsPromptIfNoAthCalibB4XSwitch.mBase)
+	
+	' Populate Recording Length PlusMinus
+	SettingsSetSessionLengthB4XPlusMinus.SetStringItems(AppConsts.SESSION_MAX_SECS_LIST)
+
 	
 	' Populate log level combo box
 	Dim LogLevelsList As List
@@ -177,6 +204,9 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	SessionScoreVisualLabel.Top = SettingsEnhancedMovingAvgLabel.Top + SettingsEnhancedMovingAvgLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	ScoreVisPanel.Top = SessionScoreVisualLabel.Top + SessionScoreVisualLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
 	
+	SettingsConfigSessionLengthLabel.Top = SettingsLandscapeRecordLabel.Top + SettingsLandscapeRecordLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	SettingsSetSessionLengthB4XPlusMinus.mBase.Top = SettingsConfigSessionLengthLabel.Top + SettingsConfigSessionLengthLabel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	
 	ScoreUi.Initialize(ScoreVisPanel)
 
 	' Show score scale in view sessions
@@ -191,6 +221,10 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Else
 		SettingsBiometricPanel.Visible = False
 	End If
+	
+	' Remove these two lines when landscape record support is ready.
+'	SettingsLandscapeRecordB4XSwitch1.mBase.Visible = False
+'	SettingsLandscapeRecordLabel.Visible = False
 End Sub
 
 
@@ -208,12 +242,24 @@ Private Sub SettingsToPage
 	SettingsEnhancedMovingAvgB4XSwitch.Value = AppVars.SettingsGetUseMovingAvgForEnhancedSamples
 	' only enable the moving avg switch when enhanced samples are enabled
 	SettingsEnhancedMovingAvgB4XSwitch.Enabled = False ' SettingsEnhancedSamplesB4XSwitch.Value
+	
+	' Session Length
+	Dim SessionLengthVal As Int = AppVars.SettingsGetMaxSessionSeconds
+	Dim SessionLengthInitialIndex As Int = 0
+	For i = 0 To AppConsts.SESSION_MAX_SECS_VALUES.Length - 1
+		If AppConsts.SESSION_MAX_SECS_VALUES(i) = SessionLengthVal Then
+			SessionLengthInitialIndex = i
+			Exit
+		End If
+	Next
+	SettingsSetSessionLengthB4XPlusMinus.SelectedValue = AppConsts.SESSION_MAX_SECS_LIST(SessionLengthInitialIndex)
 
 	' Session Export as zip file
 	'SettingsExportAsZipB4XSwitch.Value = AppVars.SettingsGetSessionExportAsZip
 	
 	' Allow skip pairing
 	SettingsAllowSkipPairingB4XSwitch.Value = AppVars.SettingsGetAllowSkipPairing
+	
 	
 	' Log level
 	Dim ItemIndex As Int
@@ -241,6 +287,12 @@ Private Sub SettingsToPage
 	' biometric prompt enable or not
 	SettingsBiometricAuthenticationB4XSwitch.Value = AppVars.SettingsGetBiometricEnabled
 
+	' determines if we record sessions in landscape mode.
+	SettingsLandscapeRecordB4XSwitch1.Value = AppVars.SettingsGetLandscapeRecordSession
+	
+	' auto capital enable or not
+	SettingsAutoCaptialB4XSwitch.Value = AppVars.SettingsGetAutoCapitalEnabled
+
 End Sub
 
 
@@ -257,8 +309,22 @@ Private Sub PageToSettings
 	' use moving avg for enhanced samples
 	AppVars.SettingsSetUseMovingAvgForEnhancedSamples(SettingsEnhancedMovingAvgB4XSwitch.Value)
 	
+	' Session Length
+	Dim SessionSelectedStr As String = SettingsSetSessionLengthB4XPlusMinus.SelectedValue
+	Dim FoundIndex As Int = 0
+	For i = 0 To AppConsts.SESSION_MAX_SECS_LIST.Length - 1
+		If AppConsts.SESSION_MAX_SECS_LIST(i) = SessionSelectedStr Then
+			FoundIndex = i
+			Exit
+		End If
+	Next
+	Dim SecsToSave As Int = AppConsts.SESSION_MAX_SECS_VALUES(FoundIndex)
+	AppVars.SettingsSetMaxSessionSeconds(SecsToSave)
+	
 	' Session Export as zip file
 	'AppVars.SettingsSetSessionExportAsZip(SettingsExportAsZipB4XSwitch.Value)
+	
+	'
 	
 	' Log level
 	ImpLog.SetLogLevelByName(SettingsLogLevelB4XComboBox.SelectedItem)
@@ -287,6 +353,12 @@ Private Sub PageToSettings
 	
 	' store the biometric setting
 	AppVars.SettingsSetBiometricEnabled(SettingsBiometricAuthenticationB4XSwitch.Value)
+	
+	' landscape record sessions
+	AppVars.SettingsSetLandscapeRecordSession(SettingsLandscapeRecordB4XSwitch1.Value)
+	
+	' auto capitalization settings
+	AppVars.SettingsSetAutoCapitalEnabled(SettingsAutoCaptialB4XSwitch.Value)
 
 End Sub
 
@@ -585,4 +657,9 @@ End Sub
 
 Private Sub SettingsBiometricAuthenticationB4XSwitch_ValueChanged (Value As Boolean)
 	PageHasChanged = True
+End Sub
+
+
+Private Sub SettingsLandscapeRecordB4XSwitch1_ValueChanged (Value As Boolean)
+	
 End Sub

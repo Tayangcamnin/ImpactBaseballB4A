@@ -57,6 +57,7 @@ Sub Class_Globals
 	Private AthleteEditNumSessionsLabel As Label 'ignore
 	
 	Private AthleteEditOrgIdFloatText As B4XFloatTextField 'ignore
+	Private AthleteEditIdFloatText As B4XFloatTextField 'ignore
 	Private AthleteEditFirstNameFloatText As B4XFloatTextField 'ignore
 	Private AthleteEditLastNameFloatText As B4XFloatTextField 'ignore
 	Private AthleteEditNicknameFloatText As B4XFloatTextField 'ignore
@@ -138,9 +139,11 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	MenuHelper.Initialize(Me)
 	MenuHelper.SetItems(MenuHelper.MENU_HOME_AND_ABOUT_ARR)
 	
-	' Disable the Org ID field its just for display
+	' Disable the Org ID and Athlete ID field its just for display
 	AthleteEditOrgIdFloatText.TextField.Enabled = False
 	AthleteEditOrgIdFloatText.lblClear.Visible = False
+	AthleteEditIdFloatText.TextField.Enabled = False
+	AthleteEditIdFloatText.lblClear.Visible = False
 	
 	UiHelper.SetupRadioButton(AthleteEditLefthandedB4XRadioButton)
 	UiHelper.SetupRadioButton(AthleteEditRighthandedB4XRadioButton)
@@ -373,6 +376,7 @@ End Sub
 ' copy source object instance to the fields on this page
 Private Sub AthleteToPage(Src As Athlete)
 	AthleteEditOrgIdFloatText.Text = Src.GetOrgId.Trim
+	AthleteEditIdFloatText.Text = Src.GetAthleteId.Trim
 	AthleteEditFirstNameFloatText.Text = Src.GetFirstName.Trim
 	AthleteEditLastNameFloatText.Text = Src.GetLastName.Trim
 	AthleteEditNicknameFloatText.Text = Src.GetNickName.Trim
@@ -421,6 +425,7 @@ End Sub
 
 Private Sub ClearAllFields()
 	AthleteEditOrgIdFloatText.Text = ""
+	AthleteEditIdFloatText.Text = ""
 	AthleteEditFirstNameFloatText.Text = "First"
 	AthleteEditLastNameFloatText.Text = "Last"
 	AthleteEditNicknameFloatText.Text = "Nick"
@@ -559,6 +564,13 @@ Private Sub B4XPage_Appear
 			MenuHelper.ChangeItems(Root, NewMenuOptions)
 		End If
 	End If
+	
+	' auto capitalizes text boxes if auto-capitalization in settings is on
+	Dim CapFields() As B4XFloatTextField = Array As B4XFloatTextField( _
+	AthleteEditFirstNameFloatText, _
+	AthleteEditLastNameFloatText, _
+	AthleteEditNicknameFloatText)
+	UiHelper.SetKeyboardAutoCapitalize(CapFields, AppVars.SettingsGetAutoCapitalEnabled)
 End Sub
 
 
@@ -580,14 +592,17 @@ End Sub
 ' is missing.  If a required field is missing a toast message will 
 ' pop up to let the user know what is missing.
 Private Sub CheckRequiredFieldsForSave As Boolean
-	If (AthleteEditFirstNameFloatText.Text.Length < 1) Then
-		ImpToast.ShowError(Root, "First Name is required.")
+	Dim ErrorList As String = ""
+	
+	If AthleteEditFirstNameFloatText.Text.Trim.Length < 1 Then ErrorList = ErrorList & "First Name, "
+	If AthleteEditLastNameFloatText.Text.Trim.Length < 1 Then ErrorList = ErrorList & "Last Name, "
+	
+	If ErrorList <> "" Then
+		ErrorList = ErrorList.SubString2(0, ErrorList.Length - 2)
+		ImpToast.ShowError(Root, "Following fields are blank: " & ErrorList)
 		Return False
 	End If
-	If (AthleteEditLastNameFloatText.Text.Length < 1) Then
-		ImpToast.ShowError(Root, "Last Name is required.")
-		Return False
-	End If
+	
 	If ((Not(AthleteEditLefthandedB4XRadioButton.Checked)) And (Not(AthleteEditRighthandedB4XRadioButton.Checked))) Then
 		ImpToast.ShowError(Root, "Must select right or left handed")
 		Return False

@@ -286,6 +286,11 @@ Public Sub InvalidateAvatar
 	BackAvatarCanvas.Invalidate
 End Sub
 
+Public Sub EraseAvatar
+	BackAvatarCanvas.ClearRect(BackAvatarCanvas.TargetRect)
+End Sub
+
+
 ' Returns the filename for a bitmap based on the muscle and the muscle level
 Private Sub GetBitmapFilename(MuscleId As Int, MuscleLevel As Int) As String
 	Return BitmapBaseFileNameList.Get(MuscleId) & BITMAP_FILENAME_LEVEL_ARR(MuscleLevel) & BITMAP_FILENAME_EXT

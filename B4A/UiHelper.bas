@@ -264,3 +264,155 @@ Public Sub SetBBCodeCenterVerticalPosition(View As BBCodeView)
 		End If
 	End If
 End Sub
+
+' Scales a base text size according to the device's approximate screen size.
+' Designed to provide consistent text readability across phones and tablets.
+'
+' BaseSize - The original text size (in sp) used as the baseline.
+' Returns  - The scaled text size adjusted for the current device.
+Public Sub ScaleText(BaseSize As Float) As Float
+	Dim ScreenSize As Float = GetDeviceLayoutValues.ApproximateScreenSize
+
+	Select True
+		Case ScreenSize < 4.5        ' very small phone
+			Return BaseSize * 0.7
+		Case ScreenSize < 5.2        ' small phone
+			Return BaseSize * 0.75
+		Case ScreenSize < 6.0        ' normal phone
+			Return BaseSize * 0.8
+		Case ScreenSize < 7.0        ' large phone
+			Return BaseSize * 0.85
+		Case ScreenSize < 9.0        ' tablet (baseline)
+			Return BaseSize
+		Case Else           ' large tablet
+			Return BaseSize * 1.05
+	End Select
+End Sub
+
+
+' Get the current activity
+Private Sub GetCurrentActivity As Activity
+	Dim Reflect As Reflector
+	Reflect.Target = Reflect.GetActivityBA
+	Return Reflect.GetField("vg")
+End Sub
+
+
+' Get the width of the current activity
+Public Sub ActivityWidth As Int
+	Return GetCurrentActivity.Width
+End Sub
+
+
+' Get the Height of the current Activity
+Public Sub ActivityHeight As Int
+	Return GetCurrentActivity.Height
+End Sub
+
+
+' Determine if the phone is currently in landscape
+' Return true if currently in landscape or false if not
+Public Sub PhoneIsLandscape As Boolean
+	Dim RetVal As Boolean
+	RetVal = (GetCurrentActivity.Width > GetCurrentActivity.Height)
+	Return RetVal
+End Sub
+
+
+' Determine if the phone is currently in portrait
+' Return true if currently in portrait or false if not
+Public Sub PhoneIsPortrait As Boolean
+	Dim RetVal As Boolean
+	RetVal = (GetCurrentActivity.Width <= GetCurrentActivity.Height)
+	Return RetVal
+End Sub
+
+
+' Set current phone screen orientation to Landscape
+Public Sub PhoneSetToLandscape
+	Dim CurPhone As Phone
+	CurPhone.SetScreenOrientation(0)
+End Sub
+
+
+' Set current phone screen orientation to Portrait
+Public Sub PhoneSetToPortrait
+	Dim CurPhone As Phone
+	CurPhone.SetScreenOrientation(1)
+End Sub
+
+
+' Gets phone current orientation
+' Returns 1 = Portrait, 2 = Landscape
+Private Sub PhoneGetOrientation As Int 'ignore
+	Dim Reflect As Reflector
+	Reflect.Target = Reflect.GetContext
+	Reflect.Target = Reflect.RunMethod("getResources")
+	Reflect.Target = Reflect.RunMethod("getConfiguration")
+	Dim Result As Int = Reflect.GetField("orientation")
+	Return Result
+End Sub
+
+' Enabler/Disabler to set Android Keyboard to automatically capitalize
+Public Sub SetKeyboardAutoCapitalize(Fields() As B4XFloatTextField, Enabled As Boolean)
+    For Each Field As B4XFloatTextField In Fields
+        Dim et As EditText = Field.TextField
+        
+		' the 16384 flag enables android keyboard to auto-capitalize
+        If Enabled = True Then
+            et.InputType = Bit.Or(et.InputType, 16384) 
+        Else
+            et.InputType = Bit.And(et.InputType, Bit.Not(16384))
+        End If
+    Next
+End Sub
+
+' Enable text that is generated (via initialization, page creation, etc.) to fit appropriately to screen size
+Public Sub ScaleTextToFit(TargetView As B4XView, MinSize As Float, PaddingDip As Int)
+	If TargetView.Text.Length = 0 Or TargetView.Width = 0 Then Return
+	If TargetView.Tag = Null Or TargetView.Tag = "" Then
+		TargetView.Tag = TargetView.TextSize
+	Else
+		TargetView.TextSize = TargetView.Tag
+	End If
+	' canvas to measure the physical pixels
+	Dim cvs As B4XCanvas
+	cvs.Initialize(TargetView.Parent)
+	Dim maxWidth As Float = TargetView.Width - PaddingDip
+	Do While cvs.MeasureText(TargetView.Text, TargetView.Font).Width > maxWidth And TargetView.TextSize > MinSize
+		TargetView.TextSize = TargetView.TextSize - 1
+	Loop
+	' if text reaches lower bound (max shrink size), add elipsis
+	If cvs.MeasureText(TargetView.Text, TargetView.Font).Width > maxWidth Then
+		Dim currentText As String = TargetView.Text
+		Do While cvs.MeasureText(currentText & "...", TargetView.Font).Width > maxWidth And currentText.Length > 0
+			currentText = currentText.SubString2(0, currentText.Length - 1)
+		Loop
+		If currentText.Length > 0 Then
+			TargetView.Text = currentText & "..."
+		Else
+			TargetView.Text = "..."
+		End If
+	End If
+End Sub
+
+'------------------------------
+' Scale Length Based on Screen Size
+' Input:
+'   BaseLength - The original length (Int) to be scaled
+'                (e.g. width, height, padding, or font size)
+'------------------------------
+Sub ScaleLengthByScreen(BaseLength As Int) As Int
+	Dim ScreenSize As Float = GetDeviceLayoutValues.ApproximateScreenSize
+    
+	Select True
+		Case ScreenSize < 4.5        ' very small phone
+			Return BaseLength * 0.6
+		Case ScreenSize < 5.5        ' small phone
+			Return BaseLength * 0.7
+		Case ScreenSize < 6.5        ' normal phone
+			Return BaseLength * 0.8
+		Case Else                   ' large tablet
+			Return BaseLength
+	End Select
+End Sub

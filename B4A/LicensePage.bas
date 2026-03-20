@@ -55,6 +55,8 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	
 	'LicKeyImpactIdInfoLabel.Text = "Impact ID (hold to copy)"
 	
+	UiHelper.ScaleTextToFit(LicKeyFloatTextField.TextField, 10, 40dip)
+	
 End Sub
 
 
@@ -74,6 +76,7 @@ End Sub
 
 Private Sub LicKeyFloatTextField_TextChanged (Old As String, New As String)
 	CheckLicKeyStrUpdateUi(New)
+	UiHelper.ScaleTextToFit(LicKeyFloatTextField.TextField, 10, 40dip)
 End Sub
 
 

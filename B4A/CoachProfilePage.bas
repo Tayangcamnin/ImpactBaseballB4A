@@ -166,6 +166,13 @@ Private Sub B4XPage_Appear
 	TempCoach.Initialize
 	Utilities.CoachCurrentCopyTo(TempCoach)
 	CoachToPage(TempCoach)
+	
+	' auto capitalizes text boxes if auto-capitalization in settings is on
+	Dim CapFields() As B4XFloatTextField = Array As B4XFloatTextField( _
+	CoachProfileFirstNameFloatText, _
+	CoachProfileLastNameFloatText, _
+	CoachProfileNicknameFloatText)
+	UiHelper.SetKeyboardAutoCapitalize(CapFields, AppVars.SettingsGetAutoCapitalEnabled)
 End Sub	
 
 Private Sub B4XPage_Disappear

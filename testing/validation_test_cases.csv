@@ -1,0 +1,1934 @@
+Test number,Test Name,Test Descriptions,Expected Result
+1,Clean Install,Completely uninstall app from tablet then install from scratch,App should appear on the tablet desktop with core impact logo icon and CoreImpact Baseball name
+2,First Run Coach Alert,Run newly installed app on clean tablet,the enter coach alert should pop up to remind user to enter coach data
+3,Enter Coach Info,"Enter Edit Coach page via menu,enter coach info and save via Save button go back to coach page via menu verify info still there.  Close app and reopen, verify again coach info still there",Saved coach info should remain within same app execution and after exiting app and restarting it.
+4,Try all pages with no athletes ,Go into each page with no athletes and make sure nothing bad happens.,"Record Session: should not let you record
+View Session should not let you view anything"
+5,Test add athlete when out of disk space,"1. Delete all athletes
+2 Fill up the disk (or almost fill it up) on the tablet by some outside means, maybe an app for it or by manually creating huge files.
+3.Continue adding athletes as many athletes as the app allows.",You should eventually get a message that adding fails. If you add the max number of athletes with no issue then the disk wasn't full enough.  If the app crashes then the test fails
+6,Test record session when out of disk space,"1. Fill up the disk (or almost fill it up) on the tablet by some outside means, maybe an app for it or by manually creating huge files.
+2. Continue recording sessions as long as allowed by the app",You should eventually get a message that you can't record a session fails. If you are never stopped and get to the max number of sessions then the disk wasn't full enough.  If the app crashes then the test failed
+7,Long click on athlete name from dashboard,"1. From the dashboard page, select an athlete via the menu
+2. Back at the dashboard verify that the athlete is identified with text the upper left corner of the page.
+3. Long click on that text.",After the long click the edit athlete page should appear for the athlete that was selected and who was identified in text on the dashboard.
+8,Short click on athlete name from dashboard,"1. From the dashboard page, select an athlete via the menu 
+2. Back at the dashboard verify that the athlete is identified with text the upper left corner of the page. 
+3. short click on that text.","After the short click, the select athlete page should appear and you should be able to select a new athlete (or reselect the same athlete)"
+9,Last Session button,"1. record a new session for the current athlete 
+2. goto the dashboard click the view last session button.  ",After clicking the last session button the view session page for the session just recorded should appear
+10,Record Session button,"1. From dashboard with an athlete selected, click the record session button
+2 When the pairing page appears, go through the pairing process, 
+3. When the device test page appears, make sure some muscle readings register then click Record Session button at bottom
+4 When the record session page is displayed click the start recording button and record the session
+5 Force some muscles to change colors by stimulating the emg sensors in top and bottoms
+6. Click  the red Stop Recording button and then enter a session name to save the session.
+7. Click the home icon to get back to the dashboard and click the View session button. 
+8. Select the session just recorded 
+9. In the view session page play back the session and verify that the video is the video just recorded and verify that the muscle activity matches the session just recorded. ","You should be able to pair, test, record a session, the session should show up in the list of sessions to view, and the video and emg data you see when viewing should match what was recorded (judging by sight and memory)"
+11,View Session button,"1. Start at dashboard with ahtletes and sessions (the contents of which you know) already recorded.
+2. Exit and reopen open the app.
+3. From dashboard click the view session button
+4. From the Session Selection page select a session to view 
+5. From the view session page click play to view the session
+6. Repeat for 5 or more sessions.",When selecting as session to view that session should be the one that is shown in the view session page.  When you click play in the view session page the session should play in its entirety.
+12,Metrics Button,"1. Record a new session for an athlete using the developer mode Simulate EMG data menu item in the record session page.  Save that session.
+2. Navigate back to the dashboard with the home icon on the top title bar.
+3. From dashboard click View Session and select the session just recorded test.
+4. From the View Session page export the session via the menu.  The exported session will be saved to documents
+3. Navigate back to the dashboard and then click the Metrics button 
+4. From the Session Selection page select the same single session that you exported and then click submit
+5. From the metrics page manuallly verify that the metrics for each muscle match what you see in the exported session data.",The metrics for each muscle should match what you see in the exported session CSV files. To compare them find the column in the CSV with the header that matches the muscle name in the dropdown on the metrics page.  The max value in the colum should match the bar chart on the metrics page.
+13,Edit coaches profile menu,"1. start at dashboard page
+2. Select Edit coaches profile from the menu and verify that the Edit coach profile page opens",The Edit coach profile page opens
+14,New Athlete menu,"1. Start at the Dashboard Page.
+2. Select New Athlete from the menu.",The new athlete page opens with no data in fields
+15,Edit Athlete menu,"1. Start at the Dashboard Page.
+2. If no athlete is selected then select one via the menu ""Select Athlete"" option
+3. On the Dashboard Page select the edit athlete from the menu.",The Edit Athlete page opens and is filled with the data from the currently selected athlete
+16,Select Athlete Menu,"1. Start at the Dashboard Page.
+2. Tap the Select Athlete menu item and verify that the Athlete selection page opens and allows a different athlete to be selected.
+3. Select a different athlete  ","After selecting a different athlete,  the new athlete's name /nickname is displayed on the dashboard page and the new athlete's sessions show up in the Session List for View Sessions and Metrics"
+17,About menu ,"1. Start at the Dashboard Page.
+2. Select About from the menu.",The about page is opened.
+18,About Page Contents,"1. Start at the Dashboard Page.
+2. Select About from the menu.","The following should be visible and correct for the version of the app under test
+- Company name and logo
+- Application name and version number 
+- Company Website URL
+- Detailed app version in form vX.x.x bNNN  (ex v1.0.0 b116)"
+19,Home button,"From each page click the Home Icon in upper right if its visible and observe.  Try Home from these pages: 
+- Edit Coaches profile
+- New athlete
+- Select athlete
+- Settings
+- Developer Settings Page
+- Edit Default Calibration page (from developer settings page)
+- Edit Calibration Multipliers page (from developer settings page)
+- Edit Athlete Calibtration page (from edit athlete->view Calibration->Edit Calibration)
+- License
+- About
+- Select Session
+- View Session
+- Metrics
+- Trends
+- Training
+- Training with Exercise List open
+- Training with exercise instructions open
+- Device Pairing
+- Device Testing
+- Record Session
+- Calibration Page",Any page with the home icon button in the title bar should navigate the user to the home dashboard.  And the navigation stack should be cleared such that the OS back button does not navigate to any page within the app.
+20,Developer mode About Page Menu ,"1. Start at the Dashboard Page.
+2. Open About Page via the menu.
+3. If developer mode is on turn it off by clicking on the detailed version number repeatedly until it turns off.  If off there will be no ... menu on the about page.
+4. Turn developer mode on by clicking the detailed version number 5 times.","After turning developer mode on, the user should be alerted that developer mode is on.  The upper right menu should now have new options under the ... they are: 
+- Load Demo DB
+- Save Current DB
+- Restore From Saved DB,
+- Clear DB
+- Export DB
+- Import DB
+- Delete All athletes.  
+- Restore Default settings
+- Browse files
+"
+21,Dashboard Athlete Image ,"1. Create one athlete with pitching motion and one with hitting motion.  
+2. Select the pitching athlete as current athlete look at the athlete image on dashboard.
+3. Select the hitting athlete as current athlete and look at the athlete image on the dashboard.","Hitting image should  be displayed when select an athlete that is hitter, and pitching image should be displayed when selecting an athlete that is a pitcher"
+22,Disconnect while pairing,"1 Dashboard page
+2. Record session button
+3 In pairing page pair the tablet with the first device then move the device out of range or take it out of garment/charger and let it turn off
+4. After it disconnects bring the device back in range or plug it back into garment/charger
+5  Find the device in list of devices and connect to it by selecting it in the device list","When the device turns off or goes out of range the ppairing age should reflect that the device is not connected.  The device should not be in the device list.
+
+When the core device is back in range or turned back on it should then show up in the device list and allow user to connect to it as normal."
+23,Disconnect while testing,"1. Dashboard page
+2. Record Session button
+3. On Pairing page, Pair both devices and click start device test button
+4. manually stimulate some sensors to see muscles on avitars turn green
+5. Force one of the devices to disconnect by unpluging it from garment and waiting for it to turning it off or by moving the garment out of range of the tablet.",When the device disconnects the user should be alerted and the device test page should close and the pairing page should reopen
+24,Disconnect while recording,"1 Dashboard page with an athlete selected tap the record session button.
+2. Pairing page: Pair both devices
+3. Device Testing Page:Test that some muscles turn green for top and bottom 
+4. On Device Testing page hit the Record Session Button
+5. On Record session page force one device to disconnect by taking it out of garment or moving the garment out of range.",When the device disconnects on the Record Session page the user should be alerted and the Record Session Page should close and Pairing Page should open.
+25,Delete Athlete,"1. starting on dashboard page with an athlete selected.
+2. Open the Edit Athlete page by menu or by long click on the athletes name in dashboard.  
+3. Click the trashcan icon to delete the athlete.
+4. Verify the athlete is no longer in select athlete list, 
+5. exit and reopen app and verify athlete still gone",After deleteing the athlete should immediately not be visible in athlete selection page and after exiting and reopening the app the athlete should continue not be in the select athlete list.
+26,Edit Athlete Required Fields,"1. Dashboard page select an athlete then select edit athlete from menu
+2. In Edit Athlete Page remove the values in the following fields one by one and click save and then refresh after each
+     Athlete's first name, athlate's last name",The user should be alerted that the athlete can not be saved without the required fields for all of them.
+27,Edit Athlete Refresh icon,"1. On Dashboard Page select and athlete then select Edit athlete from the menu
+2. On Edit athlete page take not of and then modify all fields including left/right handed and hitting/pitching motion
+3. Click on the Refresh icon in top left",All Fields should refresh back to their initial values
+28,Edit Athlete Save Icon,"1. On Dashboard page select an athlete and then select edit athlete from the menu
+2. On edit athlete page modify each field and take note of the values you modified
+3. tap the save icon in upper left
+4. Repeat 1-2 and tap the save button at bottom of screen instead of save icon","When the save icon or the save button is pressed the Edit Athlete page should close and the dashboard should open.
+Re-enter the edit athlete page for same athlete and verify that all values that were changed got saved."
+29,Edit Athlete Field Contents,"1. On dashboard page select an athlete and then select edit athlete from the menu
+2. On edit athlete page In Edit Athlete page try to type invalid characters for each field as follows
+3. First Name field try to type all Non Alpha numeric space characters into the field
+4. Last Name field try to type all Non Alpha numeric space characters into the field.
+5 Nick Name field try to type all Non Alpha numeric space characters into the field.
+",None of the Invalid characters typed should be accepted into the field.
+30,Edit Athlete Field Length,"1. On dashboard page select an athlete and then select edit athlete from the menu
+2. On edit athlete page In Edit Athlete page try to type the max number of characters into the field and then try to add one more valid character. For each of the fields below as follows:
+3. First Name Max chars allowed is 30 chars
+4. Last Name Max chars allowed is 30 chars
+5. Nick Name Max chars allowed is 30 chars
+",when typing one character more than is allowed the field contents should remain unchanged and not accept the valid char typed
+31,Coach Profile Name Field Contents,"1. On dashboard page select Edit Coachs profile from menu
+2. On coaches profile Page try to type invalid characters for each field as follows
+3. Coach's First Name field try to type all Non Alpha numeric space characters into the field
+4. Coach's Last Name field try to type all Non Alpha numeric space characters into the field.
+5 Coach's Nick Name field try to type all Non Alpha numeric space characters into the field.
+",Invalid characters should not be accepted into the field.
+32,Coach Profile Email Address invalid contents,"1. On dashboard page select Edit Coachs profile from menu
+2. On coaches profile Page try to type the each of the following email addresses and then tap the save button
+
+plainaddress
+#@%^%#$@#$@#.com
+@example.com
+Joe Smith <email@example.com>
+email.example.com
+email@example@example.com
+.email@example.com
+email.@example.com
+email..email@example.com
+email@example.com (Joe Smith)
+email@example
+email@-example.com
+email@example.web
+email@111.222.333.44444
+email@example..com
+Abc..123@example.com",The user should be alerted that each of the email addresses were invalid when save was tapped and the coach profile should not be saved.
+33,Coach Profile Email Address valid contents,"1. On dashboard page select Edit Coachs profile from menu
+2. On coaches profile Page try to type the each of the following email addresses and then tap the save button.  After saving you will need to reselect Edit Coach's profile from the menu to try the next email addr on the list
+
+email@example.com
+firstname.lastname@example.com
+email@subdomain.example.com
+firstname+lastname@example.com
+email@123.123.123.123
+1234567890@example.com
+email@example-one.com
+_______@example.com
+email@example.name
+email@example.museum
+email@example.co.jp
+firstname-lastname@example.com",When save is pressed each of the email addresses should be saved with the coach's profile. after saving the coach profile page should close and dashboard should open.
+34,Coach Profile phone number invalid contents,"1. On dashboard page select Edit Coachs profile from menu 
+2. On coaches profile Page try to type the each of the following phone numbers and then tap the save button
+
+(505(555-1234
+}505)555-1234
+((505)123.4321
+505.(123)-8949
+1234567",When save is pressed the user should be alerted that the phone number field is invalid and it should not be saved.
+35,Coaches Profile phone number valid contents,"1. On dashboard page select Edit Coachs profile from menu 
+2. On coaches profile Page try to type the each of the following phone numbers and then tap the save button, then reopen the coach profile page via menu
+
+(505)555-1234
+505.555.1234
+505 123 4321
+505 123-8949
+3334441234",When save is pressed each time the phone number should be saved with the coach profile and the edit coach profile page should close and dashboard should open.
+36,Coach Profile Field Length,"1. On dashboard page select Edit Coach Profile from the menu
+2. On edit coach profile page try to type the max number of characters into the field and then try to add one more valid character. For each of the fields below as follows:
+3. Coach's First Name Max chars allowed is 30 chars
+4. Coach's Last Name Max chars allowed is 30 chars
+5. Coach's Nick Name Max chars allowed is 30 chars
+",when typing one character more than is allowed the field contents should remain unchanged.
+37,Left Bicep,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+38,Right Bicep,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+39,Right Ab,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+40,Right Pec,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+41,Right Forearm,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+42,Right Trap,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+43,Right Delt,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+44,Left Trap,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+45,Left Delt,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+46,Left Forearm,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+47,Left Pec,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+48,Left Ab,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+49,Right Front Thigh,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+50,Left Back Thigh,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+51,Right Back Thigh,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+52,Left Glute,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+53,Right Glute,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+54,Left Front Thigh,"1. Start on dashboard with an athlete selected and cores in top and bottom garments (use a garment that is single garment config)
+2. Open Settings Page and make sure Sensor configuration is set to Single Garment to match the physical  garment.
+3. Click on Record Session
+4. Go through pairing process and the test process
+5. On the Record Session Page tap the start recording button.
+6. Manually stimulate the sensor corresponding to the muscle in the test title and no others. 
+7. Tap the Stop Recording button and save the session.
+8. Navigate to the View Session page for the sessino just recorded.
+9. Play the session and pay attention to the avatar during playback 
+10. Navigate to the Session Metrics Page for the session just recorded ","The muscle in test title should light up during recording session, should be visible in view session and should be the only muscle with measurements in metrics."
+55,Session Rename,"1. Starting from Dashboard
+2. Select an athlete with sessions recorded.
+3. Click View Sessions and then select a session from the list.
+4. From the View Session page menu select Rename Session. When prompted, enter a new name and tap OK","The session should be renamed in the current session list when backing out of the ViewSessionPage.  Also the session should be renamed In the sessino list when choosing metrics, or View session from the dashboard.  Finally exit the app and restart it.  The new session name should be persistant and visible in the session list (ViewSesssion and metrics from the dashboard)"
+56,Stable App with Large Video DB ,"1. Start with an new installation of the app
+2. Accept all permissions and edit the coach info.
+3. Enter the provided License Key corresponding to the tier specified in the test title.
+4. Load the validation_gold_cfg2_db.zip database to the app.  This DB should have an athelete named ""Cfg2 Gold Session Max"" that has 800 sessions.
+5. Try to record an additional session and test general app performance. (No freezes, slow loading, etc.)
+6. Turn on developer mode via the About Page
+7. Switch to dual garment sensor configuration via the Settings->Developer Settings Page
+8. Repeat steps 4-6 but import the validation_gold_cfg1_db.zip database instead.
+","The app should work as normal even with a large amount of athlete data.
+
+This should be the result for both the single garment and dual garment configurations."
+57,Export Full Session,"1. Load validation DB
+2. Select Mookie Betts as current athlete
+3. Navigate to the dashboard page and click the View Session button
+4. Select the first session in the list
+5. On the view session page select ""Export Full Session"" from the menu and go through the steps to export the session saving it to the Internal storage documents folder.
+6. Goto the Internal storage Documents folder and look for a top and bottom .csv file","After exporting the session the top and bottom csv files should be in the documents folder.  If they are not then try a different file manager or restart the tablet and check again.  if they are there then open each file and verify that there is reasonable data (not all zeros, not missing all samples, etc)"
+58,Bluetooth Permissions Declined,"1. Uninstall the app if its installed.
+2. Do a fresh install of the app, 
+3. Run it for the first time and decline permission on initial requests and try to record a session",App should not crash but user should get message indicating permissions need to be granted.
+59,Default Log Settings,"1. Run the app after a clean install (previous version of app was deleted)
+2. From the Dashboard Page select Settings from the menu
+3. observe the log settings","Verify that the log level is set to error in the settings page.
+Verify that Logging is not enabled
+Verify that Log to File is on, but irrelevant since Logging in general is off"
+60,Splash Screen ,Open the app and pay attention to the splash screen app version info in the bottom right.,The version on the splash screen should match the version of the app in the release notes
+61,No devices found,"1. Make sure no core devices are turned on near the tablet.  
+2. Open app to the Dashboard Page
+3. Tap Record session to bring up the pairing page.
+4. Wait on page for notification.",The Pairing page should indicate that it is scanning for core devices and eventually show a message that there were no devices found and give the user the option to keep scanning or go back to dashboard
+62,Only one device found,"1. Make sure only one core device is turned on near the tablet.
+2. Open app to the dashboard page
+3. Tap Record session to bring up the pairing page. 
+4. Follow instructions on tablet to pair to the one core device.
+5. Wait on page for notification.",The pairing page should indicate that no second core device was found and give the user the option to continue searching for devices or to go back to the dashboard.
+63,Left Ab Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Oblique Crunch
+- Crunch
+- Elbow Plank
+- Side Bridge
+- Military Crunch
+- Plyo Push Up"
+64,Left Back Thigh Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include
+- Barbell Squat
+- Leg Lift
+- Lateral Bound
+- Vertical Jump
+- Single Leg Deadlift "
+65,Left Delt Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Dumbbell Shoulder Press
+- Barbell Shoulder Press
+- External Rotation with Band
+- Side Lying External Rotation
+- Band Pull Apart"
+66,Left Forearm Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include
+- Barbell Wrist Curl
+- Dumbbell Wrist Curl
+- Barbell Reverse Curl
+- Dumbbell Farmers Walk "
+67,Left Front Thigh Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Barbell Squat
+- Leg Lift
+- Lateral Bound
+- Vertical Jump
+- Single Leg Deadlift"
+68,Left Glute Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Dumbbell Lunge
+- Hip Thrust
+- Barbell Squat
+- Glute Bridge
+- Glute Hamstring Raise"
+69,Left Oblique Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Oblique Crunch
+- Crunch
+- Elbow Plank
+- Side Bridge
+- Military Crunch
+- Plyo Push Up"
+70,Left Pec Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Bench Press
+- Seated Cable Row
+- One-arm Dumbbell Row
+- Pull Up
+- Push Up"
+71,Left Trap Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Pull Up
+- Inclined Dumbbell Press
+- Deadlift
+- Barbell High Pull"
+72,Right Ab Training Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Oblique Crunch
+- Crunch
+- Elbow Plank
+- Side Bridge
+- Military Crunch
+- Plyo Push Up"
+73,Right  Back Thigh Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include
+- Barbell Squat
+- Leg Lift
+- Lateral Bound
+- Vertical Jump
+- Single Leg Deadlift "
+74,Right  Delt Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Dumbbell Shoulder Press
+- Barbell Shoulder Press
+- External Rotation with Band
+- Side Lying External Rotation
+- Band Pull Apart"
+75,Right Forearm Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include
+- Barbell Wrist Curl
+- Dumbbell Wrist Curl
+- Barbell Reverse Curl
+- Dumbbell Farmers Walk "
+76,Right  Front Thigh Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Barbell Squat
+- Leg Lift
+- Lateral Bound
+- Vertical Jump
+- Single Leg Deadlift"
+77,Right  Glute Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Dumbbell Lunge
+- Hip Thrust
+- Barbell Squat
+- Glute Bridge
+- Glute Hamstring Raise"
+78,Right  Oblique Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Oblique Crunch
+- Crunch
+- Elbow Plank
+- Side Bridge
+- Military Crunch
+- Plyo Push Up"
+79,Right Pec Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Bench Press
+- Seated Cable Row
+- One-arm Dumbbell Row
+- Pull Up
+- Push Up"
+80,Right Trap Training,"1. Record one HITTING session and manually stimulate sensor for the muscle in the test title and no others.  Make sure the muscle is green in the avitar during recording. Optionally use a session in the validation DB that is a hitting session and is known to only have muscle activity in the muscle in the test title.
+2. Save the session.
+3. Click Metrics from main dashboard and then select the session previously saved and tap submit
+4. In the MetricsPage tap the Training button.
+5.Observe scores for each muscle.
+6. Tap the muscle in the title of this test to see the suggested training list for the session and take note of each excersize","The list of suggested training in the Training Page should include an entry for all muscles.  All scores should be zero except for the muscle in the name of this exercise.  The Excercises for the muscle in the title of this test should include 
+- Pull Up
+- Inclined Dumbbell Press
+- Deadlift
+- Barbell High Pull"
+81,"Left Ab, Right Ab: Oblique Cruch Exercise","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+82,"Left Ab, Right Ab: Cruch Exercise","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+83,"Left Ab, Right Ab: Elbow Plank Exercise","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+84,"Left Ab, Right Ab: Side Bridge Exercise","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+85,"Left Ab, Right Ab: Military Cruch Exercise","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+86,"Left Ab, Right Ab: Plyo Push Up Exercise","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+87,Left Back Thigh right back thigh: Barbell Squat,"- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+88,Left Back Thigh right back thigh: Leg Lift,"- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+89,Left Back Thigh right back thigh: Lateral Bound,"- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+90,Left Back Thigh right back thigh: Vertical Jump,"- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+91,Left Back Thigh right back thigh: Single Leg Deadlift,"- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+92,Left Back Thigh right back thigh: Barbell Squat,"- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+93,"Left Delt, Right Delt: Dumbell Shoulder Press","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+94,"Left Delt, Right Delt: Barbell Shoulder Press","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+95,"Left Delt, Right Delt: External Rotation with a Band","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+96,"Left Delt, Right Delt: Side Lying External Rotation","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+97,"Left Delt, Right Delt: Band Pull Apart","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+98,"Left Forearm, Right Forearm: Barbell Wrist Curl","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+99,"Left Forearm, Right Forearm: Dumbbell Wrist Curl","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+100,"Left Forearm, Right Forearm: Reverse Curl","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+101,"Left Forearm, Right Forearm: Dumbbell Farmers Walk","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+102,"Left Front Thigh, Right Front Thigh: Barbell Squat","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+103,"Left Front Thigh, Right Front Thigh: Leg Lift","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+104,"Left Front Thigh, Right Front Thigh: Lateral Bound","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+105,"Left Front Thigh, Right Front Thigh: Vertical Jump","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+106,"Left Front Thigh, Right Front Thigh: Single Leg Deadlift","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+107,"Left Glute, Right Glute: Dumbbell Lunge","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+108,"Left Glute, Right Glute: Hip Thrust","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+109,"Left Glute, Right Glute: Barbell Squat","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+110,"Left Glute, Right Glute: Glute Bridge","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+111,"Left Glute, Right Glute: Glute Hamstring Raise","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+112,"Left Oblique, Right Oblique: Oblique Crunch","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+113,"Left Oblique, Right Oblique: Crunch","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+114,"Left Oblique, Right Oblique: Elbow Plank","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+115,"Left Oblique, Right Oblique: Side Bridge","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+116,"Left Oblique, Right Oblique: Military Crunch","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+117,"Left Oblique, Right Oblique: Plyo Push Up","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+118,"Left Pec, Right Pec: Bench Press","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+119,"Left Pec, Right Pec: Seated Cable Row","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+120,"Left Pec, Right Pec: One-Arm Dumbbell Row","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+121,"Left Pec, Right Pec: Pull Up","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+122,"Left Pec, Right Pec: Push Up","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+123,"Left Trap, Right Trap: Pull Up","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+124,"Left Trap, Right Trap: Inclined Dumbbell Press","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+125,"Left Trap, Right Trap: Deadlift","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+126,"Left Trap, Right Trap: Barbell High Pull","- With validation database select Mookie as current athlete
+- Navigate to dashboard and tap metrics
+- Select Session 20 and then Submit to get to Metrics Page
+- Tap Training button.
+- Tap any muscle name in the title of this test in muscle list
+- Tap Exercise Name in the title of this test in the exercise list
+- Note the contents of the excercise
+ 
+- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+127,Dashboard UI,"'- Load validation DB if not loaded
+- select Mookie as the current athlete
+- Navigate to the main dashboard
+- Note all the ui elements","The UI should include the following
+- Coach name or nickname in Page title
+- Athlete name or nickname at top of the page body
+- Athlete's picture or default hitting Icon
+- Athlete's ranking 
+- Precision Score
+- Impact Score
+- Best Session Score
+- Last Session Button
+- Record Session Button
+- View Sessions Button
+- Metrics button
+- A Menu (...) in the top right of the title of the page with the following items
+  - Edit Coach's profile
+  - New Athlete
+  - Edit Athlete
+  - Select Athlete
+  - Settings
+  - About
+  - Exit"
+128,Metrics Page Hitting Muscles Dual Garment,"- Load validation DB if not loaded
+- Select Mookie as current athlete
+- Select Dual Garment configuration in settings
+- Tap metrics from main dashboard
+- Select Session 20 in the list then tap submit
+- In the metrics page tap on the muscles pull down in the muscle activation section
+- Take note of the muscles listed in the drop down","Verify the drop down contains the following muscles and no others
+
+Left Ab
+Left Back Thigh
+Left Delt
+Left Forearm
+Left Front Thigh
+Left Glute
+Left Oblique
+Left Pec
+Left Trap
+Right Ab
+Right Back Thigh
+Right Delt
+Right Forearm
+Right Front Thigh
+Right Glute
+Right Oblique
+Right Pec
+Right Trap"
+129,Metrics Page Pitching Muscles Dual Garment,"- Load validation DB if not loaded
+- Select Cfg1PitchTest as current athlete
+- Select Dual Garment configuration in settings
+- Tap metrics from main dashboard
+- Select ""cfg 1 left tib"" session in the list then tap submit
+- In the metrics page tap on the muscles pull down in the muscle activation section
+- Take note of the muscles listed in the drop down","Verify the drop down contains the following muscles and no others
+
+Left Ab
+Left Back Thigh
+Left Bicept
+Left Calf
+Left Delt
+Left Forearm
+Left Front Thigh
+Left Glute
+Left Tib
+Left Tricept
+Right Ab
+Right Back Thigh
+Right Bicept
+Right Calf
+Right Delt
+Right Forearm
+Right Front Thigh
+Right Glute
+Right Tib
+Right Tricept"
+130,Metrics Page Hitting Muscles Single Garment,"- Load validation DB if not loaded
+- Select Cfg2HitTest as current athlete
+- Select Single Garment configuration in settings
+- Tap metrics from main dashboard
+- Select ""cfg 2 left glute"" in the list then tap submit
+- In the metrics page tap on the muscles pull down in the muscle activation section
+- Take note of the muscles listed in the drop down","Verify the drop down contains the following muscles and no others
+
+Left Back Thigh
+Left Bicept
+Left Delt
+Left Forearm
+Left Front Thigh
+Left Glute
+Left Oblique
+Left Pec
+Left Trap
+Left Tricept
+Right Back Thigh
+Right Bicept
+Right Delt
+Right Forearm
+Right Front Thigh
+Right Glute
+Right Oblique
+Right Pec
+Right Trap
+Right Tricept"
+131,Metrics Page Pitching Muscles Single Garment,"- Load validation DB if not loaded
+- Select Cfg2PitchTest as current athlete
+- Select Single Garment configuration in settings
+- Tap metrics from main dashboard
+- Select ""cfg 2 right pec"" in the list then tap submit
+- In the metrics page tap on the muscles pull down in the muscle activation section
+- Take note of the muscles listed in the drop down","Verify the drop down contains the following muscles and no others
+
+Left Back Thigh
+Left Bicept
+Left Delt
+Left Forearm
+Left Front Thigh
+Left Glute
+Left Oblique
+Left Pec
+Left Trap
+Left Tricept
+Right Back Thigh
+Right Bicept
+Right Delt
+Right Forearm
+Right Front Thigh
+Right Glute
+Right Oblique
+Right Pec
+Right Trap
+Right Tricept"
+132,Metrics Page Hitting Avatar,"1. Record a Hitting session (or use previously recorded hitting session)
+2. Tap Metrics from the main dashboard
+3. Select the session from step 1 and submit
+4. In the metrics page tap the muscle dropdown combo box to see list of muscles and one by one select each muscle. Observe the avatar to the right of the combo box.
+5. Tap on the avatar to enlarge it and observe that the same muscle is highlighted in the enlarged form of the avatar.",The avatar should highlight the muscle selected in the combobox.  the avatar should show the same muscle highlighted in enlarged and small form
+133,Metrics Page Pitching Avatar,"1. Record a Pitching session (or use previously recorded pitching session)
+2. Tap Metrics from the main dashboard
+3. Select the session from step 1 and submit
+4. In the metrics page tap the muscle dropdown combo box to see list of muscles and one by one select each muscle. Observe the avatar to the right of the combo box.
+5. Tap on the avatar to enlarge it and observe that the same muscle is highlighted in the enlarged form of the avatar.",The avatar should highlight the muscle selected in the combobox.  the avatar should show the same muscle highlighted in enlarged and small form
+134,Trends 1 Session,"1. Record a session with Simulate EMG data developer mode setting on.
+2. From Dashboard click View Session
+3. From View Session page export the session previously recorded.
+4. Open the exported session CSV files in google sheets or excel  
+5. From the dashboard click Metrics button and select the single session previously recorded.
+6. From Metrics page click the trends button and compare the left/right dominance trends shown with the spreadsheet that was exported.","For each muscle shown on the trends page verify that the percentage shown is accurate.  To do this get the max value for the left and right version of the muscle in the spreadsheet and subtract the left max value from the right max value and then divide by the left max value and take the absolute value of the result and then multiply by 100 for the percentage: 
+
+Abs((RightMax - Leftmax) / LeftMax)  * 100
+
+The result of the above equation should be shown in the trends page"
+135,Trends 2 Sessions,"1. Record 2 sessions with Simulate EMG data developer mode setting on.
+2. From Dashboard click View Session for each of the recorded sessions
+3. From View Session page export each of the recorded sessions
+4. Open the exported session CSV files in google sheets or excel  
+5. From the dashboard click Metrics button and select the two sessions previously recorded.
+6. From Metrics page click the trends button and compare the left/right dominance trends shown with the spreadsheet that was exported.","For each muscle shown on the trends page verify that the percentage shown is accurate.  To do this you use the same methodology as for a single session but you first need to average the Left and Right max values for both sessions
+
+AvgRightMax = (Sess1RightMax + Sess2RightMax) / 2
+AvgLeftmax = (Sess1LeftMax + Sess2LeftMax) / 2
+Abs((AvgRightMax - AvgLeftmax) / AvgLeftMax)  * 100
+
+The result of the above equation should be shown in the trends page"
+136,Trends Percentages,"1. Record a session with Simulate EMG data developer mode setting on.
+2. From the dashboard click Metrics button and select the single session previously recorded.
+3. From Metrics page click the trends button and observe the percentages shown for each muscle and the words with it.
+4. Repeat above steps up to 5 times or until you see each of the variants of text for the percentages.","Verify that the words follow this pattern: 
+0%    : Neither is dominant
+<= 2% : Very slightly dominant
+<= 4% : Slightly dominant
+<= 7%:  Moderately dominant
+>7%   : Significantly moderate."
+137,Trends Hitting Muscle List,"1. Set sensor configuration to Single Garment in Developer Settings
+2. Record a hitting session with Simulate EMG data developer mode setting on. 
+3. From the dashboard click Metrics button and select the single session previously recorded. 
+4. From Metrics page click the trends button and observe the muscles shown","The muscles listed should be : 
+
+Obliques, Traps, Delts, Forearms, Pecs, Abs, Back Thighs, Glutes, and Front thighs
+
+any extra muscles or missing muscles are a fail"
+138,Trends Pitching Muscle List,"1. Set sensor configuration to Single Garment in Developer Settings
+2. Record a Pitching session with Simulate EMG data developer mode setting on. 
+3. From the dashboard click Metrics button and select the single session previously recorded. 
+4. From Metrics page click the trends button and observe the muscles shown","The muscles listed should be : 
+
+Tricepts, Delts, Bicepts, Abs, Forearms, Back Thighs, Glutes, Tibs, Front Thighs, Calfs
+
+Any extra muscles or missing muscles are a fail"
+139,"Import, Export DB","- Do a clean install of the app and enter a license key and accept all permissions
+- Add coach profile
+- Add two athletes
+- Record two sessions for each athlete
+- Turn Developer Mode on (about page tap on version 5 times)
+- Select Export DB from the menu on about page
+- Enter a location and file name for zip file with the exported DB.
+- After Export is complete uninstall the app
+- Do a new clean install of the app and enter a license key and accept all permissions
+- Turn Developer Mode on (about page tap on version 5 times)
+- Select Import DB from the menu on the about page.
+- After the import is complete view the coach info and the athlete info and the sessions for the athletes","'- After the export the exported zip file With the DB file should exist in the location selected
+- After the import the database (coach info, athlete info, and Session info) should match exactly the state that was exported."
+140,Device 1 connection images,"- Navigate to the Dashboard and tap the Record Session button
+- Make sure two core devices are available in the list of core devices
+- Connect to device 1 device
+- As the device connects observe changes to the device image",The logo on the device image should change from white to yellow to green as it connects.
+141,Device 2 connection images,"- Navigate to the Dashboard and tap the Record Session button
+- Make sure two core devices are available in the list of core devices
+- Connect to device 1 device
+- Connect to device 2 device
+- As the device connects observe changes to the device 2 image",The logo on the device 2 image should change from white to yellow to green as it connects.
+142,Settings Allow Skip Pairing ON,"- Navigate to Settings page
+- Verify that the Skip Pairing toggle is ON
+- Save settings if needed
+- Navigate to Dashboard and tap Record Session button
+- observe the status of the ""Start Device Test"" button
+- tap on the ""Start Device Test"" button
+","The ""Start Device Test"" button should be seen as enabled.
+Tapping on the Start Device test button should advance to the Device Testing page"
+143,Settings Allow Skip Pairing OFF,"- Navigate to Settings page
+- Verify that the Skip Pairing toggle is OFF
+- Save settings if needed
+- Navigate to Dashboard and tap Record Session button
+- observe the status of the ""Start Device Test"" button
+- tap on the ""Start Device Test"" button
+","The ""Start Device Test"" button should be seen as disabled.
+Tapping on the Start Device teste button should do nothing"
+144,Pairing Disconnect button dev 1,"- Navigate to the Dashboard and tap the Record Session button
+- Make sure two core devices are available in the list of core devices
+- Connect to one device
+- After device connects note the Disconnect button for the device
+- Tap the disconnect button for device 1
+- observe the UI changes","After connecting, the disconnect button for device1 should change from disabled to enabled.
+When tapping the disconnect button for device 1 the disconnect button should go back to disabled and the device serial number should show up in the device list."
+145,Pairing Disconnect button dev 2,"- Navigate to the Dashboard and tap the Record Session button
+- Make sure two core devices are available in the list of core devices
+- Connect to both devices one at a time
+- After each device connects note the Disconnect button for the device
+- Tap the disconnect button for device 2
+- observe the UI changes","After connecting, the disconnect button for device2 should change from disabled to enabled.
+When tapping the disconnect button for device 2 the disconnect button should go back to disabled and the device serial number should show up in the device list."
+146,Reconnecting to Dev 1,"- Navigate to the Dashboard and tap the Record Session button
+- Make sure two core devices are available in the list of core devices
+- Connect to one device
+- After device connects note the Disconnect button for the device
+- Tap the disconnect button for device 1
+- When the dev 1 serial number appears in the list of core devices tap it to reconnect",When connecting to the core device serial number in the list the second time it should connect again.
+147,Dashboard Menu Exit,"'- Navigate to the dashboard
+- select Exit from the menu",The app should exit
+148,Dashboard Menu Settings,"'- Navigate to the dashboard page
+- select settings from the menu",The settings page should be opened.
+149,Pairing Page Menu,"- Navigate to the page in the title of this test.
+- Obverve the menu (both icons and text under ... ) for the page","The menu should have the following options
+- Home
+- About"
+150,Device Testing Page Menu,"- Navigate to the page in the title of this test.
+- Obverve the menu (both icons and text under ... ) for the page","The menu should have the following options
+- Home
+- About"
+151,Record Session Page Menu,"- Navigate to the page in the title of this test.
+- Obverve the menu (both icons and text under ... ) for the page","The menu should have the following options
+- Home
+- About"
+152,Session Select Page Menu (From metrics and from view session on dashboard),"- Navigate to the page in the title of this test.
+- Obverve the menu (both icons and text under ... ) for the page","The menu should have the following options
+- Home
+- About"
+153,View Session Page Menu,"- Navigate to the page in the title of this test.
+- Obverve the menu (both icons and text under ... ) for the page","The menu should have the following options
+- Home, 
+- About, 
+- Export 
+- Session, 
+- Rename Session, 
+- Delete Session"
+154,Metrics Page Menu,"- Navigate to the page in the title of this test.
+- Obverve the menu (both icons and text under ... ) for the page","The menu should have the following options
+- Home
+- About"
+155,Training Page Menu,"- Navigate to the page in the title of this test.
+- Obverve the menu (both icons and text under ... ) for the page","The menu should have the following options
+- Home
+- About"
+156,Trends Page Menu,"- Navigate to the page in the title of this test.
+- Obverve the menu (both icons and text under ... ) for the page","The menu should have the following options
+- Home
+- About"
+157,Dashboard No Back Button,"'- Navigate to the page in the title of this test.
+- tap the back button on the title bar of the page
+- Take Note of page chagnes",when the back button is tapped the previous page should be displayed
+158,Pairing Page Back Button,"'- Navigate to the page in the title of this test.
+- tap the back button on the title bar of the page
+- Take Note of page chagnes",when the back button is tapped the previous page should be displayed
+159,Device Testing Page Back Button,"'- Navigate to the page in the title of this test.
+- tap the back button on the title bar of the page
+- Take Note of page chagnes",when the back button is tapped the previous page should be displayed
+160,Record Session Page Back Button,"'- Navigate to the page in the title of this test.
+- tap the back button on the title bar of the page
+- Take Note of page chagnes",when the back button is tapped the previous page should be displayed
+161,Session Select Page Back Button,"'- Navigate to the page in the title of this test.
+- tap the back button on the title bar of the page
+- Take Note of page chagnes",when the back button is tapped the previous page should be displayed
+162,View Session Page Back Button,"'- Navigate to the page in the title of this test.
+- tap the back button on the title bar of the page
+- Take Note of page chagnes",when the back button is tapped the previous page should be displayed
+163,Metrics Page Back Button,"'- Navigate to the page in the title of this test.
+- tap the back button on the title bar of the page
+- Take Note of page chagnes",when the back button is tapped the previous page should be displayed
+164,Training Page Back Button,"'- Navigate to the page in the title of this test.
+- tap the back button on the title bar of the page
+- Take Note of page chagnes",when the back button is tapped the previous page should be displayed
+165,Trends Page Back Button,"'- Navigate to the page in the title of this test.
+- tap the back button on the title bar of the page
+- Take Note of page chagnes",when the back button is tapped the previous page should be displayed
+166,Settings Logging Error enabled and disabled,"- Load validation DB if its not alread
+- Select Mookie as the current athlete.
+- Navigate to the Settings Page from the dashboard menu
+- If logging is already enabled then disable it with the Logging Enabled Toggle switch.
+- Tap the Logging Enabled toggle switch to enable logging.
+- Note if a warning is displayed.
+- Set the Log Level to Error
+- Set Log to File ON.
+- Save Settings.
+- Tap View Sessions on the dashboard.
+- Select Session 20 to view.
+- In the view sessions page press play to play the session.
+- Navigate back to the dashboard with the home button
+- Navigate to Settings from the menu on the dashboard
+- Tap Export Logs to export the log file.
+- Open the log file in a text editor. 
+- Note the messages in the file","Verify that when the Logging Enabled toggle was set ON a warning was displayed.
+
+Verify that the resulting csv Log file only contained errors"
+167,Settings Logging Info enabled and disabled,"- Load validation DB if its not alread
+- Select Mookie as the current athlete.
+- Navigate to the Settings Page from the dashboard menu
+- If logging is already enabled then disable it with the Logging Enabled Toggle switch.
+- Tap the Logging Enabled toggle switch to ON to enable logging.
+- Note if a warning is displayed.
+- Set the Log Level to Info
+- Set Log to File ON.
+- Save Settings.
+- Tap View Sessions on the dashboard.
+- Select Session 20 to view.
+- In the view sessions page press play to play the session.
+- Navigate back to the dashboard with the home button
+- Navigate to Settings from the menu on the dashboard
+- Tap Export Logs to export the log file.
+- Open the log file in a text editor. 
+- Note the messages in the file","Verify that when the Logging Enabled toggle was set ON a warning was displayed.
+
+Verify that the resulting csv Log file contained only messages with Logging Level Info, Warn, or Error in it.  If no warnings or errors are present thats ok."
+168,Settings Logging Verbose enabled and disabled,"- Load validation DB if its not alread
+- Select Mookie as the current athlete.
+- Navigate to the Settings Page from the dashboard menu
+- If logging is already enabled then disable it with the Logging Enabled Toggle switch.
+- Tap the Logging Enabled toggle switch to ON to enable logging.
+- Note if a warning is displayed.
+- Set the Log Level to verbose
+- Set Log to File ON.
+- Save Settings.
+- Tap Metrics on the dashboard.
+- Select Session 20 and then submit to view metrics on it.
+- In the Metrics Page click the Training button.
+- in the list of muscles tap Left Glute.
+- In the excercise list tap the Barbell Squat
+- Navigate back to the dashboard with the home button
+- Navigate to Settings from the menu on the dashboard
+- Tap Export Logs to export the log file.
+- Open the log file in a text editor. 
+- Note the messages in the file","Verify that when the Logging Enabled toggle was set ON a warning was displayed.
+
+Verify that the resulting csv Log file contained only messages with Logging Level Verbose, Info, Warn, or Error in it.  If no warnings or errors are present thats ok."
+169,Ranking Athletes sensor config 1,Set the sensor configuration to dual garment in settings and then load the validation database (https://drive.google.com/file/d/1D0q2csiMT-RknmvKk6qAgX9u3DJSTYYX/view?usp=drive_link) via About Page->Menu->Import DB.  Note the rankings for each athlete,"The rankings should be:
+1. Cfg1TestPitch
+2. Cfg1HitTest
+3. Mookie Betts
+4. Luis Something
+5. Nealster
+6. LotaSessions
+7. Cfg2HitTest
+8. Cfg2PitchTest
+
+Verify that impact scores match ratings above, highest score should be ranked 1 etc
+
+Note its ok for Any Athletes with the same Impact score to be swapped in the rankings list with any other athlete with the same score."
+170,Ranking Athletes sensor config 2,Set the sensor configuration to single garment in settings and then load the validation database (https://drive.google.com/file/d/1D0q2csiMT-RknmvKk6qAgX9u3DJSTYYX/view?usp=drive_link) via About Page->Menu->Import DB.  Note the rankings for each athlete,"The rankings should be:
+1. Cfg2HitTest
+2. Cfg2PitchTest
+3. Nealster
+4. Cfg1TestHit
+5. LotaSessions
+6. Luis Something
+7. Mookie Betts
+8.Cfg1TestPitch
+
+Verify that impact scores match ratings above, highest score should be ranked 1 etc
+
+Note its ok for Any Athletes with the same Impact score to be swapped in the rankings list with any other athlete with the same score."
+171,Ranking badges,"1. Load the validation DB with no modifications.
+2. Set dual garment config in the settings page
+3. Navigate to the dashboard page and look at the ranking for top 3 athletes.
+4. Set Single Garment config in the settings page
+5. Navigate to the dashboard page and look at the ranking for top 3 athletes.","The top three athletes should have special ranking badges of gold, silver, and bronse colors.  The rest of the athletes should have green badge with black text "
+172,Best Session Dual and Single garments,With both dual garment and single garment sensor configurations separately select an athlete with multiple sessions.  Note his best session score on the dashboard page and check the impact scores of each session from the session list and note the highest.  compare the two noted numbers,The Best Session score on dashbaord page should match the noted best score from the session list.
+173,Impact Score Dual Garment,"With validation DB and dual garment config look at the dashboard when Mookie Betts is the current athlete.  Note his impact score.  Now look at his list of sessions by tapping ""View Sessions""  Add up all the impact scores shown in the list and divide by the number of sessions.  compare this value with the impact score on the dashboard",The Impact score should be the same as the calculated score.  For Mookie it should be 82.2
+174,Impact Score Single Garment,"With validation DB and single garment config set, look at the dashboard when Cfg2HitTest is the current athlete.  Note his impact score.  Now look at his list of sessions by tapping ""View Sessions""  Add up all the impact scores shown in the list and divide by the number of sessions.  Compare this value with the impact score on the dashboard",The Impact score should be the same as the calculated score.  For this athlete it should be 95
+175,Precision Score Dual Garment,"With validation DB and dual garment config set, look at the dashboard when Mookie is the current athlete.  Note his Precision Score.  Now look at his list of sessions by tapping ""View Sessions""  calculate the standard deviation for all the impact scores in the list.  Subtract the standard deviation from 100. ",The calculated number should match the Precision score for the athlete.  For mookie it should be 85.5
+176,Precision Score Single Garment,"With validation DB and single garment config set, look at the dashboard when Cfg2HitTest is the current athlete.  Note his Precision Score.  Now look at his list of sessions by tapping ""View Sessions""  calculate the standard deviation for all the impact scores in the list.  Subtract the standard deviation from 100. ",The calculated number should match the Precision score for the athlete.  For cfg2hitTest it should be 100
+177,Sensor Config 1 Sessions Filtering,"With Validation DB and dual garment config set, count the number of sessions shown in the session lists for Cfg1TestHit, Cfg1TestPtich, Cfg2TestHit, and Cfg2TestPitch","the session counts shoule be: Cfg1TestHit:18 sessions and Cfg1TestPtich: 16 sessions, Cfg2TestHit: 0 sessions, Cfg2TestPitch: 0 sessions"
+178,Sensor Config 2 Sessions Filtering,"With Validation DB and single garment config set, count the number of sessions shown in the session lists for Cfg1TestHit, Cfg1TestPtich, Cfg2TestHit, and Cfg2TestPitch","the session counts shoule be: Cfg1TestHit:0 sessions and Cfg1TestPtich: 0 sessions, Cfg2TestHit: 20 sessions, Cfg2TestPitch: 20 sessions"
+179,License for any Impact ID,"-Uninstall the app, then reinstall from scratch
+- Go to the license page either via popup reminder or via the Settings Page
+- Get a License key with version 2 that is valid for all devices.
+- Enter the license key
+- Verify license key accepted and expiration date matches expectation when tapping ""accept Key"" button.", Verify license key is accepted and expiration date matches expectation.
+180,License for specific Impact ID,"- Uninstall the app, then reinstall from scratch
+- Go to the license page either via popup reminder or via the Settings Page
+- Make note of the Impact ID in the box
+- Get a License key with version 1 for this Impact ID
+- Enter the license key
+- Verify license key accepted and expiration date matches expectation when tapping ""accept Key"" button.", Verify license key is accepted and expiration date matches expectation.
+181,Intro Video Plays,Leave intro page up while intro video plays after it repeats once click the continue button,Video should play to completion then restart automatically.  when clicking the continue button the Dashboard page should open.
+182,Intro Video Mute ,"While on the Intro page, press the volume indicator on the  bottom right of the video. ",The audio should stop playing.
+183,Intro Video Mute is persistant,"After muting the intro video and going to the main dashboard, close the app and relaunch.",The volume indicator should be pre-selected to volume off and audio should not be playing.
+184,Intro carousel ,Take note of the intro carousel while video is playing,"Verify that there are entries for Coreimpact, Metrics and Heat Map, Smart Core Device, and Training"
+185,Intro Carousel Slide works,"While intro video is playing slide intro text right continually to advance it to the last entry, then slide left back to the first entry.",It should slide through each entry and stop at the first and last entries
+186,Intro Carousel auto advance,While intro video is playing watch the carousel below it.,it should advance through each entry automatically giving ample time to read the text.  after the last entry it should wrap back to the first entry.  verify that the green dots advance showing which entry is currently displayed.
+187,Sensor Config Map 1 Hitting Map,"With Validation DB and dual garment sensor configuration selected in settings:
+- Select Cfg1TestHit as the current athlete.
+- View every session noting the muscle identified in the session name.
+- Watch the muscles on the avatar while viewing each session.",The muscle specified in the session name should be the only muscle that lights up while viewing the session.
+188,Sensor Config Map 1 Pitching Map,"With Validation DB and dual garment sensor configuration selected in settings:
+- Select Cfg1TestPitch as the current athlete.
+- View every session noting the muscle identified in the session name.
+- Watch the muscles on the avatar while viewing each session.",The muscle specified in the session name should be the only muscle that lights up while viewing the session.
+189,Sensor Config Map 2 Hitting Map,"With Validation DB and single garment sensor configuration selected in settings:
+- Select Cfg2TestHit as the current athlete.
+- View every session noting the muscle identified in the session name.
+- Watch the muscles on the avatar while viewing each session.",The muscle specified in the session name should be the only muscle that lights up while viewing the session.
+190,Sensor Config Map 2 Pitching Map,"With Validation DB and single garment sensor configuration selected in settings:
+- Select Cfg2TestPitch as the current athlete.
+- View every session noting the muscle identified in the session name.
+- Watch the muscles on the avatar while viewing each session.",The muscle specified in the session name should be the only muscle that lights up while viewing the session.
+191,EULA is Dsplayed First Run,"'-Uninstall the app from mobile device
+-install the version of the app under test
+-Run the app by tapping on app Icon
+-observe the app ui",The EULA should be displayed on top of the splash screen
+192,EULA Disagree,"-Uninstall the app from mobile device
+-Install the version of the app under test
+-Run the app by tapping on the ap icon
+-When EULA is displayed click ""I Dissagree"" 
+-Restart the app by tapping its icon","The app should close when ""I Disagree"" it tapped.  When reopened the EULA should be displayed again."
+193,EULA Agree,"-Uninstall the app from mobile device
+-Install the version of the app under test
+-Run the app by tapping on the ap icon
+-When EULA is displayed click ""I Agree""","When ""I Agree"" it tapped the Intro page should appear and app can be used as normal."
+194,License Key Popup Reminder Yes,"Uninstall the app from mobile device
+-Install the version of the app under test
+-Run the app by tapping on the ap icon
+-When EULA is displayed click ""I Agree""
+-Click continue on the Intro video Page to bring up the dashboard
+-Click to approve any privileges requested and wait on the dashboard page for a few minutes.
+-A when enter license key popup reminder is shown click yes to enter license key now","After waiting on the dashboard page, a prompt should be presented asking to enter a license key.
+After clicking yes to enter a license key the License page should be brought up and a valid license should be accepted. "
+195,License Key Popup Reminder No,"Uninstall the app from mobile device
+-Install the version of the app under test
+-Run the app by tapping on the ap icon
+-When EULA is displayed click ""I Agree""
+-Click continue on the Intro video Page to bring up the dashboard
+-Click to approve any privileges requested and wait on the dashboard page for a few minutes.
+-A when enter license key popup reminder is shown click no and do not enter a license.  
+-Click on the main buttons on the dashboard page
+-Click on Edit Coach's Profile and New Athlete from the menu on dashboard page","After waiting on the dashboard page, a prompt should be presented asking to enter a license key.
+After clicking no to enter a license key the prompt should go away the dashboard should be displayed.  None of the main buttons (Last Session, Record session, view sessions, or Metrics) or menu items should allow the user to advance to those pages.  Each time one is clicked on a message stating a license key is required should be displayed."
+196,Invalid License Key Version 1,"- Uninstall the app, then reinstall from scratch
+- Go to the license page either via popup reminder or via the Settings Page
+- Make note of the Impact ID in the box
+- Get a License key with version 1 for a random Impact ID that isn't the same as the impact ID in the box.
+- Enter the license key
+- Verify license key is not accepted when tapping ""accept Key"" button.",When Accept Key is pressed the user should be alerted that the key entered is invalid.
+197,Invalid License Key Version 2,"- Uninstall the app, then reinstall from scratch
+- Go to the license page either via popup reminder or via the Settings Page
+- Make note of the Impact ID in the box
+- Get a License key with version 2 for a random Impact ID that isn't the same as the impact ID in the box.
+- Enter the license key
+- Modify one of the alpha numeric characters in the key
+- Verify license key is not accepted when tapping ""accept Key"" button.",When Accept Key is pressed the user should be alerted that the key entered is invalid.
+198,About Reset Default Settings,"- Open the app
+- Accept EULA, and all permission prompts, that haven't been previously accepted
+- Enter a valid license key
+- Go to the About Page via the menu on the Dashboard
+- tap the version text in upper left 5 times to get into developer mode
+- In the menu that becomes visible in developer mode select  Restore Default Settings
+- Exit the app from the dashboard menu
+- Reopen the app by tapping on its icon.
+- navigate to the dashboard","The EULA should be displayed on top of the splash screen as though it was never accepted.
+Also the previously entered License key should no longer be in the app.
+Once EULA accepted and License key has been entered the app should work as normal."
+199,Default Settings Sessions,"'- Uninstall and then Do a clean install of the app
+- accept EULA and any permissions pop ups.
+- Navigate to the settings page from the dashboard menu
+- observe the sessions settings section.","Export with Video should be off
+Enhanced Samples should be on.
+Moving average should be on if its visible but should not be modifyable
+The score style should be Rounded Circle
+
+
+
+
+Show Score Scale for View Sessions should be off"
+200,Default Settings Device,"'- Uninstall and then Do a clean install of the app
+- accept EULA and any permissions pop ups.
+- Navigate to the settings page from the dashboard menu
+- observe the device settings section.","Allow Skip Pairing should be off.
+Sensor Config should be set to single garment if its visible."
+201,Settings Export With Video Toggle,"- If not sessions are recorded, record a session with the app via Dashboard->Record Session->etc
+- Navigate to Settings Page via the Dashboard menu
+- Verify the Export with Video toggle switch is off (modify and tap save if necessary)
+- Navigate back to Dashboard then tap the View Sessions button
+- Select a session to view to get to the View Session Page
+- From the View Session Page tap the Export Full Session menu option
+- Select a location and file name with a .zip extension and location for the session to export
+- copy the exported session file to PC or anywhere you can look at the contents of a zip file.
+- view the contents of the exported session zip file
+
+- Repeat the steps above but set the ""Export with Video"" toggle to on.",The session with Export with Video on should have the video file in the zip file and the Session with Export with Video off should not contain the session video.
+202,Settings Enhanced Samples Toggle Dual Garment Config,"- Load the validation DB
+- Select Mookie as the current athlete
+- Navigate to Settings Page via Dashboard Menu
+- Set the Sensor Configuration to Dual Garment if its not already
+- Set the enhanced samples toggle to on if its not already
+- Save the Settings with the Save button
+- From the Dashboard tap View Sessions
+- Select ""Session 20""
+- From the View Session Page take note of the session 20 score with enhanced samples on
+- Navigate back to the Settings page and change the Enhanced Samples toggle to Off
+- Save settings with the Save button
+- View Session 20 again
+- Take note of the session score for session 20 with Enhanced Samples off","- Session 20 score with Enhanced Samples ON should be 65
+    - This can be verified by Exporting the session and looking in ""Mookie_Session_20_top_enh.csv""  and ""Mookie_Session_20_bottom_enh.csv"".  In these files get the top sample for each sensor and average them.
+
+- Session 20 score with Enhanced Samples OFF should be 74
+    - This can be verified by Exporting the session and looking in ""Mookie_Session_20_top.csv""  and ""Mookie_Session_20_bottom.csv"".  In these files get the top sample for each sensor and average them"
+203,Settings Enhanced Samples Toggle Single Garment Config,"- Load the validation DB
+- Select Nealster as the current athlete
+- Navigate to Settings Page via Dashboard Menu
+- Set the Sensor Configuration to Single Garment if its not already
+- Set the enhanced samples toggle to on if its not already
+- Save the Settings with the Save button
+- From the Dashboard tap View Sessions
+- Select session named ""orig all muscles cfg 2""
+- From the View Session Page take note of the session score with enhanced samples on
+- Navigate back to the Settings page and change the Enhanced Samples toggle to Off
+- Save settings with the Save button
+- View the same session again
+- Take note of the session score with Enhanced Samples off","- Session score with Enhanced Samples ON should be 69
+    - This can be verified by Exporting the session and looking in ""Nealster_all_muscles_cfg_2_top_enh.csv""  and ""Nealster_all_muscles_cfg_2_bottom_enh.csv"".  In these files get the top sample for each sensor and average them.
+
+- Session score with Enhanced Samples OFF should also be 69
+    - This can be verified by Exporting the session and looking in ""Nealster_all_muscles_cfg_2_top.csv""  and ""Nealster_all_muscles_cfg_2_bottom.csv"".  In these files get the top sample for each sensor and average them
+"
+204,Session List Scores Dual Garment Config,"'- Load the validation DB
+- select Mookie as the current athlete
+- Navigate to settings page via dashboard menu
+- Set the Sensor configuration to Dual Garment if its not already
+- Set the enhanced samples toggle to on if its not already
+- Save the settings With the Save button
+- from the dashboard tap View sessions
+- Take Note of all the Session scores in the list.
+- tap on each Session in the list and View it, Take Note of the score in the View Session page",All session scores in the list should match the session scores in the View Session Page
+205,Session List Scores Single Garment Config,"'- Load the validation DB
+- select Cfg2HitTest as the current athlete
+- Navigate to settings page via dashboard menu
+- Set the Sensor configuration to Single Garment if its not already
+- Set the enhanced samples toggle to on if its not already
+- Save the settings With the Save button
+- from the dashboard tap View sessions
+- Take Note of all the Session scores in the list.
+- tap on each Session in the list and View it, Take Note of the score in the View Session page",All session scores in the list should match the session scores in the View Session Page
+206,Session Length in Session List,"- Load the validation DB
+- Select Mookie as the current athlete
+- Navigate to Settings Page via Dashboard Menu
+- Set the Sensor Configuration to Dual Garment if its not already
+- Set the enhanced samples toggle to on if its not already
+- Make sure Export with Video toggle is ON
+- Save the Settings with the Save button
+- From the Dashboard tap View Sessions
+- Note the length of the session named ""Session 20"" in the list
+- Select ""Session 20"" to go to the view session page
+- Select Export Full Session from the menu in the view session page
+- unzip the session zip file
+- and open the movie file in a movie viewer, note the length of the session in the viewer.  Or if no movie viewer available right click to get the properties of the file in the windows exporer and get the movie length there.","The movie length displayed in the session list should match the movie length in movie viewer or properties.
+
+For Session 20 the length should be 3 seconds."
+207,Settings Show Score Scale for View Sessions,"- Load the validation DB
+- Select Mookie as the current athlete
+- Navigate to Settings Page via Dashboard Menu
+- Set the Sensor Configuration to Dual Garment if its not already
+- Set the Show Score Scale for View Sessions Toggle to ON
+- Save Settings
+- From dashboard select View Sessions.  
+- Select Session 20
+- Note if the score scale is visible.
+- Navigate back to the Settings and turn the Show Score Scale for View Sessions Toggle OFF
+- Save Settings.
+- View Session 20 again
+- Note if the score scale is visible","The score scale should be visible in the View Sessions page when the Show Score Scale for View Sessions Toggle is set to ON
+
+The score scale should NOT be visible in the View Sessions page when the Show Score Scale for View Sessions Toggle is set to OFF"
+208,Settings Score Visualization,"- Load the validation DB
+- Select Mookie as the current athlete
+- Navigate to Settings Page via Dashboard Menu
+- Set the Sensor Configuration to Dual Garment if its not already
+- Tap on the Score Style graphic changing to a different one.
+- Save Settings
+- From the dashboard tap view session
+- Note the score style in the list.
+- Tap on Session 20 
+- Note the score style in the View Session Page
+
+- Repeat for each score style (eventually tapping on the score style will wrap back to the first style)",The Score styles in the Session list and in the View Session Page should match what was saved in the settings.
+209,Dev Mode Load Demo DB,"1. Start at Dashboard Page
+2. Select About from menu to open About Page
+3. Turn on developer mode if its not already on by tapping on detailed version number 5 times
+4. Select the menu item that corresponds to the title of this test
+","The demo database should be loaded.  Verify that by navigating to the dashboard and selecting an athlete.  The list of athletes should include:
+Mookie Betts, Robert Cooksey, Lou Gehrig, Lefty Grove, Mickey Mantel, Jackie Robinson, Babe Ruth, Neal Smith, Bruce Stimson, and Sam Taylor.  Its ok if others exist too.
+The following athletes should have sessions:
+Mookie Betts, Mickey Mantel, Sam Taylor"
+210,Dev Mode Save and Restore Current DB,"1. Start at Dashboard Page with more than one athlete that each have more than one session
+2. Select About from menu to open About Page
+3. Turn on developer mode if its not already on by tapping on detailed version number 5 times
+4. Select the Save Current DB menu item
+5. Select the Clear DB menu item
+6. Verify that the database is cleared and that there are no athletes by navigating to the dashboard
+7. Go back to the About Page 
+8. Select Restore Current DB from the menu
+",The atheltes and sessions that were originally in the database at the point of saving the DB should be restored after Restoring the DB.
+211,Dev Mode Clear DB,"1. Start at Dashboard Page with some athletes, coaches and sessions.
+2. Select About from menu to open About Page
+3. Turn on developer mode if its not already on by tapping on detailed version number 5 times
+4. Select the menu item that corresponds to the title of this test
+","There should be no athletes, sessions or coach info after clearing the database."
+212,Dev Mode Delete All Athletes,"1. Start at Dashboard Page with more than one athlete and more than one session
+2. Select About from menu to open About Page
+3. Turn on developer mode if its not already on by tapping on detailed version number 5 times
+4. Select the menu item that corresponds to the title of this test
+",All athletes should be deleted.  To verify this tap on select athlete from the dashboard page menu.
+213,Dev Mode Browse Files,"1. Start at Dashboard Page
+2. Select About from menu to open About Page
+3. Turn on developer mode if its not already on by tapping on detailed version number 5 times
+4. Select the menu item that corresponds to the title of this test
+",A popup file browser should be shown.  directories should able to be navigated to but file content may not be viewable.
+214,Dev Mode Developer Settings Page,"1. Turn on developer mode via about page clicking on the detailed version number multiple times
+2. Navigate to Dashboard Page
+3. Navigate to Setting page via the gear icon on title bar of the page
+4. Click on the developer gear icon on the title bar of the Settings Page","The developer settings page should open and should have the ability to:
+- edit and reset default calibration
+- edit and reset calibration multipliers
+- turn on/off calibration after pairing
+- Force calibration to defaults
+- Set the number of samples for the calibration moving average
+- enable/disable calibration multipliers"
+215,Dev Mode Edit Athlete Calibration,"1. Turn on developer mode via about page clicking on the detailed version number multiple times
+2. Navigate to Dashboard Page
+3. Edit an athlete that has previously calibrated by long clicking on the athletes name from dashboard
+4. Click on View Calibration button to see the athlete's current calibration
+5. The view calibration popup will have an option to edit that calibration (if in dev mode)
+6. Click the option to edit the athletes calibration
+7. Change some of the calibration values and save.  Take note of the values you changed
+8. Exit the app via the Exit App on dashboard menu
+9. Open the app and view the same athlete's calibration values.  look at the values changed in previous steps.",The calibration for the athlete that was being viewed should be displayed in an editable page.  Changing the values and saving should result in the new values being displayed the next time the athletes calibration is viewed.
+216,Disconnect Whilie Calibrating,"1. Start at dashboard page with an athlete selected and cores in  top and bottom garaments
+2. Click the Record Session button and go through the pairing process.  
+3. On the device test page select Calibrate from the menu.
+4. Start calibrating by tapping the Start button.
+5. Move the garment out of range of the tablet.",The user should be presented with a message letting explaining that the connection to the core was lost and how to proceed.
+217,Max Athletes Stress Test,"1. Load a session or create a new session with a large amount of athletes (1000+)
+2. Try to add another athlete and test general app performance. (No freezes, slow loading, etc.)
+3. Go back to the previous athlete and record a new session. You should be able to do this without encountering any errors or warnings.",The software should be able to handle a varied amount of athlete data with consistent performance.
+218,Can see the biometric authentication in settings,"1. Ensure the Android device supports Biometric authentication.
+2. On dashboard page, click on gear icon (Settings)
+3. Scroll down to section: Authentication Settings",Authentication Settings section must be showed
+219,Verify the biometric authentication,"1. On dashboard page, click on gear icon (Settings)
+2. Scroll down to section: Authentication Settings
+3. Toggle the switch to On and click Save
+4. Kill the app
+5. Reopen the App","Expect the device authentication to be showed. User must authentication with their fingerprint, or PIN (if enabled)"
+220,Terminate the app when user cancels in the authentication prompt,"1. Ensure the authentication is enabled.
+2. Relaunch the app
+3. Authentication screen shows to ask user authenticate
+4. Click on Cancel (or Back) button",Expect the app will be terminated due to user refuse to authenticate
+221,Video and Mask Are Properly Aligned,"1. Open the app
+2. Accept Eula",Video mask aligns perfectly with the video frame without clipping.
+222,Text and Figure Scale with Screen Size,"1. Open the app
+2. Accept Eula",Text and figures resize proportionally and remain readable on all screen sizes.
+223,Mute Button Positioned at Top-Right Corner,"1. Open the app
+2. Accept Eula",Mute button appears at the top-right without obstructing UI elements.
+224,UI Renders Correctly on Small Screens,"1. Open the app
+2. Accept Eula",All UI elements display fully without overlap or cut-off on small devices.
+225,UI Renders Correctly on Large Screens,"1. Open the app
+2. Accept Eula",UI scales appropriately and uses available space effectively on tablets.
+226,Display correct start date and end date,"1. Open the app
+2. Select the athlete has sessions or record some sessions
+3. Open View sessions page",Start date and end date display the first and last date for all sessions of current athlete
+227,Start date and end date are in a row,"1. Open the app
+2. Select the athlete has sessions or record some sessions
+3. Open View sessions page",Start date and end date buttons display with same size and spacing
+228,Sessions show correct with the duration,"1. Open the app
+2. Select the athlete has sessions of many days
+3. Open View sessions page
+4. Select start date or end date or both in the middle of days",Sessions display correct between start date and end date
+229,Verify Name Labels on Select/Edit Athlete,"1. Make sure you have a physical cell device (Around a 6 inch screen or lower), or follow AVD Emulator in README.md
+2. Go to New Athlete, and create an athlete with 30 characters in each name slot.
+3. Go to Edit or Select Athlete and scroll down to the athlete you just created.","The first and last name and nicknames should be on one line each, and the text should shrink dynamically to allow for this."
+
+
+230,Landscape Record On,"1. Open the app
+2. Select a current athlete
+3. Navigate to the Settings Page
+4. Turn ON the Landscape Record toggle switch in the Sessions Settings section and tap the Save button.
+5. From the Dashboard Page select record session. 
+6. Pair devices on the Device Pairing Page. then tap Start Device Test button.
+7. From the Device Testing Page tap the Record Session button.
+8. The Record Session page should open.
+9. Record a session and save it.  Use Bluetooth EMG recording, do not use simulated data when recording.
+10. Navigate back to dashboard page.","The record session Page should be rotated in landscape mode. And you should be able to record a session with the start record button as normal.  While recording the avatar colors should reflect the EMG activity in the garment.  The camera preview as well as both avatars and the HR and RR should be visible in this mode.  
+
+
+When leaving the Record Session Page the app should switch back to portrait mode."
+231,Landscape Record Off,"1. Open the app
+2. Select a current athlete
+3. Navigate to the Settings Page
+4. Turn OFF the Landscape Record toggle switch in the Sessions Settings section and tap the Save button.
+5. From the Dashboard Page select record session. 
+6. Pair devices on the Device Pairing Page. then tap Start Device Test button.
+7. From the Device Testing Page tap the Record Session button.
+8. The Record Session page should open.
+9. Record a session and save it.  Use Bluetooth EMG recording, do not use simulated data when recording.
+10. Navigate to the dashboard page.","The record session Page should be in portrait mode. And you should be able to record a session with the start record button as normal.  The camera preview as well as both avatars and the HR and RR should be visible in this mode.
+
+When leaving the record session page the app should stay in portrait mode."
+232,View Landscape Session,"1. Open the app and record and save a session in landscape mode per the instructions in the test named 'Landscape Record ON'
+2. Navigate to the Dashboard and select view sessions
+3. In the session list pick the session recorded in landscape mode.
+4. Play the session by tapping the play button",The session should be viewable the same as a portrait session.  While playing the video should play and the avatar should be updated with the muscle colors representing sensor values.
+233,View Portrait Session,"1. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record OFF'
+2. Navigate to the Dashboard and select view sessions
+3. In the session list pick the session recorded in portrait  mode.
+4. Play the session by tapping the play button",The session should be viewable the same as a landscape session.  While playing the video should play and the avatar should be updated with the muscle colors representing sensor values.
+234,Pair Page after Screen Orientation Change,"1. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record ON'.  In the pairing page make note of all the information for each core device (ie is it in pants or shirt, what is the BT and FW version, device ID, etc)
+2. After navigating to the Dashboard tap the ""Record Session"" button as though you were going to record a new session.
+3. When the Pairing Page appears, verify that the information for each core device matches what was noted in step 1.
+",The information for each core device should be maintained the second time the pairing page is opened after the session was recorded.
+235,Landscape and Protrait Sessions,"1. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record ON'.
+2. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record OFF'.  Do not disconnect the core devices they should remain connected from step 1
+3. Open the app and record and save a session in portrait mode per the instructions in the test named 'Landscape Record ON'.  Do not disconnect the core devices they should remain connected from step 1.
+4. Navigate to the View Sessions Page for each of the recorded sessions.",Each of the three sessions should be recorded and while recording avatars should reflect sensor data.  When viewing the sessions the video and avatars should play back and match what was visible while they were recorded.
+236,Max of Session select on Metrics page,"1. Tap on  'Metrics' button on Dashboard page
+2. Select more than 30 sessions",An error alert message should be displayed when the user taps on the 31st session. 
+237,Metrics Page- Session Scores chart (only on session),"1. Tap on  'Metrics' button on Dashboard page
+2. Select a session on Session list
+3. Tap on 'Submit' button","On the Session Scores chart:
+1. It should show line chart
+2. The session score must match the exact value displayed on the chart.
+3. The chart should display the date labels on the X-axis at all times. Each plotted point on the line must correspond to the total number of sessions for that specific date."
+238,Metrics Page- Session Scores chart (many sessions),"1. Tap on  'Metrics' button on Dashboard page
+2. Select many sessions on Session list
+3. Tap on 'Submit' button","On the Session Scores chart:
+1. It should show line chart
+2. The session score must match the exact value displayed on the chart.
+3. The chart should display the date labels on the X-axis at all times. Each plotted point on the line must correspond to the total number of sessions for that specific date.
+4. The data points on the chart should be connected by a straight line.
+5. The area under the line chart should be shaded with a light green color."
+239,Metric Page- Session Scrores- detail Session of date chart ,"1. Tap on  'Metrics' button on Dashboard page
+2. Select more than two sessions (with the same date or different dates) from the Session List.
+3. Tap on 'Submit' button
+4. On the Session Scores chart, user tap on a point","Display detail Session of date chart popup:
+1. Title of popup 'Session on <date>'
+2. It should show line chart
+3. Show all session selected of date
+4. The session score must match the exact value displayed on the chart.
+5. The X-axis should display the time and session name.
+6. The data points on the chart should be connected by a straight line.
+7. The area under the line chart should be shaded with a light green color.
+8. 'OK' button display right bottom of popup"
+240,Metrics Page- Heart Rate chart ,"
+
+
+Pre-condition:
+1. Go to 'View Session' page
+2. Tap on a seesion
+3. Tap on 3 dot icon and select 'Export Full Session'
+
+Steps:
+1. Tap on  'Metrics' button on Dashboard page
+2. Select a session on Session list
+3. Tap on 'Submit' button","On the Session Scores chart:
+1. It should show line chart
+2. Compare CSV data with chart; both top and bottom csv files so you need to get the max value from two files to match with the chart.
+3. The chart should display the date labels on the X-axis at all times. Each plotted point on the line must correspond to the total number of sessions for that specific date."
+241,Metrics Page- Heart Rate chart  (many sessions),"1. Tap on  'Metrics' button on Dashboard page
+2. Select many sessions on Session list
+3. Tap on 'Submit' button","On the Session Scores chart:
+1. It should show line chart
+2. Compare CSV data with chart; both top and bottom csv files so you need to get the max value from two files to match with the chart.
+3. The chart should display the date labels on the X-axis at all times. Each plotted point on the line must correspond to the total number of sessions for that specific date.
+4. The data points on the chart should be connected by a straight line.
+5. The area under the line chart should be shaded with a light green color."
+242,Metric Page- Heart Rate chart - detail Session of date chart ,"1. Tap on  'Metrics' button on Dashboard page
+2. Select more than two sessions (with the same date or different dates) from the Session List.
+3. Tap on 'Submit' button
+4. On the Session Scores chart, user tap on a point","Display detail Session of date chart popup:
+1. Title of popup 'Session on <date>'
+2. It should show line chart
+3. Show all session selected of date
+4. The session score must match the exact value displayed on the chart.
+5. The X-axis should display the time and session name.
+6. The data points on the chart should be connected by a straight line.
+7. The area under the line chart should be shaded with a light green color.
+8. 'OK' button display right bottom of popup"
+243,Metrics Page- Respiratory Rate chart ,"
+
+
+Pre-condition:
+1. Go to 'View Session' page
+2. Tap on a seesion
+3. Tap on 3 dot icon and select 'Export Full Session'
+
+Steps:
+1. Tap on  'Metrics' button on Dashboard page
+2. Select a session on Session list
+3. Tap on 'Submit' button","On the Session Scores chart:
+1. It should show line chart
+2. Compare CSV data with chart; both top and bottom csv files so you need to get the max value from two files to match with the chart.
+3. The chart should display the date labels on the X-axis at all times. Each plotted point on the line must correspond to the total number of sessions for that specific date."
+244,Metrics Page- Respiratory Rate chart   (many sessions),"1. Tap on  'Metrics' button on Dashboard page
+2. Select many sessions on Session list
+3. Tap on 'Submit' button","On the Session Scores chart:
+1. It should show line chart
+2. Compare CSV data with chart; both top and bottom csv files so you need to get the max value from two files to match with the chart.
+3. The chart should display the date labels on the X-axis at all times. Each plotted point on the line must correspond to the total number of sessions for that specific date.
+4. The data points on the chart should be connected by a straight line.
+5. The area under the line chart should be shaded with a light green color."
+245,Metric Page- Respiratory Rate chart - detail Session of date chart ,"1. Tap on  'Metrics' button on Dashboard page
+2. Select more than two sessions (with the same date or different dates) from the Session List.
+3. Tap on 'Submit' button
+4. On the Session Scores chart, user tap on a point","Display detail Session of date chart popup:
+1. Title of popup 'Session on <date>'
+2. It should show line chart
+3. Show all session selected of date
+4. The session score must match the exact value displayed on the chart.
+5. The X-axis should display the time and session name.
+6. The data points on the chart should be connected by a straight line.
+7. The area under the line chart should be shaded with a light green color.
+8. 'OK' button display right bottom of popup"
+246,Metrics Page- Muscle Activation chart ,"
+
+
+Pre-condition:
+1. Go to 'View Session' page
+2. Tap on a seesion
+3. Tap on 3 dot icon and select 'Export Full Session'
+
+Steps:
+1. Tap on  'Metrics' button on Dashboard page
+2. Select a session on Session list
+3. Tap on 'Submit' button","On the Session Scores chart:
+1. It should show line chart
+2. Compare CSV data with chart; both top and bottom csv files so you need to get the max value from two files to match with the chart.
+3. The chart should display the date labels on the X-axis at all times. Each plotted point on the line must correspond to the total number of sessions for that specific date."
+247,Metrics Page- Muscle Activation chart  (many sessions),"1. Tap on  'Metrics' button on Dashboard page
+2. Select many sessions on Session list
+3. Tap on 'Submit' button","On the Session Scores chart:
+1. It should show line chart
+2. Compare CSV data with chart; both top and bottom csv files so you need to get the max value from two files to match with the chart.
+3. The chart should display the date labels on the X-axis at all times. Each plotted point on the line must correspond to the total number of sessions for that specific date.
+4. The data points on the chart should be connected by a straight line.
+5. The area under the line chart should be shaded with a light green color."
+248,Metric Page- Muscle Activation chart - detail Session of date chart ,"1. Tap on  'Metrics' button on Dashboard page
+2. Select more than two sessions (with the same date or different dates) from the Session List.
+3. Tap on 'Submit' button
+4. On the Session Scores chart, user tap on a point","Display detail Session of date chart popup:
+1. Title of popup 'Session on <date>'
+2. It should show line chart
+3. Show all session selected of date
+4. The session score must match the exact value displayed on the chart.
+5. The X-axis should display the time and session name.
+6. The data points on the chart should be connected by a straight line.
+7. The area under the line chart should be shaded with a light green color.
+8. 'OK' button display right bottom of popup"
+249,Test Resizing on License Page,"1. Make sure you have a physical cell device (Around a 6 inch screen or lower is preferred), or follow AVD Emulator in README.md (4 in emulator works for this case). 
+2. Go to Settings->License Settings.
+3. Enter random characters in the license key here text box. The text box should allow you to put as many characters as you want.
+4. When the text shrinks 2-3 times, delete some of the characters. You should notice that the text resizes based on the amount of characters.",The textbox should resize when the text reaches the X button on the right side. The text should also resize if you were to delete characters.
+

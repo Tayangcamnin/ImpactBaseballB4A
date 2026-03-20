@@ -186,12 +186,38 @@ Private Sub B4XPage_Disappear
 	UpdateAvatarTimer.Enabled = False
 End Sub
 
+
+' The user tapped the Record Session button.
 Private Sub DevTestPageRecordButton_Click
 	
-	' NPS TODO set the calibration values here
-	
-	
-	B4XPages.ShowPage(PageConsts.RECORD_SESSION_PAGE_ID)
+	If (AppVars.SettingsGetLandscapeRecordSession) Then
+		' The setting to record sessions in landscape mode is on
+		' so we may need to set the phone to landscape.  
+		If (UiHelper.PhoneIsPortrait) Then
+			' phone is portrait but user wants landscape so set it.
+			' This will automatically close all pages and open the 
+			' main page (dashboard page). that page will need to detect 
+			' that we want it to open the record session page
+			Dim DashboardPage As B4XMainPage = B4XPages.GetPage(PageConsts.DASHBOARD_PAGE_ID)
+			DashboardPage.ForceOpenRecordSession
+			UiHelper.PhoneSetToLandscape
+		Else
+			B4XPages.ShowPage(PageConsts.RECORD_SESSION_PAGE_ID)
+		End If
+	Else
+		If (UiHelper.PhoneIsLandScape) Then
+			' phone is landscape but user wants portrait so set it.
+			' This will automatically close all pages and open the
+			' main page (dashboard page). that page will need to detect
+			' that we want it to open the record session page
+			Dim DashboardPage As B4XMainPage = B4XPages.GetPage(PageConsts.DASHBOARD_PAGE_ID)
+			DashboardPage.ForceOpenRecordSession
+			UiHelper.PhoneSetToPortrait
+		Else
+			B4XPages.ShowPage(PageConsts.RECORD_SESSION_PAGE_ID)
+		End If
+	End If
+
 End Sub
 
 

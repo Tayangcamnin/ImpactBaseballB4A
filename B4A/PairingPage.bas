@@ -254,6 +254,7 @@ Private Sub StartStateScanDev1
 	Else 
 		' already connected to dev 1 change status
 		UpdateStatus(PAIR_STATE_CONNECTED_DEV_1)
+		Dev1B4XImageView.Bitmap = CoreImageConnected
 		StartStateScanDev2
 	End If
 End Sub
@@ -660,13 +661,23 @@ Private Sub B4XPage_Appear
 	
 	CalibrationHelper.SetupAppCalibMap(AppSensorCalibMap)
 	
+	If (CI_CoreInterface.IsDev1Connected) Then
+		Dev1DisconnectLabelEnable(True)
+		UpdateDev1UiInfo
+	End If
+	If (CI_CoreInterface.IsDev2Connected) Then
+		Dev2DisconnectLabelEnable(True)
+		UpdateDev2UiInfo
+	End If
+
 	If (Not(CI_CoreInterface.IsDev1Connected)) Or (Not(CI_CoreInterface.IsDev2Connected)) Then
 		AddToStatusContent("One or more devices not yet connected")
 		StartStateScanDev1
 		StartTestButtonEnable(False)
 	Else
 		' both devices connected
-		StartTestButtonEnable(True)
+		StartStateScanDev1
+		'StartTestButtonEnable(True)
 	End If
 	UpdateDev1Status
 	UpdateDev2Status
@@ -908,6 +919,57 @@ Sub Manager2_Connected (services As List)
 End Sub
 
 
+' Updates the UI info to reflect the current status of device 1
+Private Sub UpdateDev1UiInfo
+	Dev1HwVer = CI_CoreInterface.GetHwVerDev1
+	Dev1FwVer = CI_CoreInterface.GetFwVerDev1
+	Dev1BtVer = CI_CoreInterface.GetBtVerDev1
+	Dim Dev1BatteryPercent As Int = CI_CoreInterface.GetBatLevelPercentDev1
+	If ((Dev1BatteryPercent < 0) Or (Dev1BatteryPercent > 100)) Then
+		Dev1BatLevel = "?? " & "%"
+	Else
+		Dev1BatLevel = Dev1BatteryPercent & "%"
+	End If
+	If (CI_CoreInterface.IsDev1Pants) Then
+		Dev1IsIn = "Pants"
+	Else If (CI_CoreInterface.IsDev1Shirt) Then
+		Dev1IsIn = "Shirt"
+	Else If (CI_CoreInterface.IsDev1Charging) Then
+		Dev1IsIn = "Charger"
+	End If
+
+	If ( (Not(Dev1Reported)) And _
+		(Dev1HwVer.Length > 0 And Dev1FwVer.Length>0 And Dev1BtVer.Length>0 And Dev1IsIn.Length>0 And Dev1BatLevel.Length>0) ) Then
+		AddToStatusContent("Core 1 is in " & Dev1IsIn)
+		AddToStatusContent("Core 1 HW Ver: " & Dev1HwVer)
+		AddToStatusContent("Core 1 FW Ver: " & Dev1FwVer)
+		AddToStatusContent("Core 1 BT Ver: " & Dev1BtVer)
+		AddToStatusContent("Core 1 Battery: " & Dev1BatLevel)
+		Dev1Reported = True
+		ImpLog.LogInfo("PairingPage, *Core 1* info: " & Dev1IsIn & ", HW Ver: " & Dev1HwVer & ", FW Ver: " & Dev1FwVer & ", BT Ver: " & Dev1BtVer & ", Bat Level: " & Dev1BatLevel)
+
+		If (Not(Dev1FwVer == EXPECTED_FW_VER)) Then
+			ImpLog.LogWarn("PairingPage, Core 1 has unexpected FW ver: " & Dev1FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
+			ImpToast.ShowWarning(Root, "Core 1 may need FW upgrade.")
+		End If
+		Dim BatteryPercentWarnLevel As Int = AppVars.SettingsGetBatteryLevelWarn
+		If (Dev1BatteryPercent < BatteryPercentWarnLevel) Then
+			ImpToast.ShowWarning(Root, "Core 1 battery is low (" & Dev1BatLevel & "), charge soon.")
+		End If
+		
+		Dim FileName As String = GetBatLevelImageFileName(Dev1BatteryPercent)
+		If (FileName.Length > 0) Then
+			Dim LevelBitmap As Bitmap = xui.LoadBitmapResize(File.DirAssets, FileName, Dev1BatLevelB4XImageView.mBase.Width, Dev1BatLevelB4XImageView.mBase.Height, True)
+			Dev1BatLevelB4XImageView.Bitmap = LevelBitmap
+			Dev1BatLevelB4XImageView.mBase.Visible = True
+		Else
+			Dev1BatLevelB4XImageView.mBase.Visible = False
+		End If
+	End If
+
+	UpdateDev1Status
+End Sub
+
 Public Sub Manager1_DataAvailable (ServiceId As String, Characteristics As Map)
 	CI_CoreInterface.Manager1_DataAvailable(ServiceId, Characteristics)
 	Dev1HwVer = CI_CoreInterface.GetHwVerDev1
@@ -999,6 +1061,59 @@ Private Sub GetBatLevelImageFileName(BatteryPercent As Int) As String
 	Else
 		Return ""
 	End If
+End Sub
+
+' Updates the UI info to reflect the current status of device 2
+Private Sub UpdateDev2UiInfo
+	Dev2HwVer = CI_CoreInterface.GetHwVerDev2
+	Dev2FwVer = CI_CoreInterface.GetFwVerDev2
+	Dev2BtVer = CI_CoreInterface.GetBtVerDev2
+	
+	Dim Dev2BatteryPercent As Int = CI_CoreInterface.GetBatLevelPercentDev2
+	If ((Dev2BatteryPercent < 0) Or (Dev2BatteryPercent > 100)) Then
+		Dev2BatLevel = "?? " & "%"
+	Else
+		Dev2BatLevel = Dev2BatteryPercent & "%"
+	End If
+	
+	If (CI_CoreInterface.IsDev2Pants) Then
+		Dev2IsIn = "Pants"
+	Else If (CI_CoreInterface.IsDev2Shirt) Then
+		Dev2IsIn = "Shirt"
+	Else If (CI_CoreInterface.IsDev2Charging) Then
+		Dev2IsIn = "Charger"
+	End If
+	
+	If ( (Not(Dev2Reported)) And _
+		(Dev2HwVer.Length > 0 And Dev2FwVer.Length>0 And Dev2BtVer.Length>0 And Dev2IsIn.Length>0 And Dev2BatLevel.Length>0) ) Then
+		AddToStatusContent("Core 2 is in " & Dev2IsIn)
+		AddToStatusContent("Core 2 HW Ver: " & Dev2HwVer)
+		AddToStatusContent("Core 2 FW Ver: " & Dev2FwVer)
+		AddToStatusContent("Core 2 BT Ver: " & Dev2BtVer)
+		AddToStatusContent("Core 2 Battery: " & Dev2BatLevel)
+		Dev2Reported = True
+		ImpLog.LogInfo("PairingPage, *Core 2* info: " & Dev2IsIn & ", HW Ver: " & Dev2HwVer & ", FW Ver: " & Dev2FwVer & ", BT Ver: " & Dev2BtVer & ", Bat Level: " & Dev2BatLevel)
+		If (Not(Dev2FwVer == EXPECTED_FW_VER)) Then
+			ImpLog.LogWarn("PairingPage, Core 2 has unexpected FW ver: " & Dev2FwVer & " was expecting FW ver: " & EXPECTED_FW_VER)
+			ImpToast.ShowWarning(Root, "Core 2 may need FW upgrade.")
+		End If
+
+		Dim BatteryPercentWarnLevel As Int = AppVars.SettingsGetBatteryLevelWarn
+		If (Dev2BatteryPercent < BatteryPercentWarnLevel) Then
+			ImpToast.ShowWarning(Root, "Core 2 battery is low (" & Dev2BatLevel & "), charge soon.")
+		End If
+
+		Dim FileName As String = GetBatLevelImageFileName(Dev2BatteryPercent)
+		If (FileName.Length > 0) Then
+			Dim LevelBitmap As Bitmap = xui.LoadBitmapResize(File.DirAssets, FileName, Dev2BatLevelB4XImageView.mBase.Width, Dev2BatLevelB4XImageView.mBase.Height, True)
+			Dev2BatLevelB4XImageView.Bitmap = LevelBitmap
+			Dev2BatLevelB4XImageView.mBase.Visible = True
+		Else
+			Dev2BatLevelB4XImageView.mBase.Visible = False
+		End If
+	End If
+
+	UpdateDev2Status
 End Sub
 
 Public Sub Manager2_DataAvailable (ServiceId As String, Characteristics As Map)

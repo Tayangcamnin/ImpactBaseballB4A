@@ -29,11 +29,13 @@ Sub Class_Globals
 	' for camera2
 	Private TheTaskIndex As Int
 	Private Cam As CamEx2
-	Private RunPerm As RuntimePermissions
 	Private VideoTempDirFullPath As String
 	Private VideoTempFileName As String
-	Private PREVIEW_WIDTH As Int = 1920    ' cam preview width
-	Private PREVIEW_HEIGHT As Int = 1080   ' cam preview height
+	Private PREVIEW_WIDTH_PORTRAIT As Int = 1080    ' cam preview width
+	Private PREVIEW_HEIGHT_PORTRAIT As Int = 1080   ' cam preview height
+	Private PREVIEW_WIDTH_LANDSCAPE As Int = 1080    ' cam preview width
+	Private PREVIEW_HEIGHT_LANDSCAPE As Int = 1080   ' cam preview height
+
 	Private IsRecordingNow As Boolean = False
 	Private RecordingStartTicks As Long
 	Private RecordingTimeoutTicks As Long
@@ -67,6 +69,9 @@ Sub Class_Globals
 	Private HaveDev2Data As Boolean
 
 	Private RecordSessionLogoB4XImageView As B4XImageView 'ignore
+	
+	Type RecordCameraSize(Width As Long, Height As Long)
+	
 End Sub
 
 'You can add more parameters here.
@@ -201,6 +206,243 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 End Sub
 
 
+' given a number of pixels in the X direction will return the 
+' equivalient number of pixels in the Y direction based on the
+' the aspect ratio for a single pixel
+Sub GetEquivalentEquivHeightPixelCount(PixelWidthCount As Double) As Double
+	Dim jo As JavaObject
+	jo = jo.InitializeStatic("android.content.res.Resources").RunMethod("getSystem", Null)
+	Dim dm As JavaObject = jo.RunMethod("getDisplayMetrics", Null)
+    
+	Dim xdpi As Float = dm.GetField("xdpi")
+	Dim ydpi As Float = dm.GetField("ydpi")
+	Dim Multiplier As Double = ydpi / xdpi
+	
+	Return Multiplier * PixelWidthCount
+End Sub
+
+
+
+' Sets up all the controls within the page for portrait operation.
+' Also initialized the camera for the new sized camera panel RecordSessionCameraPanel
+Private Sub SetupUiPortrait
+
+	' Adjust this to show more or less of the camera window
+	' This is where the top of the obscure panel will be
+	Dim DesiredCamBottom As Double = 46%Y 
+
+	'''''' Camera panel
+	RecordSessionCameraPanel.Width = 98%X
+	RecordSessionCameraPanel.Height = GetEquivalentEquivHeightPixelCount(RecordSessionCameraPanel.Width)
+
+	UiHelper.HorizCenterInParent(RecordSessionCameraPanel)
+	RecordSessionCameraPanel.Top = RecordSessionCameraPanel.Left
+	
+	' Camera panel background and round corners
+'	Dim CamPanelDraw As ColorDrawable
+'	CamPanelDraw.Initialize(Colors.Green, AppConsts.DEFAULT_BUTTON_RADIUS)
+'	RecordSessionCameraPanel.Background = CamPanelDraw
+	Cam.Initialize(RecordSessionCameraPanel)
+	
+
+	'''''' obscure camera panel
+'	Dim ObscurePanelDraw As ColorDrawable
+'	ObscurePanelDraw.Initialize(Colors.Blue, 0) ' AppConsts.DEFAULT_BUTTON_RADIUS)
+'	RecordSessionObscureCameraPanel.Background = ObscurePanelDraw
+	RecordSessionObscureCameraPanel.Width = 100%x 'RecordSessionCameraPanel.Width
+	RecordSessionObscureCameraPanel.Top = DesiredCamBottom ' RecordSessionCameraPanel.Height
+	RecordSessionObscureCameraPanel.Height = 100%y - DesiredCamBottom   'RecordSessionCameraPanel.Height
+	RecordSessionObscureCameraPanel.Left = 0
+	
+	' Status panel background and round corners
+	RecordSessionStatusPanel.Width = RecordSessionObscureCameraPanel.Width - _
+	                                 (AppConsts.DEFAULT_CONTROL_SPACING*2) 
+	RecordSessionStatusPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	Dim StatPanelDraw As ColorDrawable
+	StatPanelDraw.Initialize(AppConsts.CORE_IMPACT_GREEN_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	RecordSessionStatusPanel.Background = StatPanelDraw
+	SetupItemsInStatusPanel
+
+
+	'''''' Avatar panel
+	RecordSessionAvitarPanel.Width = RecordSessionStatusPanel.Width
+	RecordSessionAvitarPanel.Height = RecordSessionObscureCameraPanel.Height - RecordSessionStatusPanel.Height - RecordSessionStartStopLabel.Height - (AppConsts.DEFAULT_CONTROL_SPACING*2) 'RecordSessionCameraPanel.Height
+	RecordSessionAvitarPanel.Top = RecordSessionStatusPanel.Height + _
+	                               (AppConsts.DEFAULT_CONTROL_SPACING*2)
+	RecordSessionAvitarPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	'Dim AvatarPanelDraw As ColorDrawable
+	'AvatarPanelDraw.Initialize2(Colors.Cyan, 0, 3, Colors.Black) ' AppConsts.DEFAULT_BUTTON_RADIUS)
+	'RecordSessionAvitarPanel.Background = AvatarPanelDraw
+
+	'''''' Avatar Front Panel
+	RecordSessionFrontAvatarPanel.Top = 0
+	RecordSessionFrontAvatarPanel.Width = RecordSessionAvitarPanel.Width / 2
+	RecordSessionFrontAvatarPanel.Left = 0
+	RecordSessionFrontAvatarPanel.Height = RecordSessionAvitarPanel.Height
+	If (SessFrontAvatar.IsInitialized) Then
+		SessFrontAvatar.EraseAvatar
+		Dim NewFrontAvatar As FrontAvatar
+		NewFrontAvatar.Initialize(RecordSessionFrontAvatarPanel)
+		SessFrontAvatar = NewFrontAvatar
+		SessFrontAvatar.LoadBitmapsAutoScale
+		SessFrontAvatar.DrawWholeAvatar(True)
+	End If
+	
+	'''''' Avatar Back Panel
+	RecordSessionBackAvatarpanel.Top = 0
+	RecordSessionBackAvatarpanel.Width = RecordSessionAvitarPanel.Width / 2
+	RecordSessionBackAvatarpanel.Left = RecordSessionFrontAvatarPanel.Left + RecordSessionFrontAvatarPanel.Width
+	RecordSessionBackAvatarpanel.Height = RecordSessionAvitarPanel.Height
+	If (SessBackAvatar.IsInitialized) Then
+		SessBackAvatar.EraseAvatar
+		Dim NewBackAvatar As BackAvatar
+		NewBackAvatar.Initialize(RecordSessionBackAvatarpanel)
+		SessBackAvatar = NewBackAvatar
+		SessBackAvatar.LoadBitmapsAutoScale
+		SessBackAvatar.DrawWholeAvatar(True)
+	End If
+
+	'''''' Start Stop Label
+	RecordSessionStartStopLabel.Top = RecordSessionAvitarPanel.Top + _
+	                                  RecordSessionAvitarPanel.Height + _
+									  AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionStartStopLabel.Width = RecordSessionStartStopLabel.Height
+	UiHelper.HorizCenterViews(RecordSessionStartStopLabel, Root)
+
+	
+	'''''' Waiting Label
+	RecordSessionWaitingLabel.Height = RecordSessionStartStopLabel.Height
+	UiHelper.HorizCenterViews(RecordSessionWaitingLabel, RecordSessionAvitarPanel)
+	UiHelper.VertPositionViewInRange(RecordSessionWaitingLabel, 0.5, RecordSessionAvitarPanel.Top, _
+	                                 RecordSessionAvitarPanel.Top + RecordSessionAvitarPanel.Height, _
+									 False)
+	Dim WaitingPanelDraw As ColorDrawable
+	WaitingPanelDraw.Initialize2(AppConsts.CORE_IMPACT_GREEN_SEMI_TRANS_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, _
+	                             2, Colors.Black) 
+	RecordSessionWaitingLabel.Background = WaitingPanelDraw
+									 
+
+	'''''' Logo image
+	RecordSessionLogoB4XImageView.mBase.Left = RecordSessionCameraPanel.Left + _
+											   RecordSessionCameraPanel.Width - _
+											   RecordSessionLogoB4XImageView.mBase.Width - _
+											   AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionLogoB4XImageView.mBase.Top = RecordSessionCameraPanel.Top + AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionLogoB4XImageView.mBase.BringToFront
+End Sub
+
+
+' Sets up all the controls within the page for landscape operation.
+' Also initialized the camera for the new sized camera panel RecordSessionCameraPanel
+Private Sub SetupUiLandscape
+
+	Dim HeightWithBottomPad As Int = 100%Y - 20dip ' -20 for bottom nav bar
+
+	'''''' Camera panel
+	RecordSessionCameraPanel.Width = 100%X / 2.0 - (AppConsts.DEFAULT_CONTROL_SPACING * 2)
+	RecordSessionCameraPanel.Height = HeightWithBottomPad
+	RecordSessionCameraPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionCameraPanel.Top = AppConsts.DEFAULT_CONTROL_SPACING
+	
+	' Camera panel background and round corners
+'	Dim CamPanelDraw As ColorDrawable
+'	CamPanelDraw.Initialize(Colors.Green, AppConsts.DEFAULT_BUTTON_RADIUS)
+'	RecordSessionCameraPanel.Background = CamPanelDraw
+	Cam.Initialize(RecordSessionCameraPanel)
+
+	
+
+	'''''' obscure camera panel
+'	Dim ObscurePanelDraw As ColorDrawable
+'	ObscurePanelDraw.Initialize(Colors.Blue, 0) ' AppConsts.DEFAULT_BUTTON_RADIUS)
+'	RecordSessionObscureCameraPanel.Background = ObscurePanelDraw
+	RecordSessionObscureCameraPanel.Width = RecordSessionCameraPanel.Width
+	RecordSessionObscureCameraPanel.Height = HeightWithBottomPad
+	RecordSessionObscureCameraPanel.Top = AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionObscureCameraPanel.Left = RecordSessionCameraPanel.Left + _
+	                                       RecordSessionCameraPanel.Width + _
+										   (AppConsts.DEFAULT_CONTROL_SPACING * 2)
+	
+	' Status panel background and round corners
+	RecordSessionStatusPanel.Width = RecordSessionObscureCameraPanel.Width - _
+	                                 (AppConsts.DEFAULT_CONTROL_SPACING*2) - _
+									 RecordSessionStartStopLabel.Width
+	RecordSessionStatusPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	Dim StatPanelDraw As ColorDrawable
+	StatPanelDraw.Initialize(AppConsts.CORE_IMPACT_GREEN_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS)
+	RecordSessionStatusPanel.Background = StatPanelDraw
+	SetupItemsInStatusPanel
+
+	'''''' Avatar panel
+	RecordSessionAvitarPanel.Width = RecordSessionObscureCameraPanel.Width - _
+	                                 (AppConsts.DEFAULT_CONTROL_SPACING * 2) - _
+									 RecordSessionStartStopLabel.Width
+	RecordSessionAvitarPanel.Height = RecordSessionObscureCameraPanel.Height - (RecordSessionStatusPanel.Height + (3*AppConsts.DEFAULT_CONTROL_SPACING))
+	RecordSessionAvitarPanel.Left = AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionAvitarPanel.Top = RecordSessionStatusPanel.Top + RecordSessionStatusPanel.Height + AppConsts.DEFAULT_CONTROL_SPACING
+	'Dim AvatarPanelDraw As ColorDrawable
+	'AvatarPanelDraw.Initialize2(Colors.Cyan, 0, 3, Colors.Black) ' AppConsts.DEFAULT_BUTTON_RADIUS)
+	'RecordSessionAvitarPanel.Background = AvatarPanelDraw
+
+	'''''' Avatar Front Panel
+	RecordSessionFrontAvatarPanel.Width = RecordSessionAvitarPanel.Width /2
+	RecordSessionFrontAvatarPanel.Height = RecordSessionAvitarPanel.Height
+	RecordSessionFrontAvatarPanel.Left = 0
+	RecordSessionFrontAvatarPanel.Top = 0
+	If (SessFrontAvatar.IsInitialized) Then
+		SessFrontAvatar.EraseAvatar
+		Dim NewFrontAvatar As FrontAvatar
+		NewFrontAvatar.Initialize(RecordSessionFrontAvatarPanel)
+		SessFrontAvatar = NewFrontAvatar
+		SessFrontAvatar.LoadBitmapsAutoScale
+		SessFrontAvatar.DrawWholeAvatar(True)
+	End If
+	
+	'''''' Avatar Back Panel
+	RecordSessionBackAvatarpanel.Width = RecordSessionAvitarPanel.Width /2
+	RecordSessionBackAvatarpanel.Height = RecordSessionAvitarPanel.Height
+	RecordSessionBackAvatarpanel.Left = RecordSessionFrontAvatarPanel.Left + RecordSessionFrontAvatarPanel.Width
+	RecordSessionBackAvatarpanel.Top = 0
+	If (SessBackAvatar.IsInitialized) Then
+		SessBackAvatar.EraseAvatar
+		Dim NewBackAvatar As BackAvatar
+		NewBackAvatar.Initialize(RecordSessionBackAvatarpanel)
+		SessBackAvatar = NewBackAvatar
+		SessBackAvatar.LoadBitmapsAutoScale
+		SessBackAvatar.DrawWholeAvatar(True)
+	End If
+
+	'''''' Start Stop Label
+	RecordSessionStartStopLabel.Left = RecordSessionObscureCameraPanel.Width - RecordSessionStartStopLabel.Width
+	UiHelper.VertCenterViewInParent(RecordSessionStartStopLabel)
+	
+	'''''' Waiting Label
+	RecordSessionWaitingLabel.Top = RecordSessionAvitarPanel.Top
+	Dim WaitingPanelDraw As ColorDrawable
+	WaitingPanelDraw.Initialize2(AppConsts.CORE_IMPACT_GREEN_SEMI_TRANS_ARGB, AppConsts.DEFAULT_BUTTON_RADIUS, _
+	                             2, Colors.Black) 
+	RecordSessionWaitingLabel.Background = WaitingPanelDraw
+	UiHelper.HorizCenterViews(RecordSessionWaitingLabel, RecordSessionAvitarPanel)
+	UiHelper.VertPositionViewInRange(RecordSessionWaitingLabel, 0.5, RecordSessionAvitarPanel.Top, _
+	                                 RecordSessionAvitarPanel.Top + RecordSessionAvitarPanel.Height, _
+									 False)
+									 
+	'''''' Logo image
+	RecordSessionLogoB4XImageView.mBase.Left = RecordSessionCameraPanel.Left + _
+											   RecordSessionCameraPanel.Width - _
+											   RecordSessionLogoB4XImageView.mBase.Width - _
+											   AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionLogoB4XImageView.mBase.Top = RecordSessionCameraPanel.Top + AppConsts.DEFAULT_CONTROL_SPACING
+	RecordSessionLogoB4XImageView.mBase.BringToFront
+
+		
+End Sub
+
+
+' Sets up the position and size of the items in the status panel
+' based on the size of the RecordSesssionStatusPanel the items within
+' this panel will be spaced appropriately here.  There is an assumption
+' That the status pannel is longer than it is tall.
 Private Sub SetupItemsInStatusPanel
 	
 	' Setup heart image
@@ -333,64 +575,174 @@ Sub HandleError (Error As Exception)
 End Sub
 
 
-Private Sub ResizePreviewPanelBasedPreviewSize
-	Dim pw = Cam.PreviewSize.Height, ph = Cam.PreviewSize.Width As Int
-	Dim r As Float = Max(Root.Width / pw, Root.Height / ph)  'FILL_NO_DISTORTIONS (change to Min for FIT)
-	Dim w As Int = pw * r
-	Dim h As Int = ph * r
-	RecordSessionCameraPanel.SetLayoutAnimated(0, Round(Root.Width / 2 - w / 2), Round(Root.Height / 2 - h / 2), Round(w), Round(h))
+' Get A Score value when comparing a camera size to evaluate against a 
+' goal camera size.  
+Private Sub GetCameraSizeScore(GoalSize As RecordCameraSize, EvalSize As RecordCameraSize) As Double
+	
+	If ((GoalSize.Height == 0) Or (EvalSize.Height == 0)) Then 
+		' prevent divide by zero below
+		Return 0.0
+	End If
+	
+	' for our purposes aspect ratio is width/height
+	Dim GoalAspectRatio As Double = GoalSize.Width / GoalSize.Height
+
+	' dimsum is dimension sum ie. width + height
+	Dim GoalDimSum As Int = GoalSize.Width + GoalSize.Height
+
+	Dim EvalAspectRatio As Double = EvalSize.Width / EvalSize.Height
+	Dim EvalAspectRatioScore As Double = 1.0 - Abs(EvalAspectRatio - GoalAspectRatio)
+	
+	Dim EvalDimSum As Double = EvalSize.Width + EvalSize.Height
+	Dim EvalDimSumScore As Double = EvalDimSum/GoalDimSum
+	If (EvalDimSum > GoalDimSum) Then
+		EvalDimSumScore = GoalDimSum / EvalDimSum
+	End If
+	
+	' Now we have two scores between 0.0 and 1.0. one for aspect ratio
+	' and one for dimension sum.
+	' if the aspect ratio score is close enough then we'll combine the 
+	' dimension score.
+
+	Dim FinalScore As Double = EvalAspectRatioScore
+	
+	Dim MIN_ASPECT_RATIO_SCORE As Double = AppVars.SettingsGetMinCameraAspectRatioScore
+	If (EvalAspectRatioScore >= MIN_ASPECT_RATIO_SCORE) Then
+		' if we get here then aspect ratio is good enough because we
+		' didn't return above.  Now combine in the DimSum score
+		
+		' this is the weight for dim sum which is all thats left between 0.0 and 1.0
+		Dim DimSumWeight As Double = 1.0 - MIN_ASPECT_RATIO_SCORE
+		FinalScore = MIN_ASPECT_RATIO_SCORE + (DimSumWeight * EvalDimSumScore)
+	End If
+
+	ImpLog.LogInfo("Camera Size (" & EvalSize.Width & "x" & EvalSize.Height & ") Score: " & FinalScore) 
+
+	Return FinalScore
+End Sub
+
+' Find the best supported camera size for Cam for session recording.
+' PREVIEW_WIDTH_LANDSCAPE or PREVIEW_WIDTH_PORTRAIT are used as the goal width 
+' and PREVIEW_HEIGHT_LANDSCAPE or PREVIEW_HEIGHT_PORTRAIT are the goal height
+' the "Best" size is one that is as close as possible to the goal width to goal height 
+' ratio and then as close as possible to the goal width plus goal height sum.
+' regardless of the goal size a supported size will be returned even if it is way
+' off from the goal, it will be the closest to the goal. 
+Private Sub FindBestCameraSize(ForLandscape As Boolean) As RecordCameraSize
+	
+	Dim GoalSize As RecordCameraSize
+	GoalSize.Initialize
+	If (ForLandscape) Then
+		GoalSize.Width = PREVIEW_WIDTH_LANDSCAPE
+		GoalSize.Height = PREVIEW_HEIGHT_LANDSCAPE
+	Else
+		GoalSize.Width = PREVIEW_WIDTH_PORTRAIT
+		GoalSize.Height = PREVIEW_HEIGHT_PORTRAIT
+	End If
+
+	Dim BestSize As RecordCameraSize
+	Dim BestScore As Double = 0.0
+	Dim SizeList As List = Cam.Camera.GetSupportedVideoSizes(0)
+	For Each Item In SizeList
+		' Item is a supported camera size, not sure its type but
+		' when converted to a string it looks like this: "640x480"
+		ImpLog.LogVerbose("RecordSessionPage - Supported Camera Size: " & Item)
+		Dim OneSizeStr() As String = Regex.Split("x", Item)
+		If (OneSizeStr.Length <> 2) Then
+			' found a weird size
+			ImpLog.LogWarn("RecordSessionPage - FindBestCameraSize - Unexpected size string: " & Item)
+			Continue
+		End If
+		Dim OneSize As RecordCameraSize
+		OneSize.Initialize
+		OneSize.Width = OneSizeStr(0)
+		OneSize.Height = OneSizeStr(1)
+		If (Not(BestSize.IsInitialized)) Then
+			' This is the first size so it will start as the best.
+			BestSize.Initialize
+			BestSize.Width = OneSize.Width
+			BestSize.Height = OneSize.Height
+			BestScore = GetCameraSizeScore(GoalSize, OneSize)
+		Else
+			' not the first size in the list of supported sizes
+			' so we will determine a score for this size and compare it with
+			' the current best size score
+			Dim CurScore As Double = GetCameraSizeScore(GoalSize, OneSize)
+			If (CurScore > BestScore) Then
+				BestSize.Width = OneSize.Width
+				BestSize.Height = OneSize.Height
+				BestScore = GetCameraSizeScore(GoalSize, OneSize)
+			End If
+		End If
+	Next
+	
+	ImpLog.LogInfo("Selected Best Camera Size: " & "(" & BestSize.Width & "x" & BestSize.Height & ")" )
+	Return BestSize
 End Sub
 
 
+' Prepare the camera surface for recording including setting the camera preview/recording size
 Sub PrepareSurface As ResumableSub
-	ImpLog.LogInfo("PrepareSurface, preview width: is " & Cam.PreviewSize.Width & " height is: " & Cam.PreviewSize.Height)
-	Cam.PreviewSize.Initialize(PREVIEW_WIDTH, PREVIEW_HEIGHT)
-	
-	ResizePreviewPanelBasedPreviewSize
+	ImpLog.LogInfo("RecordSessionPage - PrepareSurface, starting preview width: " & Cam.PreviewSize.Width & " height: " & Cam.PreviewSize.Height)
+	Dim InLandscape As Boolean = UiHelper.PhoneIsLandscape
+	Dim SizeToUse As RecordCameraSize = FindBestCameraSize(InLandscape)
+	Cam.PreviewSize.Initialize(SizeToUse.Width, SizeToUse.Height)
 
+	ImpLog.LogInfo("RecordSessionPage - PrepareSurface, new preview width: " & Cam.PreviewSize.Width & " height: " & Cam.PreviewSize.Height)
+	
 	'Using a temporary file to store the video.
 	Wait For (Cam.PrepareSurfaceForVideo(TheTaskIndex, GetVideoTempDirFullPath, GetVideoTempFileName)) Complete (Success As Boolean)
 	
 	If Success Then 
 		Cam.StartPreview(TheTaskIndex, True)
-		ImpLog.LogInfo("RecordSessionPage, PrepareSurface preview started")
+		ImpLog.LogInfo("RecordSessionPage - PrepareSurface preview started")
 	Else
-		ImpLog.LogError("RecordSessionPage, PrepareSurface not starting preview")
+		ImpLog.LogError("RecordSessionPage - PrepareSurface not starting preview")
 	End If
 
-	ImpLog.LogInfo("RecordSessionPage, PrepareSurface returning: " & Success)
+	ImpLog.LogInfo("RecordSessionPage - PrepareSurface returning: " & Success)
 	Return Success
 End Sub
 
+
+' get the temp file name used to initially save the recorded video 
+' before it gets saved into an athletes sessions.
 Private Sub GetVideoTempFileName As String
 	Return VideoTempFileName
 End Sub
 
+
+' get the directory in which the temp file is saved. this file is
+' used to initially save the recorded video before it gets saved 
+' into an athletes sessions.
 Private Sub GetVideoTempDirFullPath As String
 	Return VideoTempDirFullPath
 End Sub
 
 
+' Requests camera permissions and if gets them will then open
+' the camera and prepare the surface.
 Sub OpenCamera (front As Boolean)
 
-	RunPerm.CheckAndRequest(RunPerm.PERMISSION_CAMERA)
-	Wait For B4XPage_PermissionResult (Permission As String, Result As Boolean)
-	If Result = False Then
-		ImpLog.LogError("OpenCamera, did not get PERMISSION_CAMERA")
-		ImpToast.ShowError(Root, "No Camera permission!")
-		Return
-	End If
-	ImpLog.LogInfo("Did get PERMISSION_CAMERA")
-	
-	
-	RunPerm.CheckAndRequest(RunPerm.PERMISSION_RECORD_AUDIO)
-	Wait For B4XPage_PermissionResult (Permission As String, Result As Boolean)
-	If Result = False Then
-		ImpLog.LogError("OpenCamera, did not get PERMISSION_RECORD_AUDIO")
-		ImpToast.ShowError(Root, "No Audio permission!")
-		Return
-	End If
-	ImpLog.LogInfo("Did get PERMISSION_RECORD_AUDIO")
+' Camera permissions now checked in dashboard page
+'	RunPerm.CheckAndRequest(RunPerm.PERMISSION_CAMERA)
+'	Wait For B4XPage_PermissionResult (Permission As String, Result As Boolean)
+'	If Result = False Then
+'		ImpLog.LogError("OpenCamera, did not get PERMISSION_CAMERA")
+'		ImpToast.ShowError(Root, "No Camera permission!")
+'		Return
+'	End If
+'	ImpLog.LogInfo("Did get PERMISSION_CAMERA")
+'	
+'	
+'	RunPerm.CheckAndRequest(RunPerm.PERMISSION_RECORD_AUDIO)
+'	Wait For B4XPage_PermissionResult (Permission As String, Result As Boolean)
+'	If Result = False Then
+'		ImpLog.LogError("OpenCamera, did not get PERMISSION_RECORD_AUDIO")
+'		ImpToast.ShowError(Root, "No Audio permission!")
+'		Return
+'	End If
+'	ImpLog.LogInfo("Did get PERMISSION_RECORD_AUDIO")
 	
 	
 	Wait For (Cam.OpenCamera(front)) Complete (TaskIndex As Int)
@@ -411,6 +763,11 @@ End Sub
 Sub B4XPage_Appear
 	ImpLog.LogPageAppear(B4XPages.GetPageId(Me))
 
+	If (UiHelper.PhoneIsLandscape) Then
+		SetupUiLandscape
+	Else
+		SetupUiPortrait
+	End If
 	
 	RecordSessionObscureCameraPanel.BringToFront
 	OpenCamera(False)
@@ -535,6 +892,13 @@ Sub B4XPage_Disappear
 	CI_CoreInterface.DisableDataStreams(2)
 	RecordSessionStartStopLabel.Text = "" ' Start recording Icon
 	UpdateAvatarTimer.Enabled = False
+	
+	' If we are recording in landscape mode
+	' we will set it portrait when leaving the page.
+	If (UiHelper.PhoneIsLandscape) Then
+		UiHelper.PhoneSetToPortrait
+	End If
+	
 End Sub
 
 

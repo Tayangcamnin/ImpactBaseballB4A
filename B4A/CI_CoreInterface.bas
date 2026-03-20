@@ -214,13 +214,24 @@ Sub Process_Globals
 	
 	' NPS Calibration end of additions
 	'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+	
+	Private InitDone As Boolean = False
 
 End Sub
 
 
 ' Call once prior to using anything in this module
-Public Sub CoreInterfaceInit
+Public Sub CoreInterfaceInit(ForceReInit As Boolean)
+	If (InitDone And Not(ForceReInit)) Then
+		' init has been done and the force reinit isn't set.
+		Return 
+	End If
+	
+	' Do the initialization for devices
 	DeviceInit
+	
+	' remember that we've initialized already.
+	InitDone = True
 End Sub
 
 ' Initializes everything related to both devices.  This should be called once
