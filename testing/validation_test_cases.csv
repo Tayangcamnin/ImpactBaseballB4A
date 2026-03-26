@@ -398,7 +398,7 @@ firstname-lastname@example.com",When save is pressed each of the email addresses
 ","The app should work as normal even with a large amount of athlete data.
 
 This should be the result for both the single garment and dual garment configurations."
-57,Export Full Session,"1. Load validation DB
+57,Export Full Session,"1. Load validation DB and make sure you are in dual-garment mode.
 2. Select Mookie Betts as current athlete
 3. Navigate to the dashboard page and click the View Session button
 4. Select the first session in the list
@@ -621,6 +621,7 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Deadlift
 - Barbell High Pull"
 81,"Left Ab, Right Ab: Oblique Cruch Exercise","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -628,8 +629,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 82,"Left Ab, Right Ab: Cruch Exercise","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -637,8 +639,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 83,"Left Ab, Right Ab: Elbow Plank Exercise","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -646,8 +649,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 84,"Left Ab, Right Ab: Side Bridge Exercise","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -655,8 +659,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 85,"Left Ab, Right Ab: Military Cruch Exercise","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -664,8 +669,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 86,"Left Ab, Right Ab: Plyo Push Up Exercise","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -673,8 +679,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 87,Left Back Thigh right back thigh: Barbell Squat,"- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -682,8 +689,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 88,Left Back Thigh right back thigh: Leg Lift,"- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -691,8 +699,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 89,Left Back Thigh right back thigh: Lateral Bound,"- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -700,8 +709,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 90,Left Back Thigh right back thigh: Vertical Jump,"- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -709,8 +719,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 91,Left Back Thigh right back thigh: Single Leg Deadlift,"- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -718,8 +729,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 92,Left Back Thigh right back thigh: Barbell Squat,"- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -727,8 +739,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 93,"Left Delt, Right Delt: Dumbell Shoulder Press","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -736,8 +749,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 94,"Left Delt, Right Delt: Barbell Shoulder Press","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -745,8 +759,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 95,"Left Delt, Right Delt: External Rotation with a Band","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -754,8 +769,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 96,"Left Delt, Right Delt: Side Lying External Rotation","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -763,8 +779,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 97,"Left Delt, Right Delt: Band Pull Apart","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -772,8 +789,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 98,"Left Forearm, Right Forearm: Barbell Wrist Curl","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -781,8 +799,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 99,"Left Forearm, Right Forearm: Dumbbell Wrist Curl","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -790,8 +809,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 100,"Left Forearm, Right Forearm: Reverse Curl","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -799,8 +819,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 101,"Left Forearm, Right Forearm: Dumbbell Farmers Walk","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -808,8 +829,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 102,"Left Front Thigh, Right Front Thigh: Barbell Squat","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -817,8 +839,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 103,"Left Front Thigh, Right Front Thigh: Leg Lift","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -826,8 +849,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 104,"Left Front Thigh, Right Front Thigh: Lateral Bound","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -835,8 +859,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 105,"Left Front Thigh, Right Front Thigh: Vertical Jump","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -844,8 +869,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 106,"Left Front Thigh, Right Front Thigh: Single Leg Deadlift","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -853,8 +879,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 107,"Left Glute, Right Glute: Dumbbell Lunge","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -862,8 +889,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 108,"Left Glute, Right Glute: Hip Thrust","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -871,8 +899,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 109,"Left Glute, Right Glute: Barbell Squat","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -880,8 +909,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 110,"Left Glute, Right Glute: Glute Bridge","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -889,8 +919,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 111,"Left Glute, Right Glute: Glute Hamstring Raise","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -898,8 +929,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 112,"Left Oblique, Right Oblique: Oblique Crunch","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -907,8 +939,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 113,"Left Oblique, Right Oblique: Crunch","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -916,8 +949,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 114,"Left Oblique, Right Oblique: Elbow Plank","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -925,8 +959,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 115,"Left Oblique, Right Oblique: Side Bridge","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -934,8 +969,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 116,"Left Oblique, Right Oblique: Military Crunch","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -943,8 +979,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 117,"Left Oblique, Right Oblique: Plyo Push Up","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -952,8 +989,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 118,"Left Pec, Right Pec: Bench Press","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -961,8 +999,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 119,"Left Pec, Right Pec: Seated Cable Row","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -970,8 +1009,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 120,"Left Pec, Right Pec: One-Arm Dumbbell Row","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -979,8 +1019,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 121,"Left Pec, Right Pec: Pull Up","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -988,8 +1029,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 122,"Left Pec, Right Pec: Push Up","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -997,8 +1039,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 123,"Left Trap, Right Trap: Pull Up","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -1006,8 +1049,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 124,"Left Trap, Right Trap: Inclined Dumbbell Press","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -1015,8 +1059,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 125,"Left Trap, Right Trap: Deadlift","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -1024,8 +1069,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 126,"Left Trap, Right Trap: Barbell High Pull","- With validation database select Mookie as current athlete
+- Select Dual Garment configuration in settings
 - Navigate to dashboard and tap metrics
 - Select Session 20 and then Submit to get to Metrics Page
 - Tap Training button.
@@ -1033,8 +1079,9 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
 - Tap Exercise Name in the title of this test in the exercise list
 - Note the contents of the excercise
  
-- Repeat For all muscles in the title","The exercise should include a stick figure icon, instructions and suggested sets and reps"
+- Repeat For all muscles in the title",The exercise should include instructions and suggested sets and reps
 127,Dashboard UI,"'- Load validation DB if not loaded
+- Select Dual Garment configuration in settings
 - select Mookie as the current athlete
 - Navigate to the main dashboard
 - Note all the ui elements","The UI should include the following
@@ -1057,6 +1104,7 @@ Verify that Log to File is on, but irrelevant since Logging in general is off"
   - Settings
   - About
   - Exit"
+
 128,Metrics Page Hitting Muscles Dual Garment,"- Load validation DB if not loaded
 - Select Mookie as current athlete
 - Select Dual Garment configuration in settings
@@ -1541,11 +1589,10 @@ Once EULA accepted and License key has been entered the app should work as norma
 Enhanced Samples should be on.
 Moving average should be on if its visible but should not be modifyable
 The score style should be Rounded Circle
-
-
-
-
-Show Score Scale for View Sessions should be off"
+Show Score Scale for View Sessions should be off
+Landscape Record should be off
+Recording Length should be set to Single Swing
+"
 200,Default Settings Device,"'- Uninstall and then Do a clean install of the app
 - accept EULA and any permissions pop ups.
 - Navigate to the settings page from the dashboard menu
@@ -1662,9 +1709,8 @@ The score scale should NOT be visible in the View Sessions page when the Show Sc
 3. Turn on developer mode if its not already on by tapping on detailed version number 5 times
 4. Select the menu item that corresponds to the title of this test
 ","The demo database should be loaded.  Verify that by navigating to the dashboard and selecting an athlete.  The list of athletes should include:
-Mookie Betts, Robert Cooksey, Lou Gehrig, Lefty Grove, Mickey Mantel, Jackie Robinson, Babe Ruth, Neal Smith, Bruce Stimson, and Sam Taylor.  Its ok if others exist too.
-The following athletes should have sessions:
-Mookie Betts, Mickey Mantel, Sam Taylor"
+Ace, The Ace and Hitter, Josh.
+Both of these athletes should have 2 sessions each."
 210,Dev Mode Save and Restore Current DB,"1. Start at Dashboard Page with more than one athlete that each have more than one session
 2. Select About from menu to open About Page
 3. Turn on developer mode if its not already on by tapping on detailed version number 5 times
